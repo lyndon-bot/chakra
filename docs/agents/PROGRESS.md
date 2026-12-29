@@ -236,6 +236,26 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Design Review Build (`feature/review-build`)
+
+- [Review branch] Merged `feature/app-scaffold` + `feature/design-foundation` into local
+  `feature/review-build` (no merge/push to `develop`) — Planner — ✅
+- [P1.1 / F-001/F-010] Replaced the first avatar mockups with the richer **Fivefold Garden** art:
+  five 600x760 SVGs in `assets/avatars/`, gallery sheet in `docs/design/avatar_stage_sheet.png`;
+  updated DESIGN.md links and README — Design — ✅ draft; review pending
+- [Review build] Added separate entrypoint `lib/main_review.dart` with three walkthrough tabs:
+  Stages (interactive PageView, swipe/arrows/dots), Journey (all five stages, tap to open), and
+  System (palette, rules, sample insight card); design-review badge and prototype notes — Coder/Design — ✅
+- [Verification] `flutter analyze` clean; `flutter test` passes (scaffold + review navigation
+  tests); release APK built with `-t lib/main_review.dart` and installed on emulator-5554;
+  screenshots captured. `aapt dump permissions` shows no INTERNET permission; only the app's
+  dynamic-receiver custom permission — Planner — ✅
+- [APK] `build/review/zen-monkey-design-review.apk` (local build artifact, not committed); app
+  running on the existing Pixel_8_API_34 emulator — Planner — ✅
+- P1.0, design, and review branches remain unmerged. Next: review feedback and Phase 1 checkpoint.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

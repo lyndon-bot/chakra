@@ -19,3 +19,16 @@ fvm flutter run -d emulator-5554
 Plan, environment, analytics, and agent notes are under `docs/`.
 
 FVM's Workspace SDK setting is `.fvm/flutter_sdk` in `.vscode/settings.json`.
+
+## Design review build
+
+A separate walkthrough entrypoint previews the Fivefold Garden avatar stages, the path across
+stages, and the palette/display rules. It is a prototype, not the final app shell.
+
+```bash
+fvm flutter run -t lib/main_review.dart -d emulator-5554
+fvm flutter build apk --release -t lib/main_review.dart
+```
+
+The review build uses local SVG assets in `assets/avatars/` and `flutter_svg`; the release
+manifest must still have no `INTERNET` permission (D-34).

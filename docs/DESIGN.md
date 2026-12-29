@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.1 (Phase 1 draft for Approver review)  
+**Version:** 0.2 (Phase 1 draft for Approver review; Fivefold Garden art)  
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, and insight-card anatomy. P1.13 will extend the exercise taxonomy/wiki visual system.
@@ -29,21 +29,26 @@ Principles:
 
 ## 2. P1.1 — Avatar stages and dimension mapping
 
-### 2.1 Five-stage mockups
+### 2.1 Fivefold Garden mockups
 
-The mockups live in [docs/design/mockups](design/mockups/); a combined preview is
-[avatar_stage_sheet.png](design/mockups/avatar_stage_sheet.png).
+The direction concept is **The Fivefold Garden**: the same seated monkey in simple monk robes
+grows through five seasons. The garden, light, coat, posture, and halo all progress together.
+The production assets are [assets/avatars/stage_1.svg](../assets/avatars/stage_1.svg) through
+[stage_5.svg](../assets/avatars/stage_5.svg); the combined gallery is
+[avatar_stage_sheet.png](design/avatar_stage_sheet.png).
 
 | Stage | Working name | Mockup | Intent |
 |---:|---|---|---|
-| 1 | Still Seed | [avatar_stage_1.svg](design/mockups/avatar_stage_1.svg) | New or paused practice; closed eyes, soft posture, no halo |
-| 2 | First Breath | [avatar_stage_2.svg](design/mockups/avatar_stage_2.svg) | A first rhythm is forming; a small halo and one sheen highlight |
-| 3 | Rooted Balance | [avatar_stage_3.svg](design/mockups/avatar_stage_3.svg) | Balanced routine; open eyes, upright seat, partial halo |
-| 4 | Clear Radiance | [avatar_stage_4.svg](design/mockups/avatar_stage_4.svg) | Consistent care; brighter coat, fuller halo, petals emerging |
-| 5 | Zen Bloom | [avatar_stage_5.svg](design/mockups/avatar_stage_5.svg) | Sustained balance; full mandala halo and luminous coat |
+| 1 | Still Seed | [stage_1.svg](../assets/avatars/stage_1.svg) | Blue-green dusk; closed eyes, a single seedling, no halo, curled tail |
+| 2 | First Breath | [stage_2.svg](../assets/avatars/stage_2.svg) | A crescent finds the garden; half-open eyes, first halo ring, first blossom |
+| 3 | Rooted Balance | [stage_3.svg](../assets/avatars/stage_3.svg) | Green morning; open eyes, leafy arch, turning mandala, seeded lotus |
+| 4 | Clear Radiance | [stage_4.svg](../assets/avatars/stage_4.svg) | Warm amber light; sun disc, flowering branches, luminous coat |
+| 5 | Zen Bloom | [stage_5.svg](../assets/avatars/stage_5.svg) | Starfield and full mandala; serene gold eyes, full-bloom lotus |
 
-These are direction mockups, not final production art. P2.4 builds the layered runtime avatar from
-the approved stage mapping; Coder must not invent new stages independently.
+These are direction mockups, not final production art. The interactive review build
+(`lib/main_review.dart`) presents these same assets as a stage carousel, a journey list, and a
+system-palette page. P2.4 builds the layered runtime avatar from the approved stage mapping;
+Coder must not invent new stages independently.
 
 ### 2.2 Dimension-to-visual mapping
 

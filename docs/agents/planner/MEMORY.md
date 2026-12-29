@@ -11,9 +11,9 @@
 
 ## Current Focus
 
-- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 is on `feature/app-scaffold`; P1.1–P1.3
-  design foundation is on `feature/design-foundation`. Neither branch is merged/pushed; P1.0 review
-  and branch merges remain.
+- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 (`feature/app-scaffold`) and P1.1–P1.3
+  (`feature/design-foundation`) were merged locally into `feature/review-build` for a design-review
+  build; nothing is pushed or merged to `develop`. The review APK is installed on emulator-5554.
 - D-22–D-34, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
@@ -25,6 +25,22 @@
 - Verification pending: P1.0/design review and merges; Phase 1 checkpoint; all later gates.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 9
+
+- **Task:** Build a walkthrough/design-review app version and make the five avatar mockups more
+  creative.
+- **What I did:** Merged the two local Phase 1 branches into `feature/review-build`; replaced the
+  avatar art with Fivefold Garden SVGs; added `lib/main_review.dart` with Stages/Journey/System
+  tabs; built/installed the review APK; captured emulator screenshots.
+- **What I learned:** The initial mockups were too flat; richer contrast, time-of-day/garden
+  growth, halos, and botanicals make the stage progression read better. `flutter_svg` assets work
+  in release and the release manifest remains clean. Buttons/tests must account for scroll
+  positions; the stage page now resets to top when opened from Journey.
+- **Mistake made:** First test exposed an appbar title overflow under the Ahem test font; fixed
+  with `Flexible` + ellipsis.
+- **Lesson:** Build review prototypes on a separate entrypoint so the production app shell stays
+  clean; keep design assets in `assets/` and link them from DESIGN.md instead of duplicating.
 
 ### 2026-12-29 — Session 8
 

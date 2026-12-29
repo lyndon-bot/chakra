@@ -21,6 +21,21 @@
 
 ## Session Log (most recent first, max 50 entries)
 
+### 2026-12-29 — Session 3
+
+- **Task:** Create a reviewable app build and make the five avatar stages more creative.
+- **What I did:** Replaced the avatar art with the Fivefold Garden concept (time-of-day/garden
+  growth, richer mandala, foliage, lotus, robe folds, moon/sun/crescent, starfield). Added a
+  separate `lib/main_review.dart` entrypoint with Stages/Journey/System tabs and installed the
+  review APK on emulator-5554.
+- **What I learned:** The stage carousel and journey list need separate scroll resets; use a
+  `ScrollController` and animate to top when a journey card opens a stage. The app bar title must
+  flex/ellipsis for narrow widths.
+- **Mistake made:** First review build opened a Journey card while the stage page retained its old
+  scroll offset; fixed with a shared scroll controller and top reset.
+- **Lesson:** Review prototypes need navigation-state resets and tests; visual assets should be
+  shared by docs and the app rather than duplicated.
+
 ### 2026-12-29 — Session 2
 
 - **Task:** Record D-33 and D-34 decisions for the design foundation.
