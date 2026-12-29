@@ -11,7 +11,7 @@ This file supersedes the environment commands in the Planner Handoff v2.0 where 
 
 ## 1. Environment guardrails
 
-1. Run the app **fully offline at runtime**. No `INTERNET` permission, no network dependency, no cloud sync.
+1. Run the app **fully offline at runtime**. No `INTERNET` permission in the release APK/main manifest, no network dependency, no cloud sync. Per D-34, Flutter debug/profile tooling manifests retain the standard development permission for hot reload/VM service; never ship or audit those as release.
 2. Use **FVM 4.4.1 with Flutter 3.41.9** (Dart 3.11.5). Do not auto-upgrade Flutter during v1.0.
 3. Use **OpenJDK 17**. The host currently has JDK 21 as well; pin `JAVA_HOME` and Flutter's JDK explicitly.
 4. Install **Android platform 36** and **build-tools 35.0.0**. Flutter 3.41.9's template defaults to
@@ -347,7 +347,7 @@ Requirements and impacts:
 - Windows platform-tools are currently absent; the fallback adds a Windows download and firewall
   scoping step. Limit ADB exposure to the WSL NAT interface/trusted host, not the public network.
 - The AVD would run on Windows, not WSL. The Pixel 8 API 34 AVD expectation still applies.
-- The app itself must remain local-only and must never gain the `INTERNET` permission.
+- The app itself must remain local-only; the release artifact must never gain `android.permission.INTERNET` (D-34 permits only the debug/profile tooling permission).
 
 ---
 

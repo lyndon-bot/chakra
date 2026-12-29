@@ -11,16 +11,55 @@
 
 ## Current Focus
 
-- **Awaiting the Phase 0 checkpoint.** Do not start P1.1/P1.2/P1.3/P1.8 until the gate is signed.
-- First planned deliverables: F-001/F-010 avatar mockups and dimension mapping (P1.1);
-  muscle-map layer naming plan (P1.2); color/Zen visual language and insight-card anatomy (P1.3);
-  quote library (P1.8); the P1.13 exercise-taxonomy/wiki color+label system; support for the
-  P1.12 exercise/muscle dataset and P2.12 wiki/hotlink UI with all 897 exercises, 24 groups, 50
-  muscles, EN/ES, claim-level E1–E4; D-22–D-32 are confirmed; D-05/D-09 resolved (F-014 inactive).
+- **Phase 1 foundation draft on `feature/design-foundation`:** P1.1 avatar mockups + mapping,
+  P1.2 muscle-map layering plan, and P1.3 color/Zen system are in [DESIGN.md](../../DESIGN.md) and
+  `docs/design/`. Pending design review. D-33 is resolved: all **63 source regions** (61 muscle +
+  2 tendon) are canonical.
+- Remaining design deliverables: P1.8 quote library; P1.11/P1.12 visual-ID mapping; P1.13
+  exercise-taxonomy/wiki visual system; support for P1.12/P2.12. D-22–D-34, D-05, D-09 are
+  resolved.
 
 ## Session Log (most recent first, max 50 entries)
 
-No sessions yet. Append the first entry when dispatched after Phase 0 sign-off.
+### 2026-12-29 — Session 3
+
+- **Task:** Create a reviewable app build and make the five avatar stages more creative.
+- **What I did:** Replaced the avatar art with the Fivefold Garden concept (time-of-day/garden
+  growth, richer mandala, foliage, lotus, robe folds, moon/sun/crescent, starfield). Added a
+  separate `lib/main_review.dart` entrypoint with Stages/Journey/System tabs and installed the
+  review APK on emulator-5554.
+- **What I learned:** The stage carousel and journey list need separate scroll resets; use a
+  `ScrollController` and animate to top when a journey card opens a stage. The app bar title must
+  flex/ellipsis for narrow widths.
+- **Mistake made:** First review build opened a Journey card while the stage page retained its old
+  scroll offset; fixed with a shared scroll controller and top reset.
+- **Lesson:** Review prototypes need navigation-state resets and tests; visual assets should be
+  shared by docs and the app rather than duplicated.
+
+### 2026-12-29 — Session 2
+
+- **Task:** Record D-33 and D-34 decisions for the design foundation.
+- **What I did:** Updated the canonical scope to all 63 group-bearing source regions (61 muscle
+  regions + 2 tendon regions), removed the 50-muscle normalization open item, and recorded D-34
+  (debug/profile INTERNET allowed for tooling, release clean).
+- **What I learned:** The user prefers the complete source region set over merging into 50 gross
+  muscles; the design/layer contract must handle 63 canonical entities and 24 groups.
+- **Mistake made:** None.
+- **Lesson:** P1.11 must publish the exact 63-entry IDs/aliases and their visual-ID mapping; do not
+  collapse to 50 later.
+
+### 2026-12-29 — Session 1
+
+- **Task:** Draft P1.1/P1.2/P1.3 design foundation (F-001/F-003/F-010).
+- **What I did:** Created five SVG stage mockups, dimension mapping, muscle-map layer plan using
+  `flutter_body_atlas` 0.2.3, color tokens in DESIGN.md and tokens.json, and open D-33 for the
+  canonical 50-muscle normalization. Created `feature/design-foundation`; no merge.
+- **What I learned:** The reference README says 50 muscles, but its current grouped source has 63
+  group-bearing regions/parts; the 24-group IDs from the source include `tendons` and `ribs`.
+  Visual atlas IDs (121) are not the same as canonical muscle IDs. P1.11 must resolve the mapping.
+- **Mistake made:** None.
+- **Lesson:** Keep canonical taxonomy IDs, visual SVG IDs, and display names in separate layers;
+  never let the visual package's 10 broad groups become the analytics 24-group taxonomy.
 
 ## Key Learnings (persistent, never rolled over)
 

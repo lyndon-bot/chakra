@@ -98,7 +98,7 @@
 
 - Do not own or redefine exercise/muscle/equipment taxonomy or evidence grades; consume canonical
   IDs from the Exercise Scientist ([EXERCISE_WIKI.md](../../EXERCISE_WIKI.md)).
-- Group muscle-coverage metrics by the approved 24-group IDs and preserve the 50↔24 mapping; never
+- Group muscle-coverage metrics by the approved 24-group IDs and preserve the 63↔24 mapping; never
   create alternate muscle names in queries.
 - If exercise evidence/veracity grades are displayed, consume them read-only and do not present
   them as the user's health status or as medical advice.

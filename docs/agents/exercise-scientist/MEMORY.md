@@ -19,7 +19,7 @@
 ## Current Focus
 
 - **Role added in planning iteration 3 (2026-12-29).** D-22–D-32 confirmed; Phase 0 is authorized (P0.1 staged, P0.2a pending sudo).
-- Confirmed scope: all **897 reference exercises**, 24 groups, 50 muscles; English + Spanish;
+- Confirmed scope: all **897 reference exercises**, 24 groups, 63 canonical muscle/region entries; English + Spanish;
   claim-level E1–E4; 1 journal + 1 institutional source per supported claim; equipment families/
   subtypes; straight/superset/circuit + sets/reps/load/RPE.
 - Planned contracts: **P1.11** exercise science wiki/taxonomy/veracity contract
@@ -49,7 +49,7 @@ when dispatched.
   require a network fetch.
 - [L-006] Veracity is claim-level evidence grading, not a “truth percentage,” exercise ranking, or
   medical clearance.
-- [L-007] The 24-group/50-muscle mapping and 50↔24 roll-up must remain canonical and shared with
+- [L-007] The 24-group/63-entry mapping and 63↔24 roll-up must remain canonical and shared with
   analytics/avatar; do not let separate teams invent IDs.
 
 ## Entry template (required fields)

@@ -3,7 +3,7 @@
 **Queue version:** 1.5 (2026-12-29; Phase 0 authorized; F-011–F-019 approved)  
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
-**Current state:** P0.8 complete. Phase 0 execution is **authorized** and P0.1–P0.7 are complete; the Phase 0 Approver checkpoint (step 10) was **signed off on 2026-12-29**. Phase 1 is authorized. D-13–D-32, D-05, and D-09 are resolved.
+**Current state:** P0.8 complete. Phase 0 execution is **authorized** and P0.1–P0.7 are complete; the Phase 0 Approver checkpoint (step 10) was **signed off on 2026-12-29**. Phase 1 is authorized. D-13–D-34, D-05, and D-09 are resolved. P1.0 and feature/design-foundation are pending review/merge.
 
 The Router must verify that a task's dependencies are marked done and the relevant gate is signed
 before dispatching it. Each dispatch includes its `F-###`/`B-###`, deliverables, verification
@@ -37,15 +37,16 @@ commands, and return format.
 ## B. Phase 1 — Design, Data, and Scaffold
 
 > Phase 1 reviewed branches may merge to `develop` incrementally. Phase 2 still waits for the
-> Phase 1 checkpoint. The Approver resolves D-02/D-03 before P1.0; D-24, D-31, and D-32 are
-> confirmed. The exercise scope is all 897 exercises + 24 groups/50 muscles, EN/ES.
+> Phase 1 checkpoint. The Approver resolves D-02/D-03 before P1.0; D-24 and D-31–D-34 are
+> confirmed. The exercise scope is all 897 exercises + 24 groups/63 source-derived regions
+> (61 muscle regions + 2 tendon regions), EN/ES.
 
 | Step | Dispatch | Owner | Precondition | Exit evidence |
 |---:|---|---|---|---|
 | **11** | Create `develop` from `main`; confirm D-02/D-03; dispatch **P1.0**, **P1.1**, **P1.2**, **P1.3** in parallel | Approver + Infra/Design | Step 10 signed | Scaffold branch + three design deliverables started |
 | **12** | **P1.6** — GitHub branch/PR/CI configuration | Infra | P1.0 accepted | `develop` protection, PR template, CI using Flutter 3.41.9/JDK 17 |
-| **13** | **P1.11** — finalize Exercise Science Wiki/taxonomy/evidence contract: equipment, body areas, classes, block formats, veracity rubric, citations, localization and hotlink terms | Exercise Scientist | P1.2; D-22/D-23/D-25–D-30 resolved | [EXERCISE_WIKI.md](EXERCISE_WIKI.md) v1.0 approved; schema delta explicit |
-| **14** | **P1.12** — populate full EN/ES wiki dataset for all 897 exercises, 24 groups, 50 muscles with summaries, names, equipment variants, evidence grades, verified citations | Exercise Scientist + Design | P1.11; D-31/D-32 resolved | Complete local dataset; completeness/review report; no raw personal data |
+| **13** | **P1.11** — finalize Exercise Science Wiki/taxonomy/evidence contract: equipment, body areas, classes, block formats, veracity rubric, citations, localization and hotlink terms | Exercise Scientist | P1.2; D-22/D-23/D-25–D-30, D-33 resolved | [EXERCISE_WIKI.md](EXERCISE_WIKI.md) v1.0 approved; schema delta explicit |
+| **14** | **P1.12** — populate full EN/ES wiki dataset for all 897 exercises, 24 groups, 63 source-derived regions with summaries, names, equipment variants, evidence grades, verified citations | Exercise Scientist + Design | P1.11; D-31–D-33 resolved | Complete local dataset; completeness/review report; no raw personal data |
 | **15** | **P1.13** — design the color+label+icon system for equipment/class/body area/block/evidence, wiki cards, and hotlinks | Design | P1.3, P1.11 | `docs/DESIGN.md` addendum; accessibility/contrast/color-blind checks; food/avatar conflict review |
 | **16** | **P1.10** — finalize analytics contract: metrics, local-UI-event model, windows/baselines/coverage, insight object, canonical taxonomy consumption | Data Analyst | P1.11; D-24 resolved | [ANALYTICS.md](ANALYTICS.md) v1.0 approved; schema delta explicit |
 | **17** | **P1.4** — Drift schema/migrations (consumes P1.10/P1.11, including D-21 fields) | Infra | P1.0, P1.10, P1.11; D-21 confirmed | `docs/SCHEMA.md`; schema/tests compile; analytics fields, exercise-wiki/evidence/terms, workout blocks/sets/load, usage events present |
@@ -123,6 +124,6 @@ Analyst/Exercise Scientist and repeat the relevant tests. Do not merge to `devel
 8. Do not dispatch P1.12 until D-31/D-32 are resolved; D-22–D-30 are confirmed. Every displayed
    exercise/muscle/equipment entity must have its names, taxonomy, labels and verified citations;
    colors must be paired with labels/icons; hotlinks must be curated and local. All 897 exercises,
-   24 groups, 50 muscles, and EN/ES content are required.
+   24 groups, 63 canonical muscle/region entries, and EN/ES content are required.
 9. Exercise Scientist content/rubric authority is D-30; Coder UI ownership is not transferable
    without an explicit decision.

@@ -11,21 +11,51 @@
 
 ## Current Focus
 
-- **Phase 0 is complete through P0.7; the Approver checkpoint is pending.** P0.1 `.wslconfig`,
-  P0.2 KVM, P0.3 JDK/Android SDK, P0.4 FVM/Flutter, P0.5 VS Code extensions, P0.6 AVD, and P0.7
-  smoke build + hot reload are verified. A user-local Temurin 17 was used because sudo was
-  unavailable for the JDK apt install; B-004 records the SDK license-check shim.
-- D-22–D-32, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 (`feature/app-scaffold`) and P1.1–P1.3
+  (`feature/design-foundation`) were merged locally into `feature/review-build` for a design-review
+  build; nothing is pushed or merged to `develop`. The review APK is installed on emulator-5554.
+- D-22–D-34, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
-- Confirmed exercise scope is large: all 897 exercises + 24 groups/50 muscles, EN/ES, per-claim
-  1 journal + 1 institutional source, E1–E4, with muscle-map/free-exercise-db exercise metadata
-  and no muscle-map artwork. Flag R-038 (workload) and R-039 (source/license, lowered).
+- Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
+  (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
+  institutional source, E1–E4. D-34 keeps debug/profile INTERNET tooling permission; release APK
+  must be clean. Flag R-038 workload; R-039 source/license lowered.
 - Keep analytics/Data Analyst and exercise science/Exercise Scientist boundaries firm: analytics
   consumes canonical taxonomy; Exercise Scientist owns content/evidence/rubric.
-- Verification pending: Approver sign-off on P0.7 + P0.8; all Phase 1+ work. Do not start Phase 1
-  before approval.
+- Verification pending: P1.0/design review and merges; Phase 1 checkpoint; all later gates.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 9
+
+- **Task:** Build a walkthrough/design-review app version and make the five avatar mockups more
+  creative.
+- **What I did:** Merged the two local Phase 1 branches into `feature/review-build`; replaced the
+  avatar art with Fivefold Garden SVGs; added `lib/main_review.dart` with Stages/Journey/System
+  tabs; built/installed the review APK; captured emulator screenshots.
+- **What I learned:** The initial mockups were too flat; richer contrast, time-of-day/garden
+  growth, halos, and botanicals make the stage progression read better. `flutter_svg` assets work
+  in release and the release manifest remains clean. Buttons/tests must account for scroll
+  positions; the stage page now resets to top when opened from Journey.
+- **Mistake made:** First test exposed an appbar title overflow under the Ahem test font; fixed
+  with `Flexible` + ellipsis.
+- **Lesson:** Build review prototypes on a separate entrypoint so the production app shell stays
+  clean; keep design assets in `assets/` and link them from DESIGN.md instead of duplicating.
+
+### 2026-12-29 — Session 8
+
+- **Task:** Start Phase 1: P1.0 scaffold, P1.1–P1.3 design foundation, and resolve D-33/D-34.
+- **What I did:** Created `develop`, committed Phase 0 planning; created `feature/app-scaffold` with
+  the FVM Flutter app, release build/analyze/test evidence; created `feature/design-foundation`
+  with avatar mocks, `docs/DESIGN.md`, tokens, muscle-map plan. Recorded the user's 63-source-region
+  decision (D-33) and debug/profile INTERNET decision (D-34).
+- **What I learned:** The reference source's grouped entries are 63, not the 50 stated in its
+  README; the user chose the complete 63-region set. Release build is clean, but debug/profile
+  retain the tooling INTERNET permission; P1.0 branch uses local-only commits, not pushed.
+- **Mistake made:** None.
+- **Lesson:** Freeze source-derived counts before writing content; keep counts consistent across
+  plan/spec/analytics/wiki/roles and preserve historical session entries. Wait for review/merge
+  before dispatching dependent P1.6/P1.11/P1.12 branches.
 
 ### 2026-12-29 — Session 7
 
@@ -169,10 +199,11 @@
   training load is not body weight and needs D-27 rules (PF-009).
 - [L-014] Color coding is never the sole label; every equipment/class/body-area/format/evidence
   category also needs text/icon/shape (P-016, P1.13).
-- [L-015] D-22–D-30 are confirmed: 897 exercises + 24 groups/50 muscles, EN/ES, claim-level E1–E4,
-  1 journal + 1 institutional source per supported claim, equipment-family colors, straight/
-  superset/circuit + sets/reps/load/RPE, curated term-ID/alias hotlinks + search, opt-in local UI
-  events, and Exercise Scientist content ownership. D-31/D-32 are also resolved.
+- [L-015] D-22–D-34 are confirmed: 897 exercises + 24 groups + all **63 source-derived regions**
+  (61 muscle + 2 tendon; 50 count superseded), EN/ES, claim-level E1–E4, 1 journal + 1 institutional
+  source per supported claim, equipment-family colors, straight/superset/circuit + sets/reps/load/
+  RPE, curated term-ID/alias hotlinks + search, opt-in local UI events, and Exercise Scientist
+  content ownership. D-34 retains debug/profile INTERNET tooling permission; release stays clean.
 - [L-016] The pinned Flutter 3.41.9 Android license checker does not parse the new cmdline-tools
   24.0.0 Android CLI output; a local shim for `--licenses` using the bundled legacy class is
   required (B-004). The first Android debug build pulls NDK 28.2.13676358 + SDK CMake 3.22.1 and

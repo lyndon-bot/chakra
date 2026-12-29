@@ -187,6 +187,75 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.0 Production Scaffold (branch `feature/app-scaffold`)
+
+- [P1.0 / F-009] Created Android-only Flutter app at repo root with `--project-name zen_monkey
+  --org com.lyndonbot`; `.fvmrc` pins 3.41.9; label set to “Zen Monkey”; FVM workspace setting added.
+  `flutter analyze` = no issues; widget test passes; `flutter build apk --release` built a 42.2 MB APK
+  (89.5s) — Planner — ✅ implementation; review pending
+- [B-002] Replaced framework `.gitignore` with the app template; `pubspec.lock` is tracked; `/private/`
+  remains ignored — Planner — in_progress (review pending)
+- [No-INTERNET check] Release APK manifest has **zero** `android.permission.INTERNET`; only the
+  normal dynamic-receiver permission appears. Flutter's generated debug/profile manifests still carry
+  the standard development-only INTERNET permission needed for hot reload; shipping/release is clean
+  — Planner — ✅
+- No merge to `develop`; P1.0 branch is awaiting review. Next Phase 1 work: P1.1–P1.3 design and
+  P1.6 CI, on their own branches from `develop`.
+
+---
+
+## 2026-12-29 — P1.1–P1.3 Design Foundation (branch `feature/design-foundation`)
+
+- [P1.1/F-001/F-010] Five avatar stage mockups, contact sheet, and dimension-to-visual mapping in
+  `docs/DESIGN.md` and `docs/design/mockups/` — Design — ✅ draft; review pending
+- [P1.2/F-001] Muscle-map layering plan: `flutter_body_atlas` 0.2.3 visual IDs, 24 source group IDs,
+  attribution, layer order, and visual-ID contract; canonical 50-muscle normalization remains open
+  as **D-33** — Design with Exercise Scientist review — ⏳ draft
+- [P1.3/F-003] Light color system, food-color and avatar accents, typography/geometry,
+  accessibility rules, display constraints, insight-card anatomy, and `docs/design/tokens.json` —
+  Design — ✅ draft; review pending
+- [D-33] New open decision: `muscle-map` README says 50 muscles but current grouped source has 63
+  group-bearing regions/parts; exact canonical 50-muscle/24-group mapping needs confirmation before
+  P1.11/P1.12 — Planner/Exercise Scientist — ⏳ pending
+- No merge to `develop`; design branch awaits review. Phase 1 remains open.
+
+---
+
+## 2026-12-29 — D-33 and D-34 Resolved
+
+- [D-33] Confirmed: use all **63 source-derived muscle/region entries** as canonical (61 muscle
+  regions + 2 tendon regions); source README's 50 count is superseded; P1.11/P1.12 must map
+  63→24 groups and publish names/aliases — Approver — ✅
+- [D-34] Confirmed: keep Flutter debug/profile INTERNET permission for hot reload/VM service;
+  release APK/main manifest has zero INTERNET. CI/P4.3 audit release only — Approver — ✅
+- [Docs] Updated current counts to 63 across PLAN/SPEC/ANALYTICS/EXERCISE_WIKI/DESIGN/FEATURES/
+  roles; historical entries preserved; D-33 removed from P1.11/P1.12 blockers — Planner — ✅
+- [Branches] `feature/app-scaffold` (P1.0) and `feature/design-foundation` (P1.1–P1.3) remain
+  local and unmerged pending review. Phase 1 remains open; next blockers are review/merge and
+  P1.6/P1.11/P1.12.
+
+---
+
+## 2026-12-29 — Design Review Build (`feature/review-build`)
+
+- [Review branch] Merged `feature/app-scaffold` + `feature/design-foundation` into local
+  `feature/review-build` (no merge/push to `develop`) — Planner — ✅
+- [P1.1 / F-001/F-010] Replaced the first avatar mockups with the richer **Fivefold Garden** art:
+  five 600x760 SVGs in `assets/avatars/`, gallery sheet in `docs/design/avatar_stage_sheet.png`;
+  updated DESIGN.md links and README — Design — ✅ draft; review pending
+- [Review build] Added separate entrypoint `lib/main_review.dart` with three walkthrough tabs:
+  Stages (interactive PageView, swipe/arrows/dots), Journey (all five stages, tap to open), and
+  System (palette, rules, sample insight card); design-review badge and prototype notes — Coder/Design — ✅
+- [Verification] `flutter analyze` clean; `flutter test` passes (scaffold + review navigation
+  tests); release APK built with `-t lib/main_review.dart` and installed on emulator-5554;
+  screenshots captured. `aapt dump permissions` shows no INTERNET permission; only the app's
+  dynamic-receiver custom permission — Planner — ✅
+- [APK] `build/review/zen-monkey-design-review.apk` (local build artifact, not committed); app
+  running on the existing Pixel_8_API_34 emulator — Planner — ✅
+- P1.0, design, and review branches remain unmerged. Next: review feedback and Phase 1 checkpoint.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

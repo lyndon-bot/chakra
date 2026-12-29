@@ -5,7 +5,7 @@ Exercise Scientist; D-22–D-30 confirmed)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-22–D-32, D-05, and D-09 are resolved; feature proposals are
+complete. Phase 1 is authorized. D-22–D-34, D-05, and D-09 are resolved; feature proposals are
 approved as F-011–F-019.  
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
@@ -42,7 +42,7 @@ Planning iteration 3 (same date) added the **Exercise Scientist** role, the loca
 Wiki/taxonomy/evidence system ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)), and proposed features
 PF-007–PF-009. Exercise Scientist owns wiki/taxonomy/evidence/hotlink content; Data Analyst owns
 user analytics; Design owns visuals; Infra owns schema; Coder owns UI/logic. The Approver then
-confirmed D-22–D-30: all 897 reference exercises plus 24 groups/50 muscles; claim-level E1–E4
+confirmed D-22–D-30: all 897 reference exercises plus 24 groups/63 canonical muscle regions; claim-level E1–E4
 veracity; one peer-reviewed + one institutional educational source per claim with explicit browser
 hand-off; equipment-family colors with labels/icons and broad equipment families/subtypes;
 straight sets/supersets/circuits with sets/reps/load/RPE (training load shown, body weight
@@ -168,13 +168,13 @@ start until the Phase 1 checkpoint below is signed.
 
 | ID | Owner | Depends on | Reference | Deliverable |
 |---|---|---|---|---|
-| **P1.0** | Infra | P0.7; D-03 | F-009 | Production Flutter app scaffold at repo root: Android-only project, `.fvmrc` committing Flutter 3.41.9, app `.gitignore`, tracked `pubspec.lock`, no `INTERNET` permission |
+| **P1.0** | Infra | P0.7; D-03 | F-009 | Production Flutter app scaffold at repo root: Android-only project, `.fvmrc` committing Flutter 3.41.9, app `.gitignore`, tracked `pubspec.lock`, no `INTERNET` in the release/main manifest (D-34 allows debug/profile tooling permission) |
 | **P1.1** | Design | P0.7 | F-001, F-010 | Monkey avatar 5-stage mockups and dimension-mapping document |
 | **P1.2** | Design; Exercise Scientist review | P0.7 | F-001 | Muscle-map layering plan with stable SVG IDs (match `flutter_body_atlas` IDs where used), anatomical/colloquial name alignment, and license attribution |
 | **P1.3** | Design | P0.7 | F-001, F-003 | Color system and Zen visual language; no-calorie/no-weight-decimal display rules, including insight-card anatomy |
 | **P1.6** | Infra | P1.0 | F-009 | GitHub `develop`/branch-protection/PR-template setup and CI (`flutter analyze` + `flutter test`) pinned to Flutter 3.41.9 and JDK 17 |
-| **P1.11** | Exercise Scientist; Design/Infra review | P1.2; D-22, D-23, D-25–D-30 resolved | F-017 (PF-007) | Finalize [EXERCISE_WIKI.md](EXERCISE_WIKI.md) v1.0: exercise/muscle/equipment taxonomy, body areas, compound/isolation vs superset/circuit semantics, set/rep/load model, claim-level veracity rubric, citation standard, localization and hotlink-term contract, schema requirements |
-| **P1.12** | Exercise Scientist + Design | P1.11; D-22/D-23; D-31/D-32 resolved | F-017 (PF-007) | Full v1.0 bilingual (EN/ES) wiki dataset covering all **897 reference exercises**, 24 groups, and 50 muscles: anatomical + colloquial names, readable summaries, equipment variants, body areas, classes, claim-level evidence grades/citations, attribution/review dates; [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md) appendix |
+| **P1.11** | Exercise Scientist; Design/Infra review | P1.2; D-22, D-23, D-25–D-30, D-33 resolved | F-017 (PF-007) | Finalize [EXERCISE_WIKI.md](EXERCISE_WIKI.md) v1.0: exercise/muscle/equipment taxonomy, body areas, compound/isolation vs superset/circuit semantics, set/rep/load model, claim-level veracity rubric, citation standard, localization and hotlink-term contract, schema requirements |
+| **P1.12** | Exercise Scientist + Design | P1.11; D-22/D-23; D-31–D-33 resolved | F-017 (PF-007) | Full v1.0 bilingual (EN/ES) wiki dataset covering all **897 reference exercises**, 24 groups, and 63 canonical muscle/region entries: anatomical + colloquial names, readable summaries, equipment variants, body areas, classes, claim-level evidence grades/citations, attribution/review dates; [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md) appendix |
 | **P1.13** | Design; Exercise Scientist review | P1.3, P1.11 | F-018 (PF-008) | Exercise taxonomy/wiki visual system in `docs/DESIGN.md`: equipment/class/body-area/format/evidence colors with labels/icons/shapes, wiki card/hotlink styling, accessibility and conflict checks against food/avatar colors |
 | **P1.10** | Data Analyst; Infra/Design review | P1.11; D-13–D-20 and D-24 resolved | [ANALYTICS.md](ANALYTICS.md) | Finalize analytics contract v1.0: metrics, action + local-UI-event model, window/baseline/coverage rules, insight object, canonical taxonomy consumption, D-21 schema requirements, approved v1.0 metrics |
 | **P1.4** | Infra | P1.0, P1.10, P1.11; D-21 confirmed | F-008 | Drift schema DDL + migrations incorporating analytics fields, exercise wiki/equipment/evidence/terms, workout blocks/sets/load, and usage events; `docs/SCHEMA.md`; data-layer test skeleton |
@@ -271,7 +271,7 @@ before any Phase 2 PR merges to `develop`. No open blocking bugs.
 |---|---|---|---|
 | **P4.1** | Approver | P3.6 sign-off | Merge Phase 2 feature branches into `develop`; rerun full CI on `develop` |
 | **P4.2** | Coder | P4.1; D-04 | `fvm flutter build apk --release`; APK artifact and build log |
-| **P4.3** | Tester | P4.2 | Inspect merged manifest/APK and static imports; confirm zero `android.permission.INTERNET`, zero runtime network dependency |
+| **P4.3** | Tester | P4.2 | Inspect merged **release** manifest/APK and static imports; confirm zero `android.permission.INTERNET`, zero runtime network dependency; verify D-34 release-only audit |
 | **P4.4** | Approver | P4.2, P4.3 | Merge `develop` to `main`; tag `v1.0.0` |
 
 Release is from `main`, after P4.3. A tagged artifact without P4.3 evidence is not accepted.
@@ -307,7 +307,7 @@ before Phase 2 are explicitly gated.
 | **D-19** | Action-data boundary | **Confirmed 2026-12-29:** explicit health logs, goals, economy actions, plus local navigation/screen events; no network or external telemetry. UI-event fields/consent/retention are D-24 | P1.10 | Approver |
 | **D-20** | Profile normalization owner (P1.7) | **Confirmed 2026-12-29:** Data Analyst with Design review instead of Infra; Infra keeps schema ownership | P1.7 | Approver |
 | **D-21** | Analytics schema support | **Confirmed 2026-12-29:** add fields for actual sets/reps/load and nutrition quality (fiber richness, protein-source quality, water content); P1.10 specifies, P1.4 implements. Tracks B-003 | P1.4 | Approver + Infra + Data Analyst |
-| **D-22** | Exercise/muscle wiki coverage and surfaces | **Confirmed 2026-12-29:** all **897 reference exercises** plus the 24 groups and 50 individual muscles; wiki entries/hotlinks across the exercise library, workout builder, and inline app terms; use the 897 catalog as the full reference set | P1.11, P1.12, P2.12 | Approver + Exercise Scientist + Design |
+| **D-22** | Exercise/muscle wiki coverage and surfaces | **Confirmed 2026-12-29:** all **897 reference exercises** plus the 24 groups and 63 canonical muscle/region entries; wiki entries/hotlinks across the exercise library, workout builder, and inline app terms; use the 897 catalog as the full reference set | P1.11, P1.12, P2.12 | Approver + Exercise Scientist + Design |
 | **D-23** | Evidence standard and citation-link behavior | **Confirmed 2026-12-29:** per evidence claim, 1+ peer-reviewed journal article/review **and** 1+ `.edu`/institutional educational source, with readable per-citation takeaway; explicit system-browser hand-off allowed for links; app remains without `INTERNET` | P1.11, P1.12, P2.12 | Approver + Exercise Scientist |
 | **D-24** | Local UI-event policy | **Confirmed 2026-12-29:** off by default; opt-in; screen ID/time only; no notes/inputs/content; purge on disable; local-only, no network/third-party | P1.10 | Approver + Data Analyst |
 | **D-25** | Exercise veracity definition/display | **Confirmed 2026-12-29:** claim-level E1–E4 evidence grades with citations, caveats, and review dates; no numeric “truth” score and no single exercise-wide grade | P1.11, P1.12 | Approver + Exercise Scientist |
@@ -318,6 +318,8 @@ before Phase 2 are explicitly gated.
 | **D-30** | Exercise Scientist authority | **Confirmed 2026-12-29:** content/rubric/contracts ownership; Coder implements UI/data layer; Design owns visual tokens; Infra owns schema | P1.11, P1.12 | Approver |
 | **D-31** | Source/license for the 897-exercise reference catalog | **Confirmed 2026-12-29:** pin [`founden-bot/muscle-map`](https://github.com/founden-bot/muscle-map) exercise data (IDs/names/muscle mapping from [`free-exercise-db`](https://github.com/yuhonas/free-exercise-db), Unlicense) but **do not use muscle-map artwork**; use our approved body SVG. Attribute both projects; verify the 897 count/muscle mapping; no runtime network dependency | P1.12 | Approver + Exercise Scientist |
 | **D-32** | Evidence exception for insufficient claims | **Confirmed 2026-12-29:** claims with no adequate direct evidence are shown as E4 without the 2-source requirement; E1–E3 claims still require 1 journal + 1 institutional source. Omission is allowed when safer | P1.11, P1.12 | Approver + Exercise Scientist |
+| **D-33** | Canonical 63-entry scope vs source grouped regions | **Confirmed 2026-12-29:** use **all 63 group-bearing source regions** (61 muscle regions + 2 tendon regions) as the canonical muscle/region set; the source README's 50 count is superseded. Must map 63→24 groups and publish canonical names/aliases in P1.11; no further merging | P1.2, P1.11, P1.12 | Approver + Exercise Scientist + Design |
+| **D-34** | Development-only INTERNET permission | **Confirmed 2026-12-29:** keep Flutter's standard INTERNET permission in debug/profile tooling manifests for hot reload/VM service; release APK/manifest must have zero `android.permission.INTERNET`. CI/P4.3 audit the release artifact/code | P1.0, P1.6, P4.3 | Approver + Infra + Planner |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 
@@ -333,7 +335,7 @@ now" and aggregate-only P1.7. F-015–F-019 implement the confirmed analytics/ex
 | **F-014** (PF-004) | Initial workout-history bootstrap | Coder (import); Data Analyst (data spike) | Optional local import of normalized history; manual review; no raw PDF in repo; no automatic coins/milestones without approval | Approver-supplied `Workout.pdf` |
 | **F-015** (PF-005) | Local analytics and trend engine | Data Analyst | Deterministic local aggregates/trends/improvement over explicit actions (including approved local UI events); metric + window + baseline + coverage + action refs; all selected metrics; read-only/no network; no duplicate domain formulas; baseline trend report for first profile | [ANALYTICS.md](ANALYTICS.md) |
 | **F-016** (PF-006) | Action-linked insight cards | Coder | Inline cards + weekly recap; metric, window, current vs baseline, coverage, tappable contributing actions; local copy keys; no causal/medical language; unknown/insufficient states | [ANALYTICS.md](ANALYTICS.md) |
-| **F-017** (PF-007) | Exercise Science Wiki, taxonomy, and veracity registry | Exercise Scientist (content/rubric) + Design (naming/summaries) | Local EN/ES wiki for all **897 reference exercises**, 24 groups, 50 muscles, equipment families/subtypes, and terms; anatomical + colloquial names; readable summaries; equipment variants; body areas; compound/isolation classes; claim-level E1–E4 grades + 1 journal + 1 institutional source per supported claim, provenance/review dates; hotlink term registry; no app network/medical advice | [EXERCISE_WIKI.md](EXERCISE_WIKI.md); D-22–D-30 |
+| **F-017** (PF-007) | Exercise Science Wiki, taxonomy, and veracity registry | Exercise Scientist (content/rubric) + Design (naming/summaries) | Local EN/ES wiki for all **897 reference exercises**, 24 groups, 63 canonical muscle/region entries, equipment families/subtypes, and terms; anatomical + colloquial names; readable summaries; equipment variants; body areas; compound/isolation classes; claim-level E1–E4 grades + 1 journal + 1 institutional source per supported claim, provenance/review dates; hotlink term registry; no app network/medical advice | [EXERCISE_WIKI.md](EXERCISE_WIKI.md); D-22–D-30 |
 | **F-018** (PF-008) | Exercise wiki/hotlink and classification UI | Coder | Local EN/ES wiki sheets; curated term-ID/alias hotlinks from app copy; equipment-family color + labels/icons/shapes for class/body area/block/evidence; filters/search; citations/attribution; offline-readable; explicit browser handoff per D-23 without app `INTERNET` | [EXERCISE_WIKI.md](EXERCISE_WIKI.md); D-22–D-30 |
 | **F-019** (PF-009) | Workout blocks and load logging | Coder | Straight sets, supersets, circuits; target/actual sets, reps, load value/unit, RPE; validation and coherent UI; exercise class remains distinct from block format; training load allowed while body weight stays trend-only | [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §3.3; D-27 |
 
