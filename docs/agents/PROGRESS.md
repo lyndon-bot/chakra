@@ -187,6 +187,23 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.1–P1.3 Design Foundation (branch `feature/design-foundation`)
+
+- [P1.1/F-001/F-010] Five avatar stage mockups, contact sheet, and dimension-to-visual mapping in
+  `docs/DESIGN.md` and `docs/design/mockups/` — Design — ✅ draft; review pending
+- [P1.2/F-001] Muscle-map layering plan: `flutter_body_atlas` 0.2.3 visual IDs, 24 source group IDs,
+  attribution, layer order, and visual-ID contract; canonical 50-muscle normalization remains open
+  as **D-33** — Design with Exercise Scientist review — ⏳ draft
+- [P1.3/F-003] Light color system, food-color and avatar accents, typography/geometry,
+  accessibility rules, display constraints, insight-card anatomy, and `docs/design/tokens.json` —
+  Design — ✅ draft; review pending
+- [D-33] New open decision: `muscle-map` README says 50 muscles but current grouped source has 63
+  group-bearing regions/parts; exact canonical 50-muscle/24-group mapping needs confirmation before
+  P1.11/P1.12 — Planner/Exercise Scientist — ⏳ pending
+- No merge to `develop`; design branch awaits review. Phase 1 remains open.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
