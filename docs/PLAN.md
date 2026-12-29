@@ -6,7 +6,8 @@ Exercise Scientist; D-22–D-30 confirmed)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
 complete. Phase 1 is authorized. D-22–D-34, D-05, and D-09 are resolved; feature proposals are
-approved as F-011–F-019.  
+approved as F-011–F-019. P1.0 and P1.1–P1.3 are accepted and merged to `develop`; P1.6 and P1.11
+are dependency-ready.  
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
 **Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)

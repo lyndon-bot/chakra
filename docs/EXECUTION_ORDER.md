@@ -1,9 +1,9 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 1.5 (2026-12-29; Phase 0 authorized; F-011–F-019 approved)  
+**Queue version:** 1.6 (2026-12-29; Phase 0 signed off; Phase 1 foundation accepted)  
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
-**Current state:** P0.8 complete. Phase 0 execution is **authorized** and P0.1–P0.7 are complete; the Phase 0 Approver checkpoint (step 10) was **signed off on 2026-12-29**. Phase 1 is authorized. D-13–D-34, D-05, and D-09 are resolved. P1.0 and feature/design-foundation are pending review/merge.
+**Current state:** P0.8 complete. Phase 0 execution is **authorized** and P0.1–P0.7 are complete; the Phase 0 Approver checkpoint (step 10) was **signed off on 2026-12-29**. Phase 1 is authorized. D-13–D-34, D-05, and D-09 are resolved. P1.0 scaffold and P1.1–P1.3 design foundation were accepted on 2026-12-29 and merged to `develop`; the Fivefold Garden review build is included. P1.6 (CI) and P1.11 (wiki contract) are next.
 
 The Router must verify that a task's dependencies are marked done and the relevant gate is signed
 before dispatching it. Each dispatch includes its `F-###`/`B-###`, deliverables, verification

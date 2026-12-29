@@ -256,6 +256,20 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Phase 1 Foundation Accepted
+
+- [P1.0] Approver reviewed the scaffold, release artifacts, and D-34 manifest policy; accepted for
+  merge. `feature/app-scaffold` is now in `develop` — Approver — ✅
+- [P1.1–P1.3] Approver reviewed the Fivefold Garden review build and design foundation; accepted
+  for merge. `feature/design-foundation` and `feature/review-build` are now integrated into
+  `develop`; P1.2's 63→24 visual-ID mapping remains due with P1.11 — Approver — ✅
+- [Review build] Stages/Journey/System walkthrough, new art, tests, and release APK evidence are
+  preserved in the merge history; the APK is installed on emulator-5554 — Planner — ✅
+- [Next] P1.6 CI (dependency P1.0) and P1.11 wiki/taxonomy contract (dependency P1.2) are
+  dependency-ready. No Phase 2 work has started; Phase 1 checkpoint remains open — Planner — 🚀
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
