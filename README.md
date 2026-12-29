@@ -32,3 +32,16 @@ fvm flutter build apk --release -t lib/main_review.dart
 
 The review build uses local SVG assets in `assets/avatars/` and `flutter_svg`; the release
 manifest must still have no `INTERNET` permission (D-34).
+
+## Approval gate build
+
+The current approval review is a separate local-only entrypoint with the contract summary, the
+63-region/24-group taxonomy browser, and the P1.6 CI status:
+
+```bash
+fvm flutter run -t lib/main_review_gate.dart -d emulator-5554
+fvm flutter build apk --release -t lib/main_review_gate.dart
+```
+
+Before any approval request, this build must be installed and left open on the emulator (P-017).
+The review build shows its branch and build commit at the bottom of the Contract tab.

@@ -23,10 +23,30 @@
   must be clean. R-039 source/license lowered; R-040 source-gap risk added.
 - Keep analytics/Data Analyst and exercise science/Exercise Scientist boundaries firm: analytics
   consumes canonical taxonomy; Exercise Scientist owns content/evidence/rubric.
+- The `review/phase1-ci-wiki` review branch combines P1.6 CI + P1.11 contract and carries the
+  approval-gate app (`lib/main_review_gate.dart`). **P-017:** every approval handoff must have a
+  current review build installed and open on the emulator; docs-only review requests are invalid.
 - Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
   checkpoint; all later gates.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 11
+
+- **Task:** Make a current review build available and turn the emulator-review requirement into a
+  standing handoff rule.
+- **What I did:** Added P-017 to shared principles; updated the handoff gate in AGENTS/README,
+  planner skills, PLAN §7, EXECUTION_ORDER, and PR template. Created `review/phase1-ci-wiki` from
+  `develop` and merged the pending CI and wiki branches. Added `lib/main_review_gate.dart` (Contract,
+  searchable Taxonomy, CI tabs), generated taxonomy review data, and installed the gate build.
+- **What I learned:** A docs-heavy approval request still needs an in-app review surface. A custom
+  review-gate app can show the contract summary, the 63-region taxonomy, and CI status without
+  pretending the P1.12 dataset exists. The previous P1.6/P1.11 handoff was too docs-only.
+- **Mistake made:** Asked for P1.6/P1.11 review without a fresh emulator build; the Approver caught
+  it. The gate build and standing rule now correct that.
+- **Lesson:** Treat the review build as a required handoff artifact. Install it, open it to the
+  relevant screen, and verify the installed build before asking for approval; never ask from docs
+  alone.
 
 ### 2026-12-29 — Session 10
 

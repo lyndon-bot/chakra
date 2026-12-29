@@ -312,6 +312,25 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Approval Handoff Rule and Review Gate Build (branch `review/phase1-ci-wiki`)
+
+- [P-017] Approver added a standing handoff rule: every approval/review request must have a current
+  review build installed and open on the running emulator, with branch/commit and screen/tab in
+  the handoff. Recorded in PRINCIPLES, agents/README, planner/SKILLS, PLAN §7, EXECUTION_ORDER,
+  and the PR template — Planner — ✅
+- [Review branch] Created `review/phase1-ci-wiki` from `develop` and merged `feature/ci` and
+  `feature/exercise-wiki-contract` for review. Nothing was pushed — Planner — ✅
+- [Review gate app] Added `lib/main_review_gate.dart` with three tabs: Contract summary,
+  searchable 63-region taxonomy, and P1.6 CI status; generated `lib/review/taxonomy_data.dart`
+  from the pinned source (not P1.12 content) — Coder/Design — ✅
+- [Verification] `flutter analyze` clean; `flutter test` — 3 passed; default release APK builds
+  at 42.2 MB with no INTERNET permission. The review-gate APK is local-only — Planner — ✅
+- [Handoff] The current review-gate build is installed and open on emulator-5554. The prior
+  P1.6/P1.11 handoff was corrected: docs-only approval requests without a fresh emulator build are
+  no longer allowed — Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
