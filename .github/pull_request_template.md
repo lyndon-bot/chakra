@@ -49,6 +49,13 @@ Commands run and results:
 - [ ] Aggregate-only findings stay aggregate-only.
 - [ ] No secrets, tokens, or keystores are included.
 
+## Approval review handoff
+
+- [ ] The current review build is installed and open on `emulator-5554` (P-017).
+- [ ] The handoff lists branch/commit, build/entrypoint, and the screen/tab to inspect.
+- [ ] The emulator build is from the head commit under review, not an older build.
+- [ ] A docs-only review also has a current in-app review screen.
+
 ## Reviewer / Approver
 
 - [ ] Review complete.
