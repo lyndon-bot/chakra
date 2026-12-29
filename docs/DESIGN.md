@@ -85,7 +85,7 @@ Use **`flutter_body_atlas` 0.2.3** (and its pure-Dart `body_atlas` 0.1.0 data pa
 interactive body map. It provides stable SVG element IDs, front/back views, hit testing, and
 semantic labels. This is a **visual rendering dependency**, not the analytics taxonomy.
 
-Canonical 24-group/50-muscle identifiers come from the Exercise Science contract. The visual IDs
+Canonical 24-group/63-region identifiers come from the Exercise Science contract. The visual IDs
 from the atlas will be mapped to canonical analytical IDs in a generated mapping table during
 P1.11/P1.12; the package's 10 broad groups must **not** be used as the 24-group analytics taxonomy.
 
@@ -99,11 +99,10 @@ and localized labels in P1.11/P1.12.
 `biceps`, `triceps`, `forearms`, `abs`, `obliques`, `serratus`, `ribs`, `glutes`, `abductors`,
 `hip-flexors`, `quadriceps`, `adductors`, `hamstrings`, `calves`, `shins`, `tendons`.
 
-Open normalization item for P1.11: the reference README describes **50 muscles**, while its
-current grouped-region list has more than 50 group-bearing entries (63 in the current source,
-including subdivisions and two tendons). The Exercise Scientist must publish the exact canonical 50-muscle list and its 24-group
-roll-up before P1.12 locks the dataset. Until then, the avatar/analytics mapping must not hardcode
-a guessed 50.
+D-33 is confirmed: all **63 group-bearing source regions** are canonical (61 muscle regions + 2
+tendon regions), and the source README's 50 count is superseded. The Exercise Scientist must
+publish the canonical names/aliases and the 63→24 roll-up in P1.11 before P1.12 locks the dataset.
+The visual-ID mapping from these 63 entities to `flutter_body_atlas` remains required.
 
 ### 3.3 Layer order
 
@@ -265,8 +264,8 @@ must remain readable without color and with screen readers.
 
 - **D-06:** exact stage thresholds/combination formula remain for P1.9; mockups show the target
   visual progression only.
-- **D-33 / P1.11/P1.12:** Exercise Scientist must finalize the canonical 50-muscle list, its 24-group
-  roll-up, and the visual-ID mapping; the reference's 63 group-bearing regions need normalization.
+- **P1.11/P1.12:** D-33 confirmed all 63 source regions (61 muscle + 2 tendon); Exercise Scientist
+  must publish canonical names/aliases, the 63→24 roll-up, and the visual-ID mapping.
 - **P1.13:** exercise equipment/class/block/evidence palette and badges; verify distinctness from
   food/avatar colors and add contrast/color-blind checks.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

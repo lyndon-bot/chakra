@@ -13,11 +13,25 @@
 
 - **Phase 1 foundation draft on `feature/design-foundation`:** P1.1 avatar mockups + mapping,
   P1.2 muscle-map layering plan, and P1.3 color/Zen system are in [DESIGN.md](../../DESIGN.md) and
-  `docs/design/`. Pending design review and D-33 (canonical 50 muscles) before P1.11/P1.12.
-- Remaining design deliverables: P1.8 quote library; P1.13 exercise-taxonomy/wiki visual system;
-  support for P1.12/P2.12. D-22–D-32, D-05, D-09 are resolved; D-33 is open.
+  `docs/design/`. Pending design review. D-33 is resolved: all **63 source regions** (61 muscle +
+  2 tendon) are canonical.
+- Remaining design deliverables: P1.8 quote library; P1.11/P1.12 visual-ID mapping; P1.13
+  exercise-taxonomy/wiki visual system; support for P1.12/P2.12. D-22–D-34, D-05, D-09 are
+  resolved.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 2
+
+- **Task:** Record D-33 and D-34 decisions for the design foundation.
+- **What I did:** Updated the canonical scope to all 63 group-bearing source regions (61 muscle
+  regions + 2 tendon regions), removed the 50-muscle normalization open item, and recorded D-34
+  (debug/profile INTERNET allowed for tooling, release clean).
+- **What I learned:** The user prefers the complete source region set over merging into 50 gross
+  muscles; the design/layer contract must handle 63 canonical entities and 24 groups.
+- **Mistake made:** None.
+- **Lesson:** P1.11 must publish the exact 63-entry IDs/aliases and their visual-ID mapping; do not
+  collapse to 50 later.
 
 ### 2026-12-29 — Session 1
 

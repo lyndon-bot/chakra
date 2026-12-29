@@ -1,8 +1,7 @@
 # Analytics and Insights — Working Draft v0.2
 
 **Status:** Approver confirmed the core analytics scope on 2026-12-29 (D-13–D-21) and the Exercise
-Scientist/workout decisions D-22–D-30. D-31/D-32, D-05, and D-09 were resolved later on 2026-12-29; D-33 (canonical 50-muscle
-normalization) remains open.  
+Scientist/workout decisions D-22–D-30. D-31/D-32, D-05, and D-09 were resolved later on 2026-12-29; D-33 and D-34 are confirmed.  
 **Owner:** Data Analyst (user analytics) with Planner/Router. Canonical exercise, muscle,
 equipment, and evidence taxonomy comes from the **Exercise Scientist** ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)).  
 **Authority:** P1.10 finalizes this into the analytics contract; the Phase 1 checkpoint approves it.
@@ -157,8 +156,7 @@ grading, citation standards, wiki hotlinks, and muscle/body-area details are def
 **Exercise Scientist** in [EXERCISE_WIKI.md](EXERCISE_WIKI.md). The Data Analyst must consume those
 canonical IDs and evidence grades rather than redefining or reassigning them. The muscle-citation
 appendix is [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md). Scope questions D-22–D-30 are confirmed;
-D-31/D-32 are confirmed; D-33 (50-muscle normalization) remains open for the Exercise Scientist
-dataset.
+D-31/D-32 are confirmed; D-33 is confirmed: all 63 source regions are canonical.
 
 ---
 
@@ -326,7 +324,7 @@ Confirmed by the Approver on 2026-12-29 (mirrors PLAN.md D-13–D-21):
 - **D-19:** local navigation/screen events are allowed, under D-24 guardrails.
 - **D-20:** Data Analyst owns P1.7 with Design review.
 - **D-21:** add sets/reps/load and nutrition quality fields; P1.10 specifies and P1.4 implements.
-- **D-22–D-30 (confirmed):** all 897 exercises + 24 groups/50 muscles; 1 journal + 1 institutional
+- **D-22–D-30 (confirmed):** all 897 exercises + 24 groups/63 canonical muscle regions; 1 journal + 1 institutional
   source per supported claim with browser handoff; claim-level E1–E4, no numeric score; equipment-
   family colors + labels/icons; straight/superset/circuit with sets/reps/load/RPE (training load
   shown, body weight trend-only); English + Spanish; curated term-ID/alias hotlinks + search;

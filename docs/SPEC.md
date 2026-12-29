@@ -44,7 +44,7 @@ Baseline: a seated, meditating monkey in simple monk robes with a calm expressio
 Constraints:
 
 - Muscle changes must use **anatomically correct muscle-group mapping**.
-- Reference projects: `muscle-map` (50 muscles, 24 groups, 897 exercises) and
+- Reference projects: `muscle-map` (63 canonical muscle/region entries, 24 groups, 897 exercises) and
   `flutter_body_atlas`, whose stable SVG IDs (for example `latissimus_dorsi_r`) are a public
   contract. The final choice between using the atlas IDs or a custom map is P1.2; IDs must be
   documented before Coder work.
@@ -277,8 +277,8 @@ aggregations, trends, improvement, coverage, provenance, and analytics tests
 ([ANALYTICS.md](ANALYTICS.md)). The **Exercise Scientist** role was added in iteration 3 to own the
 exercise/muscle/equipment wiki, veracity/evidence, citations, and hotlink vocabulary
 ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)). D-13–D-30 were confirmed on 2026-12-29; D-31/D-32
-(897-catalog source/license and the E4 evidence exception) were confirmed on 2026-12-29; D-33
-(canonical 50-muscle normalization) remains open.
+(897-catalog source/license and the E4 evidence exception) were confirmed on 2026-12-29; D-33 (all 63 source regions canonical) and D-34
+(development-only INTERNET) are confirmed.
 
 These are proposals until the Approver numbers them. No production code may reference `PF-###`
 until then.
@@ -433,7 +433,7 @@ Requirements:
 
 - Android-only for v1.0; target/compile SDK per plan (D-02); AVD `Pixel_8_API_34`.
 - Local-only: Drift + `shared_preferences`; no network, no cloud, no account, no analytics.
-- No `android.permission.INTERNET` in the merged manifest/APK.
+- No `android.permission.INTERNET` in the merged release manifest/APK. Flutter debug/profile tooling manifests retain the standard development-only permission for hot reload/VM service (D-34); these are not shipped.
 - No calorie numbers; no decimal body weight display; no calorie-burn numbers.
 - No medical claims, diagnosis, or treatment; this is a habit simulator.
 - Respect privacy: personal health history is local and is not committed or sent anywhere.
@@ -466,7 +466,7 @@ D-31/D-32 (897-catalog source/license and E4 exception). D-13–D-30 were confir
 in-app analytics, Data Analyst engine/tests, deterministic provenance-only comparisons,
 prior-window + personal-target baselines, all listed metrics, inline + weekly-recap surfaces,
 opt-in local navigation/screen events, Data Analyst profile ownership, schema additions, all 897
-exercises + 24 groups/50 muscles, claim-level E1–E4 veracity, 1 journal + 1 institutional source
+exercises + 24 groups/63 canonical muscle regions, claim-level E1–E4 veracity, 1 journal + 1 institutional source
 per supported claim, equipment-family color + labels/icons, supersets/circuits with sets/reps/load/
 RPE (training load shown, body weight trend-only), English + Spanish, curated term hotlinks, and
 Exercise Scientist content ownership with Coder implementation. D-01–D-03 are defaults already
@@ -527,7 +527,7 @@ UI. The analytics contract must be approved before P1.4 schema finalization.
 
 The **Exercise Scientist** owns a local, localized, summarized wiki of exercises, muscles,
 equipment, body areas, terms, and evidence. Full contract: [EXERCISE_WIKI.md](EXERCISE_WIKI.md).
-Scope is confirmed as **all 897 reference exercises**, 24 muscle groups, and 50 individual muscles,
+Scope is confirmed as **all 897 reference exercises**, 24 muscle groups, and 63 canonical muscle/region entries,
 in **English + Spanish**, with claim-level E1–E4 veracity. Key requirements:
 
 - **Local + hotlinked:** wiki entries and metadata work offline; curated words/aliases in app copy
@@ -560,7 +560,6 @@ in **English + Spanish**, with claim-level E1–E4 veracity. Key requirements:
 
 Confirmed ownership/tasks: P1.11 contract, P1.12 full 897-exercise EN/ES dataset, P1.13 visual
 system; P2.12 wiki/hotlink/classification UI; P2.13 workout block/load UI; PF-007–PF-009.
-D-22–D-32, D-05, and D-09 are confirmed; D-33 remains open; F-014 is inactive and F-011–F-019
-are approved. Data Analyst consumes canonical
+D-22–D-34, D-05, and D-09 are confirmed; F-014 is inactive and F-011–F-019 are approved. Data Analyst consumes canonical
 IDs; Coder implements UI/data layer; Infra owns schema; Design owns visual tokens; Exercise
 Scientist owns content/rubric/contracts.

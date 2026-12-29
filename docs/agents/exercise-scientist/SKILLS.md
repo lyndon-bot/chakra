@@ -12,7 +12,7 @@
   evidence claims, and review date.
 - Compound = multi-joint; isolation = single-joint. Movement-pattern vocabulary (squat, hinge,
   push/pull planes, carry, rotation/anti-rotation, locomotion) must be a controlled list.
-- Keep the 24 muscle groups and 50 individual muscles aligned; record the mapping/roll-up. Do not
+- Keep the 24 muscle groups and 63 canonical muscle/region entries aligned; record the mapping/roll-up. Do not
   create duplicate anatomical IDs for analytics/avatar/wiki.
 - Use plain-language anatomical + colloquial names together (e.g., gluteus maximus / “glutes”);
   list exact pairings before UI design.
@@ -83,7 +83,7 @@
 
 - **P1.11:** finalize `docs/EXERCISE_WIKI.md`; define entity/claim/equipment/classification/veracity
   and hotlink contracts, schema requirements.
-- **P1.12:** populate the full v1.0 wiki dataset (all 897 exercises, 24 groups, 50 muscles) in
+- **P1.12:** populate the full v1.0 wiki dataset (all 897 exercises, 24 groups, 63 canonical muscle/region entries) in
   English + Spanish; anatomical/colloquial names, summaries, equipment variants, body areas,
   evidence claims, citations, review dates. D-31 source/license and D-32 E4 exception gate this.
 - **P1.13:** partner with Design on color/icon/label/wiki-card/hotlink system.

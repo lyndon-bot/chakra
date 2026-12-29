@@ -204,6 +204,21 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — D-33 and D-34 Resolved
+
+- [D-33] Confirmed: use all **63 source-derived muscle/region entries** as canonical (61 muscle
+  regions + 2 tendon regions); source README's 50 count is superseded; P1.11/P1.12 must map
+  63→24 groups and publish names/aliases — Approver — ✅
+- [D-34] Confirmed: keep Flutter debug/profile INTERNET permission for hot reload/VM service;
+  release APK/main manifest has zero INTERNET. CI/P4.3 audit release only — Approver — ✅
+- [Docs] Updated current counts to 63 across PLAN/SPEC/ANALYTICS/EXERCISE_WIKI/DESIGN/FEATURES/
+  roles; historical entries preserved; D-33 removed from P1.11/P1.12 blockers — Planner — ✅
+- [Branches] `feature/app-scaffold` (P1.0) and `feature/design-foundation` (P1.1–P1.3) remain
+  local and unmerged pending review. Phase 1 remains open; next blockers are review/merge and
+  P1.6/P1.11/P1.12.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
