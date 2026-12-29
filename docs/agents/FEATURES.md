@@ -28,6 +28,7 @@ not product features and are tracked in PROGRESS.md.
 ## Approved features — F-011–F-019 (formerly PF-001–PF-009)
 
 Approved 2026-12-29. F-014/runtime import is inactive per D-09. See PLAN.md D-05 and §6.1.
+**Review-only exception (D-35):** `review/phase1-ci-wiki` may show a local session-level mapping of the supplied journal in the review build; this does not activate F-014, add production import, or permit raw data in Git, CI, docs, or screenshots.
 
 | ID | Feature | Owner | Status | Acceptance Criteria | Source |
 |---|---|---|---|---|---|

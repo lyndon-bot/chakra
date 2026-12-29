@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/review/gate_review_app.dart';
 
 void main() {
-  testWidgets('Review gate shows the contract, taxonomy, and CI', (tester) async {
+  testWidgets('Review gate shows the contract, taxonomy, and CI', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.resetPhysicalSize);
@@ -12,8 +14,17 @@ void main() {
     await tester.pumpWidget(const ZenGateReviewApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('Account'), findsOneWidget);
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
     expect(find.text('The next approval'), findsOneWidget);
-    expect(find.text('P1.6 CI preparation and the P1.11 Exercise Science Wiki contract.'), findsOneWidget);
+    expect(
+      find.text(
+        'P1.6 CI, the P1.11 Exercise Science Wiki contract, and the local review account preview.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Account'), findsOneWidget);
 
     await tester.tap(find.text('Taxonomy'));
     await tester.pumpAndSettle();
@@ -29,5 +40,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Two CI jobs, one rule'), findsOneWidget);
     expect(find.text('Remote protection pending'), findsOneWidget);
+    expect(find.text('Account'), findsOneWidget);
   });
 }

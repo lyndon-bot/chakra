@@ -277,8 +277,11 @@ must remain readable without color and with screen readers.
   visual progression only.
 - **P1.11/P1.12:** D-33 confirmed all 63 source regions (61 muscle + 2 tendon); canonical
   names/aliases and the 63→24 roll-up are published in
-  [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). The visual-ID mapping from those entities to
-  `flutter_body_atlas` remains required before body-map implementation.
+  [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). Review group thumbnails now use 24 derived
+  `assets/taxonomy/group_*.svg` assets: 21 groups have direct atlas layers; `lower-back`, `serratus`,
+  and `ribs` are explicitly `Atlas pending`. The exact 63-region visual-ID mapping remains required
+  before body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
+  [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
 - **P1.13:** exercise equipment/class/block/evidence palette and badges; verify distinctness from
   food/avatar colors and add contrast/color-blind checks.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

@@ -3,7 +3,7 @@
 **Status:** Muscle-citation appendix; **citations and summaries are not populated yet**. The P1.11
 contract is finalized in [EXERCISE_WIKI.md](EXERCISE_WIKI.md), and the canonical 63-region/24-group
 taxonomy is published in [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). P1.12 under the Exercise
-Scientist populates this appendix. D-22–D-34 are confirmed; feature approvals are F-011–F-019
+Scientist populates this appendix. D-22–D-35 are confirmed; feature approvals are F-011–F-019
 (F-014 inactive). This file does not yet claim any citation is complete or verified.  
 **Owner:** Exercise Scientist (evidence/citation verification) + Design (anatomical/colloquial
 naming and readable summaries).  

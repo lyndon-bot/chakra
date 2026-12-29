@@ -563,6 +563,6 @@ in **English + Spanish**, with claim-level E1–E4 veracity. Key requirements:
 
 Confirmed ownership/tasks: P1.11 contract, P1.12 full 897-exercise EN/ES dataset, P1.13 visual
 system; P2.12 wiki/hotlink/classification UI; P2.13 workout block/load UI; PF-007–PF-009.
-D-22–D-34, D-05, and D-09 are confirmed; F-014 is inactive and F-011–F-019 are approved. Data Analyst consumes canonical
+D-22–D-35, D-05, and D-09 are confirmed; F-014 is inactive and F-011–F-019 are approved. Data Analyst consumes canonical
 IDs; Coder implements UI/data layer; Infra owns schema; Design owns visual tokens; Exercise
 Scientist owns content/rubric/contracts.

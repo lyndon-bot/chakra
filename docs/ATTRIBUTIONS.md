@@ -10,15 +10,16 @@ app credits must be included in the release asset/license inventory before relea
 |---|---|---|---|---|
 | [`founden-bot/muscle-map`](https://github.com/founden-bot/muscle-map) | Tag `1.2.2`, commit `e88b959104a10209901834404c7e6160af413a3b` | Code and name/group data: MIT, © 2026 Humanome. Artwork: CC BY-SA 4.0 (separate). | 63 region names, 24 group memberships, source aliases, and 897 exercise muscle mappings (D-31/D-33). | Humanome/Z-Anatomy/BodyParts3D body SVG paths or artwork. |
 | [`free-exercise-db`](https://github.com/yuhonas/free-exercise-db) | Via the pinned `muscle-map` exercise rows | Unlicense / public domain. | Exercise IDs, names, categories, and source equipment labels. | Exercise images or instruction text. |
-| [`flutter_body_atlas`](https://pub.dev/packages/flutter_body_atlas) | Package `0.2.3` (planned use) | Artwork: CC BY 4.0, Ryan Graves. Package code: BSD 3-Clause. | Planned interactive body-map rendering (DESIGN.md §3). | Not used in P1.11 taxonomy or the Fivefold Garden avatar art. |
+| [`flutter_body_atlas`](https://pub.dev/packages/flutter_body_atlas) | Package `0.2.3` (review use) | Artwork: CC BY 4.0, Ryan Graves. Package code: BSD 3-Clause. | Interactive body-map rendering (DESIGN.md §3); 24 review group thumbnails derived from the atlas SVG paths with recoloring. | Not used for the Fivefold Garden avatar art. Three groups have no direct atlas layer and are marked `Atlas pending`; exact 63-region visual-ID mapping remains P1.2/P1.11/P1.12. |
 | Zen Monkey Fivefold Garden avatar art | Repo assets `assets/avatars/stage_1.svg`–`stage_5.svg` | Original project artwork; no third-party license. | P1.1 mockups and the design-review build. | Not yet final production layered avatars (P2.4 will build those). |
 
 ## Required notices before release
 
 - Attribute **Humanome / founden-bot** (`muscle-map`) and **free-exercise-db** project in app
   credits or an in-app "Sources and licenses" page.
-- Attribute **Ryan Graves** for `flutter_body_atlas` artwork (CC BY 4.0) and preserve the package
-  BSD 3-Clause notice.
+- Attribute **Ryan Graves** for `flutter_body_atlas` artwork (CC BY 4.0), preserve the package
+  BSD 3-Clause notice, and record the changes in
+  [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
 - Include the full MIT, CC BY 4.0, CC BY-SA 4.0, and Unlicense texts wherever required by the
   redistribution terms.
 - Confirm that no Humanome/Z-Anatomy/BodyParts3D body artwork is copied into the app or tests

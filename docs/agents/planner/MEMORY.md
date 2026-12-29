@@ -15,7 +15,7 @@
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
   review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
   pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
-- D-22–D-34, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- D-22–D-35, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
@@ -26,10 +26,36 @@
 - The `review/phase1-ci-wiki` review branch combines P1.6 CI + P1.11 contract and carries the
   approval-gate app (`lib/main_review_gate.dart`). **P-017:** every approval handoff must have a
   current review build installed and open on the emulator; docs-only review requests are invalid.
+- **D-35 review-only extension:** the review build carries a local passcode account and a local
+  session-level journal preview; raw profile data stays on-device/gitignored. Debug/profile INTERNET
+  is allowed for this review build only; production release remains zero-INTERNET and F-014 remains
+  inactive. The preview found 85 dated headings (preliminary note: 84) and 10 weight readings.
 - Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
   checkpoint; all later gates.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 12
+
+- **Task:** Add per-item muscle-group SVG art and a review-only local account/profile preview for
+  the supplied journal, with INTERNET limited to the review build.
+- **What I did:** Generated 24 group SVGs from `flutter_body_atlas` assets for the taxonomy cards
+  (21 groups with direct atlas layers; 3 marked pending), added attribution/license notes. Built a
+  local passcode account store (salted hash), a profile store that reads a device-local mapped JSON
+  file, and a review-only profile view. Added 85 date-stamped sessions (preliminary note said 84),
+  772 mapped exercise lines, 19 groups, and 10 trend-only weight readings. Built the profile review
+  APK with INTERNET.
+- **What I learned:** The approved atlas lacks direct layers for lower-back, serratus, and ribs, so
+  those need an explicit fallback rather than invented anatomy. The PDF has a real 85-vs-84
+  inconsistency; the preview surfaces it rather than hiding it. A local profile JSON can be loaded
+  without shipping it in the APK, preserving the release offline rule.
+- **Mistake made:** Early profile parsing double-counted curl mappings (leg curls mapped to biceps)
+  and lost plural/s typo words; corrected the normalization rules and specificity. The first app
+  build also used debug mode after deciding on INTERNET; switched to a profile-mode review build for
+  the final handoff.
+- **Lesson:** When a user asks for network-enabled review features, separate the review artifact
+  from the production release, keep the raw data out of the build and repository, and verify the
+  release manifest separately. A visual fallback must be labelled rather than fabricated.
 
 ### 2026-12-29 — Session 11
 

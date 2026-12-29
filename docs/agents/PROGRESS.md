@@ -331,6 +331,30 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Review Extension: Group Art, Local Account, Mapped Journal (branch `review/phase1-ci-wiki`)
+
+- [P1.2 / review] Added 24 group SVG thumbnails in `assets/taxonomy/` derived from
+  `flutter_body_atlas` 0.2.3; 21/24 groups have direct atlas layers. `lower-back`, `serratus`, and
+  `ribs` are marked `Atlas pending`; exact 63-region visual-ID mapping remains open. Each region
+  card shows its primary group art and can open a larger view — Design/Coder — ✅ review-only
+- [D-35] Approver confirmed a review-only extension: profile/debug review build may carry INTERNET;
+  local on-device passcode account; session-level mapping of the supplied journal kept on-device
+  and gitignored; production F-014 stays inactive and release stays zero-INTERNET — Approver — ✅
+- [Review-only preview] Added local account and profile preview UI. Mapping review found **85
+  dated headings** (preliminary note: 84), 772 mapped exercise lines, 19/24 groups used, and 10
+  body-weight readings (trend only; exact values hidden). Raw profile JSON is not in Git/CI/docs/
+  screenshots — Coder/Data Analyst — ✅ preview
+- [Attribution] Added [docs/licenses/FLUTTER_BODY_ATLAS.md](../licenses/FLUTTER_BODY_ATLAS.md) and
+  updated ATTRIBUTIONS/DESIGN for the derived group artwork — Planner/Design — ✅
+- [Verification] `flutter analyze` clean; all tests pass (5); profile-mode review APK carries
+  `android.permission.INTERNET`; default release target still audited offline. No P1.6/P1.11 branch
+  was merged or pushed — Planner — ✅
+- [Handoff] The review build is installed and open on emulator-5554 with the local profile file in
+  app support storage. No test account remains; the user can create their own local review account
+  — Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

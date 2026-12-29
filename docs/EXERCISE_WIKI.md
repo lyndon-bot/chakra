@@ -2,7 +2,7 @@
 
 **Version:** 1.0 (contract)  
 **Date:** 2026-12-29 (America/Mexico_City)  
-**Status:** Contract finalized by the Exercise Scientist for Phase 1 review. D-22–D-34 and D-05/D-09
+**Status:** Contract finalized by the Exercise Scientist for Phase 1 review. D-22–D-35 and D-05/D-09
 are resolved; feature proposals are approved as F-011–F-019. **Content is not populated yet**;
 P1.12 populates the 897-exercise EN/ES dataset.  
 **Owner:** Exercise Scientist (content/rubric/contracts), with Design (naming/summaries/visual

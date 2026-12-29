@@ -66,7 +66,7 @@ Every worker reads, in this order:
 
 The Router reads the shared files and PROGRESS before every dispatch. The Data Analyst
 (`docs/agents/analyst/`) and Exercise Scientist (`docs/agents/exercise-scientist/`) are the two
-additional roles. D-22–D-34, D-05, and D-09 were resolved on 2026-12-29; F-011–F-019 are approved and
+additional roles. D-22–D-35, D-05, and D-09 were resolved on 2026-12-29; F-011–F-019 are approved and
 F-014/import is inactive.
 
 ## 3. Task interpretation

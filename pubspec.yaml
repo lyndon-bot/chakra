@@ -7,9 +7,11 @@ environment:
   sdk: ^3.11.5
 
 dependencies:
+  crypto: ^3.0.8
   flutter:
     sdk: flutter
   flutter_svg: ^2.3.4
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -20,3 +22,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/avatars/
+    - assets/taxonomy/
