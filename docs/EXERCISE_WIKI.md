@@ -1,8 +1,8 @@
 # Exercise Science Wiki, Taxonomy, and Veracity — Draft v0.2
 
 **Status:** Scope, rules, source/license, and evidence exception confirmed by the Approver on
-2026-12-29 (D-22–D-32). Feature proposals are approved as F-011–F-019. Content is not populated yet.
-D-05/D-09 are resolved (F-014/import inactive).  
+2026-12-29 (D-22–D-32, D-33, D-34). Feature proposals are approved as F-011–F-019. Content is not
+populated yet. D-05/D-09 are resolved (F-014/import inactive).  
 **Owner:** Exercise Scientist (content/rubric/contracts), with Design (naming/summaries/visual
 tokens), Coder (UI/data layer), and Infra (schema).  
 **Related:** [PLAN.md](PLAN.md), [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md),
@@ -21,7 +21,7 @@ exercise. Both are in scope, but they belong to different data models and UI sur
 ## 1. Purpose
 
 The Exercise Scientist maintains a **localized (English + Spanish), summarized, citation-backed wiki**
-covering all **897 reference exercises**, 24 muscle groups, and 50 individual muscles that:
+covering all **897 reference exercises**, 24 muscle groups, and 63 canonical muscle/region entries that:
 
 1. Explains exercises, muscle groups/areas, equipment, movement patterns, and key training terms.
 2. Hotlinks curated words in app copy to those wiki entries (tap → local entry → back).
@@ -68,13 +68,13 @@ outcomes.
 | Entity | Required content |
 |---|---|
 | **Exercise** | canonical name, aliases (localized), plain summary, exercise class (compound/isolation/cardio/mobility/balance), movement pattern, primary/secondary muscle IDs, body areas, equipment variants, setup/technique summary, evidence claims + citations, revision date |
-| **Muscle / muscle group** | anatomical name, colloquial name(s), summary, group roll-up (50 muscle IDs ↔ 24 groups), role in movement, citations |
+| **Muscle / muscle group** | anatomical name, colloquial name(s), summary, group roll-up (63 muscle/region IDs ↔ 24 groups), role in movement, citations |
 | **Equipment** | equipment family + subtype, label/icon/color token, examples, which exercise variants can use it |
 | **Workout structure** | straight set, superset, circuit definitions, grouping rules, set/rep/load semantics |
 | **Glossary term** | terms/aliases that can be hotlinked (e.g., compound, isolation, superset, circuit, RPE, progressive overload, body area, machine type) |
 | **Evidence claim** | claim text/ID, linked entity, evidence grade, source IDs, caveats, last reviewed |
 
-Confirmed D-22: all **897 reference exercises**, 24 groups, and 50 individual muscles, surfaced in
+Confirmed D-22: all **897 reference exercises**, 24 groups, and 63 canonical muscle/region entries, surfaced in
 the exercise library, workout builder, and inline app terms. Exercise names include anatomical and
 colloquial terms where applicable. A term may be shown differently by locale, but its canonical ID
 stays stable.
@@ -192,7 +192,7 @@ institutional educational source per supported claim; D-32 covers insufficient E
   body, lower body, core, full body). Every exercise displays a body-area chip plus a muscle map.
 - **Anatomical/colloquial naming:** each muscle/group and exercise has an anatomical name plus
   common name(s), e.g., *gluteus maximus* / “glutes”; *quadriceps femoris* / “quads.” D-22 confirmed
-  this for all 24 groups, 50 muscles, and 897 exercises.
+  this for all 24 groups, 63 canonical muscle/region entries, and 897 exercises.
 
 ---
 
@@ -279,7 +279,7 @@ color-blind separation, and distinction from food/avatar colors.
   this document v1.0; finalize entity/claim/equipment/classification/veracity/hotlink contracts and
   schema requirements. D-22–D-30 confirmed; D-31/D-32 affect the dataset.
 - **P1.12 — Exercise wiki dataset** (Exercise Scientist + Design): populate v1.0 scope with all
-  **897 exercises**, 24 groups, 50 muscles; EN/ES names/summaries, equipment variants, body areas,
+  **897 exercises**, 24 groups, 63 canonical muscle/region entries; EN/ES names/summaries, equipment variants, body areas,
   classes, evidence grades, and verified citations; local dataset. Depends on D-31/D-32.
 - **P1.13 — Exercise taxonomy/wiki visual system** (Design): color/icon/label system, badges,
   wiki cards and hotlink styling; accessible and coherent with food/avatar colors.
@@ -298,7 +298,7 @@ color-blind separation, and distinction from food/avatar colors.
 
 Confirmed by the Approver on 2026-12-29 (D-22–D-30):
 
-- **D-22:** all 897 exercises + 24 groups + 50 muscles; wiki/hotlinks surfaced across exercise
+- **D-22:** all 897 exercises + 24 groups + 63 canonical muscle regions; wiki/hotlinks surfaced across exercise
   library, workout builder, and inline app terms.
 - **D-23:** 1+ peer-reviewed journal + 1+ `.edu`/institutional educational source per supported
   claim, readable per-citation takeaway, explicit browser hand-off allowed.
@@ -324,6 +324,8 @@ Confirmed for P1.12 and later:
 - **D-05/D-09:** feature proposals approved and numbered F-011–F-019 (PF labels retained as
   aliases); F-014/runtime import remains inactive. P1.7 uses aggregate-only findings.
 - **Open content risk:** 897 exercises × claims × citations × EN/ES; see R-038. No placeholders.
+- **D-33 — 63-region scope:** all 63 group-bearing source regions are canonical (61 muscle regions +
+  2 tendon regions). P1.11 must publish canonical names, aliases, and the 63→24 roll-up.
 - **Source effort:** 897 exercises × claims × 2 sources × EN/ES is a large content workload;
   confirm the evidence-complete gate remains required for v1.0.
 

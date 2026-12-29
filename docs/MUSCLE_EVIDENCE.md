@@ -2,7 +2,8 @@
 
 **Status:** Muscle-citation appendix/seed only; **not populated yet**. It is absorbed into the
 broader [EXERCISE_WIKI.md](EXERCISE_WIKI.md) contract; P1.11/P1.12 under the Exercise Scientist
-produce the dataset. D-22–D-32 are confirmed; feature approvals are F-011–F-019 (F-014 inactive). This file does not yet claim
+produce the dataset. D-22–D-34 are confirmed; feature approvals
+are F-011–F-019 (F-014 inactive). This file does not yet claim
 any citation is complete or verified.  
 **Owner:** Exercise Scientist (evidence/citation verification) + Design (anatomical/colloquial
 naming and readable summaries).  
@@ -23,8 +24,8 @@ The Approver requires that every displayed muscle entity include all of the foll
 
 Confirmed by the Approver on 2026-12-29:
 
-- **Coverage:** 24 muscle groups, 50 individual muscles, and all 897 reference exercises; map the
-  50 muscles to the 24 groups explicitly.
+- **Coverage:** 24 muscle groups, 63 canonical muscle/region entries, and all 897 reference exercises; map the
+  63 canonical muscle/region entries to the 24 groups explicitly.
 - **Surface:** muscle heatmap detail, exercise library, workout builder, and curated inline app
   terms; names/citations precede each entity where it is displayed.
 - **Evidence standard:** per supported claim, 1+ peer-reviewed journal article/review and 1+
@@ -34,9 +35,8 @@ Confirmed by the Approver on 2026-12-29:
 - **Link behavior:** citation links may open in the system browser only by explicit tap; the app
   remains without `INTERNET`.
 - **Naming:** anatomical + common/colloquial pairs and accepted aliases for curated hotlinks.
-- **Remaining gaps:** D-31 source/license for the 897-exercise catalog and D-32 E4 exception for
-  claims with insufficient direct evidence. D-05/D-09 (feature numbering and import policy) remain
-  open for the broader plan.
+- **Remaining work:** map the confirmed 63 source regions (61 muscle + 2 tendon) to the 24 groups
+  and publish names/aliases in P1.11; D-31/D-32/D-33/D-34 are confirmed.
 
 ## 2. Proposed per-entity record
 

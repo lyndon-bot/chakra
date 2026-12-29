@@ -204,6 +204,38 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.1–P1.3 Design Foundation (branch `feature/design-foundation`)
+
+- [P1.1/F-001/F-010] Five avatar stage mockups, contact sheet, and dimension-to-visual mapping in
+  `docs/DESIGN.md` and `docs/design/mockups/` — Design — ✅ draft; review pending
+- [P1.2/F-001] Muscle-map layering plan: `flutter_body_atlas` 0.2.3 visual IDs, 24 source group IDs,
+  attribution, layer order, and visual-ID contract; canonical 50-muscle normalization remains open
+  as **D-33** — Design with Exercise Scientist review — ⏳ draft
+- [P1.3/F-003] Light color system, food-color and avatar accents, typography/geometry,
+  accessibility rules, display constraints, insight-card anatomy, and `docs/design/tokens.json` —
+  Design — ✅ draft; review pending
+- [D-33] New open decision: `muscle-map` README says 50 muscles but current grouped source has 63
+  group-bearing regions/parts; exact canonical 50-muscle/24-group mapping needs confirmation before
+  P1.11/P1.12 — Planner/Exercise Scientist — ⏳ pending
+- No merge to `develop`; design branch awaits review. Phase 1 remains open.
+
+---
+
+## 2026-12-29 — D-33 and D-34 Resolved
+
+- [D-33] Confirmed: use all **63 source-derived muscle/region entries** as canonical (61 muscle
+  regions + 2 tendon regions); source README's 50 count is superseded; P1.11/P1.12 must map
+  63→24 groups and publish names/aliases — Approver — ✅
+- [D-34] Confirmed: keep Flutter debug/profile INTERNET permission for hot reload/VM service;
+  release APK/main manifest has zero INTERNET. CI/P4.3 audit release only — Approver — ✅
+- [Docs] Updated current counts to 63 across PLAN/SPEC/ANALYTICS/EXERCISE_WIKI/DESIGN/FEATURES/
+  roles; historical entries preserved; D-33 removed from P1.11/P1.12 blockers — Planner — ✅
+- [Branches] `feature/app-scaffold` (P1.0) and `feature/design-foundation` (P1.1–P1.3) remain
+  local and unmerged pending review. Phase 1 remains open; next blockers are review/merge and
+  P1.6/P1.11/P1.12.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
