@@ -364,6 +364,11 @@ evidence/veracity, hotlinks, color-coded labels, and structured workouts.
   manifest, then merges `develop` to `main` and tags.
 - PR requirements: linked Issue, Feature/Bug ID, summary, test results, UI screenshots/recording,
   Approver sign-off. Template is created in P1.6.
+- **Approval review handoff (P-017):** before asking the Approver to review any gate, branch, or
+  task, install and leave open a current review build on the running emulator; include the
+  branch/commit, build, and the screen/tab to inspect. A docs-only review still requires an in-app
+  review view. Do not request review from an old build or without a build; stop and report a
+  blocker instead.
 - CI pinned to Flutter 3.41.9 / JDK 17; no CI-generated personal data.
 
 ---
