@@ -311,8 +311,11 @@ permission or network at runtime. Commit `pubspec.lock` for the app. Any package
 ## 12. Data model draft
 
 The following schema is the handoff draft. P1.4 must turn it into a Drift schema, add migration
-versioning, and extend it for PF-001..PF-009 once approved. The P1.10 analytics and P1.11 exercise
-wiki contracts must be reviewed before P1.4 finalization. The Approver confirmed D-21 (sets/reps/load
+versioning, and extend it for PF-001..PF-009 once approved. The P1.10 analytics contract and the
+P1.11 exercise wiki/taxonomy contract must be reviewed before P1.4 finalization. The P1.11 schema
+requirements in [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §12 and canonical IDs in
+[MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) are normative for the exercise/taxonomy/workout-block
+tables; this draft's simplified shapes are superseded where they differ. The Approver confirmed D-21 (sets/reps/load
 and nutrition quality fields) and D-19 (local UI events) on 2026-12-29 and requested structured
 workout blocks; D-27 confirmed that scope (sets/reps/load/RPE; training load shown, body weight
 trend-only). Exact tables/fields are finalized in P1.10/P1.11. It is

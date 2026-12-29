@@ -11,20 +11,40 @@
 
 ## Current Focus
 
-- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 (`feature/app-scaffold`) and P1.1–P1.3
-  (`feature/design-foundation`) were merged locally into `feature/review-build` for a design-review
-  build; nothing is pushed or merged to `develop`. The review APK is installed on emulator-5554.
+- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 scaffold and P1.1–P1.3 design foundation
+  were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
+  review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
+  pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
 - D-22–D-34, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
   institutional source, E1–E4. D-34 keeps debug/profile INTERNET tooling permission; release APK
-  must be clean. Flag R-038 workload; R-039 source/license lowered.
+  must be clean. R-039 source/license lowered; R-040 source-gap risk added.
 - Keep analytics/Data Analyst and exercise science/Exercise Scientist boundaries firm: analytics
   consumes canonical taxonomy; Exercise Scientist owns content/evidence/rubric.
-- Verification pending: P1.0/design review and merges; Phase 1 checkpoint; all later gates.
+- Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
+  checkpoint; all later gates.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 10
+
+- **Task:** Accept the Phase 1 foundation, prepare P1.6 CI, and finalize P1.11.
+- **What I did:** Merged the approved P1.0/design/review foundation into `develop`; recorded
+  acceptance; created `feature/ci` with CI/PR/branch-protection artifacts; created
+  `feature/exercise-wiki-contract` with EXERCISE_WIKI v1.0, MUSCLE_TAXONOMY, ATTRIBUTIONS, source
+  validation, and R-040. Verified source counts and added schema/block/evidence contracts.
+- **What I learned:** GitHub remote protection needs repository-admin credentials not available
+  here; it must be recorded as pending rather than claimed complete. The reference source has 63
+  group-bearing regions with 77 group memberships and one group/region slug collision (`obliques`);
+  3 regions are unreached by source exercises and 137 exercises have null equipment. CI can run both
+  analyze/test and a release-manifest audit, but the release action is unverified until pushed.
+- **Mistake made:** Initially treated the 63→24 mapping as a simple one-to-one roll-up; corrected
+  after counting 77 memberships/multi-group regions. Also had to separate P1.6 local work from the
+  unavailable remote protection step.
+- **Lesson:** Validate source cardinalities and namespaces before writing contracts; make source
+  gaps explicit; keep P1.6's remote protection pending as a gate, not a completed claim.
 
 ### 2026-12-29 — Session 9
 

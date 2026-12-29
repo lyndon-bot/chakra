@@ -1,10 +1,10 @@
-# Muscle Reference and Citation Library — Working Draft v0.1
+# Muscle Reference and Citation Library — Appendix v0.2
 
-**Status:** Muscle-citation appendix/seed only; **not populated yet**. It is absorbed into the
-broader [EXERCISE_WIKI.md](EXERCISE_WIKI.md) contract; P1.11/P1.12 under the Exercise Scientist
-produce the dataset. D-22–D-34 are confirmed; feature approvals
-are F-011–F-019 (F-014 inactive). This file does not yet claim
-any citation is complete or verified.  
+**Status:** Muscle-citation appendix; **citations and summaries are not populated yet**. The P1.11
+contract is finalized in [EXERCISE_WIKI.md](EXERCISE_WIKI.md), and the canonical 63-region/24-group
+taxonomy is published in [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). P1.12 under the Exercise
+Scientist populates this appendix. D-22–D-34 are confirmed; feature approvals are F-011–F-019
+(F-014 inactive). This file does not yet claim any citation is complete or verified.  
 **Owner:** Exercise Scientist (evidence/citation verification) + Design (anatomical/colloquial
 naming and readable summaries).  
 **Related:** [PLAN.md](PLAN.md) (PF-007/PF-008, P1.11–P1.13, P2.12/P2.13),
@@ -35,17 +35,26 @@ Confirmed by the Approver on 2026-12-29:
 - **Link behavior:** citation links may open in the system browser only by explicit tap; the app
   remains without `INTERNET`.
 - **Naming:** anatomical + common/colloquial pairs and accepted aliases for curated hotlinks.
-- **Remaining work:** map the confirmed 63 source regions (61 muscle + 2 tendon) to the 24 groups
-  and publish names/aliases in P1.11; D-31/D-32/D-33/D-34 are confirmed.
+- **P1.11 contract:** the confirmed 63 source regions (61 muscle + 2 tendon) and 24 groups,
+  names, aliases, 63→24 memberships, and body-area crosswalk are published in
+  [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). Source counts were validated against
+  `muscle-map@1.2.2`: 897 unique exercises, 63 regions, 24 groups, 67/67 muscle tokens resolved.
+- **Remaining content work (P1.12):** populate names (EN/ES), summaries, claims, and verified
+  citations for every canonical region/group. Three regions (`intercostals`, `iliotibial-band`,
+  `achilles-tendon`) have no source exercise association; do not fabricate one. 137 source rows
+  have null equipment and need enrichment with provenance.
+- **Attribution/license:** [ATTRIBUTIONS.md](ATTRIBUTIONS.md) records the pinned source projects;
+  source reference data is not D-23 evidence.
 
 ## 2. Proposed per-entity record
 
-Exact schema is P1.10/P1.11; this shape is provisional and must be validated with D-22.
+Exact schema is P1.11/P1.4; this shape is provisional and must be validated with D-22.
 
 ```json
 {
   "entity_id": "stable_id",
-  "scope_kind": "group | muscle",
+  "scope_kind": "muscle_group | muscle_region",
+  "tissue_type": "muscle | tendon | n/a",
   "anatomical_name": "e.g. anatomical name",
   "colloquial_names": ["common name(s)"],
   "summary": "plain-language educational summary; no diagnosis or treatment advice",
@@ -81,7 +90,8 @@ Rules:
 ## 3. Verification checklist for P1.11/P2.12
 
 - [ ] D-22/D-23 recorded and approved.
-- [ ] Canonical taxonomy list exists for the chosen scope.
+- [x] Canonical taxonomy list, IDs, names, aliases, and 63→24 mapping exist
+      ([MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md)); visual-ID mapping remains a P1.2/P1.12 item.
 - [ ] Every required entity has anatomical + colloquial name(s).
 - [ ] Every required entity has a readable summary.
 - [ ] Every required entity meets the D-23 citation count/type standard.
@@ -100,5 +110,6 @@ Rules:
 - **Tester:** validate completeness, links/provenance, no medical advice, and offline behavior.
 - **Approver:** approve the final source standard and content set.
 
-This draft intentionally remains unpopulated until the next iteration resolves D-22/D-23 and P1.11
-runs. No citation on this page should be treated as verified.
+P1.11 has now finalized the contract and canonical taxonomy. This appendix remains intentionally
+unpopulated until P1.12 populates and verifies the EN/ES content; no citation on this page should
+be treated as verified yet.
