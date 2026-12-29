@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="440" viewBox="0 0 360 440" role="img" aria-labelledby="title desc">
+  <title id="title">Zen Monkey avatar stage 3: Rooted Balance</title>
+  <desc id="desc">Seated monkey in simple monk robes; stage 3 of 5.</desc>
+  <defs>
+    <radialGradient id="ground" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7F9488" stop-opacity="0.22"/><stop offset="100%" stop-color="#7F9488" stop-opacity="0"/></radialGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C2A06B"/><stop offset="100%" stop-color="#A1814D"/></linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#AD825E"/><stop offset="100%" stop-color="#8C6648"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="360" height="440" rx="30" fill="#F8F4EA"/>
+  <circle cx="180" cy="204" r="162" fill="#FFFDF7" opacity="0.72"/>
+  <g><circle cx="180" cy="205" r="128" fill="none" stroke="#D3AD60" stroke-width="3" opacity="0.36"/></g>
+  <ellipse cx="180" cy="373" rx="130" ry="25" fill="url(#ground)"/>
+  <path d="M160 232 Q180 244 200 232 L212 300 Q180 315 148 300 Z" fill="url(#fur)"/>
+  <g transform="rotate(-0.0 180 300)">
+    <path d="M236 344 q34 20 20 42 q-12 13 -40 8" fill="none" stroke="#8C6648" stroke-width="10" stroke-linecap="round"/>
+    <path d="M129 318 q21 -28 51 -31 q30 3 51 31 q12 29 -11 48 q-40 17 -80 0 q-23 -19 -11 -48 Z" fill="url(#robe)"/>
+    <path d="M136 321 q44 28 88 0 L212 347 q-32 14 -64 0 Z" fill="#A1814D" opacity="0.65"/>
+    <path d="M135 347 q-32 13 -36 33 q-2 16 16 13 q18 -3 31 -24 Z" fill="#C2A06B"/>
+    <path d="M225 347 q32 13 36 33 q2 16 -16 13 q-18 -3 -31 -24 Z" fill="#C2A06B"/>
+    <path d="M104 381 q35 25 76 25 q41 0 76 -25 q13 10 8 22 q-42 25 -84 25 q-42 0 -84 -25 q-5 -12 8 -22 Z" fill="#A1814D" opacity="0.82"/>
+    <path d="M150 352 q30 9 60 0" fill="none" stroke="#D3AD60" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <path d="M139 246 q17 -13 37 -4" fill="none" stroke="#FFE9B7" stroke-width="2.4" stroke-linecap="round" opacity="0.36"/>
+    <g opacity="0.38">
+          <path d="M142 282 q22 13 45 0" fill="none" stroke="#8C6648" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M134 314 q17 9 34 0 M175 314 q17 9 34 0" fill="none" stroke="#8C6648" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M154 341 q15 8 30 0" fill="none" stroke="#8C6648" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+    <g transform="translate(180 205) rotate(-0.0) translate(-180 -205) translate(0 30)">
+      <circle cx="128" cy="171" r="18" fill="#AD825E"/>
+      <circle cx="128" cy="171" r="10" fill="#EBDCC6" opacity="0.9"/>
+      <circle cx="232" cy="171" r="18" fill="#AD825E"/>
+      <circle cx="232" cy="171" r="10" fill="#EBDCC6" opacity="0.9"/>
+      <circle cx="180" cy="174" r="62" fill="url(#fur)"/>
+      <path d="M180 121 q-30 1 -43 33 q-10 25 4 47 q15 20 39 20 q24 0 39 -20 q14 -22 4 -47 q-13 -32 -43 -33 Z" fill="#EBDCC6"/>
+      <path d="M143 181 q37 -19 74 0 q-7 26 -37 36 q-30 -10 -37 -36 Z" fill="#F7EEE0" opacity="0.65"/>
+      <path d="M147 143 q33 -17 66 0" fill="none" stroke="#8C6648" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+      <ellipse cx="160" cy="195" rx="7" ry="8" fill="#2D352F"/><ellipse cx="200" cy="195" rx="7" ry="8" fill="#2D352F"/><circle cx="162" cy="192" r="2" fill="#fff"/><circle cx="202" cy="192" r="2" fill="#fff"/>
+      <path d="M180 209 q-7 4 -11 0 M180 209 q7 4 11 0" fill="none" stroke="#2D352F" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M159 222 q21 11 42 0" fill="none" stroke="#2D352F" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+      <circle cx="180" cy="118" r="8" fill="#D3AD60" opacity="0.9"/>
+    </g>
+  </g>
+  <circle cx="83" cy="126" r="2.4" fill="#D3AD60" opacity="0.71"/><circle cx="281" cy="148" r="2.0" fill="#D3AD60" opacity="0.71"/><circle cx="59" cy="264" r="1.9" fill="#D3AD60" opacity="0.71"/><circle cx="303" cy="278" r="2.6" fill="#D3AD60" opacity="0.71"/>
+  <text x="30" y="417" font-family="sans-serif" font-size="12" letter-spacing="0.8" fill="#58665D">STAGE 3 / 5</text>
+  <text x="330" y="417" text-anchor="end" font-family="sans-serif" font-size="11" fill="#58665D">ROOTED BALANCE</text>
+</svg>

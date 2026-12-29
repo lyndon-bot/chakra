@@ -324,6 +324,8 @@ Confirmed for P1.12 and later:
 - **D-05/D-09:** feature proposals approved and numbered F-011–F-019 (PF labels retained as
   aliases); F-014/runtime import remains inactive. P1.7 uses aggregate-only findings.
 - **Open content risk:** 897 exercises × claims × citations × EN/ES; see R-038. No placeholders.
+- **D-33 — Canonical 50 muscles:** normalize the reference’s 63 group-bearing regions/parts into
+  the approved 50-muscle list before P1.12; keep tendons as non-muscle structures.
 - **Source effort:** 897 exercises × claims × 2 sources × EN/ES is a large content workload;
   confirm the evidence-complete gate remains required for v1.0.
 

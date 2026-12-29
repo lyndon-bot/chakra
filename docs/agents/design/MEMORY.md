@@ -11,16 +11,26 @@
 
 ## Current Focus
 
-- **Awaiting the Phase 0 checkpoint.** Do not start P1.1/P1.2/P1.3/P1.8 until the gate is signed.
-- First planned deliverables: F-001/F-010 avatar mockups and dimension mapping (P1.1);
-  muscle-map layer naming plan (P1.2); color/Zen visual language and insight-card anatomy (P1.3);
-  quote library (P1.8); the P1.13 exercise-taxonomy/wiki color+label system; support for the
-  P1.12 exercise/muscle dataset and P2.12 wiki/hotlink UI with all 897 exercises, 24 groups, 50
-  muscles, EN/ES, claim-level E1–E4; D-22–D-32 are confirmed; D-05/D-09 resolved (F-014 inactive).
+- **Phase 1 foundation draft on `feature/design-foundation`:** P1.1 avatar mockups + mapping,
+  P1.2 muscle-map layering plan, and P1.3 color/Zen system are in [DESIGN.md](../../DESIGN.md) and
+  `docs/design/`. Pending design review and D-33 (canonical 50 muscles) before P1.11/P1.12.
+- Remaining design deliverables: P1.8 quote library; P1.13 exercise-taxonomy/wiki visual system;
+  support for P1.12/P2.12. D-22–D-32, D-05, D-09 are resolved; D-33 is open.
 
 ## Session Log (most recent first, max 50 entries)
 
-No sessions yet. Append the first entry when dispatched after Phase 0 sign-off.
+### 2026-12-29 — Session 1
+
+- **Task:** Draft P1.1/P1.2/P1.3 design foundation (F-001/F-003/F-010).
+- **What I did:** Created five SVG stage mockups, dimension mapping, muscle-map layer plan using
+  `flutter_body_atlas` 0.2.3, color tokens in DESIGN.md and tokens.json, and open D-33 for the
+  canonical 50-muscle normalization. Created `feature/design-foundation`; no merge.
+- **What I learned:** The reference README says 50 muscles, but its current grouped source has 63
+  group-bearing regions/parts; the 24-group IDs from the source include `tendons` and `ribs`.
+  Visual atlas IDs (121) are not the same as canonical muscle IDs. P1.11 must resolve the mapping.
+- **Mistake made:** None.
+- **Lesson:** Keep canonical taxonomy IDs, visual SVG IDs, and display names in separate layers;
+  never let the visual package's 10 broad groups become the analytics 24-group taxonomy.
 
 ## Key Learnings (persistent, never rolled over)
 

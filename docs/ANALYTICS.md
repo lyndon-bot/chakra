@@ -1,7 +1,8 @@
 # Analytics and Insights — Working Draft v0.2
 
 **Status:** Approver confirmed the core analytics scope on 2026-12-29 (D-13–D-21) and the Exercise
-Scientist/workout decisions D-22–D-30. D-31/D-32, D-05, and D-09 were resolved later on 2026-12-29.  
+Scientist/workout decisions D-22–D-30. D-31/D-32, D-05, and D-09 were resolved later on 2026-12-29; D-33 (canonical 50-muscle
+normalization) remains open.  
 **Owner:** Data Analyst (user analytics) with Planner/Router. Canonical exercise, muscle,
 equipment, and evidence taxonomy comes from the **Exercise Scientist** ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)).  
 **Authority:** P1.10 finalizes this into the analytics contract; the Phase 1 checkpoint approves it.
@@ -156,7 +157,8 @@ grading, citation standards, wiki hotlinks, and muscle/body-area details are def
 **Exercise Scientist** in [EXERCISE_WIKI.md](EXERCISE_WIKI.md). The Data Analyst must consume those
 canonical IDs and evidence grades rather than redefining or reassigning them. The muscle-citation
 appendix is [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md). Scope questions D-22–D-30 are confirmed;
-D-31/D-32 are confirmed for the Exercise Scientist dataset.
+D-31/D-32 are confirmed; D-33 (50-muscle normalization) remains open for the Exercise Scientist
+dataset.
 
 ---
 

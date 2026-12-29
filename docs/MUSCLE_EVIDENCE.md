@@ -2,7 +2,8 @@
 
 **Status:** Muscle-citation appendix/seed only; **not populated yet**. It is absorbed into the
 broader [EXERCISE_WIKI.md](EXERCISE_WIKI.md) contract; P1.11/P1.12 under the Exercise Scientist
-produce the dataset. D-22–D-32 are confirmed; feature approvals are F-011–F-019 (F-014 inactive). This file does not yet claim
+produce the dataset. D-22–D-32 are confirmed; D-33 (canonical 50-muscle normalization) is open; feature approvals
+are F-011–F-019 (F-014 inactive). This file does not yet claim
 any citation is complete or verified.  
 **Owner:** Exercise Scientist (evidence/citation verification) + Design (anatomical/colloquial
 naming and readable summaries).  
@@ -34,9 +35,8 @@ Confirmed by the Approver on 2026-12-29:
 - **Link behavior:** citation links may open in the system browser only by explicit tap; the app
   remains without `INTERNET`.
 - **Naming:** anatomical + common/colloquial pairs and accepted aliases for curated hotlinks.
-- **Remaining gaps:** D-31 source/license for the 897-exercise catalog and D-32 E4 exception for
-  claims with insufficient direct evidence. D-05/D-09 (feature numbering and import policy) remain
-  open for the broader plan.
+- **Remaining gaps:** D-33 exact canonical 50-muscle normalization and mapping. D-31/D-32 are
+  confirmed; D-05/D-09 are resolved.
 
 ## 2. Proposed per-entity record
 
