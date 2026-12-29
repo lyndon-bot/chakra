@@ -11,20 +11,31 @@
 
 ## Current Focus
 
-- **Phase 0 execution is not authorized.** Do not begin P0.1–P0.6 until the Router dispatches
-  after the Approver's separate go-ahead.
-- Read [ENV.md](../../ENV.md) before any environment work. Current blockers: B-001 (`kvm` group),
-  missing `.wslconfig`, missing JDK 17/Android/Flutter/FVM.
-- P0.1/P0.2 staging is batched around HOST-1; P0.3 installs JDK 17 + Android platform 36 /
-  build-tools 35.0.0; P0.4 installs FVM 4.4.1 + Flutter 3.41.9.
+- **Phase 1 is underway.** P1.0 scaffold is accepted and merged to `develop`; P1.6 CI is local on
+  `feature/ci` and awaits GitHub-admin application of `main`/`develop` branch protection.
+- Read [ENV.md](../../ENV.md), [PLAN.md](../../PLAN.md), and [DESIGN.md](../../DESIGN.md) before
+  environment/CI work.
+- P1.6 adds `.github/workflows/ci.yml` (Flutter 3.41.9 / JDK 17, analyze + test + release manifest
+  audit), `.github/pull_request_template.md`, and `.github/BRANCH_PROTECTION.md`.
 - In Phase 1, P1.4 schema must consume P1.10 analytics, D-21 fields (B-003), P1.11 exercise wiki/
   equipment/evidence taxonomy, workout blocks/sets/load, the D-24 usage-event store with
   opt-in/disable/purge, and the P1.11 hotlink term structure.
 
 ## Session Log (most recent first, max 50 entries)
 
-No sessions yet. The Planner performed the pre-flight probe; append the first Infra session when
-dispatched for P0.1.
+### 2026-12-29 — Session 1
+
+- **Task**: P1.6 / F-009 — CI, PR template, and branch-protection preparation.
+- **What I did**: Added the CI workflow (Flutter 3.41.9, JDK 17, `flutter analyze` + `flutter test`,
+  plus a release-APK manifest audit for `android.permission.INTERNET`), the PR template with the
+  Feature/Bug and gate rules, and the branch-protection runbook. Locally verified the workflow YAML,
+  lockfile enforcement, tests, and release manifest audit.
+- **What I learned**: GitHub branch protection cannot be applied from repository files and needs
+  repository-admin credentials; this session has no GitHub token and no push authorization.
+  `flutter pub get --enforce-lockfile` works with the committed lockfile.
+- **Mistake made**: None.
+- **Lesson**: Treat CI-file preparation and remote protection as separate evidence items; do not
+  mark P1.6 complete until both required checks are confirmed on the remote branches.
 
 ## Key Learnings (persistent, never rolled over)
 

@@ -270,6 +270,22 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.6 CI Prepared (branch `feature/ci`)
+
+- [P1.6 / F-009] Added `.github/workflows/ci.yml` with `Analyze and test` and
+  `Release manifest audit` jobs, both pinned to Flutter 3.41.9 / JDK 17. The audit builds the
+  release APK and fails if `android.permission.INTERNET` is present (D-34) — Infra — 🟡 local ready
+- [P1.6 / F-009] Added `.github/pull_request_template.md` with required Feature/Bug reference,
+  linked issue, gate checklist, privacy check, and Approver sign-off — Infra — ✅
+- [P1.6 / F-009] Added `.github/BRANCH_PROTECTION.md` with the exact `main`/`develop` settings and
+  `gh api` payload; branch protection still requires a repository administrator — Infra — ⏳ remote
+- [Verification] `flutter analyze` clean; `flutter test` — 2 passed; default release APK built
+  (42.2 MB) and its manifest audited: no `android.permission.INTERNET` — Infra — ✅
+- P1.6 is **not complete** until remote protection is applied and the required checks are visible
+  on GitHub. The CI workflow has not run on GitHub because nothing has been pushed — Planner — ⏳
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
