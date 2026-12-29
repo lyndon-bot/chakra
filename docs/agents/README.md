@@ -103,6 +103,17 @@ Rules:
 - A new feature idea does not become code. Return it to the Planner; the Approver must approve and
   number it before implementation.
 
+### 4.1 Approval review handoff gate
+
+The Approver requires a viewable version before every approval/review request (P-017):
+
+- Install the current review build on the running emulator and leave it open on the screen/tab that
+  represents the work under review.
+- The handoff must state the branch, commit, build/entrypoint, and the screen/tab to inspect.
+- A docs-only review still needs an in-app review screen; do not hand off docs alone.
+- Do not request review while an older build is open or when the app cannot be launched. If no build
+  can be produced, stop and report the blocker instead of asking for approval.
+
 ## 5. End-of-session updates
 
 At the end of a session, in this order:

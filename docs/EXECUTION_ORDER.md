@@ -5,6 +5,11 @@
 to Workers. If the two disagree, stop and fix PLAN.md first.  
 **Current state:** P0.8 complete. Phase 0 execution is **authorized** and P0.1–P0.7 are complete; the Phase 0 Approver checkpoint (step 10) was **signed off on 2026-12-29**. Phase 1 is authorized. D-13–D-34, D-05, and D-09 are resolved. P1.0 scaffold and P1.1–P1.3 design foundation were accepted on 2026-12-29 and merged to `develop`; the Fivefold Garden review build is included. P1.6 (CI) and P1.11 (wiki contract) are next.
 
+**Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
+install and leave open a current review build on the emulator (`emulator-5554`), and state the
+branch/commit, build, and screen/tab to inspect. A docs-only review still needs an in-app review
+view; do not ask for review from an old build or without one.
+
 The Router must verify that a task's dependencies are marked done and the relevant gate is signed
 before dispatching it. Each dispatch includes its `F-###`/`B-###`, deliverables, verification
 commands, and return format.

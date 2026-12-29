@@ -22,6 +22,8 @@
 - Stop the queue on an unresolved blocker and open a B-ID; do not route around a gate silently.
 - Keep implementation branches unmerged until the test gate when the plan requires it; use a
   throwaway test/integration branch for combined verification.
+- Before any approval/review handoff, install and open a current review build on the emulator and
+  include branch/commit + screen/tab in the handoff; docs-only requests are not valid (P-017).
 
 ## Risk and decision management
 

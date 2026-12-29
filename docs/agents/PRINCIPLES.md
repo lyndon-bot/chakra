@@ -27,6 +27,8 @@
 - [P-015] Every displayed muscle entity must pair its anatomical name with common/colloquial name(s), a readable educational summary, and verified educational/medical-journal citations with provenance and review dates; no fabricated links or medical advice. — planner (Approver requirement) — 2026-12-29
 - [P-016] The local exercise wiki/taxonomy must be concise, localized, citation-backed, and readable offline; exercise categories must be color-coded **and** labeled with text/icons, and hotlinks must be curated and local. No fabricated evidence or universal “best exercise” claims. — planner (Approver requirement) — 2026-12-29
 
+- [P-017] Before any approval/review handoff, install and leave open a current review build on the running emulator; state the branch/commit, build, and screen/tab to inspect. Do not ask for review from an old build or from docs alone; if no build can be produced, stop and escalate. — planner (Approver rule) — 2026-12-29
+
 ## Operating notes
 
 - A Feature/Bug ID reference is mandatory in worker returns, PRs, and commit messages where
