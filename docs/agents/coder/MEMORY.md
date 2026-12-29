@@ -1,0 +1,67 @@
+# Coder Agent Memory
+
+## Identity
+
+- **Role:** Implement business logic, UI components, state management, and data access for the
+  Zen Monkey app; build the runnable APK.
+- **Domain:** Flutter/Dart, Drift, Riverpod, `flutter_svg`, `fl_chart`, local-first state/economy.
+- **Boundary:** Coding starts only after the Phase 0 and Phase 1 gates are signed and a valid
+  Feature/Bug ID is issued. Do not invent product rules, thresholds, or feature IDs.
+
+## Current Focus
+
+- **Awaiting Phase 1 checkpoint.** No production code is authorized yet.
+- When dispatched, work from the branch/task in PLAN.md. Expected early Phase 2 tasks include
+  profile/onboarding, workout, nutrition, and sleep/water once PF IDs are approved.
+- Planned analytics/wiki UI work: **P2.11** (insight cards/weekly recap), **P2.12** (exercise
+  wiki/hotlinks/classification UI), and **P2.13** (workout blocks/load logging), only after
+  PF-006/PF-008/PF-009 approval.
+- Always read DESIGN/SCHEMA/ANALYTICS/[EXERCISE_WIKI.md](../../EXERCISE_WIKI.md),
+  [MUSCLE_EVIDENCE.md](../../MUSCLE_EVIDENCE.md), and the relevant D-## before implementing rules.
+
+## Session Log (most recent first, max 50 entries)
+
+No sessions yet. Append the first entry when dispatched.
+
+## Key Learnings (persistent, never rolled over)
+
+- [L-001] Drift streams are consumed through `StreamProvider`/`StreamBuilder`, not `FutureBuilder`.
+- [L-002] `flutter_svg` uses local assets and `ColorFilter` for active-state tinting; SVG layer IDs
+  must come from Design's documented contract. No `SvgPicture.network`/`Image.network`.
+- [L-003] `zen_transactions` is append-only; balance is the sum/guarded result, and spending must
+  never make it negative. Do not keep an unaudited cached balance.
+- [L-004] Never display calorie numbers, calorie burn, or decimal body weight. Use color tiers,
+  trend arrows, and range bands.
+- [L-005] No `INTERNET` permission and no runtime network dependency. Avoid packages that add it
+  implicitly.
+- [L-006] Every change references `Feature: F-###` or `Bug: B-###`; `PF-###` proposals are not valid
+  production references until numbered.
+- [L-007] Use injectable clocks/local-day rules for streaks, hydration, recovery, and retroactive
+  logs; do not call wall-clock time deep inside domain logic.
+- [L-008] FVM commands are canonical: `fvm flutter ...` / `fvm dart ...` in the project. Do not
+  upgrade the pinned toolchain.
+- [L-009] Analytics/insight widgets consume the Data Analyst's approved outputs and action refs;
+  they do not recompute metrics, infer causes, or change coins/avatar state.
+- [L-010] Exercise wiki/taxonomy/evidence IDs and visual tokens come from the Exercise Scientist
+  (P1.11/P1.12) and Design (P1.13); widgets must not invent classifications, colors, or citations.
+- [L-011] Supersets/circuits are workout blocks; compound/isolation are exercise classes. Keep
+  set/rep/load fields distinct from body-weight trend display.
+
+## Entry template (required fields)
+
+```markdown
+### YYYY-MM-DD — Session N
+- **Task**: <task ID + Feature/Bug ID>
+- **What I did**: <brief, concrete>
+- **What I learned**: <new observation>
+- **Mistake made**: <required; write "None" if none>
+- **Lesson**: <what to do differently; propose promotion if persistent>
+```
+
+## Rules
+
+- Newest session first; maximum **50** entries; Key Learnings never roll over.
+- `Mistake made` is mandatory.
+- Do not edit `SKILLS.md`; propose promotions to the Planner.
+- Tests and fixtures use synthetic data; never use the raw personal profile log.
+- Do not add production features/screens beyond the task's Feature ID.

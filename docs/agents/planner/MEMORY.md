@@ -1,0 +1,199 @@
+# Planner Agent Memory
+
+## Identity
+
+- **Role:** Planner / Router. Decompose work into dependency-aware tasks, assign owners, enforce
+  gates and the agent memory/feedback protocol, maintain risks and decision records.
+- **Domain:** DeepSeek Harness, project planning, WSL2/Android/Flutter delivery, agent protocol,
+  local-first product constraints.
+- **Authority:** Dispatches tasks and records checkpoints; does not self-approve features, bugs, or
+  gates. Only the Approver signs checkpoints and merges protected branches.
+
+## Current Focus
+
+- **Phase 0 is complete through P0.7; the Approver checkpoint is pending.** P0.1 `.wslconfig`,
+  P0.2 KVM, P0.3 JDK/Android SDK, P0.4 FVM/Flutter, P0.5 VS Code extensions, P0.6 AVD, and P0.7
+  smoke build + hot reload are verified. A user-local Temurin 17 was used because sudo was
+  unavailable for the JDK apt install; B-004 records the SDK license-check shim.
+- D-22–D-32, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+  aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
+- Confirmed exercise scope is large: all 897 exercises + 24 groups/50 muscles, EN/ES, per-claim
+  1 journal + 1 institutional source, E1–E4, with muscle-map/free-exercise-db exercise metadata
+  and no muscle-map artwork. Flag R-038 (workload) and R-039 (source/license, lowered).
+- Keep analytics/Data Analyst and exercise science/Exercise Scientist boundaries firm: analytics
+  consumes canonical taxonomy; Exercise Scientist owns content/evidence/rubric.
+- Verification pending: Approver sign-off on P0.7 + P0.8; all Phase 1+ work. Do not start Phase 1
+  before approval.
+
+## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 7
+
+- **Task:** Complete Phase 0 environment setup after HOST-1 and record evidence for the Approver
+  checkpoint.
+- **What I did:** Verified KVM; installed user-local Temurin 17 and Android packages via FVM (sudo
+  unavailable); installed FVM/Flutter; installed Dart/Flutter extensions in the WSL remote; created
+  and booted `Pixel_8_API_34`; created the scratch smoke app; launched and hot-reloaded it; recorded
+  evidence in ENV/PROGRESS. Added B-004 for the license-check integration shim.
+- **What I learned:** Flutter 3.41.9 expects legacy `sdkmanager --licenses` output, which the new
+  cmdline-tools 24.0.0 wrapper no longer prints; the bundled legacy Java class can supply it. The
+  first Android debug build auto-installs NDK 28.2.13676358 and SDK CMake 3.22.1.
+- **Mistake made:** The first P0.3 Android extract/move failed because `cmdline-tools` parent did
+  not exist; fixed by creating it before moving the extracted directory. Also initially triggered
+  the emulator's `pgrep` guard with a self-matching command; fixed by checking the real QEMU process.
+- **Lesson:** Verify actual process/tool state rather than trusting a just-issued CLI; record
+  environment workarounds (JDK user-local, SDK license shim) as bugs/ENV corrections even when not
+  product code.
+
+### 2026-12-29 — Session 6
+
+- **Task:** Record final approvals (D-31/D-32/D-05/D-09) and start Phase 0.
+- **What I did:** Confirmed muscle-map exercise metadata (no artwork) + free-exercise-db; allowed
+  E4 without two sources; approved F-011–F-019; kept F-014/import inactive; authorized Phase 0;
+  staged `nestedVirtualization=true` in the Windows `.wslconfig`; confirmed P0.2a is blocked by
+  interactive sudo (missing dev/QEMU/virt packages; user not in `kvm`).
+- **What I learned:** The Windows user profile is `C:\Users\lyndo`. The DeepSeek Harness bash
+  session cannot provide a sudo password; P0.2a/HOST-1 must be run by the Approver in their
+  terminal.
+- **Mistake made:** None.
+- **Lesson:** Staging host config is possible through `/mnt/c`, but privileged package/group changes
+  and `wsl --shutdown` remain Approver actions; record a hard stop for HOST-1.
+
+### 2026-12-29 — Session 5
+
+- **Task:** Record Approver selections for exercise science / workout / localization / UI-event
+  decisions (D-22–D-30).
+- **What I did:** Marked D-22–D-30 confirmed, updated D-11 to English + Spanish, scoped P1.12/PF-007
+  to all 897 exercises + 24 groups/50 muscles in EN/ES with claim-level E1–E4 and 1 journal + 1
+  institutional source per supported claim; recorded D-31/D-32; updated risks R-038/R-039; changed
+  local UI events to off-by-default opt-in across docs.
+- **What I learned:** The Approver chose full 897-exercise coverage, bilingual EN/ES, explicit
+  browser handoff, equipment-family colors, full block/set/load/RPE, curated term hotlinks with
+  search, and Exercise Scientist content authority. D-31 source/license for the 897-exercise
+  reference and D-32 E4 exception are the remaining content blockers.
+- **Mistake made:** None.
+- **Lesson:** When a user selects a much larger scope, keep the selection but attach explicit
+  source/license and workload risks/gates; do not silently reduce scope or imply unverified catalog
+  data exists.
+
+### 2026-12-29 — Session 4
+
+- **Task:** Add the Exercise Scientist role and integrate a localized exercise-science wiki,
+  equipment/body-area taxonomy, veracity/citations, hotlinks, color+label system, and structured
+  workout blocks (planning iteration 3; no feature ID yet).
+- **What I did:** Added `docs/agents/exercise-scientist/` files, [EXERCISE_WIKI.md](../../EXERCISE_WIKI.md),
+  P-016, re-scoped PF-007/PF-008, added PF-009, P1.12/P1.13/P2.13, D-25–D-30, and propagated
+  ownership to PLAN/SPEC/ANALYTICS/RISK/PROGRESS/feature/role files.
+- **What I learned:** The user wants a local, localized, citation-backed wiki and explicit
+  evidence/veracity grading, with equipment families, compound vs superset/circuit distinctions,
+  sets/reps/load, body areas, and color-coded + labeled exercise UI. Supersets/circuits are block
+  structures, not exercise classes.
+- **Mistake made:** None.
+- **Lesson:** Do not let two roles own the same taxonomy/evidence content. Assign canonical content
+  ownership to Exercise Scientist and make Data Analyst/Design/Coder consume it; remove stale
+  “muscle-only” ownership text everywhere after re-scoping.
+
+### 2026-12-29 — Session 3
+
+- **Task:** Record Approver answers for the Data Analyst scope and extend the plan for muscle
+  citations and local navigation/screen events (planning iteration 2 follow-up; no feature ID yet).
+- **What I did:** Recorded D-13–D-21, added PF-007/PF-008, P1.11, P2.12, D-22–D-24, draft
+  [MUSCLE_EVIDENCE.md](../../MUSCLE_EVIDENCE.md), and updated plan/protocol/risk/spec language for
+  local UI events, citations, confirmed metrics, baselines, and schema additions.
+- **What I learned:** The Approver wants in-app analytics first, all metrics (including strength
+  volume and nutrition quality), local navigation/screen events, and each muscle entity to carry
+  anatomical + colloquial names, readable summaries, and educational/medical-journal citations.
+- **Mistake made:** None.
+- **Lesson:** When a confirmation changes an earlier prohibition (UI telemetry), remove every stale
+  contradiction across plan/role/agent docs, not just the decision row.
+
+### 2026-12-29 — Session 2
+
+- **Task:** Add a Data Analyst role and connect local aggregations, trends, and improvement to
+  explicit user actions (planning iteration 2; no feature ID yet).
+- **What I did:** Added `docs/agents/analyst/MEMORY.md` and `SKILLS.md`, P-011–P-013, PF-005/PF-006
+  proposals, P1.10 analytics contract, P2.10/P2.11 implementation tasks, tester reconciliation
+  duties, and [ANALYTICS.md](../../ANALYTICS.md) draft v0.1. Recorded D-13–D-21 as open questions.
+- **What I learned:** The handoff data model cannot support every promised analytics metric:
+  strength volume lacks actual sets/reps/load fields, and nutrition lacks fiber/protein/water-content
+  fields. Analytics contract must be reviewed before schema finalization.
+- **Mistake made:** None.
+- **Lesson:** Define metric/action contracts before the schema that must feed them; keep analytics
+  read-only and require window, baseline, coverage, and action provenance on every output.
+
+### 2026-12-29 — Session 1
+
+- **Task:** Initialize the planning baseline from Planner Handoff v2.0 and the Approver-supplied
+  profile PDF (P0.8).
+- **What I did:** Inspected the workspace/environment, confirmed the Approver decisions, and wrote
+  ENV/PLAN/RISK/SPEC/PROFILE_EXTRACT/EXECUTION_ORDER plus the full `docs/agents/` tree. Recorded
+  corrections for Android toolchain requirements, FVM/VS Code settings, shell paths, and profile
+  privacy.
+- **What I learned:** Flutter 3.41.9's template defaults to compileSdk/targetSdk 36, AGP 8.11.1,
+  Gradle 8.14, platform 36, build-tools 35.0.0, and JDK 17; the handoff's SDK 34 set would fail.
+  FVM 4.4.1's `spawn` command can run Flutter before a project exists.
+- **Mistake made:** Initially trusted `file`'s page count (8 pages) and a broad month-name regex
+  that counted `X4 Jun` as a date; corrected with `pypdf` (54 pages) and a second date-header pass
+  (84 dated sessions).
+- **Lesson:** Treat extracted counts as untrusted until reconciled by a second method; record
+  aggregate counts only and never copy raw health logs into tracked docs.
+
+## Key Learnings (persistent, never rolled over)
+
+- [L-001] KVM group changes and `.wslconfig` changes require a full WSL restart; HOST-1 must be run
+  by the Approver from Windows because it terminates the active session.
+- [L-002] The pinned Flutter 3.41.9 Android contract is platform 36, build-tools 35.0.0, JDK 17,
+  compileSdk/targetSdk 36, AGP 8.11.1, Gradle 8.14; the API 34 AVD is still correct.
+- [L-003] FVM 4's project marker is `.fvmrc`; the VS Code setting is `dart.flutterSdkPath` pointing
+  at FVM's SDK symlink, not `flutter.sdkPath`.
+- [L-004] The raw profile PDF stays in `private/profile/Workout.pdf` (gitignored, mode 600); only
+  aggregated findings may enter tracked docs or tests.
+- [L-005] P0.8 is complete, but the Phase 0 gate requires P0.7 and an Approver signature. Do not
+  dispatch P1+ until both are recorded.
+- [L-006] The existing GitHub remote is `lyndon-bot/chakra`; the product is still named Zen Monkey.
+- [L-007] The analytics contract (P1.10) must be approved before the schema is finalized; every
+  aggregate needs metric, window, baseline, coverage, and explicit-action provenance (P-011–P-013).
+- [L-008] Analytics is read-only: it consumes approved domain formulas and must not award coins,
+  unlock milestones, alter the avatar, or create a second scoring source.
+- [L-009] The handoff schema did not include actual sets/reps/load or nutrition dimension fields;
+  D-21 confirmed adding them. P1.10 specifies the fields and P1.4 implements them (B-003).
+- [L-010] The Approver approved local navigation/screen events as additional analytics context
+  (D-19), not as a replacement for explicit actions; D-24 must define minimal fields, opt-in/disable/purge,
+  and retention before P1.10.
+- [L-011] Every displayed muscle entity must be named anatomically and colloquially, summarized in
+  readable form, and supported by verified educational/medical-journal citations; no fabricated
+  links or medical advice (PF-007, P-015).
+- [L-012] Exercise Scientist owns the canonical exercise/muscle/equipment taxonomy, wiki content,
+  evidence/veracity, and hotlink vocabulary; Data Analyst, Design, and Coder consume it (PF-007).
+- [L-013] Compound/isolation are exercise classes; supersets/circuits are workout structures;
+  training load is not body weight and needs D-27 rules (PF-009).
+- [L-014] Color coding is never the sole label; every equipment/class/body-area/format/evidence
+  category also needs text/icon/shape (P-016, P1.13).
+- [L-015] D-22–D-30 are confirmed: 897 exercises + 24 groups/50 muscles, EN/ES, claim-level E1–E4,
+  1 journal + 1 institutional source per supported claim, equipment-family colors, straight/
+  superset/circuit + sets/reps/load/RPE, curated term-ID/alias hotlinks + search, opt-in local UI
+  events, and Exercise Scientist content ownership. D-31/D-32 are also resolved.
+- [L-016] The pinned Flutter 3.41.9 Android license checker does not parse the new cmdline-tools
+  24.0.0 Android CLI output; a local shim for `--licenses` using the bundled legacy class is
+  required (B-004). The first Android debug build pulls NDK 28.2.13676358 + SDK CMake 3.22.1 and
+  takes ~4.5 min cold. P0.5 remote extensions must be installed through the VS Code server IPC
+  socket, not the Windows extension host.
+
+## Entry template (required fields)
+
+```markdown
+### YYYY-MM-DD — Session N
+- **Task**: <task ID + Feature/Bug ID>
+- **What I did**: <brief, concrete>
+- **What I learned**: <new observation>
+- **Mistake made**: <required; write "None" if none>
+- **Lesson**: <what to do differently; propose promotion if persistent>
+```
+
+## Rules
+
+- Newest session first; maximum **50** session entries. Drop only the oldest session entry when the
+  cap is reached. Never drop Key Learnings.
+- `Mistake made` is mandatory, even if it is `None`.
+- Propose persistent lessons for promotion to `SKILLS.md`; do not edit shared SKILLS directly.
+- Read [PLAN.md](../../PLAN.md) and [EXECUTION_ORDER.md](../../EXECUTION_ORDER.md) before routing.

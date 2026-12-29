@@ -1,0 +1,78 @@
+# Feature Definitions
+
+**Authority:** Approver-approved feature baseline from Planner Handoff v2.0, consolidated
+2026-12-29; PF-001–PF-009 were approved and numbered F-011–F-019 on 2026-12-29. Product details are in [SPEC.md](../SPEC.md).  
+**Rules:** Every worker return and production change states `Feature: F-###`. Status transitions are
+`pending` → `in_progress` → `review` → `done`; `done` requires Tester or Approver sign-off. New
+features must be proposed by the Planner, approved by the Approver, and then numbered. Former proposal
+labels PF-001–PF-009 are aliases for F-011–F-019; production code uses F IDs.
+
+## Approved features
+
+| ID | Feature | Owner | Status | Acceptance Criteria |
+|---|---|---|---|---|
+| F-001 | Monkey avatar SVG layered rendering | Coder | pending | 5 dimensions toggleable by data |
+| F-002 | Workout library + plan creation | Coder | pending | CRUD + muscle mapping |
+| F-003 | Meal color logging + diversity score | Coder | pending | ≥3 colors = +5 Zen Coin |
+| F-004 | Sleep + recovery score model | Coder | pending | Formula: 0.4/0.35/0.25 |
+| F-005 | Zen Coin ledger + scoreboard | Coder | pending | Append-only, no negative |
+| F-006 | Milestone trigger + quote card | Coder | pending | No duplicate triggers |
+| F-007 | Muscle heatmap + radar chart | Coder | pending | fl_chart integration |
+| F-008 | Drift schema + migrations | Infra | pending | All entities covered |
+| F-009 | GitHub repo + CI pipeline | Infra | pending | analyze + test pass |
+| F-010 | Monkey 5-stage visual mockups | Design | pending | SVG assets delivered |
+
+Status legend: `pending` (not started), `in_progress`, `review`, `done`. P0.8 and planning docs are
+not product features and are tracked in PROGRESS.md.
+
+## Approved features — F-011–F-019 (formerly PF-001–PF-009)
+
+Approved 2026-12-29. F-014/runtime import is inactive per D-09. See PLAN.md D-05 and §6.1.
+
+| ID | Feature | Owner | Status | Acceptance Criteria | Source |
+|---|---|---|---|---|---|
+| F-011 (from PF-001) | Hydration tracking | Coder | pending | One-tap +1 cup; configurable cup volume and daily target; local progress; correct local-day rollover | SPEC §6 |
+| F-012 (from PF-002) | User profile, onboarding, and settings | Coder | pending | Local profile; personal sleep range; water target/cup volume; weight unit; edit/reset settings; no network | SPEC §5–§7, §12 |
+| F-013 (from PF-003) | Goals and progress views | Coder | pending | Goal CRUD for habit/trend/balance; weekly/monthly progress; radar/heatmap composition; period rollover | SPEC §7 |
+| F-014 (from PF-004) | Initial workout-history bootstrap | Coder (runtime); Data Analyst (data spike) | deferred | Optional local import of reviewed normalized history; no raw PDF in repo; no automatic coins/milestones without approval | APPROVER input; PROFILE_EXTRACT.md |
+| F-015 (from PF-005) | Local analytics and trend engine | Data Analyst | pending | Deterministic local aggregation/trend/improvement engine over explicit user actions and approved local UI events; outputs metric, window, baseline, coverage, and action refs; all selected metrics; read-only/no network; no duplicate domain formulas; first-profile baseline trend report | ANALYTICS.md; decisions D-13–D-21/D-24 |
+| F-016 (from PF-006) | Action-linked insight cards | Coder | pending | Inline cards + weekly recap; metric, window, current vs baseline, coverage, and tappable contributing actions; no causal/medical claims; insufficient/unknown states; localization-ready copy keys | ANALYTICS.md; decisions D-15/D-18 |
+| F-017 (from PF-007) | Exercise Science Wiki, taxonomy, and veracity registry | Exercise Scientist (content/rubric) + Design (names/summaries) | pending | Local EN/ES wiki for all 897 reference exercises, 24 groups, 50 muscles, equipment families/subtypes, and terms; anatomical + colloquial names; readable summaries; equipment variants; body areas; compound/isolation classes; claim-level E1–E4 grades + 1 journal + 1 institutional source per supported claim, provenance/review dates; hotlink term registry; no app network/medical advice | [EXERCISE_WIKI.md](../EXERCISE_WIKI.md); D-22–D-30 |
+| F-018 (from PF-008) | Exercise wiki/hotlink and classification UI | Coder | pending | Local EN/ES wiki sheets; curated term-ID/alias hotlinks; equipment-family color + labels/icons/shapes for class/body area/block/evidence; search/filters; citations/attribution; offline-readable; explicit browser handoff per D-23 without app `INTERNET` permission | [EXERCISE_WIKI.md](../EXERCISE_WIKI.md); D-22–D-30 |
+| F-019 (from PF-009) | Workout blocks and load logging | Coder | pending | Straight sets, supersets, circuits; target/actual sets, reps, load value/unit, RPE; validation; exercise class distinct from block format; training load allowed while body weight stays trend-only | [EXERCISE_WIKI.md](../EXERCISE_WIKI.md) §3.3; D-27 |
+
+Additional known gaps/decisions:
+
+- `quotes` content and tone are covered by F-006 and P1.8, but quote provenance/licensing must be
+  documented and approved before they ship.
+- Health Connect is listed as optional in the handoff but deferred from v1.0 (D-10); it is not a
+  feature ID and must not create permissions or network dependencies.
+- The pelvic-floor image in the supplied PDF is not an approved feature.
+- Goals UI may overlap F-007 (charts); F-013 (from PF-003) covers goal CRUD and period/completion
+  behavior, while F-007 covers chart rendering.
+- The **Data Analyst** role (planning iteration 2) owns user analytics; the **Exercise Scientist**
+  role (iteration 3) owns the exercise wiki/taxonomy/evidence. Exercise Scientist owns
+  [EXERCISE_WIKI.md](../EXERCISE_WIKI.md) and the [MUSCLE_EVIDENCE.md](../MUSCLE_EVIDENCE.md)
+  appendix; Data Analyst consumes canonical IDs.
+- P1.11/P1.12 (exercise contract/dataset), P1.13 (visual system), and P1.10 (analytics) must be
+  approved before P1.4 schema finalization and F-015–F-019 dispatch. D-13–D-32, D-05, and D-09 were
+  resolved on 2026-12-29; F-014/import remains inactive.
+- F-017–F-019 require verified educational/medical-journal citations, anatomical + colloquial
+  names, readable summaries, equipment/body-area/classification labels, color+label accessibility,
+  and explicit hotlink/workout semantics; no placeholders, fabricated links, or medical advice.
+- Analytics outputs are read-only. They must not be used to award coins/milestones or drive avatar
+  state outside the approved domain layer (P-012).
+- Local navigation/screen events are confirmed D-19/D-24: **off by default, opt-in**, screen
+  ID/time only, purge on disable, no content/notes/network. They are context, not health-outcome
+  evidence.
+- F-017/F-018/F-019 require verified educational/medical-journal citations, anatomical +
+  colloquial names, readable summaries, equipment/body-area/classification labels, and provenance;
+  no placeholders, fabricated links, or medical advice (P-015/P-016).
+
+## Feature/Bug reference rule
+
+- Use `Feature: F-###` for feature work.
+- Use `Bug: B-###` for defect fixes; if a fix also implements a feature, list both.
+- A feature can move to `done` only after Tester or Approver verification; code completion alone is
+  not sign-off.
+- No worker may create an F-ID. Return proposed features to the Planner.

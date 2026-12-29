@@ -7,6 +7,9 @@
 .buildlog/
 .history
 
+# Local-only personal planning data (never commit raw health information)
+/private/
+
 # Flutter repo-specific
 /bin/cache/
 /bin/internal/bootstrap.bat

@@ -1,0 +1,195 @@
+# Progress Log
+
+**Single source of truth for project status.** Append-only. Each entry uses a task/feature ID,
+brief description, agent, and status icon. Icons: ✅ complete · 🔄 in progress · ❌ blocked/failed
+· ⏳ not started. Approver checkpoints are marked explicitly.
+
+---
+
+## 2026-12-29 — Phase 0 Planning Baseline
+
+- [P0.8] Initialized planning docs and the full `docs/agents/` memory/protocol tree — Planner — ✅
+  - Created `docs/ENV.md`, `docs/PLAN.md`, `docs/RISK.md`, `docs/SPEC.md`,
+    `docs/PROFILE_EXTRACT.md`, `docs/EXECUTION_ORDER.md`, and this tree.
+- [P0.8] Recorded Approver decisions: WSL2-native KVM; FVM 4.4.1 + Flutter 3.41.9;
+  `docs/agents/`; 50-entry session-log cap; existing `lyndon-bot/chakra`; fail-fast at P0.2;
+  formal checkpoint after P0.7 + P0.8; plan approved for handoff only; raw profile data stays
+  local/gitignored — Planner — ✅
+- [P0.8] Pre-flight environment and profile assessment completed — Planner — ✅
+  - Host lacks JDK 17, Flutter/FVM, Android SDK/emulator, and `.wslconfig`; user is not in `kvm`
+    (B-001). `.gitignore` ignores `*.lock` (B-002).
+  - Supplied profile source is a 54-page workout journal (84 dated session headings,
+    June 23–December 28, year absent); preliminary aggregate only, raw PDF local.
+- [P0.8] Planning corrections recorded in ENV.md §6: Android platform 36/build-tools 35.0.0 for
+  Flutter 3.41.9, emulator accel check at P0.3, corrected env/PATH commands, FVM VS Code key,
+  50-entry cap, existing repo name, and local profile privacy — Planner — ✅
+- [P0.1] Stage `.wslconfig` (`nestedVirtualization=true`) — Infra + Approver — ⏳ pending
+- [P0.2] Base packages, KVM group, HOST-1 restart, `/dev/kvm` fail-fast check — Infra + Approver — ⏳ pending
+- [P0.3] JDK 17 + Android SDK (platform 36, build-tools 35.0.0, API 34 image, emulator) — Infra — ⏳ pending
+- [P0.4] FVM 4.4.1 + Flutter 3.41.9 — Infra — ⏳ pending
+- [P0.5] VS Code WSL remote + Dart/Flutter extensions required SDK path — Infra — ⏳ pending
+- [P0.6] `Pixel_8_API_34` AVD booted — Infra — ⏳ pending
+- [P0.7] Smoke app launch + hot reload — Coder — ⏳ pending
+
+**Approver Checkpoint (P0.7 + P0.8):** ⏳ **not signed.** P0.8 is complete, but P0.7 has not run.
+The Phase 0 gate is **not open**. No worker has been dispatched, and Phase 0 execution has not been
+authorized.
+
+**Phase 1–4:** ⏳ not started. Awaiting Phase 0 sign-off.
+
+**Profile extract:** preliminary local/aggregate assessment complete; P1.7 normalization and
+D-09 approval are pending. No raw profile data is tracked in Git.
+
+---
+
+## 2026-12-29 — Planning Iteration 2: Data Analyst Role Added
+
+- [ROLE] Added the **Data Analyst** role and initialized `docs/agents/analyst/MEMORY.md` and
+  `docs/agents/analyst/SKILLS.md`; added the role to the agent protocol and PRINCIPLES P-011–P-013
+  — Planner — ✅
+- [P1.10] Added [ANALYTICS.md](../ANALYTICS.md) draft v0.1 and the P1.10 analytics-contract task
+  (metrics, windows, baselines, coverage, action provenance, schema requirements) — Planner — ⏳
+  pending D-13–D-21
+- [P1.7] Proposed moving the profile-normalization/baseline-trend spike from Infra to Data Analyst,
+  with Design review (D-20) — Planner — ⏳ pending approval
+- [B-003] Logged schema gap for strength-volume and nutrition-quality analytics (sets/reps/load and
+  fiber/protein/water fields absent) — Data Analyst — ⏳ open (D-21/P1.10)
+- [PF-005/PF-006] Proposed local analytics/trend engine and action-linked insight cards; required
+  F-IDs and implementation approval before Phase 2 — Planner/Approver — ⏳ pending
+- [P2.10/P2.11] Added analytics-engine and insight-card implementation tasks plus Tester
+  reconciliation responsibilities to PLAN/EXECUTION_ORDER — Planner — ⏳ pending
+- [PLAN] Marked analytics scope, implementation authority, baselines, metric list, surfaces, action
+  data boundary, and schema support as open questions D-13–D-21 — Planner — ⏳ pending
+- Phase 0 gate remains **not signed**. No worker was dispatched and no Phase 0 execution was
+  authorized.
+
+---
+
+## 2026-12-29 — Iteration 2 Clarifications Confirmed
+
+- [D-13–D-21] Approver confirmed in-app user analytics first; Data Analyst owns engine/definitions/
+  tests with Coder UI; deterministic provenance-only comparisons; prior equal-length window +
+  personal target; **all listed metrics** (including strength volume and nutrition quality);
+  inline cards + weekly recap; **local navigation/screen events** in addition to health actions;
+  Data Analyst owns P1.7; and schema additions for analytics — Approver — ✅
+- [PF-007/PF-008, P1.11, P2.12] Added the muscle reference/citation library and UI tasks:
+  anatomical + colloquial names, readable summaries, verified educational/medical-journal citation
+  links, attribution/review dates — Planner — ⏳ pending D-22/D-23 and PF approval
+- [D-24] Local UI-event capture policy (default on/off, opt-in/disable/purge, fields, retention) recorded
+  as the remaining gate for P1.10 — Planner — ⏳ pending
+- [D-22/D-23] Muscle reference scope and citation evidence/link standard remain open — Planner —
+  ⏳ pending
+- [ANALYTICS.md] Updated to scope v0.2; [MUSCLE_EVIDENCE.md](../MUSCLE_EVIDENCE.md) added as an
+  unpopulated dataset structure (no citations claimed yet) — Planner/Data Analyst — ✅
+- [D-19] Local navigation/screen events may now be captured under D-19/D-24; all statements that
+  prohibited them were replaced with local-only guardrails — Planner — ✅
+- Phase 0 gate remains **not signed**. No worker was dispatched and no Phase 0 execution was
+  authorized.
+
+---
+
+## 2026-12-29 — Planning Iteration 3: Exercise Scientist and Exercise Wiki
+
+- [ROLE] Added the **Exercise Scientist** role and initialized
+  `docs/agents/exercise-scientist/MEMORY.md` and `SKILLS.md`; added role to protocol tree/startup
+  reads and P-016 — Planner — ✅
+- [EXERCISE_WIKI] Added [EXERCISE_WIKI.md](../EXERCISE_WIKI.md) draft v0.1: localized summary
+  wiki, hotlink model, exercise/muscle/equipment taxonomy, compound vs superset/circuit distinction,
+  sets/reps/load model, claim-level evidence grades/citations, color+label system — Planner /
+  Exercise Scientist — ⏳ pending D-22–D-30
+- [PF-007–PF-009] Re-scoped PF-007/PF-008 to the Exercise Science Wiki and wiki/hotlink UI; added
+  PF-009 workout blocks/load logging; added P1.12/P1.13 and P2.13 — Planner — ⏳ pending PF approval
+- [P1.11/P1.12/P1.13] Exercise Scientist contract/dataset and Design visual system now precede
+  schema/UI work; P1.10 analytics consumes the canonical taxonomy; P1.4 consumes both — Planner — ✅
+  planning update; execution pending D-22–D-30
+- [OWNERSHIP] Data Analyst owns analytics only; Exercise Scientist owns exercise/muscle taxonomy,
+  wiki, veracity/citations, and hotlink terms; Design owns visual tokens; Coder owns UI/logic;
+  Infra owns schema. [MUSCLE_EVIDENCE.md](../MUSCLE_EVIDENCE.md) is now a muscle appendix under
+  Exercise Scientist — Planner — ✅
+- [D-30] Exercise Scientist implementation authority is pending; Coder UI ownership remains the
+  proposed split — Planner — ⏳ pending
+- [PLAN] D-22/D-23 broadened to the full exercise/muscle wiki; added D-25–D-30; checkpoint moved to
+  include exercise wiki/citation dataset and exercise visual system — Planner — ✅
+- Phase 0 gate remains **not signed**. No worker was dispatched and no Phase 0 execution was
+  authorized.
+
+---
+
+## 2026-12-29 — Exercise Science Decisions Confirmed (D-22–D-30)
+
+- [D-22] Confirmed: all **897 reference exercises** + 24 groups + 50 muscles; wiki/hotlinks across
+  library, workout builder, and inline terms — Approver — ✅
+- [D-23/D-25] Confirmed: claim-level E1–E4, 1 journal + 1 institutional source per supported claim,
+  readable takeaway, explicit browser hand-off; no numeric truth score — Approver — ✅
+- [D-24] Confirmed: local UI events off by default, opt-in, screen ID/time only, purge on disable;
+  docs converted from opt-out wording — Approver/Planner — ✅
+- [D-26/D-27] Confirmed: equipment-family color + labels/icons; straight sets, supersets, circuits;
+  target/actual sets/reps/load/RPE; training load visible, body weight trend-only — Approver — ✅
+- [D-28/D-29] Confirmed: English + Spanish now; curated term IDs/aliases, local sheets,
+  search/filter — Approver — ✅
+- [D-30] Confirmed: Exercise Scientist owns content/rubric/contracts; Coder implements — Approver — ✅
+- [D-31/D-32] New open questions: source/license for the 897-exercise catalog; E4 exception for
+  insufficient-evidence claims — Planner — ⏳ pending
+- [D-11] Updated to English + Spanish (supersedes prior English-only baseline) — Planner — ✅
+- [P1.12/PF-007] Scope expanded to all 897 exercises, 24 groups, 50 muscles, EN/ES, full claim
+  citations; R-038 workload and R-039 source/license added — Planner — ✅ plan updated; content
+  pending D-31/D-32 and Phase 1 gate.
+
+---
+
+## 2026-12-29 — Final Decisions and Phase 0 Start
+
+- [D-31/D-32/D-05/D-09] Resolved: use muscle-map exercise data (no artwork) + free-exercise-db
+  metadata; allow E4 without 2 sources; approve F-011–F-019; keep F-014/runtime import inactive
+  and P1.7 aggregate-only — Approver — ✅
+- [Phase 0] Approver authorized Phase 0 execution — Approver — ✅
+- [P0.1] Staged `[wsl2]\nnestedVirtualization=true` in
+  `C:\Users\lyndo\.wslconfig`; verified contents. Do not restart yet — Infra/Planner — ✅ staged
+- [P0.2a] `sudo -n` fails ("password required") and packages are missing (`clang cmake
+  ninja-build libgtk-3-dev libglu1-mesa qemu-system-x86 libvirt-daemon-system libvirt-clients
+  libpulse0`). Interactive sudo is required before adding `lyn-bot` to `kvm` — Infra — ⏳
+  blocked; user must run the apt block, then HOST-1 `wsl --shutdown`
+- Phase 0 remains **open**; no worker beyond the environment setup was dispatched.
+
+---
+
+## 2026-12-29 — Phase 0 Environment Execution Complete (checkpoint pending)
+
+- [HOST-1] Approver ran the P0.2a apt/adduser block and Windows `wsl --shutdown`; user `lyn-bot` is in `kvm` — Approver — ✅
+- [P0.2b] `id -nG` includes `kvm`; `/dev/kvm` is `crw-rw----` and read/write — Infra/Planner — ✅
+- [P0.3] JDK 17 installed user-local (Temurin 17.0.21.1+2) because sudo was unavailable; Android SDK
+  installed at `~/Android`: platform-tools 37.0.3, platform 36, build-tools 35.0.0, emulator
+  37.3.10, API 34 google_apis/x86_64 image rev 14; `emulator -accel-check` reports KVM usable
+  — Infra/Planner — ✅
+- [P0.4] FVM 4.4.1 + Flutter 3.41.9 / Dart 3.11.5 installed; `fvm spawn 3.41.9 doctor` reports
+  **No issues found**; JDK/SDK configured; a local sdkmanager license-check shim was required for
+  Flutter 3.41.9 + cmdline-tools 24.0.0 (B-004) — Infra/Planner — ✅
+- [P0.5] Dart-Code.dart-code 3.150.0 and Dart-Code.flutter 3.150.0 installed in the WSL remote
+  extension host; FVM workspace setting `.fvm/flutter_sdk` verified in the scratch project —
+  Infra/Planner — ✅
+- [P0.6] `Pixel_8_API_34` created with the API 34 google_apis x86_64 image and booted; `adb
+  devices` lists `emulator-5554 device`; Android 14/API 34 confirmed — Infra/Planner — ✅
+- [P0.7] Scratch project created with `fvm spawn 3.41.9 create`, built and launched on the
+  emulator; source edit hot-reloaded (`Reloaded 1 of 748 libraries in 329ms`); before/after
+  screenshots captured at `/tmp/zen-smoke-before.png` and `/tmp/zen-smoke-after.png` — Planner — ✅
+- [Build deps] Gradle auto-installed NDK 28.2.13676358 and CMake 3.22.1 for the Flutter Android
+  build; template confirms AGP 8.11.1, Gradle 8.14, KGP 2.2.20 — Planner — ✅
+- Phase 0 gate is **ready for Approver sign-off**; no sign-off yet and no Phase 1 work started.
+
+---
+
+## 2026-12-29 — Phase 0 Checkpoint Signed; Phase 1 Authorized
+
+- [Phase 0] Approver signed off P0.7 + P0.8 and authorized Phase 1 — Approver — ✅
+- [B-001/B-004] Environment blockers verified resolved at sign-off — Approver/Planner — ✅
+- [Ready] Phase 1 starts with `develop`, P1.0 scaffold, and P1.1–P1.3 design work; no Phase 2 work
+  before the Phase 1 checkpoint — Planner — 🚀
+
+---
+
+## Standing rules
+
+- Append new entries at the end (or under a new dated heading); do not rewrite history.
+- Leave the previous entries intact when adding a new session.
+- Sign-offs are written only by Tester or Approver and only after evidence is attached.
+- Include at least one icon and the responsible agent for every item.
