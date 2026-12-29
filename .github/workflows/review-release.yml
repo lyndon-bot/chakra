@@ -35,7 +35,7 @@ jobs:
           flutter --version
           grep -q '"flutter": "3.41.9"' .fvmrc
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: |

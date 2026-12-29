@@ -371,6 +371,16 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Review release workflow fix (branch `review/phase1-ci-wiki`)
+
+- [B-005 / F-009] First Review release run failed at `android-actions/setup-android@v3` under the
+  forced Node.js 24 runtime; upgraded both `review-release.yml` and `ci.yml` to
+  `android-actions/setup-android@v4` — Infra — 🔄 rerun pending
+- [D-36/P-018] No release was published by the failed run; the next revision push will trigger a
+  fresh build/release — Planner — ⏳
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
