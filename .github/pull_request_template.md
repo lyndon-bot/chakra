@@ -1,0 +1,57 @@
+## Summary
+
+<!-- What changed and why? Keep it focused on one task. -->
+
+## Task and issue
+
+- Task: `P1.x`
+- Feature: `F-###`
+- Bug: `B-###` (if applicable)
+- Linked issue: `#` (or "none — Phase 1 planning task")
+
+> Every production change must reference `Feature: F-###` or `Bug: B-###`. `PF-###` is a
+> proposal alias only; do not use it as the implementation ID. Use both when a fix also implements
+> a feature.
+
+## Scope and gate check
+
+- [ ] The change is based on the correct branch (`develop` unless a phase task says otherwise).
+- [ ] Phase 2 branches are **not** merged to `develop` before the Phase 3.6 sign-off (R-019).
+- [ ] No Phase 2 work is included before the Phase 1 checkpoint.
+- [ ] Tool versions remain pinned (Flutter 3.41.9, Dart 3.11.5, JDK 17) unless an approved decision
+      changed them.
+- [ ] The release app remains local-only: no `android.permission.INTERNET`, no runtime network
+      dependency. Debug/profile tooling manifests may retain the development-only permission
+      (D-34).
+
+## Verification
+
+- [ ] `fvm flutter analyze`
+- [ ] `fvm flutter test`
+- [ ] Release build audited (`android.permission.INTERNET` absent) if a release artifact or
+      manifest-affecting dependency changed.
+- [ ] Migration tests pass, if schema/data code changed.
+- [ ] Task-specific checks recorded below.
+
+Commands run and results:
+
+```text
+```
+
+## UI evidence
+
+<!-- Screenshots, recording, or "not applicable". Include the emulator/device and build type. -->
+
+## Privacy and data review
+
+- [ ] No raw profile PDF, images, extracted logs, or personal health data in the diff, tests,
+      fixtures, PR body, or CI artifacts (P-007 / R-011).
+- [ ] Aggregate-only findings stay aggregate-only.
+- [ ] No secrets, tokens, or keystores are included.
+
+## Reviewer / Approver
+
+- [ ] Review complete.
+- [ ] Approver sign-off (required before merge to a protected branch).
+
+**Sign-off:** `@` — date:
