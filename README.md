@@ -47,7 +47,9 @@ fvm flutter build apk --profile -t lib/main_review_gate.dart
 The approval-gate review build is built in profile mode because the D-35 review-only
 local-account/profile preview needs the tooling `INTERNET` permission allowed by D-34. The production
 release target (`lib/main.dart`, built without the review entrypoint) must remain zero-`INTERNET`;
-do not ship this profile review artifact.
+do not ship this profile review artifact. For a local build that shows the correct branch and
+commit, pass `--dart-define=REVIEW_BRANCH="$(git branch --show-current)"` and
+`--dart-define=REVIEW_COMMIT="$(git rev-parse HEAD)"`; the release workflow does this automatically.
 
 On first launch, create a display name and 4–8 digit passcode in the **Account** tab. The account and
 the mapped journal preview are stored only in the app's on-device support storage. The raw profile
@@ -58,3 +60,22 @@ and normal use remains offline. See D-35 in [docs/PLAN.md](docs/PLAN.md) and R-0
 
 Before any approval request, this build must be installed and left open on the emulator (P-017).
 The review build shows its branch and build commit at the bottom of the Contract tab.
+
+## GitHub review releases
+
+Every push to a branch matching `review/**` triggers
+[`.github/workflows/review-release.yml`](.github/workflows/review-release.yml). GitHub Actions
+runs analysis/tests, builds the **profile-mode review APK** and the **release-mode production
+APK**, audits their manifests, and publishes a GitHub Release for the same commit.
+
+- **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
+- **Tag format:** `review-<7-char-commit>`
+- **Assets:** `zen-monkey-review-profile-<sha>.apk`,
+  `zen-monkey-production-release-<sha>.apk`, and `SHA256SUMS-<sha>.txt`.
+- **No personal data:** release assets never contain the journal, the profile file, a seed, or
+  screenshots. The review APK's local account/profile preview only works with private data
+  provisioned on-device.
+
+The newest revision is published as the newest GitHub Release. Review releases are review
+artifacts, not production-signing or Play Store deliverables. The workflow details and failure
+rules are in [docs/RELEASES.md](docs/RELEASES.md).

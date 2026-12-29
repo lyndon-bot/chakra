@@ -355,6 +355,22 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Per-Revision GitHub Review Releases (branch `review/phase1-ci-wiki`)
+
+- [D-36 / P-018] Added [`.github/workflows/review-release.yml`](../../.github/workflows/review-release.yml):
+  pushes to `review/**` run analysis/tests, build the profile review APK and production release APK,
+  audit permissions, and publish a GitHub Release (`review-<shortsha>`) with checksums — Infra/Planner
+  — 🔄 first run pending
+- [Handoff rule] P-017 now pairs with P-018: the emulator build and the downloadable GitHub Release
+  must both be from the same commit. Release assets never contain the profile file, seed, or
+  screenshots — Planner — ✅
+- [Docs] Added [docs/RELEASES.md](../RELEASES.md), updated README, PR template, handoff docs, and the
+  risk entry for public release assets — Planner — ✅
+- [Verification pending] GitHub Actions run and downloadable release link for the pushed review
+  revision — Planner — ⏳
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

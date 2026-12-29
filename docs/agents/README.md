@@ -63,10 +63,12 @@ Every worker reads, in this order:
    [EXERCISE_WIKI.md](../EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](../MUSCLE_TAXONOMY.md), plus [MUSCLE_EVIDENCE.md](../MUSCLE_EVIDENCE.md).
 10. For color-coded exercise taxonomy/UI tasks, the P1.13 Design system and the approved
     equipment/class/grade label contract.
+11. For review handoffs and GitHub release artifacts, [RELEASES.md](../RELEASES.md) plus the
+    `review-release` workflow.
 
 The Router reads the shared files and PROGRESS before every dispatch. The Data Analyst
 (`docs/agents/analyst/`) and Exercise Scientist (`docs/agents/exercise-scientist/`) are the two
-additional roles. D-22–D-35, D-05, and D-09 were resolved on 2026-12-29; F-011–F-019 are approved and
+additional roles. D-22–D-36, D-05, and D-09 were resolved on 2026-12-29; F-011–F-019 are approved and
 F-014/import is inactive.
 
 ## 3. Task interpretation
@@ -109,10 +111,13 @@ The Approver requires a viewable version before every approval/review request (P
 
 - Install the current review build on the running emulator and leave it open on the screen/tab that
   represents the work under review.
-- The handoff must state the branch, commit, build/entrypoint, and the screen/tab to inspect.
-- A docs-only review still needs an in-app review screen; do not hand off docs alone.
+- Publish the same commit as a GitHub Release using the `review/**` branch push workflow; include the
+  release URL in the handoff (P-018).
+- The handoff must state the branch, commit, build/entrypoint, release URL, and the screen/tab to
+  inspect.
+- A docs-only review still needs an in-app review screen and a release; do not hand off docs alone.
 - Do not request review while an older build is open or when the app cannot be launched. If no build
-  can be produced, stop and report the blocker instead of asking for approval.
+  or release can be produced, stop and report the blocker instead of asking for approval.
 
 ## 5. End-of-session updates
 

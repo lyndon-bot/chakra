@@ -6,7 +6,10 @@ import '../theme/zen_tokens.dart';
 import 'profile_store.dart';
 import 'taxonomy_data.dart';
 
-const _reviewBranch = 'review/phase1-ci-wiki';
+const _reviewBranch = String.fromEnvironment(
+  'REVIEW_BRANCH',
+  defaultValue: 'review/phase1-ci-wiki',
+);
 const _reviewCommit = String.fromEnvironment(
   'REVIEW_COMMIT',
   defaultValue: 'working tree',

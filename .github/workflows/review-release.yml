@@ -1,0 +1,161 @@
+name: Review release
+
+on:
+  push:
+    branches:
+      - 'review/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Build and publish review revision
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+
+      - name: Verify toolchain pins
+        run: |
+          set -euo pipefail
+          java -version
+          flutter --version
+          grep -q '"flutter": "3.41.9"' .fvmrc
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Install Dart/Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build review profile APK
+        run: |
+          set -euo pipefail
+          flutter build apk --profile -t lib/main_review_gate.dart \
+            --dart-define=REVIEW_COMMIT="${GITHUB_SHA}" \
+            --dart-define=REVIEW_BRANCH="${GITHUB_REF_NAME}"
+
+      - name: Build production release APK
+        run: flutter build apk --release
+
+      - name: Package and audit assets
+        id: assets
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA::7}"
+          REVIEW_SRC="build/app/outputs/flutter-apk/app-profile.apk"
+          RELEASE_SRC="build/app/outputs/flutter-apk/app-release.apk"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT="${SDK_ROOT}/build-tools/35.0.0/aapt"
+          if [ ! -x "$AAPT" ]; then
+            AAPT="$(find "$SDK_ROOT" -path '*/build-tools/*/aapt' -type f 2>/dev/null | sort -V | tail -1)"
+          fi
+          if [ -z "$AAPT" ] || [ ! -x "$AAPT" ]; then
+            echo "::error::aapt was not found in the Android SDK"
+            exit 1
+          fi
+          REVIEW_PERMS="$("$AAPT" dump permissions "$REVIEW_SRC")"
+          RELEASE_PERMS="$("$AAPT" dump permissions "$RELEASE_SRC")"
+          echo "--- review APK permissions ---"
+          echo "$REVIEW_PERMS"
+          echo "--- production APK permissions ---"
+          echo "$RELEASE_PERMS"
+          if ! grep -q "android.permission.INTERNET" <<<"$REVIEW_PERMS"; then
+            echo "::error::Review APK must carry the review-only INTERNET permission (D-34/D-35)."
+            exit 1
+          fi
+          if grep -q "android.permission.INTERNET" <<<"$RELEASE_PERMS"; then
+            echo "::error::Production release APK must not request INTERNET (D-34)."
+            exit 1
+          fi
+          for apk in "$REVIEW_SRC" "$RELEASE_SRC"; do
+            if unzip -l "$apk" | grep -Eqi 'review_profile.json|Workout.pdf'; then
+              echo "::error::Private profile data must never be bundled in a release APK."
+              exit 1
+            fi
+          done
+          mkdir -p dist
+          REVIEW="dist/zen-monkey-review-profile-${SHORT}.apk"
+          RELEASE="dist/zen-monkey-production-release-${SHORT}.apk"
+          cp "$REVIEW_SRC" "$REVIEW"
+          cp "$RELEASE_SRC" "$RELEASE"
+          sha256sum "$REVIEW" "$RELEASE" > "dist/SHA256SUMS-${SHORT}.txt"
+          cat "dist/SHA256SUMS-${SHORT}.txt"
+          echo "short=${SHORT}" >> "$GITHUB_OUTPUT"
+          echo "tag=review-${SHORT}" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release notes
+        env:
+          SHORT: ${{ steps.assets.outputs.short }}
+        run: |
+          set -euo pipefail
+          cat > dist/RELEASE_NOTES.md <<EOF
+          # Zen Monkey review revision
+
+          - Branch: ${GITHUB_REF_NAME}
+          - Commit: ${GITHUB_SHA}
+          - Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+
+          ## Download and install
+
+          - zen-monkey-review-profile-${SHORT}.apk — profile-mode review build. It carries the review-only android.permission.INTERNET permission (D-34/D-35) and the local review account/profile preview. Use this artifact to test the review gate.
+          - zen-monkey-production-release-${SHORT}.apk — release-mode production build. The workflow audits it for zero INTERNET; it does not include the review-only account/profile preview.
+          - SHA256SUMS-${SHORT}.txt
+
+          ## Data boundary
+
+          This release contains no journal, profile, seed, or screenshot data. The review APK's local account and profile preview work only with a private data file provisioned on the device. Do not upload personal data to issues or releases.
+
+          ## Known review limits
+
+          - Exact 63-region visual-ID mapping and P1.12 content are not complete.
+          - The lower-back, serratus, and ribs group art is marked Atlas pending.
+          - The profile mapping is provisional; it is not the final P1.7/P1.12 import and only appears when a private data file is provisioned on-device.
+
+          Both APKs use the repository's current debug signing configuration and are review artifacts, not Play Store production-signed deliverables.
+          EOF
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.assets.outputs.tag }}
+          SHORT: ${{ steps.assets.outputs.short }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; no duplicate published."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "Review build ${SHORT} — ${GITHUB_REF_NAME}" \
+            --notes-file dist/RELEASE_NOTES.md \
+            "dist/zen-monkey-review-profile-${SHORT}.apk" \
+            "dist/zen-monkey-production-release-${SHORT}.apk" \
+            "dist/SHA256SUMS-${SHORT}.txt"
+          gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" --json url,assets --jq '{url: .url, assets: [.assets[].name]}' >> "$GITHUB_STEP_SUMMARY"

@@ -28,6 +28,7 @@
 - [P-016] The local exercise wiki/taxonomy must be concise, localized, citation-backed, and readable offline; exercise categories must be color-coded **and** labeled with text/icons, and hotlinks must be curated and local. No fabricated evidence or universal “best exercise” claims. — planner (Approver requirement) — 2026-12-29
 
 - [P-017] Before any approval/review handoff, install and leave open a current review build on the running emulator; state the branch/commit, build, and screen/tab to inspect. Do not ask for review from an old build or from docs alone; if no build can be produced, stop and escalate. — planner (Approver rule) — 2026-12-29
+- [P-018] Every review revision must also be published as a downloadable GitHub Release from the same commit, including the review APK, the production-release APK for offline audit, and SHA-256 checksums; never include raw journal/profile data. Both the live emulator build (P-017) and the release URL are required for handoff. — planner (Approver rule) — 2026-12-29
 
 ## Operating notes
 

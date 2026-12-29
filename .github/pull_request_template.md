@@ -45,9 +45,10 @@ Commands run and results:
 ## Privacy and data review
 
 - [ ] No raw profile PDF, images, extracted logs, or personal health data in the diff, tests,
-      fixtures, PR body, or CI artifacts (P-007 / R-011).
+      fixtures, PR body, CI artifacts, or GitHub release assets (P-007 / R-011).
 - [ ] Aggregate-only findings stay aggregate-only.
 - [ ] No secrets, tokens, or keystores are included.
+- [ ] Release assets are a fixed APK/checksum list and do not bundle a profile file or seed.
 
 ## Approval review handoff
 
@@ -55,6 +56,9 @@ Commands run and results:
 - [ ] The handoff lists branch/commit, build/entrypoint, and the screen/tab to inspect.
 - [ ] The emulator build is from the head commit under review, not an older build.
 - [ ] A docs-only review also has a current in-app review screen.
+- [ ] The same commit is published as a GitHub Release with the review APK, production-release APK,
+      and checksums (P-018), and its URL is listed in this handoff.
+- [ ] The released review APK was installed/verified for the handoff (same commit as the emulator).
 
 ## Reviewer / Approver
 

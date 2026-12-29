@@ -30,10 +30,28 @@
   session-level journal preview; raw profile data stays on-device/gitignored. Debug/profile INTERNET
   is allowed for this review build only; production release remains zero-INTERNET and F-014 remains
   inactive. The preview found 85 dated headings (preliminary note: 84) and 10 weight readings.
+- **D-36/P-018 release rule:** every review revision pushed to `review/**` must publish a GitHub
+  Release from the same commit, with the review APK, production-release audit APK, and checksums.
+  Emulator handoff (P-017) and release URL are both required; raw profile/seed/screenshot data is
+  never in release assets.
 - Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
   checkpoint; all later gates.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 13
+
+- **Task:** Add a GitHub Release for every revision so reviewed builds are downloadable.
+- **What I did:** Added `.github/workflows/review-release.yml` triggered by `review/**` branch
+  pushes; it analyzes/tests, builds profile review and release production APKs, audits permissions,
+  verifies no private profile markers, and publishes a release with checksums. Added D-36/P-018,
+  docs/RELEASES.md, README/PR-template/handoff updates, and `REVIEW_BRANCH` build define support.
+- **What I learned:** GitHub Releases need the API; using GitHub Actions with its `GITHUB_TOKEN`
+  avoids storing a personal token locally. Having workflow-triggered releases means a new revision
+  commit is required before the first auto-published release.
+- **Mistake made:** None yet; GitHub Actions verification pending.
+- **Lesson:** Prefer workflow-published artifacts over manual releases; keep asset lists explicit and
+  audit APK contents so private files cannot leak into public release assets.
 
 ### 2026-12-29 — Session 12
 
