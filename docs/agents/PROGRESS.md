@@ -187,6 +187,23 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.0 Production Scaffold (branch `feature/app-scaffold`)
+
+- [P1.0 / F-009] Created Android-only Flutter app at repo root with `--project-name zen_monkey
+  --org com.lyndonbot`; `.fvmrc` pins 3.41.9; label set to “Zen Monkey”; FVM workspace setting added.
+  `flutter analyze` = no issues; widget test passes; `flutter build apk --release` built a 42.2 MB APK
+  (89.5s) — Planner — ✅ implementation; review pending
+- [B-002] Replaced framework `.gitignore` with the app template; `pubspec.lock` is tracked; `/private/`
+  remains ignored — Planner — in_progress (review pending)
+- [No-INTERNET check] Release APK manifest has **zero** `android.permission.INTERNET`; only the
+  normal dynamic-receiver permission appears. Flutter's generated debug/profile manifests still carry
+  the standard development-only INTERNET permission needed for hot reload; shipping/release is clean
+  — Planner — ✅
+- No merge to `develop`; P1.0 branch is awaiting review. Next Phase 1 work: P1.1–P1.3 design and
+  P1.6 CI, on their own branches from `develop`.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
