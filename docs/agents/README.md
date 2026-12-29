@@ -60,7 +60,7 @@ Every worker reads, in this order:
 8. For analytics-related tasks, [ANALYTICS.md](../ANALYTICS.md) and the approved P1.10 contract.
    The Data Analyst reads it at startup; Coder/Design read it when rendering insight cards.
 9. For exercise/muscle wiki tasks, PF-007–PF-009, the P1.11/P1.12 dataset, and
-   [EXERCISE_WIKI.md](../EXERCISE_WIKI.md) plus [MUSCLE_EVIDENCE.md](../MUSCLE_EVIDENCE.md).
+   [EXERCISE_WIKI.md](../EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](../MUSCLE_TAXONOMY.md), plus [MUSCLE_EVIDENCE.md](../MUSCLE_EVIDENCE.md).
 10. For color-coded exercise taxonomy/UI tasks, the P1.13 Design system and the approved
     equipment/class/grade label contract.
 

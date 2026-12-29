@@ -1,16 +1,17 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 1.4 (consolidated from Planner Handoff v2.0; iterations 2–3 add Data Analyst and
-Exercise Scientist; D-22–D-30 confirmed)  
+**Plan version:** 1.5 (consolidated from Planner Handoff v2.0; iterations 2–3 add Data Analyst and
+Exercise Scientist; D-22–D-34 confirmed; P1.11 contract + MUSCLE_TAXONOMY added)  
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
 complete. Phase 1 is authorized. D-22–D-34, D-05, and D-09 are resolved; feature proposals are
-approved as F-011–F-019. P1.0 and P1.1–P1.3 are accepted and merged to `develop`; P1.6 and P1.11
-are dependency-ready.  
+approved as F-011–F-019. P1.0 and P1.1–P1.3 are accepted and merged to `develop`; P1.6 is locally
+prepared on `feature/ci` (remote branch protection pending); the P1.11 contract is ready for review
+on `feature/exercise-wiki-contract`.  
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
-**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
+**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
 
 ---
 
@@ -174,8 +175,8 @@ start until the Phase 1 checkpoint below is signed.
 | **P1.2** | Design; Exercise Scientist review | P0.7 | F-001 | Muscle-map layering plan with stable SVG IDs (match `flutter_body_atlas` IDs where used), anatomical/colloquial name alignment, and license attribution |
 | **P1.3** | Design | P0.7 | F-001, F-003 | Color system and Zen visual language; no-calorie/no-weight-decimal display rules, including insight-card anatomy |
 | **P1.6** | Infra | P1.0 | F-009 | GitHub `develop`/branch-protection/PR-template setup and CI (`flutter analyze` + `flutter test`) pinned to Flutter 3.41.9 and JDK 17 |
-| **P1.11** | Exercise Scientist; Design/Infra review | P1.2; D-22, D-23, D-25–D-30, D-33 resolved | F-017 (PF-007) | Finalize [EXERCISE_WIKI.md](EXERCISE_WIKI.md) v1.0: exercise/muscle/equipment taxonomy, body areas, compound/isolation vs superset/circuit semantics, set/rep/load model, claim-level veracity rubric, citation standard, localization and hotlink-term contract, schema requirements |
-| **P1.12** | Exercise Scientist + Design | P1.11; D-22/D-23; D-31–D-33 resolved | F-017 (PF-007) | Full v1.0 bilingual (EN/ES) wiki dataset covering all **897 reference exercises**, 24 groups, and 63 canonical muscle/region entries: anatomical + colloquial names, readable summaries, equipment variants, body areas, classes, claim-level evidence grades/citations, attribution/review dates; [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md) appendix |
+| **P1.11** | Exercise Scientist; Design/Infra review | P1.2; D-22, D-23, D-25–D-30, D-33 resolved | F-017 (PF-007) | Finalize [EXERCISE_WIKI.md](EXERCISE_WIKI.md) v1.0 with normative [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md): exercise/muscle/equipment taxonomy, body areas, compound/isolation vs superset/circuit semantics, set/rep/load model, claim-level veracity rubric, citation standard, localization and hotlink-term contract, schema requirements |
+| **P1.12** | Exercise Scientist + Design | P1.11; D-22/D-23; D-31–D-33 resolved | F-017 (PF-007) | Full v1.0 bilingual (EN/ES) wiki dataset covering all **897 reference exercises**, 24 groups, and 63 canonical muscle/region entries: anatomical + colloquial names, readable summaries, equipment variants, body areas, classes, claim-level evidence grades/citations, attribution/review dates; [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) IDs and [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md) appendix |
 | **P1.13** | Design; Exercise Scientist review | P1.3, P1.11 | F-018 (PF-008) | Exercise taxonomy/wiki visual system in `docs/DESIGN.md`: equipment/class/body-area/format/evidence colors with labels/icons/shapes, wiki card/hotlink styling, accessibility and conflict checks against food/avatar colors |
 | **P1.10** | Data Analyst; Infra/Design review | P1.11; D-13–D-20 and D-24 resolved | [ANALYTICS.md](ANALYTICS.md) | Finalize analytics contract v1.0: metrics, action + local-UI-event model, window/baseline/coverage rules, insight object, canonical taxonomy consumption, D-21 schema requirements, approved v1.0 metrics |
 | **P1.4** | Infra | P1.0, P1.10, P1.11; D-21 confirmed | F-008 | Drift schema DDL + migrations incorporating analytics fields, exercise wiki/equipment/evidence/terms, workout blocks/sets/load, and usage events; `docs/SCHEMA.md`; data-layer test skeleton |
@@ -317,7 +318,7 @@ before Phase 2 are explicitly gated.
 | **D-28** | Wiki localization languages | **Confirmed 2026-12-29:** English + Spanish now for wiki, UI labels, aliases, and hotlinks; localization-ready for more; citations remain in source language | P1.11, P1.12, P2.12 | Approver + Design |
 | **D-29** | Hotlink and search behavior | **Confirmed 2026-12-29:** curated term IDs + aliases; explicit/local hotlinks; tap opens local sheet with back path; search/filter by equipment, body area, class, and evidence grade; no broad auto-link of common words | P1.11, P1.13, P2.12 | Approver + Exercise Scientist + Coder |
 | **D-30** | Exercise Scientist authority | **Confirmed 2026-12-29:** content/rubric/contracts ownership; Coder implements UI/data layer; Design owns visual tokens; Infra owns schema | P1.11, P1.12 | Approver |
-| **D-31** | Source/license for the 897-exercise reference catalog | **Confirmed 2026-12-29:** pin [`founden-bot/muscle-map`](https://github.com/founden-bot/muscle-map) exercise data (IDs/names/muscle mapping from [`free-exercise-db`](https://github.com/yuhonas/free-exercise-db), Unlicense) but **do not use muscle-map artwork**; use our approved body SVG. Attribute both projects; verify the 897 count/muscle mapping; no runtime network dependency | P1.12 | Approver + Exercise Scientist |
+| **D-31** | Source/license for the 897-exercise reference catalog | **Confirmed 2026-12-29:** pin [`founden-bot/muscle-map`](https://github.com/founden-bot/muscle-map) exercise data at **tag 1.2.2** (commit `e88b959104a10209901834404c7e6160af413a3b`); IDs/names base from [`free-exercise-db`](https://github.com/yuhonas/free-exercise-db), Unlicense. **Do not use muscle-map artwork**; use our approved body SVG. Attribute both projects ([ATTRIBUTIONS.md](ATTRIBUTIONS.md)); counts verified 897 exercises/63 regions/24 groups; no runtime network dependency | P1.12 | Approver + Exercise Scientist |
 | **D-32** | Evidence exception for insufficient claims | **Confirmed 2026-12-29:** claims with no adequate direct evidence are shown as E4 without the 2-source requirement; E1–E3 claims still require 1 journal + 1 institutional source. Omission is allowed when safer | P1.11, P1.12 | Approver + Exercise Scientist |
 | **D-33** | Canonical 63-entry scope vs source grouped regions | **Confirmed 2026-12-29:** use **all 63 group-bearing source regions** (61 muscle regions + 2 tendon regions) as the canonical muscle/region set; the source README's 50 count is superseded. Must map 63→24 groups and publish canonical names/aliases in P1.11; no further merging | P1.2, P1.11, P1.12 | Approver + Exercise Scientist + Design |
 | **D-34** | Development-only INTERNET permission | **Confirmed 2026-12-29:** keep Flutter's standard INTERNET permission in debug/profile tooling manifests for hot reload/VM service; release APK/manifest must have zero `android.permission.INTERNET`. CI/P4.3 audit the release artifact/code | P1.0, P1.6, P4.3 | Approver + Infra + Planner |

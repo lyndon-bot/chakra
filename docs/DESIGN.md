@@ -90,24 +90,29 @@ Use **`flutter_body_atlas` 0.2.3** (and its pure-Dart `body_atlas` 0.1.0 data pa
 interactive body map. It provides stable SVG element IDs, front/back views, hit testing, and
 semantic labels. This is a **visual rendering dependency**, not the analytics taxonomy.
 
-Canonical 24-group/63-region identifiers come from the Exercise Science contract. The visual IDs
-from the atlas will be mapped to canonical analytical IDs in a generated mapping table during
-P1.11/P1.12; the package's 10 broad groups must **not** be used as the 24-group analytics taxonomy.
+Canonical 24-group/63-region identifiers come from the Exercise Science contract and are published
+in [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). The visual IDs from the atlas will be mapped to
+canonical analytical IDs in a generated mapping table during P1.11/P1.12; the package's 10 broad
+groups must **not** be used as the 24-group analytics taxonomy. Entity references that are not
+already in a typed column must use `region:<id>` or `group:<id>`; `obliques` exists in both
+namespaces.
 
 ### 3.2 Canonical group IDs (24)
 
-These are the 24 group IDs currently present in the approved 897-exercise reference dataset
-(`muscle-map`); the Exercise Scientist will finalize their display names, anatomical descriptions,
-and localized labels in P1.11/P1.12.
+These are the 24 group IDs present in the approved 897-exercise reference dataset (`muscle-map`);
+their display names, the 63→24 memberships, and aliases are finalized in
+[MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) (P1.11). Localized anatomical descriptions/summaries
+remain P1.12 content.
 
 `chest`, `deltoids`, `trapezius`, `upper-back`, `rotator-cuff`, `neck`, `lower-back`, `core`,
 `biceps`, `triceps`, `forearms`, `abs`, `obliques`, `serratus`, `ribs`, `glutes`, `abductors`,
 `hip-flexors`, `quadriceps`, `adductors`, `hamstrings`, `calves`, `shins`, `tendons`.
 
 D-33 is confirmed: all **63 group-bearing source regions** are canonical (61 muscle regions + 2
-tendon regions), and the source README's 50 count is superseded. The Exercise Scientist must
-publish the canonical names/aliases and the 63→24 roll-up in P1.11 before P1.12 locks the dataset.
-The visual-ID mapping from these 63 entities to `flutter_body_atlas` remains required.
+tendon regions), and the source README's 50 count is superseded. Canonical names/aliases and the
+63→24 membership table are published in [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) (P1.11) before
+P1.12 locks the dataset. The visual-ID mapping from these 63 entities to `flutter_body_atlas`
+remains required; it is not yet generated.
 
 ### 3.3 Layer order
 
@@ -148,7 +153,8 @@ Required credit where the app keeps credits:
 D-31 excludes muscle-map artwork; do not copy the Humanome body SVGs into the app. If that
 decision changes, add the Humanome/Z-Anatomy/BodyParts3D attribution instead.
 
-Add the exact license texts to the app's credits/assets license inventory before release. The
+Add the exact license texts to the app's credits/assets license inventory before release; the
+consolidated ledger is [ATTRIBUTIONS.md](ATTRIBUTIONS.md). The
 package code is BSD-3-Clause; its included SVG assets are CC BY 4.0 by Ryan Graves.
 
 ---
@@ -269,8 +275,10 @@ must remain readable without color and with screen readers.
 
 - **D-06:** exact stage thresholds/combination formula remain for P1.9; mockups show the target
   visual progression only.
-- **P1.11/P1.12:** D-33 confirmed all 63 source regions (61 muscle + 2 tendon); Exercise Scientist
-  must publish canonical names/aliases, the 63→24 roll-up, and the visual-ID mapping.
+- **P1.11/P1.12:** D-33 confirmed all 63 source regions (61 muscle + 2 tendon); canonical
+  names/aliases and the 63→24 roll-up are published in
+  [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). The visual-ID mapping from those entities to
+  `flutter_body_atlas` remains required before body-map implementation.
 - **P1.13:** exercise equipment/class/block/evidence palette and badges; verify distinctness from
   food/avatar colors and add contrast/color-blind checks.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

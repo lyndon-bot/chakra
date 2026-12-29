@@ -286,6 +286,32 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.11 Exercise Wiki Contract (branch `feature/exercise-wiki-contract`)
+
+- [P1.11 / F-017] Finalized [EXERCISE_WIKI.md](../EXERCISE_WIKI.md) v1.0: entity/claim/equipment/
+  classification/evidence/hotlink contracts, final movement and body-area vocabularies, block
+  validation and load semantics, schema requirements, and P1.12 completeness gates — Exercise
+  Scientist — ✅ ready for review
+- [Taxonomy] Added [MUSCLE_TAXONOMY.md](../MUSCLE_TAXONOMY.md) with all **63 regions** (61 muscle +
+  2 tendon), **24 groups**, names, 77 memberships, source aliases, and the body-area crosswalk;
+  typed `group:`/`region:` refs resolve the `obliques` slug collision — Exercise Scientist — ✅
+- [Source validation] Pinned `muscle-map@1.2.2` (commit `e88b959`); verified 897 unique exercises,
+  897 unique names, 63 group-bearing regions, 24 groups, 67/67 muscle tokens resolving, 60/63
+  regions reached after group expansion. Three regions (`intercostals`, `iliotibial-band`,
+  `achilles-tendon`) have no source exercise association; 137 source rows have null equipment —
+  Exercise Scientist — ✅ evidenced
+- [Attribution/risk] Added [ATTRIBUTIONS.md](../ATTRIBUTIONS.md); pinned source/license, excluded
+  muscle-map artwork, added R-040 for source-gap/content quality and updated R-039/R-034/R-036 —
+  Planner/Exercise Scientist — ✅
+- [Schema] Added explicit P1.4 schema requirements and SPEC reconciliation for muscle taxonomy,
+  exercise contributions/equipment, wiki claims/citations/terms/localization, and blocks/load;
+  owner remains Infra — Exercise Scientist/Infra — ✅ requirements
+- **P1.11 contract is ready for review; P1.12 has not started.** No content/citations are claimed
+  complete. P1.6 is separately on `feature/ci`; remote branch protection remains pending —
+  Planner — 🚀
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
