@@ -53,7 +53,8 @@ notes, and an EN/ES toggle. It is not wired into F-006/P2.6; source attribution 
 legal review remain release gates. The next review branch, `review/phase1-p15-p17-p19`, adds
 P1.5 repository interfaces, the P1.7 aggregate-only baseline report, and the P1.9 D-06/D-08
 decisions, each inspectable from the Contract tab; all are accepted in `develop`. The accepted
-P1.9 migrations and P1.12 content/citations remain, as does P1.6 remote protection.
+P1.9 schema migrations are implemented as schema v2 on `review/p1.9-migrations` pending review;
+P1.12 content/citations and P1.6 remote protection remain.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554

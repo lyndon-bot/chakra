@@ -99,8 +99,10 @@ F-006/P2.6 and the quotes table is not seeded; source/legal/credit review is tra
 
 The accepted `review-97a4d6d` line adds the P1.5 repository interface contract, the P1.7
 aggregate baseline report, and the P1.9 D-06/D-08 decisions (merged as `cc4f519`). It adds no
-personal profile data, runtime import seed, or production SQL repositories. The accepted P1.9
-schema migrations are not yet applied.
+personal profile data, runtime import seed, or production SQL repositories. The follow-up
+`review/p1.9-migrations` line implements the accepted P1.9 schema migrations at schema v2 (with a
+v1 -> v2 migration test) and aligned P1.5 contracts; it is pending review and adds no production
+repository implementations or P1.12 content.
 
 ## Download and verify
 
