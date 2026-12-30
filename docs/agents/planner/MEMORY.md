@@ -54,10 +54,13 @@
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- **P1.4 schema review candidate (D-48 proposed):** implemented on `review/p1.4-schema`: 34
-  Drift tables, 27 indexes, schema v1, included ledger triggers, SCHEMA.md, snapshot, 4 DB tests, schema
-  review page. P1.5 interfaces follow acceptance. P1.8 quote curation is running in parallel via
-  a subagent on `review/p1.8-quote-library` (to be reviewed).
+- **P1.4 schema review candidate (D-48 proposed):** implemented on `review/p1.4-schema`
+  (release `review-5a69780`): 34 Drift tables, 27 indexes, schema v1, included ledger triggers,
+  SCHEMA.md, snapshot, 4 DB tests, schema review page. P1.5 interfaces follow acceptance.
+- **P1.8 quote-library review candidate (D-49 proposed):** on `review/p1.8-quote-preview`
+  (includes P1.4; release pending): 62 quotes, EN/ES renderings/commentary, original-language
+  provenance, license/tone notes, and a Contract-tab library page. Not wired into F-006/P2.6;
+  legal/credit and SPEC §9 copy points remain open.
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -66,6 +69,18 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 26
+
+- **Task:** Complete the P1.4 review release and integrate the P1.8 quote-library candidate.
+- **What I did:** Published P1.4 schema review release `review-5a69780`; audited and hardened the
+  schema (REPLACE protection, required indexes, review metadata, variant constraint, snapshot
+  comparison). Merged the P1.8 quote branch onto P1.4, added the Contract-tab library page with
+  EN/ES toggle, wired D-49 candidate copy, and validated 28 tests locally. P1.8 signed release is
+  next.
+- **Next:** Verify and hand off the P1.8 release build; await approval for P1.4/D-48 and P1.8/D-49.
+- **Lesson:** Asset-backed quote pages should use synchronous asset decode in widget tests;
+  keep P1.8 quote provenance/legal caveats visible rather than hiding them behind a summary.
 
 ### 2026-12-30 — Session 25
 

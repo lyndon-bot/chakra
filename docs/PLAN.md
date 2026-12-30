@@ -1,13 +1,13 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.4 (consolidated from Planner Handoff v2.0; D-22–D-47 confirmed; D-48 proposed; P1.10 accepted; P1.4 review candidate; P1.11 contract +
+**Plan version:** 2.5 (consolidated from Planner Handoff v2.0; D-22–D-47 confirmed; D-48 and D-49 proposed; P1.10 accepted; P1.4 and P1.8 review candidates; P1.11 contract +
 MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
 and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-47 are resolved; D-48 is proposed in the P1.4 review candidate.
-Feature proposals are approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
+complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-47 are resolved; D-48 and D-49 are proposed in the P1.4/P1.8
+review candidates. Feature proposals are approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
 `develop` as `725938e`; its production F-ID scope is still pending. The follow-up how-to/monkey/
 economy extension was accepted by the Approver on 2026-12-30 and merged to `develop` as `cc1ae30`.
 P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
@@ -24,13 +24,14 @@ effort tiers, and hot swap, using reference data only; P1.12 wiki content/citati
 unstarted. The accepted follow-up adds technique step-flow guides for every exercise, licensed RepDB
 illustrations where matched, all-five Fivefold Garden previews, and the final D-07 Zen Coin rules
 with exercise/workout completion as the live trigger. The P1.10 analytics contract was accepted on
-2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. P1.4 Drift schema/migrations
-(P1.4 review candidate) and P1.8 quote-library curation (subagent branch
-`review/p1.8-quote-library`) are in progress on separate branches; P1.4/D-48 await review.
+2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. P1.4 Drift schema/migrations is
+a review candidate on `review/p1.4-schema` (release `review-5a69780`; D-48 proposed). P1.8 quote
+curation is a review candidate on `review/p1.8-quote-preview` (includes P1.4; D-49 proposed) with
+a Contract-tab library preview; both await review.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
-**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [SCHEMA.md](SCHEMA.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
+**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [SCHEMA.md](SCHEMA.md), [QUOTES.md](QUOTES.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
 
 ---
 
@@ -355,6 +356,7 @@ before Phase 2 are explicitly gated.
 | **D-46** | Review exercise completion as a workout event | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** "Complete practice" on an exercise records a new local workout event and awards Zen Coins under D-07; imported/starter history starts with zero coins and never earns retroactive rewards. Only this exercise/workout trigger is live in the review; other D-07 triggers and spending are recorded but not wired. | Review economy; F-005/F-019 extension | Approver + Planner/Coder |
 | **D-47** | P1.10 analytics contract details | **Confirmed 2026-12-30; P1.10 review accepted and merged as `ed980e7`:** 18 metric IDs across 15 confirmed families; local-day/rolling-7/Monday–Sunday-week/calendar-month windows with partial-prefix baselines; coverage modes and gates (calendar 0.5, records 0.8 plus minimum evidence, authoritative, meta); final insight object v1; local usage events off by default, opt-in, screen ID/time only, 30-day retention, purge on disable; P1.4 schema delta for workout sessions/sets, nutrition-quality enums, captured local dates/origin, usage_events, indexes, and invalidation. D-06/D-08 outputs are consumed, not recomputed. Recorded in [ANALYTICS.md](ANALYTICS.md). | P1.10; P1.4/P1.5 | Data Analyst + Infra + Approver |
 | **D-48** | P1.4 schema/migration details | **Proposed 2026-12-30 for P1.4 review acceptance:** initial Drift schema v1 with 34 tables covering profile/daily logs, workout plans/blocks/items/logs/set logs, the append-only Zen ledger, milestones/quotes/monkey state, canonical muscle/body/equipment taxonomy, exercise reference/wiki/claims/citations/terms/localized text, and usage events. Analytics fields (captured local date/origin, workout sessions/sets/load, nutrition quality enums, usage events) and P1.11 wiki/equipment/evidence tables are present; `user_profiles.time_zone` and set-log local date/origin/timestamps support analytics; `workout_set_logs.exercise_id` is required for ad-hoc and planned sets; `weight_logs` is local trend-only; ledger UPDATE/DELETE and INSERT OR REPLACE are rejected by declared triggers plus `recursive_triggers`. Snapshot `test/drift_schemas/zen_monkey_v1.json` (34 tables/27 indexes/2 triggers) and 4 schema tests pass. Detailed mapping in [SCHEMA.md](SCHEMA.md). | P1.4; P1.5 | Infra + Data Analyst + Approver |
+| **D-49** | P1.8 quote library review | **Proposed 2026-12-30 for P1.8 review acceptance:** 62 candidate quotes across Zen/Buddhism 16, Greek philosophy 16, Stoicism 15, and pre-Qin Daoism 15; original-language excerpts with fresh EN/ES renderings and EN/ES commentary; source edition, license, and provenance per entry; themes/tone notes; apocryphal/misattributed quotes omitted (including "let food be thy medicine" and Will Durant's Aristotle paraphrase). Source families: SuttaCentral (8), Chinese Wikisource (23), Perseus (26), The Latin Library (5). Open before commercial/F-006 use: Perseus CC BY-SA/legal authorization review, Wikisource attribution, Latin Library site-license review, Spanish localization review, and the recommended SPEC §9 Hippocrates/milestone copy change. The library is review-only; F-006/P2.6 wiring, quote-table seeding/mapping, and release credits remain separate work. Recorded in [QUOTES.md](QUOTES.md). | P1.8; P2.6; release credits | Design + Approver |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

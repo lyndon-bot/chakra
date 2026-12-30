@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 1.1 (P1.13, accepted review extensions, accepted P1.10 analytics contract, and P1.4 schema review)
+**Version:** 1.2 (P1.13, accepted review extensions, accepted P1.10 analytics contract, and P1.4/P1.8 review candidates)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
@@ -593,6 +593,24 @@ existing Zen card tokens, not a new product chart or analytics feature.
 - Review ask: accept the initial schema/migration and D-48. The page states that production data
   is not migrated, P1.10's contract preview is synthetic, and P1.12 content is not seeded.
 
+### 5.12 P1.8 quote library review (review candidate, 2026-12-30)
+
+The Contract tab also exposes a **P1.8 quote library** page on the P1.8 review branch. It uses the
+existing Zen card typography and paper/ink tokens; it does not add a new palette.
+
+- Header/summary: 62 candidate quotes, four traditions, English + Spanish renderings/comments,
+  original-language provenance, and a clear "not wired into F-006/P2.6 yet" boundary.
+- A lazy scrollable list shows each quote's ID, tradition, author/work/locator, selected-language
+  quote and commentary, original-language text, tone note, themes, source edition, license, and
+  provenance URL.
+- An EN/ES toggle switches quote and commentary language. The toggle sits in the scrolling header;
+  deep in the list the reviewer scrolls back to switch.
+- Review note: SuttaCentral, Chinese Wikisource, Perseus, and The Latin Library attribution plus
+  commercial-use legal review remain open. The catalogue in [QUOTES.md](QUOTES.md) carries the
+  per-quote source/license evidence and the omitted/misattributed list.
+- The P1.8 review candidate is D-49. The P1.4 schema candidate/D-48 remains on the same review
+  branch; neither is approved by this build.
+
 ---
 
 ## 6. Open items
@@ -621,4 +639,8 @@ existing Zen card tokens, not a new product chart or analytics feature.
   synthetic. The production analytics engine (P2.10) and insight cards (P2.11) are not part of this
   build. D-06/D-08 domain outputs, P1.12 content, P1.7 aggregate report, and P1.4 schema
   acceptance (review candidate) remain pending.
+- **P1.8 quotes:** 62 quotes and the review page are a D-49 candidate. The library is not wired into
+  F-006/P2.6 and the quotes table is not seeded. Perseus/Wikisource/Latin Library legal and credit
+  review, Spanish localization review, and the suggested SPEC §9 Hippocrates copy update remain
+  open before commercial/F-006 use.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

@@ -169,9 +169,11 @@ change is a schema migration.
 - **D-06/D-08:** avatar-stage/stability/RPE/recovery-scoring formulas and goal period semantics
   remain decisions. `monkey_state` stores domain outputs; it is not a formula. `workout_logs.rpe`
   is stored for later P1.9 rules but is not used in the P1.10 training-volume formula.
-- **P1.8:** the quote-library candidate is at `review/p1.8-quote-library` (`dcc3d15`, 62 quotes
-  with source/license/commentary and EN/ES); its final JSON fields may refine the `quotes` table
-  before content seeding. The table is not seeded by this review build.
+- **P1.8:** the quote-library candidate is at `review/p1.8-quote-preview` (62 quotes with
+  source/license/commentary and EN/ES), and the review build exposes it as an asset-backed page.
+  The `quotes` table is not seeded by this review build. The JSON carries additional provenance
+  fields (author/work/locator/source edition/tone note) beyond the current table; F-006/P2.6 must
+  map them or add a migration before seeding.
 - **P1.12:** the 897-exercise wiki/evidence dataset is not seeded by this review build. Schema
   constraints and review-state checks are ready for it; final content, citations, EN/ES text, and
   equipment-null resolution remain with the Exercise Scientist.

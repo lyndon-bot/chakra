@@ -91,6 +91,12 @@ because their copyright is unresolved. The five monkey stage SVGs are original p
 The review ledger starts empty; imported/starter history never earns retroactive coins, and the
 economy UI only has exercise/workout completion as a live trigger (D-07/D-46).
 
+The P1.4/P1.8 review line also bundles `assets/data/quotes.json` (62 P1.8 candidate quotes with
+original-language excerpts, EN/ES renderings and commentary, source editions, licenses, and
+provenance). It is public reference content, not personal data. The quotes are not wired into
+F-006/P2.6 and the quotes table is not seeded; source/legal/credit review is tracked in
+[QUOTES.md](QUOTES.md) and [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
+
 ## Download and verify
 
 Open <https://github.com/lyndon-bot/chakra/releases>:

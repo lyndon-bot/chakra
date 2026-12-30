@@ -1,5 +1,23 @@
 # Progress Log
 
+## 2026-12-30 — P1.4 Pre-Release + P1.8 Quote Library Review Candidate
+
+- [P1.4 release] Signed review pre-release `review-5a69780` published for
+  `review/p1.4-schema`; D-48 remains pending approval — Planner/Infra — 🔄
+- [P1.8] Quote-library curation accepted by the subagent at `dcc3d15`: 62 quotes, EN/ES
+  renderings/commentary, original-language provenance, licenses, tone notes, omitted
+  misattributions; merged onto the P1.4 base as `review/p1.8-quote-preview` — Design — 🔄
+- [P1.8 review surface] Added the asset-backed quote library page with EN/ES toggle and all 62
+  entries; added Contract-tab entry, status, next steps, and review note. P1.8 remains review-only
+  and not wired into F-006/P2.6 — Planner/Coder — 🔄
+- [D-49] Proposed quote-library acceptance; legal/credit review, Spanish localization review, and
+  the SPEC §9 Hippocrates copy recommendation remain open — Planner/Design — ⏳
+- [Verification] P1.8 branch: `flutter analyze` clean; 28 tests pass; signed pre-release pending
+  — Planner/Infra — ⏳
+- [Next] Review P1.4/D-48 and P1.8/D-49; then P1.5 repository interfaces; P1.7/P1.9/P1.12 remain.
+
+---
+
 ## 2026-12-30 — P1.4 Schema Review Candidate; P1.8 Quotes In Progress
 
 - [P1.4] Implemented the initial Drift schema in `lib/data/app_database.dart`: 34 tables, 27

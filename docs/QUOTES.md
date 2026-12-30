@@ -1,6 +1,6 @@
 # Zen Monkey Quote Library — P1.8 review candidate
 
-**Feature:** F-006 (P1.8 quote library) · **Branch:** `review/p1.8-quote-library` · **Prepared:** 2026-12-30 · **Status:** review candidate; not wired into the app and not approved.
+**Feature:** F-006 (P1.8 quote library) · **Branch:** `review/p1.8-quote-preview` · **Prepared:** 2026-12-30 · **Status:** review candidate; not wired into the app and not approved. The review build adds a Contract-tab library page and includes the P1.4 schema review candidate.
 
 This catalogue accompanies `assets/data/quotes.json`. It holds **62 candidate quotes** from the required traditions: Eastern Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism. Greek philosophy includes one genuine Hippocratic passage (Q-032) because SPEC §9 names Hippocrates for the color-diversity milestone; it is not one of the four required traditions. The popular “let food be thy medicine” quote is apocryphal and is deliberately excluded.
 
