@@ -185,3 +185,22 @@ no date headings.
 session boundaries and parsed loads, reconcile the 85 dated headings against the earlier 84 count,
 and replace guesses with source-confirmed values if the Approver supplies them. The inference is not
 final production import data.
+
+---
+
+## 10. P1.7 aggregate baseline report cross-link (2026-12-30)
+
+The P1.7 aggregate-only baseline trend report is in [PROFILE_ANALYSIS.md](PROFILE_ANALYSIS.md).
+It reconciles the public starter mapping; it is not a new PDF extraction.
+
+- **85 dated sessions** are confirmed in `assets/data/starter_profile.json` (all distinct dates); the
+  preliminary **84** differs by one heading missed by the earlier pass (the `del` variant/month-typo
+  form noted in §2). The count excludes the undated early lines.
+- **18 inferred early sessions** (May 12–Jun 20, 2026; low confidence) regroup the **239 undated
+  lines** and are held apart from the 85 dated sessions. The original undated lines remain
+  provenance only. Year **2026** remains inferred, not recorded (D-42).
+- The report adds aggregate-only monthly frequency, category/24-group presence coverage, cardio
+  composition, body-weight direction (10 readings, down), a confidence table, and P1.9/Analytics
+  validation steps. It produces **no runtime seed** and enables no import (F-014 inactive, D-09).
+  No production code, schema, asset, or test was changed; no raw PDF, private profile, raw log
+  lines, or exact body-weight values are added here or there.
