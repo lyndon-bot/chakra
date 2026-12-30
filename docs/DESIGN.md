@@ -1,13 +1,13 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 1.3 (P1.13, accepted review extensions, accepted P1.10 analytics contract, and accepted P1.4/P1.8)
+**Version:** 1.4 (P1.13, accepted P1.4/P1.8/P1.10, and P1.5/P1.7/P1.9 review pages)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
 2026-12-29 exercise-detail extension, and its follow-up how-to/monkey/economy review.
 
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
-**Status:** Draft for review; D-06 thresholds are still pending P1.9.
+**Status:** Draft for review; D-06/D-08 are pending P1.9 approval, with proposals in [SCORING.md](SCORING.md).
 
 ---
 
@@ -612,6 +612,23 @@ existing Zen card typography and paper/ink tokens; it does not add a new palette
 - P1.8/D-49 was accepted on 2026-12-30 and merged as `70959af`. The library is not wired into
   F-006/P2.6; legal/credit and Spanish review remain release gates.
 
+### 5.13 P1.5/P1.7/P1.9 next-review pages (review candidates, 2026-12-30)
+
+The combined Phase 1 review branch exposes three further Contract-tab pages using the existing
+paper/ink/sage/gold tokens; no new palette or product feature is introduced.
+
+- **P1.5 repository interfaces:** 18 interfaces across 23 Dart libraries grouped by aggregate
+  domain, the local-day service, consent ownership, imported-history exclusion, no decimal weight
+  API, no formulas in repositories, and the no-production-SQL boundary. The page states the
+  interface-only scope and that schema v1 is unchanged.
+- **P1.7 baseline report:** aggregate-only public-starter metrics (85 dated sessions, 18 inferred
+  early sessions held apart, 19/24 groups, cardio composition, parsed-load caveat, weight
+  direction only), with privacy/method limits and no runtime seed/import.
+- **P1.9 scoring proposal:** D-06/D-08 formulas, stage bands/hysteresis, unknown handling, recovery
+  normalization, goal periods/rollover, weight-display rules, five open Approver questions, and
+  the two unapplied schema-migration recommendations. The page is explicitly a proposal; D-07 is
+  untouched and D-06/D-08 are not approved.
+
 ---
 
 ## 6. Open items
@@ -638,9 +655,11 @@ existing Zen card typography and paper/ink tokens; it does not add a new palette
   unresolved. P1.12 content review and localization remain to be done.
 - **P1.10 analytics:** the contract is accepted (D-47 confirmed), but its review preview is
   synthetic. The production analytics engine (P2.10) and insight cards (P2.11) are not part of this
-  build. D-06/D-08 domain outputs, P1.12 content, and P1.7 aggregate report remain pending.
+  build. P1.12 content remains pending; D-06/D-08 proposals are in [SCORING.md](SCORING.md).
 - **P1.8 quotes:** the 62-quote library and page are accepted (D-49 confirmed) and merged as
   `70959af`. The library is not wired into F-006/P2.6 and the quotes table is not seeded.
   Perseus/Wikisource/Latin Library legal and credit review and Spanish localization review remain
   release gates before commercial/F-006 use. The SPEC §9 Hippocrates copy is aligned.
-- **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.
+- **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues. P1.5
+  repository interfaces and P1.7 baseline report are review candidates; P1.9's recommended
+  `sleep_logs.recovery_feeling` and goal lifecycle migrations are not applied.

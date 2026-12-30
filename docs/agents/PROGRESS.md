@@ -1,5 +1,24 @@
 # Progress Log
 
+## 2026-12-30 — P1.5/P1.7/P1.9 Review Candidates
+
+- [P1.5] Repository interface contract delivered: 18 interfaces, 23 Dart libraries, shared
+  `LocalDate`/`LocalDayService`, one aggregate root per repository, consent ownership, ledger
+  append/idempotency/no-negative boundaries, read-only analytics source, and compile harness
+  (`33` tests on the branch) — Infra — 🔄
+- [P1.7] Aggregate-only baseline report delivered: 85 dated sessions vs 84 reconciliation, 2026
+  inferred, 18 early sessions (low confidence, separate), 19/24 groups, cardio composition, parsed
+  load caveat, weight direction only; no runtime seed/F-014 — Data Analyst — 🔄
+- [P1.9] D-06/D-08 proposal drafted in [SCORING.md](../SCORING.md): 0–100 dimension model, geometric
+  Aura/Stability, stage bands/hysteresis, recovery normalization, goal periods/rollover, personal
+  weight bands, and schema migration recommendations; D-06/D-08 remain open — Design/Infra — ⏳
+- [Review candidate] Combined branch `review/phase1-p15-p17-p19` includes the P1.5/P1.7/P1.9
+  deliverables and three review pages; 36 tests pass; signed pre-release pending — Planner — ⏳
+- [Next] P1.9/D-06/D-08 decision, then P1.12 full EN/ES wiki dataset + citations; P1.6 remote
+  protection remains pending — Planner — ⏳
+
+---
+
 ## 2026-12-30 — P1.4 and P1.8 Accepted
 
 - [Acceptance] Approver accepted P1.4 schema (review-5a69780) and P1.8 quote library

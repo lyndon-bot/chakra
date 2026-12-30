@@ -21,7 +21,10 @@
   D-21 fields, workout blocks/sets/load, usage-event structure, 27 indexes, declared ledger
   triggers, and 4 schema tests. P1.5 repository interfaces are next.
 - P1.8 quote library is accepted (`70959af`; D-49 confirmed) but not wired; P1.5 interface design
-  must expose quote/milestone repositories without seeding production content.
+  exposes quote/milestone repositories without seeding production content.
+- P1.5 repository interfaces are a review candidate on `review/phase1-p15-p17-p19`: 18 interfaces,
+  23 Dart libraries, shared local-day contract, and no production Drift implementations yet. P1.9
+  proposes migration additions (`sleep_logs.recovery_feeling`, goal metric/lifecycle) not applied.
 
 ## Session Log (most recent first, max 50 entries)
 

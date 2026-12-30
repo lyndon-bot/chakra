@@ -283,7 +283,7 @@ class _OverviewPage extends StatelessWidget {
         ),
         const _StatusCard(
           icon: Icons.storage_outlined,
-          tone: _StatusTone.normal,
+          tone: _StatusTone.good,
           title: 'P1.4 local schema accepted',
           detail:
               'Accepted (D-48; cd47a5d): 34 Drift tables, 27 indexes, initial migration, schema snapshot, append-only ledger triggers, and 4 database tests.',

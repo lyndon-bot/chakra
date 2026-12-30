@@ -1,12 +1,12 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.6 (consolidated from Planner Handoff v2.0; D-22–D-49 confirmed; P1.10, P1.4, and P1.8 accepted; P1.11 contract +
+**Plan version:** 2.7 (consolidated from Planner Handoff v2.0; D-22–D-49 confirmed; D-06/D-08 proposals pending; P1.10, P1.4, P1.8 accepted; P1.5/P1.7/P1.9 review candidates; P1.11 contract +
 MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
 and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-49 are resolved. Feature proposals are approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
+complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-49 are resolved; D-06/D-08 remain open with proposals in [SCORING.md](SCORING.md). Feature proposals are approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
 `develop` as `725938e`; its production F-ID scope is still pending. The follow-up how-to/monkey/
 economy extension was accepted by the Approver on 2026-12-30 and merged to `develop` as `cc1ae30`.
 P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
@@ -26,11 +26,14 @@ with exercise/workout completion as the live trigger. The P1.10 analytics contra
 2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. P1.4 Drift schema/migrations
 was accepted on 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is confirmed.
 P1.8 quote curation was accepted on 2026-12-30 and merged as `70959af` (release
-`review-c8a1305`); D-49 is confirmed. P1.5 repository interfaces are next.
+`review-c8a1305`); D-49 is confirmed. P1.5 repository interfaces, the P1.7 aggregate baseline
+report, and the P1.9 D-06/D-08 proposal are review candidates on
+`review/phase1-p15-p17-p19`; D-06/D-08 remain open. P1.12 dataset content/citations remain the
+largest outstanding Phase 1 deliverable; P1.6 remote branch protection remains pending.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
-**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [SCHEMA.md](SCHEMA.md), [QUOTES.md](QUOTES.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
+**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [SCORING.md](SCORING.md), [SCHEMA.md](SCHEMA.md), [QUOTES.md](QUOTES.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
 
 ---
 
@@ -312,9 +315,9 @@ before Phase 2 are explicitly gated.
 | **D-03** | App identity | Applied: applicationId `com.lyndonbot.zen_monkey`, label "Zen Monkey", Dart package `zen_monkey` | P1.0 | Approver |
 | **D-04** | Release signing | Local debug-signed release APK for this personal build, or a keystore outside the repo. Never commit keys | P4.2 | Approver |
 | **D-05** | Feature proposals PF-001..PF-009 | **Approved 2026-12-29; numbered F-011–F-019:** F-011 hydration, F-012 profile/onboarding/settings, F-013 goals/progress, F-014 initial history bootstrap (inactive per D-09), F-015 analytics/trend engine, F-016 insight cards, F-017 exercise wiki/taxonomy/veracity, F-018 exercise wiki/hotlink/classification UI, F-019 workout blocks/load. PF labels remain proposal aliases; production code uses F IDs | Phase 2 | Approver |
-| **D-06** | Avatar, Zen Stability, Zen Aura formulas and 5-stage thresholds; handling of unlogged dimensions | Define in P1.9; do not score unknown dimensions as zero by default | P1.9 | Design + Approver |
+| **D-06** | Avatar, Zen Stability, Zen Aura formulas and 5-stage thresholds; handling of unlogged dimensions | **Proposed 2026-12-30 in [SCORING.md](SCORING.md); pending P1.9 approval.** Do not score unknown dimensions as zero by default | P1.9 | Design + Approver |
 | **D-07** | Economy, scoreboard, and milestone details | **Confirmed 2026-12-29 (Approver):** final rules are in [ECONOMY.md](ECONOMY.md). Workout/exercise completion earns **Light 10 / Steady 20 / Hard 30**; meal with 3+ colors +5, sleep target +10, hydration target +5, weekly full attendance +50 (3+ distinct local workout days in a Mon–Sun week), blind-spot-free week +30 (all 24 groups covered in the week); one reward per source event; append-only local ledger with no negative balance; local-day/week boundaries; no retroactive coins/streaks/milestones from imported or starter history; retroactive logs cost 10, max 2 per week; streak is consecutive local days with a completed workout. Exercise/workout completion is live in the review build; meal/sleep/hydration/weekly/blind-spot triggers and spending controls are recorded for later features. | P1.9/P2.5; review economy prototype | Design + Infra + Approver |
-| **D-08** | Recovery/score normalization, goal periods and rollover, weight display bands/trend-arrow rules | Define in P1.9; weight remains trend arrows/band color only | P1.9 | Design + Approver |
+| **D-08** | Recovery/score normalization, goal periods and rollover, weight display bands/trend-arrow rules | **Proposed 2026-12-30 in [SCORING.md](SCORING.md); pending P1.9 approval.** Weight remains trend arrows/band color only; schema migrations for recovery_feeling/goal lifecycle are recommendations, not applied | P1.9 | Design + Approver |
 | **D-09** | Workout-history import policy | **Resolved 2026-12-29:** keep runtime import/F-014 inactive; raw PDF stays local; P1.7 may use aggregate-only findings, no runtime history import and no retroactive coins/milestones until the PDF year/date range is confirmed | P1.7 | Approver |
 | **D-10** | Health Connect / optional device health import | Defer from v1.0; if added later, separate scope/permission review | P1.9 | Approver |
 | **D-11** | UI language/localization | **Confirmed 2026-12-29 via D-28:** English + Spanish for app UI, wiki, labels, aliases, and hotlinks now; localization-ready for more; citations remain in source language | P1.0/P1.9 | Approver |

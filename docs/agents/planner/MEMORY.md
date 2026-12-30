@@ -61,6 +61,9 @@
   EN/ES renderings/commentary, original-language provenance, license/tone notes, and a Contract-tab
   library page. Not wired into F-006/P2.6; legal/credit and Spanish localization review remain
   release gates. The SPEC §9 Hippocrates copy is aligned.
+- **P1.5/P1.7/P1.9 review candidates:** combined branch `review/phase1-p15-p17-p19` has repository
+  interfaces, aggregate baseline report, and D-06/D-08 proposals. D-06/D-08 remain open. P1.12
+  full dataset/citations and P1.6 remote protection remain.
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -69,6 +72,17 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 28
+
+- **Task:** Proceed through the next Phase 1 foundations after P1.4/P1.8 acceptance.
+- **What I did:** Dispatched P1.5 (repository interfaces), P1.7 (aggregate baseline report), and
+  P1.9 (D-06/D-08 proposal) to isolated subagents; merged all three onto the combined review
+  branch, added P1.5/P1.7 review pages, and recorded candidate status. P1.9 schema gaps:
+  `sleep_logs.recovery_feeling`, goal metric/lifecycle fields; migrations not applied.
+- **Next:** Build/release the combined review; get D-06/D-08 decision; start P1.12.
+- **Lesson:** Plan-level decisions can expose schema gaps after schema acceptance; record migration
+  recommendations rather than editing accepted schema in place.
 
 ### 2026-12-30 — Session 27
 

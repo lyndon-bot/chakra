@@ -177,6 +177,10 @@ change is a schema migration.
 - **P1.12:** the 897-exercise wiki/evidence dataset is not seeded by this review build. Schema
   constraints and review-state checks are ready for it; final content, citations, EN/ES text, and
   equipment-null resolution remain with the Exercise Scientist.
+- **P1.9 proposal:** [SCORING.md](SCORING.md) recommends migrations adding
+  `sleep_logs.recovery_feeling` (1–5) and goal lifecycle/metric fields (`metric_key`, `recurrence`,
+  `status`, `completed_at`). They are recommendations only and are not in schema v1; if accepted,
+  schedule the migration before P2.3/P2.8 and update the matching P1.5 repository contracts.
 - **Migrations:** no v0 data migration exists; v1 is the first install. Future repair
   and migration rules remain under P3 tests/approval. Trigger changes must stay in
   `ledger_triggers.drift` and appear in the schema snapshot after regeneration.

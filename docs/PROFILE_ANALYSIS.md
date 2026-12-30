@@ -1,6 +1,6 @@
 # Profile Analysis — Aggregate Baseline Trend Report (P1.7)
 
-**Status:** Phase 1 P1.7 deliverable — aggregate-only planning evidence. Not a production import, runtime seed, analytics insight, or medical assessment.
+**Status:** Phase 1 P1.7 review candidate — aggregate-only planning evidence. Not a production import, runtime seed, analytics insight, or medical assessment.
 
 **Owner:** Data Analyst; Design review (D-20).
 
