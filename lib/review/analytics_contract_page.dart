@@ -236,7 +236,7 @@ class AnalyticsContractPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
         children: [
-          const Text('PHASE 1 · P1.10 REVIEW CANDIDATE', style: _eyebrow),
+          const Text('PHASE 1 · P1.10 ACCEPTED', style: _eyebrow),
           const SizedBox(height: 6),
           const Text('Analytics with a ledger of reasons', style: _display),
           const SizedBox(height: 8),
@@ -250,7 +250,7 @@ class AnalyticsContractPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Review candidate. D-13–D-21 and D-24 are confirmed; the technical details in D-47 are proposed here and become final when this P1.10 review is accepted. M-SLP-02 and M-AV-01 consume domain outputs from D-06/D-08 and are not recomputed by analytics.',
+                'Accepted 2026-12-30 and merged as ed980e7. D-13–D-21, D-24, and D-47 are confirmed; this page remains a synthetic contract preview. M-SLP-02 and M-AV-01 consume domain outputs from D-06/D-08 and are not recomputed by analytics.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Metric dictionary'),
@@ -401,7 +401,7 @@ class AnalyticsContractPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'This review asks for approval of the P1.10 technical details recorded as D-47: metric decomposition and signs, window/coverage gates, the insight object shape, the 30-day usage-event retention, and the P1.4 schema delta.',
+                  'P1.10 is accepted: metric decomposition and signs, window/coverage gates, the insight object shape, the 30-day usage-event retention, and the P1.4 schema delta are now normative.',
                   style: _body,
                 ),
                 SizedBox(height: 10),
@@ -813,7 +813,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.10 review candidate · synthetic contract preview · analytics engine not included',
+      'P1.10 contract v1.0 · accepted · synthetic contract preview · analytics engine not included',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );

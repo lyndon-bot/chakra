@@ -1,0 +1,13 @@
+import 'app_database.dart';
+
+CREATE TRIGGER zen_transactions_no_update
+BEFORE UPDATE ON zen_transactions
+BEGIN
+  SELECT RAISE(ABORT, 'zen_transactions is append-only');
+END;
+
+CREATE TRIGGER zen_transactions_no_delete
+BEFORE DELETE ON zen_transactions
+BEGIN
+  SELECT RAISE(ABORT, 'zen_transactions is append-only');
+END;

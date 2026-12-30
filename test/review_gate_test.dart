@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.10 analytics contract: local metrics, explicit windows and baselines, coverage gates, and an inspectable insight object. The preview is synthetic; the analytics engine comes later.',
+        'P1.4 local schema: one Drift database for daily logs, economy, exercise science, workout blocks, and opt-in usage context. The schema and migrations are real; production data is not migrated and the analytics/insight features remain later work.',
       ),
       findsOneWidget,
     );
@@ -86,7 +86,7 @@ void main() {
 
     await tester.tap(find.text('Contract'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open P1.10 analytics contract'));
+    await tester.tap(find.text('Open accepted P1.10 analytics contract'));
     await tester.pumpAndSettle();
 
     expect(find.text('Analytics with a ledger of reasons'), findsOneWidget);
@@ -108,6 +108,39 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Open P1.10 analytics contract'), findsOneWidget);
+    expect(find.text('Open accepted P1.10 analytics contract'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.4 schema review page', (tester) async {
+    tester.view.physicalSize = const Size(1080, 9000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open P1.4 local schema'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('A local structure for the whole practice'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('34 tables'), findsWidgets);
+    expect(find.text('SCHEMA SCOPE'), findsOneWidget);
+    expect(find.text('PROFILE, SAFETY & DAILY LOGS'), findsOneWidget);
+    expect(find.text('EXERCISE REFERENCE & WIKI'), findsOneWidget);
+    expect(find.text('GUARANTEES IN V1'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('MIGRATION & TESTS'), 600);
+    expect(find.text('MIGRATION & TESTS'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('OPEN CONTRACT BOUNDARIES'), 600);
+    expect(find.text('OPEN CONTRACT BOUNDARIES'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.4 local schema'), findsOneWidget);
   });
 }
