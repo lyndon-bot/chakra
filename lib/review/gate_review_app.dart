@@ -130,7 +130,7 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.4, P1.8, and P1.10 are accepted: the local Drift schema, the 62-quote library, and the analytics contract are merged to develop. P1.5 repository interfaces, the P1.7 aggregate-only report, and the P1.9 D-06/D-08 scoring proposal are now review candidates in this build; P1.12 content/citations remain pending.',
+          'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). P1.12 content/citations remain pending; the two accepted P1.9 schema migrations are not yet applied.',
           style: _body,
         ),
         const SizedBox(height: 8),
@@ -163,7 +163,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.account_tree_outlined,
           title: 'Open P1.5 repository interfaces',
           detail:
-              'Review candidate: 18 interfaces across 23 Dart libraries; one repository per aggregate root, shared LocalDate/LocalDayService rules, consent ownership, and imported-history exclusion. Interface-only — no Drift/SQL implementations or schema changes.',
+              'Accepted (cc4f519): 18 interfaces across 23 Dart libraries; one repository per aggregate root, shared LocalDate/LocalDayService rules, consent ownership, and imported-history exclusion. Interface-only — no Drift/SQL implementations or schema changes.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const RepositoryContractPage(),
@@ -175,7 +175,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.bar_chart_rounded,
           title: 'Open P1.7 baseline report',
           detail:
-              'Review candidate: aggregate-only baseline from 85 dated sessions, 19/24 groups, 28/85 sessions with cardio, parsed-load estimates, and weight direction only. No raw entries, no exact body weight, no runtime seed.',
+              'Accepted (cc4f519): aggregate-only baseline from 85 dated sessions, 19/24 groups, 28/85 sessions with cardio, parsed-load estimates, and weight direction only. No raw entries, no exact body weight, no runtime seed.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ProfileAnalysisPage(),
@@ -185,9 +185,9 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 4),
         _InspectCard(
           icon: Icons.calculate_outlined,
-          title: 'Open P1.9 scoring proposal',
+          title: 'Open P1.9 accepted decisions',
           detail:
-              'Review candidate: D-06/D-08 proposals — 24 decision rows, 37 test cases, 2 required schema-migration recommendations, and 5 open Approver questions. Proposal only, not approved; D-07 untouched.',
+              'Accepted (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 2 accepted schema migrations pending implementation, and 5 resolved Approver questions. D-07 untouched. Migrations are not yet applied.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
@@ -297,24 +297,24 @@ class _OverviewPage extends StatelessWidget {
         ),
         const _StatusCard(
           icon: Icons.account_tree_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.5 repository interfaces review candidate',
+          tone: _StatusTone.good,
+          title: 'P1.5 repository interfaces accepted',
           detail:
-              'Review candidate, not approved: 18 interfaces across 23 Dart libraries, shared LocalDate/LocalDayService and consent rules, no decimal weight API, no formulas in repositories, and append-only ledger boundaries. No production Drift/SQL implementations; no schema or seed changes; schema v1 constraints unaffected.',
+              'Accepted 2026-12-30 (cc4f519): 18 interfaces across 23 Dart libraries, shared LocalDate/LocalDayService and consent rules, no decimal weight API, no formulas in repositories, and append-only ledger boundaries. Interface-only: no production Drift/SQL implementations; no schema or seed changes; schema v1 constraints unaffected.',
         ),
         const _StatusCard(
           icon: Icons.bar_chart_rounded,
-          tone: _StatusTone.normal,
-          title: 'P1.7 baseline report review candidate',
+          tone: _StatusTone.good,
+          title: 'P1.7 baseline report accepted',
           detail:
-              'Review candidate, not approved: aggregate-only public starter report — 85 dated sessions (preliminary 84 reconciled), 18 inferred early sessions held apart, 19/24 groups, 28/85 sessions with cardio, 428/957 parsed sets-reps-load, 10 weight readings direction-only. Not an ANALYTICS report; no runtime seed; F-014 inactive.',
+              'Accepted 2026-12-30 (cc4f519): aggregate-only public starter report — 85 dated sessions (preliminary 84 reconciled), 18 inferred early sessions held apart, 19/24 groups, 28/85 sessions with cardio, 428/957 parsed sets-reps-load, 10 weight readings direction-only. Not an ANALYTICS report; no runtime seed; F-014 inactive.',
         ),
         const _StatusCard(
           icon: Icons.calculate_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.9 D-06/D-08 proposal ready for decision',
+          tone: _StatusTone.good,
+          title: 'P1.9 D-06/D-08 decisions accepted',
           detail:
-              'Review candidate, not approved: 24 decision rows, 37 test cases, 5 open Approver questions, and 2 required migration recommendations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at). D-06/D-08 remain open; D-07 untouched; schema v1 unchanged.',
+              'Accepted 2026-12-30 (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 5 resolved Approver questions, and 2 accepted schema migrations pending implementation (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at). D-07 untouched; schema v1 unchanged; migrations not applied.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -354,7 +354,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.account_tree_outlined,
           title: 'P1.5 repository interfaces',
           detail:
-              'The review-candidate contract: 18 interfaces, shared local-day/consent rules, no decimal weight API, and the scope boundary.',
+              'The accepted interface-only contract: 18 interfaces, shared local-day/consent rules, no decimal weight API, and the scope boundary.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const RepositoryContractPage(),
@@ -365,7 +365,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.bar_chart_rounded,
           title: 'P1.7 baseline report',
           detail:
-              'The review-candidate aggregate report: dated cadence, 24-group presence, cardio tokens, parsed-load caveat, and weight direction only.',
+              'The accepted aggregate report: dated cadence, 24-group presence, cardio tokens, parsed-load caveat, and weight direction only.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ProfileAnalysisPage(),
@@ -374,9 +374,9 @@ class _OverviewPage extends StatelessWidget {
         ),
         _InspectCard(
           icon: Icons.calculate_outlined,
-          title: 'P1.9 scoring proposal',
+          title: 'P1.9 accepted decisions',
           detail:
-              'The review-candidate D-06/D-08 proposals: scoring, recovery, goals, weight, migrations, and five open Approver questions.',
+              'The accepted D-06/D-08 decision record: scoring, recovery, goals, weight, the two accepted migrations (not applied), and five resolved Approver questions.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
@@ -442,7 +442,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.8 quote library (D-49), and P1.10 analytics contract, plus the P1.5 repository interfaces, P1.7 aggregate-only baseline report, and P1.9 D-06/D-08 scoring proposal as review candidates. P1.5 is an interface-only contract: no production Drift/SQL implementations, no schema or seed changes, and the accepted schema v1 constraints are unaffected. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is a decision proposal only (docs/SCORING.md): D-06/D-08 remain open, D-07 is untouched, the two schema-migration recommendations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are not applied, and five open questions await the Approver. None of these three candidates is approved. P1.12 content/citations remain pending, and P1.6 remote branch protection for main/develop is still pending. The accepted P1.4 schema, P1.8 quote library (not yet wired into F-006/P2.6; attribution and a commercial-use legal review remain open points in docs/QUOTES.md), P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not migrated and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, and P1.10 analytics contract. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). P1.5 remains an interface-only contract: no production Drift/SQL implementations, no schema or seed changes, and the accepted schema v1 constraints are unaffected. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, the two accepted schema migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are not applied, and all five Approver questions are resolved as recommended. P1.12 content/citations remain pending, P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not migrated and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -906,17 +906,17 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'P1.4 schema (D-48), P1.8 quote library (D-49), and P1.10 analytics are accepted and merged.',
+                'P1.4 schema (D-48), P1.5 repository interfaces, P1.7 baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 decisions, and P1.10 analytics are accepted and merged.',
           ),
           _NextRow(
             number: '02',
             text:
-                'P1.5 repository interfaces, the P1.7 aggregate-only report, and the P1.9 D-06/D-08 scoring proposal are review candidates awaiting sign-off; none is approved yet.',
+                'Next infrastructure follow-up: implement the two accepted P1.9 schema migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at). They are not yet applied; schema v1 and lib/data/app_database.dart are unchanged.',
           ),
           _NextRow(
             number: '03',
             text:
-                'Pending decisions and deliverables: P1.9 D-06/D-08 (five open Approver questions, two migration recommendations), P1.12 content/citations, and P1.8 F-006/P2.6 wiring / quote-table seeding.',
+                'Pending deliverables: P1.12 content/citations, P1.8 F-006/P2.6 wiring / quote-table seeding, and P1.8 legal/credit plus Spanish review for the quote library.',
           ),
           _NextRow(
             number: '04',
@@ -2966,7 +2966,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.5 + P1.7 + P1.9 review candidates · D-06/D-08 & P1.12 pending',
+          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 migrations not applied · P1.12 pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

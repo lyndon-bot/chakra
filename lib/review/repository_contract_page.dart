@@ -207,12 +207,12 @@ class RepositoryContractPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
         children: [
-          const Text('PHASE 1 · P1.5 REVIEW CANDIDATE', style: _eyebrow),
+          const Text('PHASE 1 · P1.5 ACCEPTED', style: _eyebrow),
           const SizedBox(height: 6),
           const Text('Interfaces before implementation', style: _display),
           const SizedBox(height: 8),
           const Text(
-            'P1.5 defines the plain-Dart boundaries between features and local storage: one repository per aggregate root, reactive reads and explicit writes, shared local-day and origin rules, and no domain formulas in data access. This is a review candidate; no production SQL or Drift repository is implemented yet.',
+            'P1.5 defines the plain-Dart boundaries between features and local storage: one repository per aggregate root, reactive reads and explicit writes, shared local-day and origin rules, and no domain formulas in data access. Accepted 2026-12-30 and merged as cc4f519; still interface-only, with no production SQL or Drift repository implemented yet.',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -221,7 +221,7 @@ class RepositoryContractPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Review candidate, not approved. No production Drift or SQL implementations yet — P2 implements these interfaces. No schema or seed data changes are part of P1.5; the accepted schema v1 constraints are unaffected.',
+                'Accepted 2026-12-30 and merged as cc4f519. No production Drift or SQL implementations yet — interface-only; P2 implements these interfaces. No schema or seed data changes are part of P1.5; the accepted schema v1 constraints are unaffected.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Repository map'),
@@ -311,7 +311,7 @@ class RepositoryContractPage extends StatelessWidget {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'P1.9 D-06/D-08 avatar-stage, recovery, goal-period, and weight-band rules remain pending; nullable or opaque fields must not be filled with invented rules. P1.12 dataset ingestion and quote seeding remain separate work.',
+                  'P1.9 D-06/D-08 rules are confirmed (see docs/SCORING.md); the two accepted P1.9 schema migrations are not yet applied, and nullable or opaque fields must not be filled with invented rules. P1.12 dataset ingestion and quote seeding remain separate work.',
                   style: _bodySmall,
                 ),
               ],
@@ -550,7 +550,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.5 review candidate · 18 interfaces · 23 Dart libraries · no production Drift/SQL implementations · no schema change',
+      'P1.5 accepted (cc4f519) · 18 interfaces · 23 Dart libraries · no production Drift/SQL implementations · no schema change',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );

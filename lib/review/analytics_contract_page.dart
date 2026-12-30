@@ -406,7 +406,7 @@ class AnalyticsContractPage extends StatelessWidget {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'D-06 (avatar/Zen Stability thresholds) and D-08 (recovery normalization and goal rollover) remain their own P1.9 decisions. Analytics consumes those domain outputs; it does not invent them. P1.12 wiki content and the P1.7 aggregate-only profile report remain pending.',
+                  'D-06 (avatar/Zen Stability thresholds) and D-08 (recovery normalization and goal rollover) are confirmed P1.9 decisions (see docs/SCORING.md). Analytics consumes those domain outputs; it does not invent them. P1.5 repository interfaces and the P1.7 aggregate-only profile report are accepted; the two accepted P1.9 schema migrations are not yet applied. P1.12 wiki content and citations remain pending.',
                   style: _bodySmall,
                 ),
               ],
