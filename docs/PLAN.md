@@ -1,13 +1,13 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.1 (consolidated from Planner Handoff v2.0; D-22–D-46 confirmed; P1.11 contract +
+**Plan version:** 2.2 (consolidated from Planner Handoff v2.0; D-22–D-46 confirmed; P1.10 review candidate; P1.11 contract +
 MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
 and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-46 are resolved; feature proposals are
-approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
+complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-46 are resolved; D-47 is proposed
+in the P1.10 review candidate. Feature proposals are approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
 `develop` as `725938e`; its production F-ID scope is still pending. The follow-up how-to/monkey/
 economy extension was accepted by the Approver on 2026-12-30 and merged to `develop` as `cc1ae30`.
 P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
@@ -23,8 +23,9 @@ The extension covers all 897 muscle maps, inferred early dates, training-load pr
 effort tiers, and hot swap, using reference data only; P1.12 wiki content/citations remain
 unstarted. The accepted follow-up adds technique step-flow guides for every exercise, licensed RepDB
 illustrations where matched, all-five Fivefold Garden previews, and the final D-07 Zen Coin rules
-with exercise/workout completion as the live trigger. P1.10 analytics contract is the next Phase 1
-deliverable to finalize.
+with exercise/workout completion as the live trigger. The P1.10 analytics contract v1.0 review
+candidate is on `review/p1.10-analytics-contract`; D-47 covers its technical choices and remains
+open until the review is accepted. P1.4 schema is the next dependent Phase 1 deliverable.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
@@ -351,6 +352,7 @@ before Phase 2 are explicitly gated.
 | **D-44** | Exercise how-to diagrams and step flow | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** use licensed **RepDB free-tier** flat illustrations where exact or base-safe matches exist, label base-movement illustrations, and add a written step-flow guide for every exercise from the public-domain **free-exercise-db** JSON. Never ship the free-exercise-db image files (copyright unresolved). 304/897 exercises have a licensed RepDB illustration; 897/897 have written steps (2 source gaps filled by labelled review-authored paraphrase). The review is English-only and P1.12 citations/localization/content review remain pending. | Review how-to guide; F-017/F-018 extension | Approver + Planner/Coder |
 | **D-45** | Fivefold Garden monkey preview | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** restore the monkey in the exercise library/detail and let the reviewer preview **all five** stages. The selected stage is a preview, not a history-derived avatar state; D-06 remains pending. | Review monkey HUD; future F-001/F-010 | Approver + Design |
 | **D-46** | Review exercise completion as a workout event | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** "Complete practice" on an exercise records a new local workout event and awards Zen Coins under D-07; imported/starter history starts with zero coins and never earns retroactive rewards. Only this exercise/workout trigger is live in the review; other D-07 triggers and spending are recorded but not wired. | Review economy; F-005/F-019 extension | Approver + Planner/Coder |
+| **D-47** | P1.10 analytics contract details | **Proposed 2026-12-30 for P1.10 review acceptance:** 18 metric IDs across 15 confirmed families; local-day/rolling-7/Monday–Sunday-week/calendar-month windows with partial-prefix baselines; coverage modes and gates (calendar 0.5, records 0.8 plus minimum evidence, authoritative, meta); final insight object v1; local usage events off by default, opt-in, screen ID/time only, 30-day retention, purge on disable; P1.4 schema delta for workout sessions/sets, nutrition-quality enums, captured local dates/origin, usage_events, indexes, and invalidation. D-06/D-08 outputs are consumed, not recomputed. Recorded in [ANALYTICS.md](ANALYTICS.md); open until the P1.10 review is accepted. | P1.10; P1.4/P1.5 | Data Analyst + Infra + Approver |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

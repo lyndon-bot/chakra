@@ -42,7 +42,10 @@ exercise-detail prototype: all 897 reference exercise maps with target/supportin
 relative contribution percentages, how-to step-flow guides (897, with two review-authored gap fill-ins) and licensed
 RepDB illustrations where matched (304), the Fivefold Garden monkey preview with all five stages,
 the final Zen Coin HUD/ledger, training-load growth, saved Light/Steady/Hard tiers, and same-target
-hot swap. Inferred early dates are marked in the Account profile.
+hot swap. Inferred early dates are marked in the Account profile. The Contract tab also opens the
+P1.10 analytics contract review candidate: 18 metric IDs, windows/baselines, coverage gates, the
+insight object, local usage context, and the P1.4 schema delta; the preview is synthetic and the
+analytics engine is not in this build.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554

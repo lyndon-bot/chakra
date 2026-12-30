@@ -564,6 +564,23 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   outstanding — Planner — ⏳
 
 ---
+## 2026-12-30 — P1.10 Analytics Contract Review Candidate
+
+- [P1.10] Finalized the candidate analytics contract in [ANALYTICS.md](../ANALYTICS.md): 18 metric
+  IDs across 15 confirmed families, local-day/rolling-7/Monday–Sunday-week/month windows with
+  partial-prefix baselines, coverage modes/gates, final insight object, D-24 local usage-event model
+  (30-day retention proposal), and the P1.4 schema delta — Data Analyst/Planner — 🔄
+- [D-47] The contract's technical choices are recorded as D-47 and remain open until the P1.10
+  review is accepted; D-06/D-08 domain outputs are consumed, not recomputed — Approver — ⏳
+- [Review build] Added a synthetic P1.10 contract preview (`AnalyticsContractPage`) from the
+  Contract tab: metric dictionary, windows/coverage rules, sample insight + JSON shape, usage
+  context, schema delta, and decision boundary. No analytics engine is claimed — Coder/Design — ✅
+- [Verification] `flutter analyze` clean; 22 tests pass; local signed review build verified
+  (P1.10 route, copy, and scrollable contract) — Planner/Coder — ✅
+- [Next] Accept P1.10/D-47; then P1.4 schema/usage-event store and P1.5 interfaces. P1.12 content/
+  citations, P1.7, P1.8, P1.9 D-06/D-08, and P1.6 remote protection remain — Planner — ⏳
+
+---
 
 ## Standing rules
 

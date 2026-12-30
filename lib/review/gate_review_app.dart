@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/zen_tokens.dart';
+import 'analytics_contract_page.dart';
 import 'exercise_library_page.dart';
 import 'profile_store.dart';
 import 'taxonomy_data.dart';
@@ -124,10 +125,22 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'Exercise-detail review: affected-area maps and how-to guides, the Fivefold Garden monkey preview, and the final Zen Coin ledger.',
+          'P1.10 analytics contract: local metrics, explicit windows and baselines, coverage gates, and an inspectable insight object. The preview is synthetic; the analytics engine comes later.',
           style: _body,
         ),
         const SizedBox(height: 14),
+        _InspectCard(
+          icon: Icons.analytics_outlined,
+          title: 'Open P1.10 analytics contract',
+          detail:
+              '18 metric IDs across 15 families, four window grains, coverage gates, the final insight object, the local UI-event model, and the P1.4 schema delta.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AnalyticsContractPage(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
         _InspectCard(
           icon: Icons.accessibility_new_rounded,
           title: 'Open exercise library',
@@ -189,11 +202,18 @@ class _OverviewPage extends StatelessWidget {
               'Merged as 725938e: all 897 maps, inferred early dates, group training progress, saved effort tiers, and hot swap.',
         ),
         const _StatusCard(
-          icon: Icons.menu_book_outlined,
-          tone: _StatusTone.normal,
-          title: 'How-to guides + monkey + Zen Coins ready for this review',
+          icon: Icons.check_circle_rounded,
+          tone: _StatusTone.good,
+          title: 'How-to guides + monkey + Zen Coins accepted',
           detail:
-              'Step-flow guides for every exercise, licensed RepDB illustrations where matched, all five monkey stages to preview, and the append-only Zen Coin ledger with practice rewards.',
+              'Merged as cc1ae30: 897 step flows, 304 licensed RepDB illustrations, all-five monkey preview, and the final Zen Coin ledger/workout rewards.',
+        ),
+        const _StatusCard(
+          icon: Icons.analytics_outlined,
+          tone: _StatusTone.normal,
+          title: 'P1.10 analytics contract ready for this review',
+          detail:
+              'P1.10 review candidate (D-47): 18 metric IDs, coverage/window gates, insight object, local usage-event policy, and the P1.4 schema delta.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -209,6 +229,17 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 24),
         const _SectionTitle('Inspect in this build'),
         const SizedBox(height: 10),
+        _InspectCard(
+          icon: Icons.analytics_outlined,
+          title: 'P1.10 analytics',
+          detail:
+              'The analytics review candidate: metrics, windows, coverage, insight object, usage context, and D-21 schema delta.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AnalyticsContractPage(),
+            ),
+          ),
+        ),
         _InspectCard(
           icon: Icons.description_outlined,
           title: 'Contract',
@@ -268,7 +299,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the exercise-detail prototype. Exercise maps use the approved reference source mapping, not P1.12 wiki/evidence content; training growth is parsed from the approved starter journal and is not a medical measurement. Local imports and saved tiers stay on this device. This review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the P1.10 analytics contract. The analytics preview is synthetic; no analytics engine or raw profile logs are exposed. The accepted exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain available for inspection. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -732,12 +763,12 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'Review the exercise-detail prototype: maps, growth, date guessing, saved tiers, and hot swap.',
+                'Review the P1.10 analytics contract: metric dictionary, window/coverage gates, insight object, local usage context, and the P1.4 schema delta.',
           ),
           _NextRow(
             number: '02',
             text:
-                'Finalize the P1.10 analytics contract next; P1.12 remains a separate content/evidence pass.',
+                'After approval, P1.4 implements the schema and usage-event store; P1.5 follows. P1.12 remains a separate content/evidence pass.',
           ),
           _NextRow(
             number: '03',

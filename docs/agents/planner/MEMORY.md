@@ -54,8 +54,10 @@
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- Next: finalize the P1.10 analytics contract, then P1.4/P1.5 and the remaining Phase 1 items.
-  Verification pending: P1.6 remote protection; P1.12/P1.10/P1.4+; Phase 1 checkpoint; all later
+- **P1.10 review candidate (D-47 open):** the analytics contract is on
+  `review/p1.10-analytics-contract` with a synthetic Contract-tab preview. After acceptance, P1.4
+  schema/usage-event store and P1.5 interfaces are next.
+  Verification pending: P1.6 remote protection; P1.10/P1.4+/P1.12; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
@@ -63,6 +65,18 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 23
+
+- **Task:** Continue Phase 1 after merging the accepted how-to/monkey/economy follow-up.
+- **What I did:** Finalized the P1.10 analytics contract candidate: 18 metric IDs/15 families,
+  window and baseline rules, coverage modes/gates, final insight object, D-24 usage-event model
+  with 30-day retention proposal, and the P1.4 schema delta. Added the synthetic P1.10 preview
+  to the Contract tab and wired tests.
+- **Open:** D-47 technical choices await approval. D-06/D-08 outputs, P1.12 content, P1.7, P1.8,
+  P1.6 remote protection, and P1.4+ remain.
+- **Lesson:** The analytics contract needs explicit denominators/modes; mixing calendar coverage
+  with record completeness hides why a metric is unavailable.
 
 ### 2026-12-30 — Session 22
 
