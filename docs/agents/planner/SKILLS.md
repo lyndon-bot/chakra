@@ -25,7 +25,8 @@
 - Before any approval/review handoff, install and open a current review build on the emulator and
   include branch/commit + screen/tab in the handoff; docs-only requests are not valid (P-017).
 - Also publish the same commit as an unstable GitHub pre-release via the `review/**` push workflow
-  and include the release URL in the handoff; never include raw journal/profile data (P-018/P-019).
+  and include the release URL in the handoff; never include raw journal/profile data (P-018/P-019),
+  except the Approver-approved D-39 public starter JSON.
 - Keep stable production releases on `v*` tags from `main`, signed with the production key; keep the
   first-production-profile journal local-only (D-37).
 

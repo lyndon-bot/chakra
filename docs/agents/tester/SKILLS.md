@@ -86,7 +86,7 @@
 
 ## Privacy and sign-off
 
-- No raw personal profile data in tests, fixtures, logs, screenshots, or reports.
+- No unapproved raw personal profile data in tests, fixtures, logs, screenshots, or reports. The D-39 public starter JSON is the sole approved exception.
 - Use synthetic and aggregate data.
 - Testers may sign off features/bugs but the Approver owns gate sign-offs and release.
 - Do not edit production code merely to make a test pass; return a defect to Coder.

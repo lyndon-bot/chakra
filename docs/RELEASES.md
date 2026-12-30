@@ -62,11 +62,13 @@ The import is review-only (D-38). It does not activate production F-014 history 
 
 ## Data boundary
 
-The supplied journal is the intended data source for the **first production profile**, but it is
-local-only on the owner's device. No journal PDF, mapped profile JSON, seed, screenshots, or personal
-health data goes into GitHub, release assets, CI artifacts, or public release notes. Public review
-and production releases remain data-free. First-profile activation/import remains a separate
-production task (D-37); F-014 runtime import is not enabled by the release workflow.
+The mapped journal JSON is approved as **public bundled starter data** (D-39) at
+`assets/data/starter_profile.json`. The review app falls back to it only when no local profile or
+imported file exists. The raw PDF, imported profile files, private account/device data, and private
+screenshots remain local-only and are never committed or uploaded. This starter asset is the sole
+approved exception to the otherwise data-free public release rule. First-profile activation/import
+remains a separate production task (D-37/D-39); F-014 runtime import is not enabled by the release
+workflow.
 
 ## Download and verify
 
@@ -90,7 +92,8 @@ clearing app data removes them. The review build makes no network calls for this
 ## Handoff and failure rules
 
 - A review handoff requires both a live emulator build (P-017) and a GitHub Release URL for the
-  same commit (P-018); the GitHub artifact must be an **unstable pre-release**.
+  same commit (P-018); the GitHub artifact must be an **unstable pre-release**. The approved starter
+  JSON is bundled and may be publicly downloaded; raw/imported profile data is not.
 - If a review workflow fails, no review release exists for that revision; fix and push a new
   revision. Never hand off a failed-but-tagged revision.
 - If a stable production tag run fails, fix `main` and create a new semver tag; never reuse a tag.

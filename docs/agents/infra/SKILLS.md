@@ -90,7 +90,7 @@
 - No cloud, no remote telemetry, no third-party analytics, no accounts. Local UI events are
   allowed only under D-24 with opt-in/disable/purge. `shared_preferences` is for small preferences,
   never the ledger.
-- Never commit keystores, tokens, raw health data, or CI secrets.
+- Never commit keystores, tokens, raw health data, or CI secrets. The D-39 approved public starter JSON is the sole raw-profile exception.
 - If an optional Health Connect or other plugin would add permissions/network libraries, stop and
   get separate approval; v1.0 defers it.
 

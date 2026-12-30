@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 /// A local-only review account. There is no server or sync.
@@ -241,8 +242,8 @@ class ReviewProfileData {
 ///
 /// - account file: `review_account.json` in app support storage.
 /// - profile file: `review_profile.json` in app support storage.
-/// The profile JSON is never bundled in the APK; it is copied to the device
-/// locally for the review build.
+/// - starter profile: `assets/data/starter_profile.json`, the approved public
+///   starter fallback when no private imported profile exists on-device.
 class ReviewLocalStore {
   ReviewLocalStore({Future<Directory> Function()? directoryProvider})
     : _directoryProvider = directoryProvider ?? getApplicationSupportDirectory;
@@ -354,6 +355,24 @@ class ReviewLocalStore {
     await temporary.writeAsString(content, flush: true);
     await temporary.rename(target.path);
     return profile;
+  }
+
+  /// Loads the approved public starter profile bundled with the app.
+  ///
+  /// This is a fallback only: an imported on-device profile always takes
+  /// precedence. The starter is read from the asset bundle without writing it
+  /// into the private app-support file.
+  Future<ReviewProfileData?> loadStarterProfile() async {
+    try {
+      final content = await rootBundle.loadString(
+        'assets/data/starter_profile.json',
+      );
+      final decoded = jsonDecode(content);
+      if (decoded is! Map) return null;
+      return ReviewProfileData.fromJson(Map<String, dynamic>.from(decoded));
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<bool> hasProfileFile() async {
