@@ -22,9 +22,9 @@
 
 - **Phase 1 is signed off (2026-12-30); Phase 2 is authorized.** P1.7 (aggregate baseline report)
   and P1.10 (`docs/ANALYTICS.md` contract) are accepted. **P2.10** (`feature/analytics-engine`) is
-  part of the initial Wave A dispatch alongside P2.0; P2.1–P2.3 are Wave A follow-ups after the
-  shell baseline. Awaiting the P2.10 dispatch packet/branch. All Phase 2 branches remain unmerged
-  until the Phase 3 checkpoint.
+  implemented on its dispatched branch and awaiting review/Phase 3; it is not merged. P2.1–P2.3
+  are Wave A follow-ups after the shell baseline. All Phase 2 branches remain unmerged until the
+  Phase 3 checkpoint.
 - P1.12 dataset is accepted (merged `9d3a18d`) with review states approved (174 muscle, 2,691
   exercise, 120 term claims), citations reviewed, evidence grades/caveats unchanged; not seeded.
   P2.12 runtime search/hotlink UI and production seeding remain pending.
@@ -39,6 +39,25 @@
   build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 2
+
+- **Task:** P2.10 / F-015 local analytics engine on `feature/analytics-engine`.
+- **What I did:** Implemented `lib/analytics/` (metric registry for all 18 v1.0 IDs, pure
+  local-date window/baseline resolver, schema-v1 insight types, domain-output adapter boundary,
+  read-only engine with weekly recap selection), added 94 deterministic analytics tests, and wrote
+  `docs/P2.10_ANALYTICS_ENGINE.md`. `fvm flutter analyze` clean; full `fvm flutter test` 166
+  passed. No schema, UI, seeding, or production adapter changes; no push/merge.
+- **What I learned:** M-GOAL-01/M-AV-01/M-COV-01 are level/meta states that return `ready` with no
+  baseline per D-06/D-08/meta rules; M-WRK-04 defaults to calendar week (not rolling-7); imported
+  rows are excluded and counted separately while D-09/F-014 stays inactive; P2.3/P2.4/P2.5/P2.8
+  outputs need the injected adapter boundary until production domains exist.
+- **Mistake made:** Initial engine test fixtures for M-WRK-04 used rolling-7 dates against its
+  week default; corrected to the calendar-week window. Also caught an empty-input division in the
+  ordinal nutrition mean before committing.
+- **Lesson:** Encode each metric's default grain and target requirements in the registry and test
+  those defaults explicitly; route domain formulas through the adapter and prove pass-through with
+  deliberately non-recomputable fixture values.
 
 ### 2026-12-30 — Session 1
 
