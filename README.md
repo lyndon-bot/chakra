@@ -43,7 +43,7 @@ relative contribution percentages, how-to step-flow guides (897, with two review
 RepDB illustrations where matched (304), the Fivefold Garden monkey preview with all five stages,
 the final Zen Coin HUD/ledger, training-load growth, saved Light/Steady/Hard tiers, and same-target
 hot swap. Inferred early dates are marked in the Account profile. The Contract tab also opens the
-P1.10 analytics contract review candidate: 18 metric IDs, windows/baselines, coverage gates, the
+P1.10 analytics contract (accepted): 18 metric IDs, windows/baselines, coverage gates, the
 insight object, local usage context, and the P1.4 schema delta; the preview is synthetic and the
 analytics engine is not in this build.
 

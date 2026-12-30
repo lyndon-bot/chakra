@@ -1,9 +1,9 @@
-# Analytics and Insights — Contract v1.0 (P1.10 review candidate)
+# Analytics and Insights — Contract v1.0
 
-**Status:** P1.10 review candidate, 2026-12-30. The Approver confirmed the scope in D-13–D-21 and
-D-24 on 2026-12-29. The technical details in this document are proposed in D-47 and become the
-normative analytics contract when the P1.10 review is accepted. Until then, this is the candidate
-for that review, not a granted approval.
+**Status:** P1.10 contract v1.0, approved and merged to `develop` on 2026-12-30 as `ed980e7`
+(review `review-78a99fc`). The Approver confirmed the scope in D-13–D-21 and D-24 on 2026-12-29
+and the technical details in D-47 on 2026-12-30. This document is now the normative analytics
+contract.
 **Owner:** Data Analyst (user analytics) with Planner/Router. Canonical exercise, muscle,
 equipment, and evidence taxonomy comes from the **Exercise Scientist**
 ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)).
@@ -79,7 +79,7 @@ would also violate P-002.
 | **Insight** | A structured, deterministic statement of a metric value/change plus coverage and contributing action references. |
 | **Provenance / action link** | Stable references from an aggregate/insight back to the source rows the user can inspect. |
 
-### 2.1 Window and local-day rules (P1.10 final proposal)
+### 2.1 Window and local-day rules (final)
 
 - The local timezone rule is the shared D-07/day-boundary rule. Every user-action row stores both
   the event's UTC timestamp and the local calendar date captured at logging time. Analytics
@@ -629,8 +629,7 @@ usage_events(
 - **Tester:** independent reconciliation against source rows, windows, coverage, missing data,
   provenance, local UI-event opt-in/disable/purge, citation/veracity completeness, wiki/hotlink
   behavior, color+label accessibility, and no-causal-language checks.
-- **Planner:** approval of PF-005–PF-009 and scope; D-47 technical details stay open until P1.10
-  review acceptance.
+- **Planner:** approval of PF-005–PF-009 and scope; D-47 technical details are confirmed.
 
 ---
 
@@ -657,9 +656,8 @@ Confirmed by the Approver on 2026-12-29 (mirrors PLAN.md D-13–D-21, D-24):
 - **D-31/D-32/D-33:** exercise source pin/no artwork, E4 exception, 63 canonical regions.
 - **D-05/D-09:** features F-011–F-019; F-014/import inactive; P1.7 aggregate-only.
 - **D-40–D-46:** accepted review extensions and D-07 rules; not production F-ID activation.
-- **D-47 (proposed):** P1.10 window, coverage, metric-decomposition, insight-shape, 30-day
-  usage-event retention, and schema details in this document. It becomes confirmed on P1.10
-  review acceptance.
+- **D-47 (confirmed 2026-12-30):** P1.10 window, coverage, metric-decomposition, insight-shape,
+  30-day usage-event retention, and schema details in this document.
 
 Open dependencies (not analytics open questions):
 

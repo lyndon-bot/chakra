@@ -581,6 +581,17 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   citations, P1.7, P1.8, P1.9 D-06/D-08, and P1.6 remote protection remain — Planner — ⏳
 
 ---
+## 2026-12-30 — P1.10 Analytics Contract Accepted; P1.4 Next
+
+- [Acceptance] Approver accepted review-78a99fc and merged
+  `review/p1.10-analytics-contract` into `develop` as `ed980e7` on 2026-12-30. D-47 is confirmed:
+  contract v1.0 with 18 metric IDs across 15 families, window/baseline rules, coverage gates,
+  insight object, D-24 usage-event policy, and the P1.4 schema delta — Approver — ✅
+- [Next] P1.4 Drift schema/migrations (D-21 fields, exercise/wiki tables, workout blocks/sets,
+  usage events), then P1.5 repository interfaces — Infra — 🔄
+- [Open] P1.6 remote protection; P1.7/P1.8/P1.9/P1.12; Phase 1 checkpoint — Planner — ⏳
+
+---
 
 ## Standing rules
 

@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.9 (P1.13 and accepted review extensions; P1.10 analytics contract preview)
+**Version:** 1.0 (P1.13, accepted review extensions, and accepted P1.10 analytics contract)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
@@ -554,10 +554,11 @@ exercise/workout completion is wired; the other earning triggers and spending re
 feature passes. No unlicensed free-exercise-db images are used.
 
 
-### 5.10 P1.10 analytics contract preview (review candidate, 2026-12-30)
+### 5.10 P1.10 analytics contract preview (accepted, 2026-12-30)
 
 The review gate exposes a synthetic **P1.10 analytics contract** page from the Contract tab. It is
-a contract preview, not an analytics engine.
+a contract preview, not an analytics engine. The Approver accepted P1.10/D-47 on 2026-12-30 and
+merged it as `ed980e7`.
 
 - A summary card shows the scope: 18 metric IDs across 15 confirmed families, four window grains,
   four coverage modes, and the 30-day local usage-event retention proposal.
@@ -571,9 +572,9 @@ a contract preview, not an analytics engine.
 - Windows/baseline, coverage gates, display states, local usage context, and the P1.4 schema delta
   are shown as contract cards. The preview states that D-06/D-08 domain outputs are consumed, not
   recomputed, and that P1.12 content/citations remain pending.
-- The review-ask is D-47 technical approval. The overview copy, next-step list, and review note
-  point to this contract preview; the accepted exercise library, monkey/coin HUD, and how-to guide
-  remain available in the same review build.
+- D-47 is confirmed and the contract is accepted. The overview copy, next-step list, and review
+  note point to the accepted contract; the accepted exercise library, monkey/coin HUD, and how-to
+  guide remain available in the same review build.
 
 ---
 
@@ -599,8 +600,8 @@ a contract preview, not an analytics engine.
 - **How-to/licensing:** RepDB illustrations are used under the free-tier license and require the
   visible RepDB credit; free-exercise-db image files remain unused because their copyright is
   unresolved. P1.12 content review and localization remain to be done.
-- **P1.10 analytics:** the contract preview is synthetic. D-47 technical choices remain open until
-  approval; the production analytics engine (P2.10) and insight cards (P2.11) are not part of this
-  review build. D-06/D-08 domain outputs, P1.12 content, P1.7 aggregate report, and P1.4 schema
-  work remain pending.
+- **P1.10 analytics:** the contract is accepted (D-47 confirmed), but its review preview is
+  synthetic. The production analytics engine (P2.10) and insight cards (P2.11) are not part of this
+  build. D-06/D-08 domain outputs, P1.12 content, P1.7 aggregate report, and P1.4 schema work
+  remain pending.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.
