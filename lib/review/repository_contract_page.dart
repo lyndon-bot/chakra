@@ -71,7 +71,7 @@ const _repositoryGroups = <_RepositoryGroup>[
         name: 'SleepRepository',
         file: 'sleep_repository.dart',
         boundary:
-            'Night buckets by local wake date; end after start; quality 1–5; the recovery score is an approved D-08 output and is never computed here.',
+            'Night buckets by local wake date; end after start; quality and recovery feeling 1–5; schema v2 recoveryFeeling/recoveryScore fields align with sleep_logs; the recovery score is an approved D-08 output and is never computed here.',
       ),
       _RepositoryEntry(
         name: 'HydrationRepository',
@@ -83,7 +83,7 @@ const _repositoryGroups = <_RepositoryGroup>[
         name: 'GoalRepository',
         file: 'goal_repository.dart',
         boundary:
-            'Goal types and period dates only; rollover, completion, and active rules are D-08 domain decisions, so the repository never auto-rolls.',
+            'Goal types, period dates, metric key, recurrence, status, and completed date; schema v2 fields carry through with active mirrored from status, one active goal enforced at the repository boundary, and rollover/completion still D-08 domain decisions — the repository never auto-rolls.',
       ),
     ],
   ),
@@ -190,7 +190,7 @@ const _repositoryGroups = <_RepositoryGroup>[
         name: 'AnalyticsSourceRepository',
         file: 'analytics_source_repository.dart',
         boundary:
-            'Stable IDs, local dates, and origin; notes and body weight omitted; no metric, coverage, or window formulas; usage context gated by opt-in; deleted refs reported missing; invalidation stream for caches.',
+            'Stable IDs, local dates, and origin; schema v2 sleep rows expose recovery feeling/score and goal rows expose metric key/recurrence/status/completedAt for domain consumption; notes and body weight omitted; no metric, coverage, or window formulas; usage context gated by opt-in; deleted refs reported missing; invalidation stream for caches.',
       ),
     ],
   ),
@@ -212,7 +212,7 @@ class RepositoryContractPage extends StatelessWidget {
           const Text('Interfaces before implementation', style: _display),
           const SizedBox(height: 8),
           const Text(
-            'P1.5 defines the plain-Dart boundaries between features and local storage: one repository per aggregate root, reactive reads and explicit writes, shared local-day and origin rules, and no domain formulas in data access. Accepted 2026-12-30 and merged as cc4f519; still interface-only, with no production SQL or Drift repository implemented yet.',
+            'P1.5 defines the plain-Dart boundaries between features and local storage: one repository per aggregate root, reactive reads and explicit writes, shared local-day and origin rules, and no domain formulas in data access. Accepted 2026-12-30 and merged as cc4f519; still interface-only, with no production SQL or Drift repository implemented yet. The Sleep, Goal, and AnalyticsSource contracts include the accepted P1.9 fields at schema v2 on this review branch (pending approval).',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -221,7 +221,7 @@ class RepositoryContractPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Accepted 2026-12-30 and merged as cc4f519. No production Drift or SQL implementations yet — interface-only; P2 implements these interfaces. No schema or seed data changes are part of P1.5; the accepted schema v1 constraints are unaffected.',
+                'Accepted 2026-12-30 and merged as cc4f519. No production Drift or SQL implementations yet — interface-only; P2 implements these interfaces. P1.5 adds no seed or profile data. The sleep/goal/analytics contracts align with the P1.9 schema v2 fields on this review branch; the schema v2 migration is a review candidate pending approval.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Repository map'),
@@ -306,12 +306,12 @@ class RepositoryContractPage extends StatelessWidget {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'No schema changes. Schema v1 (34 tables, 27 indexes, 2 ledger triggers) and its constraints are unchanged; P1.5 adds no seed or profile data. P2 adds an explicit migration only if query tests prove a missing access path.',
+                  'No schema changes from P1.5 itself. Schema v1 remains the frozen baseline; this review branch applies the accepted P1.9 migration at schema v2 (34 tables, 27 indexes, 2 ledger triggers). P1.5 adds no seed or profile data; Sleep, Goal, and AnalyticsSource contracts cover the v2 fields, and P2 still owns production implementations.',
                   style: _bodySmall,
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'P1.9 D-06/D-08 rules are confirmed (see docs/SCORING.md); the two accepted P1.9 schema migrations are not yet applied, and nullable or opaque fields must not be filled with invented rules. P1.12 dataset ingestion and quote seeding remain separate work.',
+                  'P1.9 D-06/D-08 rules are confirmed (see docs/SCORING.md); the two accepted P1.9 schema migrations are applied at schema v2 on this review branch as a review candidate pending approval, and nullable or opaque fields must not be filled with invented rules. P1.12 dataset ingestion and quote seeding remain separate work.',
                   style: _bodySmall,
                 ),
               ],
@@ -354,7 +354,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            'Imports use lib/data/repositories/repositories.dart. A no-op compile fake verifies that every interface can be implemented together; it creates no production or raw profile data. P1.5 changes no UI, schema, seed, or asset.',
+            'Imports use lib/data/repositories/repositories.dart. A no-op compile fake verifies that every interface can be implemented together; it creates no production or raw profile data. P1.5 changes no UI, seed, or asset; the P1.9 schema v2 migration is separate follow-up work on this review branch.',
             style: _bodySmall,
           ),
         ],
@@ -550,7 +550,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.5 accepted (cc4f519) · 18 interfaces · 23 Dart libraries · no production Drift/SQL implementations · no schema change',
+      'P1.5 accepted (cc4f519) · 18 interfaces · 23 Dart libraries · interface-only · P1.9 fields aligned at schema v2 (review candidate) · no production Drift/SQL implementations',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );
