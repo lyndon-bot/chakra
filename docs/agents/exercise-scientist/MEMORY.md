@@ -18,8 +18,10 @@
 
 ## Current Focus
 
-- **Phase 1 is underway.** P1.11 contract v1.0 is drafted on
-  `feature/exercise-wiki-contract` for review; P1.12 full 897-entry EN/ES dataset has not started.
+- **Phase 1 is underway.** P1.11 contract v1.0 is accepted. The P1.12 wiki dataset is a review
+  candidate on `review/p1.12-wiki`: 897 exercises, 24 groups, 63 regions, 120 terms, EN/ES
+  prose/claim records/citations, and a hotlink registry. All exercise/term claims are E4 drafts;
+  human/Exercise Scientist/Design/native-Spanish review and seeding remain pending.
 - Confirmed scope: all **897 reference exercises**, 24 groups, 63 canonical muscle/region entries;
   English + Spanish; claim-level E1–E4; 1 journal + 1 institutional source per supported claim;
   equipment families/subtypes; straight/superset/circuit + sets/reps/load/RPE.
@@ -30,6 +32,19 @@
   preserve the 3 regions with no source exercise mapping without fabricating links.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 2
+
+- **Task:** Build the P1.12 wiki dataset for review.
+- **What I did:** Completed the muscle/region slice with 104 citations and 174 claims, the
+  897-exercise structural catalog, exercise prose/claims/citations, and the terms/hotlink
+  registry. Kept exercise/term claims at E4 with no fabricated journal evidence; flagged 28
+  `other` movement patterns and 37 medium-confidence equipment/classification calls for review.
+- **What I learned:** The full dataset can be structurally complete while evidence is limited;
+  E4 honesty, draft review states, and native-Spanish/human review gates must remain explicit.
+- **Mistake made:** None.
+- **Lesson:** Reference works do not meet D-23's journal/institutional requirement; never present
+  them as E1–E3 evidence.
 
 ### 2026-12-29 — Session 1
 

@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 1.5 (P1.13, accepted P1.4/P1.8/P1.10, and accepted P1.5/P1.7/P1.9)
+**Version:** 1.6 (P1.13, accepted P1.4/P1.8/P1.10/P1.5/P1.7/P1.9, P1.9 migration and P1.12 review pages)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
@@ -571,7 +571,7 @@ merged it as `ed980e7`.
   sage, and gold only; no new category hue is introduced.
 - Windows/baseline, coverage gates, display states, local usage context, and the P1.4 schema delta
   are shown as contract cards. The preview states that D-06/D-08 domain outputs are consumed, not
-  recomputed, and that P1.12 content/citations remain pending.
+  recomputed, and that P1.12 content/citations are a review candidate pending approval.
 - D-47 is confirmed and the contract is accepted. The overview copy, next-step list, and review
   note point to the accepted contract; the accepted exercise library, monkey/coin HUD, and how-to
   guide remain available in the same review build.
@@ -629,6 +629,25 @@ paper/ink/sage/gold tokens; no new palette or product feature is introduced.
   approval, and the two accepted-but-unapplied schema-migration recommendations. The page must be
   refreshed to the accepted state in the next review build; D-07 is untouched.
 
+### 5.14 P1.12 wiki dataset review page (review candidate, 2026-12-30)
+
+The mixed Phase 1 review line exposes a **P1.12 wiki dataset** page from the Contract tab. It
+uses the existing paper/ink/sage/gold tokens and static review copy; it does not load the 15 MB of
+dataset JSON in the UI.
+
+- Summary: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle
+  claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359
+  hotlink-enabled aliases of 938.
+- Coverage/honesty: 897/897 EN/ES names and prose; 137/137 null-equipment rows resolved with
+  provenance; 3 unassociated regions and 2 groups preserved without fabricated mappings; 28
+  `other` movement patterns and 37 medium-confidence calls flagged. Muscle claims are 96 E2,
+  54 E3, 24 E4; exercise claims are 2,691 E4 drafts with 64 journal + 40 institutional + 2
+  reference-work citations; term claims are 120 E4 drafts with no citations. Nothing is presented
+  as approved content; Approver/Exercise Scientist/Design/native-Spanish review and P2.12
+  UI/search/hotlink runtime remain open.
+- Generators/reports: `tool/build_exercise_wiki.py`, `tool/build_wiki_terms.py`, validation tests,
+  and the four P1.12 completeness reports are named on the page.
+
 ---
 
 ## 6. Open items
@@ -656,6 +675,10 @@ paper/ink/sage/gold tokens; no new palette or product feature is introduced.
 - **P1.10 analytics:** the contract is accepted (D-47 confirmed), but its review preview is
   synthetic. The production analytics engine (P2.10) and insight cards (P2.11) are not part of this
   build. P1.12 content remains pending; D-06/D-08 are confirmed in [SCORING.md](SCORING.md).
+- **P1.12 wiki:** the full 897-exercise dataset is a review candidate on `review/p1.12-wiki`;
+  exercise/term claims are E4 drafts, terms have no external citations, and 28 movement-pattern
+  classifications/37 equipment-or-classification judgments need Exercise Scientist review. No
+  production seeding/UI is included. P1.8 legal/credit gates also remain.
 - **P1.8 quotes:** the 62-quote library and page are accepted (D-49 confirmed) and merged as
   `70959af`. The library is not wired into F-006/P2.6 and the quotes table is not seeded.
   Perseus/Wikisource/Latin Library legal and credit review and Spanish localization review remain

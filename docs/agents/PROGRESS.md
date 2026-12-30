@@ -1,5 +1,25 @@
 # Progress Log
 
+## 2026-12-30 — P1.12 Wiki Dataset Review Candidate
+
+- [P1.12 muscle/regions] Added `muscle_wiki.json`: 24 groups, 63 regions, 174 claims, 104
+  citations; 150 E1–E3 claims meet journal + institutional requirements (96 E2, 54 E3, 24 E4) — Exercise Scientist/Design — 🔄
+- [P1.12 catalog] Added the 897-exercise structural base with EN/ES names, classes,
+  movement/joint actions, muscle contributions, body-area rollups, and 137/137 resolved
+  null-equipment rows; 28 `other` movement patterns and 37 medium-confidence calls flagged — Exercise Scientist — 🔄
+- [P1.12 exercise wiki] Added EN/ES summaries, technique summaries, 2,691 E4 draft claims, and
+  106 citations (64 journal, 40 institutional, 2 reference works); generator/tests included — Exercise Scientist — 🔄
+- [P1.12 terms] Added 120 terms, 120 E4 project-definition claims, 938 aliases (359
+  hotlink-enabled, 579 search-only), 7/7 equipment families, 66/66 subtypes, 89/89 preserved
+  muscle aliases — Design/Exercise Scientist — 🔄
+- [Review] Combined `review/p1.12-wiki` branch with the P1.9 schema v2 migration candidate and
+  review pages; 72 tests pass/list; all content remains review candidate pending human review,
+  native Spanish review, Approver/Design sign-off, and seeding gates — Planner — ⏳
+- [Next] P1.12 approval, P1.9 migration approval, then Phase 1 checkpoint; P1.6 remote protection
+  and P1.8 legal/credit gates remain — Planner — ⏳
+
+---
+
 ## 2026-12-30 — P1.9 Schema Migrations Implemented (Review Candidate)
 
 - [P1.9 migrations] Implemented schema v2 and a real v1 -> v2 migration:

@@ -15,8 +15,8 @@
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
   review build. P1.6 CI/PR template and the P1.11 contract are accepted and merged to `develop`;
   remote branch protection is still pending. P1.13 visual system was accepted and merged to
-  `develop` as `5fe0063`. P1.12 dataset content is not started.
-- D-22–D-46, D-05, D-07, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+  `develop` as `5fe0063`. The P1.12 wiki content is a review candidate on `review/p1.12-wiki` pending approval.
+- D-22–D-49, D-05, D-06, D-07, D-08, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
@@ -63,8 +63,10 @@
   release gates. The SPEC §9 Hippocrates copy is aligned.
 - **P1.5/P1.7/P1.9 accepted; D-06/D-08 confirmed:** merged as `cc4f519` (release
   `review-97a4d6d`). P1.9 schema v2 migrations and matching P1.5 contracts are implemented on
-  `review/p1.9-migrations` pending review. Next after that: P1.12 full dataset/citations. P1.6
-  remote protection and P1.8 legal/credit gates remain.
+  `review/p1.9-migrations` pending review. P1.12 wiki content (897 exercises, 24 groups, 63
+  regions, 120 terms, prose/claims/citations) is a review candidate on `review/p1.12-wiki`; all
+  exercise/term claims are E4 drafts pending human review. P1.6 remote protection and P1.8
+  legal/credit gates remain.
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -73,6 +75,18 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 31
+
+- **Task:** Advance P1.12 to a reviewable full dataset and publish the next review handoff.
+- **What I did:** Built the 897-exercise structural catalog, exercise prose/claims/citations,
+  terms/hotlink registry, and P1.12 review page; combined with the P1.9 schema v2 migration
+  candidate. Reviewed integrity/honesty: muscle claims have 96 E2/54 E3/24 E4; all 2,691 exercise
+  claims and 120 term claims are E4 draft; 72 tests pass.
+- **Next:** P1.12 and P1.9 migration approval; human/Exercise Scientist/Design/Spanish review;
+  P1.6 remote and P1.8 legal/credit gates.
+- **Lesson:** A complete structural/content dataset can be reviewable while not yet displayable;
+  E4 honesty and explicit review gates must travel with the data.
 
 ### 2026-12-30 — Session 30
 

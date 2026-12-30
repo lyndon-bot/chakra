@@ -54,7 +54,9 @@ legal review remain release gates. The next review branch, `review/phase1-p15-p1
 P1.5 repository interfaces, the P1.7 aggregate-only baseline report, and the P1.9 D-06/D-08
 decisions, each inspectable from the Contract tab; all are accepted in `develop`. The accepted
 P1.9 schema migrations are implemented as schema v2 on `review/p1.9-migrations` pending review;
-P1.12 content/citations and P1.6 remote protection remain.
+the P1.12 wiki dataset is a review candidate on `review/p1.12-wiki` (897 exercises, 24 groups,
+63 regions, 120 terms, prose/claims/citations and a terms/hotlink registry; not approved or
+seeded). P1.6 remote protection remains.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554
