@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.4, P1.8, and P1.10 are accepted: the local Drift schema, the 62-quote library, and the analytics contract are merged to develop. P1.5 repository interfaces and the P1.7 aggregate-only report are now review candidates in this build; P1.9 D-06/D-08 decisions and P1.12 content/citations remain pending.',
+        'P1.4, P1.8, and P1.10 are accepted: the local Drift schema, the 62-quote library, and the analytics contract are merged to develop. P1.5 repository interfaces, the P1.7 aggregate-only report, and the P1.9 D-06/D-08 scoring proposal are now review candidates in this build; P1.12 content/citations remain pending.',
       ),
       findsOneWidget,
     );
@@ -340,5 +340,94 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Open P1.7 baseline report'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.9 scoring proposal page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 16000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open P1.9 scoring proposal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('P1.9 scoring proposal'), findsOneWidget);
+    expect(find.text('PHASE 1 · P1.9 DECISION PROPOSAL'), findsOneWidget);
+    expect(
+      find.text(
+        'D-06/D-08 open — proposal only, not approved; D-07 untouched. Every formula, threshold, default, and migration on this page is a recommendation awaiting Approver acceptance or amendment; no production code, schema, migration, asset, or test is changed.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        '24 decision rows · 37 test cases · 2 required schema-migration recommendations · 5 open Approver questions',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Zen Aura = GM'), findsOneWidget);
+    expect(find.text('R=0.4D+0.35Q+0.25F'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('REQUIRED SCHEMA MIGRATIONS'),
+      600,
+    );
+    expect(find.text('REQUIRED SCHEMA MIGRATIONS'), findsOneWidget);
+    expect(
+      find.textContaining('Recommendations only — not applied'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('sleep_logs.recovery_feeling'),
+      400,
+    );
+    expect(find.text('sleep_logs.recovery_feeling'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('goals.metric_key'), 400);
+    expect(find.text('goals.metric_key'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('goals.recurrence'), 400);
+    expect(find.text('goals.recurrence'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('goals.status'), 400);
+    expect(find.text('goals.status'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('goals.completed_at'), 400);
+    expect(find.text('goals.completed_at'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('FIVE OPEN QUESTIONS FOR THE APPROVER'),
+      600,
+    );
+    expect(find.text('FIVE OPEN QUESTIONS FOR THE APPROVER'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Stage feel'), 400);
+    expect(find.text('Stage feel'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('90-min Posture default'), 400);
+    expect(find.text('90-min Posture default'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('One active goal & aligned rollover'),
+      400,
+    );
+    expect(find.text('One active goal & aligned rollover'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('All-three recovery inputs & 20–100 mapping'),
+      400,
+    );
+    expect(
+      find.text('All-three recovery inputs & 20–100 mapping'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Weight IQR / ±1% band & no weight goal'),
+      400,
+    );
+    expect(find.text('Weight IQR / ±1% band & no weight goal'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.9 scoring proposal'), findsOneWidget);
   });
 }
