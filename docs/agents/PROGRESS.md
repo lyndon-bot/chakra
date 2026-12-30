@@ -1,5 +1,23 @@
 # Progress Log
 
+## 2026-12-30 — P1.4 Schema Review Candidate; P1.8 Quotes In Progress
+
+- [P1.4] Implemented the initial Drift schema in `lib/data/app_database.dart`: 34 tables, 21
+  indexes, schema v1, two append-only Zen ledger triggers, foreign keys on, and generated
+  `app_database.g.dart`. Added [SCHEMA.md](../SCHEMA.md), the v1 snapshot
+  (`test/drift_schemas/zen_monkey_v1.json`), and 3 database tests covering all tables, D-21
+  workout/nutrition fields, constraints, and the append-only ledger — Infra — 🔄
+- [P1.4 review surface] Added `SchemaReviewPage` + Contract-tab entry and updated the accepted
+  P1.10/gate copy. Review candidate D-48 asks for acceptance of the schema/migration details
+  — Planner/Coder — 🔄
+- [P1.8] Dispatched quote-library curation (50–80 verified quotes with source/license/commentary
+  and EN/ES) to a subagent on isolated branch `review/p1.8-quote-library` — Design — 🔄
+- [Verification] `flutter analyze` clean; 26 tests pass; local Android review build and signed
+  pre-release pending — Planner/Infra — ⏳
+- [Next] P1.4 review acceptance, then P1.5 repository interfaces; P1.7/P1.9/P1.12 remain.
+
+---
+
 **Single source of truth for project status.** Append-only. Each entry uses a task/feature ID,
 brief description, agent, and status icon. Icons: ✅ complete · 🔄 in progress · ❌ blocked/failed
 · ⏳ not started. Approver checkpoints are marked explicitly.

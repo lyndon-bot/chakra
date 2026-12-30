@@ -7,6 +7,7 @@ import '../theme/zen_tokens.dart';
 import 'analytics_contract_page.dart';
 import 'exercise_library_page.dart';
 import 'profile_store.dart';
+import 'schema_review_page.dart';
 import 'taxonomy_data.dart';
 
 const _reviewBranch = String.fromEnvironment(
@@ -125,15 +126,25 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.10 analytics contract: local metrics, explicit windows and baselines, coverage gates, and an inspectable insight object. The preview is synthetic; the analytics engine comes later.',
+          'P1.4 local schema: one Drift database for daily logs, economy, exercise science, workout blocks, and opt-in usage context. The schema and migrations are real; production data is not migrated and the analytics/insight features remain later work.',
           style: _body,
         ),
         const SizedBox(height: 14),
         _InspectCard(
-          icon: Icons.analytics_outlined,
-          title: 'Open P1.10 analytics contract',
+          icon: Icons.storage_outlined,
+          title: 'Open P1.4 local schema',
           detail:
-              '18 metric IDs across 15 families, four window grains, coverage gates, the final insight object, the local UI-event model, and the P1.4 schema delta.',
+              '34 tables, 21 indexes, 2 append-only triggers, and schema v1: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and migration strategy.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _InspectCard(
+          icon: Icons.analytics_outlined,
+          title: 'Open accepted P1.10 analytics contract',
+          detail:
+              '18 metric IDs across 15 families, four window grains, coverage gates, the final insight object, and the accepted local UI-event model.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const AnalyticsContractPage(),
@@ -210,10 +221,17 @@ class _OverviewPage extends StatelessWidget {
         ),
         const _StatusCard(
           icon: Icons.analytics_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.10 analytics contract ready for this review',
+          tone: _StatusTone.good,
+          title: 'P1.10 analytics contract accepted',
           detail:
-              'P1.10 review candidate (D-47): 18 metric IDs, coverage/window gates, insight object, local usage-event policy, and the P1.4 schema delta.',
+              'Merged as ed980e7: 18 metric IDs, coverage/window gates, insight object, local usage-event policy, and the P1.4 schema delta.',
+        ),
+        const _StatusCard(
+          icon: Icons.storage_outlined,
+          tone: _StatusTone.normal,
+          title: 'P1.4 local schema ready for this review',
+          detail:
+              'Review candidate (D-48): 34 Drift tables, initial migration, schema snapshot, append-only ledger triggers, and 3 database tests.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -230,10 +248,19 @@ class _OverviewPage extends StatelessWidget {
         const _SectionTitle('Inspect in this build'),
         const SizedBox(height: 10),
         _InspectCard(
+          icon: Icons.storage_outlined,
+          title: 'P1.4 local schema',
+          detail:
+              'The schema review candidate: table inventory, constraints, migrations, snapshot, and tests; no production data migration.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
+          ),
+        ),
+        _InspectCard(
           icon: Icons.analytics_outlined,
           title: 'P1.10 analytics',
           detail:
-              'The analytics review candidate: metrics, windows, coverage, insight object, usage context, and D-21 schema delta.',
+              'The accepted analytics contract: metrics, windows, coverage, insight object, usage context, and D-21 schema delta.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const AnalyticsContractPage(),
@@ -299,7 +326,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the P1.10 analytics contract. The analytics preview is synthetic; no analytics engine or raw profile logs are exposed. The accepted exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain available for inspection. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the P1.4 local schema. The 34-table Drift schema, initial migration, snapshot, and tests are real; production data is not migrated and the analytics engine/insight cards remain later work. The accepted P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain available for inspection. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -763,12 +790,12 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'Review the P1.10 analytics contract: metric dictionary, window/coverage gates, insight object, local usage context, and the P1.4 schema delta.',
+                'Review the P1.4 schema: 34 tables, 21 indexes, initial migration, schema snapshot, ledger triggers, and database tests (D-48).',
           ),
           _NextRow(
             number: '02',
             text:
-                'After approval, P1.4 implements the schema and usage-event store; P1.5 follows. P1.12 remains a separate content/evidence pass.',
+                'After approval, P1.5 repository interfaces follow. Then P1.7 aggregate-only report, P1.8 quotes, P1.9 D-06/D-08, and P1.12 content/citations remain.',
           ),
           _NextRow(
             number: '03',
@@ -2818,7 +2845,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: exercise-detail prototype · P1.12 dataset pending',
+          'Review line: P1.4 schema review candidate · P1.12 dataset pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

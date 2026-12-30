@@ -54,9 +54,10 @@
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- **P1.10 accepted (D-47 confirmed):** merged as `ed980e7` on 2026-12-30. The contract preview
-  is synthetic; P1.4 schema/usage-event store and P1.5 interfaces are next. P1.8 is running in
-  parallel via a subagent on a separate worktree (to be reviewed).
+- **P1.4 schema review candidate (D-48 proposed):** implemented on `review/p1.4-schema`: 34
+  Drift tables, 21 indexes, schema v1, ledger triggers, SCHEMA.md, snapshot, 3 DB tests, schema
+  review page. P1.5 interfaces follow acceptance. P1.8 quote curation is running in parallel via
+  a subagent on `review/p1.8-quote-library` (to be reviewed).
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -65,6 +66,17 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 25
+
+- **Task:** Continue after P1.10 acceptance with P1.4 schema and parallel P1.8 curation.
+- **What I did:** Pinned a Flutter-compatible Drift toolchain (Drift 2.31.0/build_runner 2.15.1/
+  sqlite3 2.9.4, sqlite3_flutter_libs 0.5.42); implemented 34-table schema, 21 indexes, triggers,
+  initial migration, schema snapshot, and 3 DB tests. Added the schema review page and updated
+  gate/contract copy. Analyze clean; 26 tests pass. P1.8 subagent still running.
+- **Next:** Build/release the P1.4 review candidate and review the P1.8 branch output.
+- **Lesson:** Keep SQLite test loader and Android library dependencies aligned; the SDK-pinned
+  `meta` limits newer analyzer/Drift toolchains.
 
 ### 2026-12-30 — Session 24
 

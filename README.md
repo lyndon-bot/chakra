@@ -45,7 +45,9 @@ the final Zen Coin HUD/ledger, training-load growth, saved Light/Steady/Hard tie
 hot swap. Inferred early dates are marked in the Account profile. The Contract tab also opens the
 P1.10 analytics contract (accepted): 18 metric IDs, windows/baselines, coverage gates, the
 insight object, local usage context, and the P1.4 schema delta; the preview is synthetic and the
-analytics engine is not in this build.
+analytics engine is not in this build. The Contract tab also opens the P1.4 local schema review
+candidate: 34 Drift tables, 21 indexes, schema v1 migration, append-only ledger triggers, the
+schema snapshot, and 3 database tests; no production data is migrated.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554

@@ -1,0 +1,786 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+
+part 'app_database.g.dart';
+
+/// Local single-user profile. Targets are current values used by analytics and
+/// the validation of future log entries.
+class UserProfiles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withDefault(const Constant(''))();
+  TextColumn get weightUnit => text().withDefault(const Constant('kg'))();
+  IntColumn get heightCm => integer().nullable()();
+  IntColumn get sleepTargetMin => integer().nullable()();
+  IntColumn get sleepTargetMax => integer().nullable()();
+  IntColumn get waterTargetCups => integer().nullable()();
+  IntColumn get cupMl => integer().withDefault(const Constant(240))();
+  BoolColumn get usageEventsOptIn =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (weight_unit IN ('kg','lb'))",
+    'CHECK (sleep_target_min IS NULL OR sleep_target_max IS NULL OR sleep_target_min <= sleep_target_max)',
+    'CHECK (water_target_cups IS NULL OR water_target_cups >= 0)',
+    'CHECK (cup_ml > 0)',
+  ];
+}
+
+/// Body weight is stored for local trend/range-band display only; it is never
+/// treated as training load and is never shown as a decimal.
+@TableIndex(name: 'idx_weight_logs_date', columns: {#localDate})
+class WeightLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get localDate => text()();
+  RealColumn get weightValue => real()();
+  TextColumn get weightUnit => text().withDefault(const Constant('kg'))();
+  TextColumn get origin => text().withDefault(const Constant('manual'))();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (weight_value > 0)',
+    "CHECK (weight_unit IN ('kg','lb'))",
+    "CHECK (origin IN ('manual','imported'))",
+  ];
+}
+
+@TableIndex(name: 'idx_meal_logs_date', columns: {#localDate})
+class MealLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get mealType => text().nullable()();
+
+  /// JSON array of the five approved color tokens. Validated by the domain.
+  TextColumn get colorTagsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get processingLevel => text().nullable()();
+  RealColumn get wholeFoodRatio => real().nullable()();
+  TextColumn get fiberRichness => text().nullable()();
+  TextColumn get proteinSourceQuality => text().nullable()();
+  TextColumn get waterContent => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get localDate => text()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get origin => text().withDefault(const Constant('manual'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (processing_level IS NULL OR processing_level IN ('whole','minimally_processed','ultra_processed'))",
+    'CHECK (whole_food_ratio IS NULL OR (whole_food_ratio >= 0 AND whole_food_ratio <= 1))',
+    "CHECK (fiber_richness IS NULL OR fiber_richness IN ('low','medium','high'))",
+    "CHECK (protein_source_quality IS NULL OR protein_source_quality IN ('low','mixed','high'))",
+    "CHECK (water_content IS NULL OR water_content IN ('low','medium','high'))",
+    "CHECK (origin IN ('manual','imported'))",
+  ];
+}
+
+@TableIndex(name: 'idx_sleep_logs_night', columns: {#localNightDate})
+class SleepLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get sleepStart => dateTime()();
+  DateTimeColumn get sleepEnd => dateTime()();
+
+  /// The local wake date used by nightly analytics; crossing midnight stays
+  /// one night.
+  TextColumn get localNightDate => text()();
+  IntColumn get durationMin => integer().nullable()();
+  IntColumn get qualityScore => integer().nullable()();
+  RealColumn get recoveryScore => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get origin => text().withDefault(const Constant('manual'))();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (sleep_end > sleep_start)',
+    'CHECK (duration_min IS NULL OR duration_min >= 0)',
+    'CHECK (quality_score IS NULL OR (quality_score >= 1 AND quality_score <= 5))',
+    "CHECK (origin IN ('manual','imported'))",
+  ];
+}
+
+@TableIndex(name: 'idx_water_logs_date', columns: {#localDate})
+class WaterLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get cups => integer()();
+  TextColumn get localDate => text()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get origin => text().withDefault(const Constant('manual'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (cups > 0)',
+    "CHECK (origin IN ('manual','imported'))",
+  ];
+}
+
+@TableIndex(name: 'idx_goals_active', columns: {#active, #goalType})
+class Goals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get goalType => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  RealColumn get targetValue => real().nullable()();
+  RealColumn get currentValue => real().nullable()();
+  TextColumn get unit => text().nullable()();
+  TextColumn get period => text().nullable()();
+  TextColumn get periodStart => text().nullable()();
+  TextColumn get periodEnd => text().nullable()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (goal_type IN ('habit','trend','balance'))",
+  ];
+}
+
+@TableIndex(name: 'idx_workout_plans_name', columns: {#name})
+class WorkoutPlans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get dayOfWeek => integer().nullable()();
+  IntColumn get targetFrequencyPerWeek => integer().nullable()();
+  TextColumn get targetMuscleCoverageJson => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (day_of_week IS NULL OR (day_of_week >= 1 AND day_of_week <= 7))',
+    'CHECK (target_frequency_per_week IS NULL OR target_frequency_per_week >= 0)',
+  ];
+}
+
+@TableIndex(name: 'idx_workout_logs_date_kind', columns: {#localDate, #kind})
+class WorkoutLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get planId => integer().nullable().references(
+    WorkoutPlans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get kind => text()();
+  TextColumn get localDate => text()();
+  DateTimeColumn get startedAtUtc => dateTime().nullable()();
+  IntColumn get durationMin => integer().nullable()();
+  TextColumn get effortTier => text().nullable()();
+  RealColumn get rpe => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get origin => text().withDefault(const Constant('manual'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (kind IN ('strength','cardio','mobility','other'))",
+    'CHECK (duration_min IS NULL OR duration_min >= 0)',
+    "CHECK (effort_tier IS NULL OR effort_tier IN ('light','steady','hard'))",
+    'CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10))',
+    "CHECK (origin IN ('manual','imported'))",
+  ];
+}
+
+@TableIndex(
+  name: 'idx_workout_blocks_plan_order',
+  columns: {#planId, #orderIndex},
+)
+class WorkoutBlocks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get planId =>
+      integer().references(WorkoutPlans, #id, onDelete: KeyAction.cascade)();
+  TextColumn get blockType => text()();
+  IntColumn get orderIndex => integer()();
+  IntColumn get rounds => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {planId, orderIndex},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (block_type IN ('straight','superset','circuit'))",
+    'CHECK ((block_type = \'straight\' AND rounds IS NULL) OR (block_type <> \'straight\' AND rounds IS NOT NULL AND rounds > 0))',
+    'CHECK (order_index >= 0)',
+  ];
+}
+
+@TableIndex(
+  name: 'idx_workout_items_block_order',
+  columns: {#blockId, #orderIndex},
+)
+class WorkoutBlockItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get blockId =>
+      integer().references(WorkoutBlocks, #id, onDelete: KeyAction.cascade)();
+  TextColumn get exerciseId =>
+      text().references(ExerciseEntries, #id, onDelete: KeyAction.restrict)();
+  TextColumn get equipmentSubtypeId => text().nullable().references(
+    EquipmentSubtypes,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get orderIndex => integer()();
+  IntColumn get targetSets => integer()();
+  IntColumn get targetRepsMin => integer().nullable()();
+  IntColumn get targetRepsMax => integer().nullable()();
+  IntColumn get targetDurationSeconds => integer().nullable()();
+  TextColumn get targetLoadMode => text().withDefault(const Constant('none'))();
+  RealColumn get targetLoadValue => real().nullable()();
+  TextColumn get targetLoadUnit => text().nullable()();
+  RealColumn get targetRpe => real().nullable()();
+  IntColumn get restSeconds => integer().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {blockId, orderIndex},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (order_index >= 0)',
+    'CHECK (target_sets >= 1 AND target_sets <= 20)',
+    'CHECK ((target_reps_min IS NULL) = (target_reps_max IS NULL))',
+    'CHECK (target_reps_min IS NULL OR (target_reps_min >= 0 AND target_reps_max >= target_reps_min))',
+    'CHECK (target_duration_seconds IS NULL OR target_duration_seconds > 0)',
+    'CHECK (target_reps_min IS NOT NULL OR target_duration_seconds IS NOT NULL)',
+    "CHECK (target_load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none'))",
+    "CHECK ((target_load_mode IN ('external','added_bodyweight','assisted') AND target_load_value IS NOT NULL AND target_load_value >= 0 AND target_load_unit IN ('kg','lb')) OR (target_load_mode IN ('bodyweight','band','none') AND target_load_value IS NULL AND target_load_unit IS NULL))",
+    'CHECK (target_rpe IS NULL OR (target_rpe >= 1 AND target_rpe <= 10))',
+    'CHECK (rest_seconds IS NULL OR rest_seconds >= 0)',
+  ];
+}
+
+@TableIndex(
+  name: 'idx_set_logs_workout_completed',
+  columns: {#workoutLogId, #completedAt},
+)
+@TableIndex(name: 'idx_set_logs_exercise', columns: {#exerciseId})
+class WorkoutSetLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get workoutLogId =>
+      integer().references(WorkoutLogs, #id, onDelete: KeyAction.cascade)();
+  IntColumn get blockItemId => integer().nullable().references(
+    WorkoutBlockItems,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get roundIndex => integer().nullable()();
+
+  /// Every completed set resolves directly to one canonical exercise. Planned
+  /// sets also carry this value so ad-hoc logs and analytics use the same path.
+  TextColumn get exerciseId =>
+      text().references(ExerciseEntries, #id, onDelete: KeyAction.restrict)();
+  IntColumn get setIndex => integer()();
+  IntColumn get reps => integer().nullable()();
+  IntColumn get durationSeconds => integer().nullable()();
+  TextColumn get loadMode => text().withDefault(const Constant('none'))();
+  RealColumn get loadValue => real().nullable()();
+  TextColumn get loadUnit => text().nullable()();
+  RealColumn get rpe => real().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (set_index >= 0)',
+    'CHECK (round_index IS NULL OR round_index >= 0)',
+    'CHECK (reps IS NULL OR reps >= 0)',
+    'CHECK (duration_seconds IS NULL OR duration_seconds >= 0)',
+    'CHECK (reps IS NOT NULL OR duration_seconds IS NOT NULL)',
+    "CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none'))",
+    "CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL))",
+    'CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10))',
+  ];
+}
+
+@TableIndex(name: 'idx_zen_transactions_date', columns: {#localDate})
+class ZenTransactions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => text()();
+  IntColumn get amount => integer()();
+  TextColumn get sourceEventId => text().unique()();
+  TextColumn get exerciseId => text().nullable()();
+  TextColumn get exerciseName => text().nullable()();
+  TextColumn get effort => text().nullable()();
+  TextColumn get note => text().nullable()();
+  TextColumn get localDate => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  IntColumn get balanceAfter => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (kind IN ('workout','meal_colors','sleep_target','hydration_target','weekly_attendance','blind_spot_free_week','retroactive_log','philosophy_card','decoration','spend'))",
+    'CHECK (amount <> 0)',
+    "CHECK (effort IS NULL OR effort IN ('light','steady','hard'))",
+    'CHECK (balance_after >= 0)',
+  ];
+}
+
+@TableIndex(name: 'idx_milestones_triggered', columns: {#triggeredAt})
+class Milestones extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get milestoneKey => text().unique().named('key')();
+  DateTimeColumn get triggeredAt => dateTime()();
+  TextColumn get quoteId =>
+      text().nullable().references(Quotes, #id, onDelete: KeyAction.setNull)();
+  BoolColumn get seen => boolean().withDefault(const Constant(false))();
+}
+
+class Quotes extends Table {
+  TextColumn get id => text()();
+  TextColumn get source => text()();
+  TextColumn get attribution => text().nullable()();
+  TextColumn get tradition => text().nullable()();
+  TextColumn get originalText => text().nullable()();
+  TextColumn get originalLanguage => text().nullable()();
+  TextColumn get textEn => text()();
+  TextColumn get textEs => text().nullable()();
+  TextColumn get commentaryEn => text()();
+  TextColumn get commentaryEs => text().nullable()();
+  TextColumn get license => text()();
+  TextColumn get provenanceUrl => text().nullable()();
+  TextColumn get translationStatus => text().nullable()();
+  TextColumn get themesJson => text().nullable()();
+  BoolColumn get unlocked => boolean().withDefault(const Constant(false))();
+  IntColumn get unlockCost => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (unlock_cost >= 0)'];
+}
+
+class MonkeyState extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get stage => integer().nullable()();
+  TextColumn get muscleProfileJson => text().nullable()();
+
+  /// Draft/domain fields until D-06/D-08 finalize the avatar contract. Values
+  /// are domain outputs, never re-derived by widgets or analytics.
+  RealColumn get coatQuality => real().nullable()();
+  RealColumn get postureScore => real().nullable()();
+  RealColumn get auraLevel => real().nullable()();
+  RealColumn get zenStability => real().nullable()();
+  TextColumn get dimensionStateJson => text().nullable()();
+  DateTimeColumn get lastComputedAt => dateTime().nullable()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (stage IS NULL OR (stage >= 1 AND stage <= 5))',
+  ];
+}
+
+class MuscleGroups extends Table {
+  TextColumn get id => text()();
+  TextColumn get displayNameKey => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class MuscleRegions extends Table {
+  TextColumn get id => text()();
+  TextColumn get tissueType => text()();
+  TextColumn get canonicalNameKey => text()();
+  TextColumn get shortNameKey => text()();
+  TextColumn get primaryGroupId =>
+      text().references(MuscleGroups, #id, onDelete: KeyAction.restrict)();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (tissue_type IN ('muscle','tendon'))",
+  ];
+}
+
+class MuscleGroupMemberships extends Table {
+  TextColumn get groupId =>
+      text().references(MuscleGroups, #id, onDelete: KeyAction.cascade)();
+  TextColumn get regionId =>
+      text().references(MuscleRegions, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get isPrimary => boolean().withDefault(const Constant(false))();
+  IntColumn get membershipOrder => integer()();
+
+  @override
+  Set<Column> get primaryKey => {groupId, regionId};
+}
+
+class BodyAreas extends Table {
+  TextColumn get id => text()();
+  TextColumn get displayNameKey => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class MuscleGroupBodyAreas extends Table {
+  TextColumn get groupId =>
+      text().references(MuscleGroups, #id, onDelete: KeyAction.cascade)();
+  TextColumn get bodyAreaId =>
+      text().references(BodyAreas, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {groupId, bodyAreaId};
+}
+
+class EquipmentFamilies extends Table {
+  TextColumn get id => text()();
+  TextColumn get displayNameKey => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class EquipmentSubtypes extends Table {
+  TextColumn get id => text()();
+  TextColumn get familyId =>
+      text().references(EquipmentFamilies, #id, onDelete: KeyAction.restrict)();
+  TextColumn get displayNameKey => text()();
+  TextColumn get iconKey => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@TableIndex(name: 'idx_exercise_entries_name', columns: {#canonicalNameKey})
+@TableIndex(name: 'idx_exercise_entries_class', columns: {#exerciseClass})
+@TableIndex(name: 'idx_exercise_entries_category', columns: {#trainingCategory})
+@TableIndex(
+  name: 'idx_exercise_entries_equipment',
+  columns: {#primaryEquipmentSubtypeId},
+)
+class ExerciseEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get sourceId => text().unique()();
+  TextColumn get sourceName => text()();
+  TextColumn get sourceRef => text()();
+  TextColumn get canonicalNameKey => text()();
+  TextColumn get exerciseClass => text()();
+  TextColumn get trainingCategory => text()();
+  TextColumn get movementPattern => text()();
+  TextColumn get jointAction => text().nullable()();
+  TextColumn get primaryEquipmentSubtypeId =>
+      text().references(EquipmentSubtypes, #id, onDelete: KeyAction.restrict)();
+  TextColumn get summaryKey => text()();
+  TextColumn get techniqueSummaryKey => text()();
+  TextColumn get reviewState => text()();
+  TextColumn get lastReviewed => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (exercise_class IN ('compound','isolation','cardio','mobility','balance'))",
+    "CHECK (training_category IN ('strength','stretching','plyometrics','cardio','powerlifting','strongman','olympic_weightlifting'))",
+    "CHECK (movement_pattern IN ('squat','lunge','hinge','horizontal_push','vertical_push','horizontal_pull','vertical_pull','carry','rotation','anti_rotation','anti_extension','anti_lateral_flexion','locomotion','jump','throw','stretch','balance','joint_action','other'))",
+    "CHECK (movement_pattern = 'joint_action' OR joint_action IS NULL)",
+    "CHECK (movement_pattern <> 'joint_action' OR joint_action IS NOT NULL)",
+    "CHECK (exercise_class <> 'isolation' OR movement_pattern = 'joint_action')",
+    "CHECK (joint_action IS NULL OR joint_action IN ('shoulder_flexion','shoulder_extension','shoulder_abduction','shoulder_adduction','shoulder_horizontal_abduction','shoulder_horizontal_adduction','shoulder_external_rotation','shoulder_internal_rotation','scapular_elevation','scapular_depression','scapular_protraction','scapular_retraction','elbow_flexion','elbow_extension','forearm_pronation','forearm_supination','wrist_flexion','wrist_extension','grip','neck_flexion','neck_extension','neck_rotation','neck_lateral_flexion','trunk_flexion','trunk_extension','trunk_lateral_flexion','trunk_rotation','hip_flexion','hip_extension','hip_abduction','hip_adduction','hip_external_rotation','hip_internal_rotation','knee_flexion','knee_extension','ankle_dorsiflexion','ankle_plantarflexion','ankle_inversion','ankle_eversion','toe_flexion','toe_extension','other'))",
+    "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+  ];
+}
+
+class ExerciseMuscleContributions extends Table {
+  TextColumn get exerciseId =>
+      text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
+  TextColumn get regionId =>
+      text().references(MuscleRegions, #id, onDelete: KeyAction.cascade)();
+  RealColumn get contribution => real()();
+
+  @override
+  Set<Column> get primaryKey => {exerciseId, regionId};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (contribution IN (0.3, 0.6, 1.0))',
+  ];
+}
+
+class ExerciseEquipmentVariants extends Table {
+  TextColumn get exerciseId =>
+      text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
+  TextColumn get equipmentSubtypeId =>
+      text().references(EquipmentSubtypes, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get isPrimary => boolean().withDefault(const Constant(false))();
+  TextColumn get sourceLabel => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {exerciseId, equipmentSubtypeId};
+}
+
+class ExerciseBodyAreas extends Table {
+  TextColumn get exerciseId =>
+      text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
+  TextColumn get bodyAreaId =>
+      text().references(BodyAreas, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {exerciseId, bodyAreaId};
+}
+
+class ExerciseSourceTokens extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get exerciseId =>
+      text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
+  TextColumn get sourceToken => text()();
+  RealColumn get sourceTokenWeight => real().nullable()();
+  IntColumn get ordinal => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {exerciseId, ordinal},
+  ];
+}
+
+@TableIndex(
+  name: 'idx_wiki_claims_subject',
+  columns: {#subjectKind, #subjectId},
+)
+class WikiClaims extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get subjectKind => text()();
+  TextColumn get subjectId => text()();
+  TextColumn get claimType => text()();
+  TextColumn get claimTextKey => text()();
+  TextColumn get evidenceGrade => text()();
+  TextColumn get caveatKey => text().nullable()();
+  TextColumn get reviewState => text()();
+  TextColumn get lastReviewed => text().nullable()();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (subject_kind IN ('exercise','muscle_region','muscle_group','equipment_family','equipment_subtype','glossary_term','workout_structure'))",
+    "CHECK (claim_type IN ('definition','anatomy_function','classification','muscle_target','technique','equipment','training_effect','safety_consideration'))",
+    "CHECK (evidence_grade IN ('E1','E2','E3','E4'))",
+    "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+  ];
+}
+
+@TableIndex(name: 'idx_wiki_citations_year', columns: {#year})
+class WikiCitations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get authorsOrOrg => text()();
+  IntColumn get year => integer().nullable()();
+  TextColumn get venue => text()();
+  TextColumn get doiOrPmid => text().nullable()();
+  TextColumn get url => text().nullable()();
+  TextColumn get sourceKind => text()();
+  TextColumn get language => text()();
+  TextColumn get takeawayKey => text()();
+  TextColumn get lastVerified => text().nullable()();
+  TextColumn get reviewState => text()();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (source_kind IN ('journal','institutional_education','reference_work'))",
+    "CHECK (last_verified IS NULL OR length(last_verified) = 10)",
+    "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+  ];
+}
+
+class WikiClaimCitations extends Table {
+  IntColumn get claimId =>
+      integer().references(WikiClaims, #id, onDelete: KeyAction.cascade)();
+  IntColumn get citationId =>
+      integer().references(WikiCitations, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {claimId, citationId};
+}
+
+class WikiTerms extends Table {
+  TextColumn get id => text()();
+  TextColumn get termType => text()();
+  TextColumn get labelKey => text()();
+  TextColumn get summaryKey => text()();
+  TextColumn get reviewState => text()();
+  TextColumn get lastReviewed => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+  ];
+}
+
+@TableIndex(
+  name: 'idx_term_aliases_lookup',
+  columns: {#locale, #normalizedAlias},
+)
+class WikiTermAliases extends Table {
+  TextColumn get termId =>
+      text().references(WikiTerms, #id, onDelete: KeyAction.cascade)();
+  TextColumn get locale => text()();
+  TextColumn get alias => text()();
+  TextColumn get normalizedAlias => text()();
+  BoolColumn get hotlinkEnabled =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {termId, locale, alias};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {locale, normalizedAlias},
+  ];
+}
+
+class LocalizedText extends Table {
+  TextColumn get key => text()();
+  TextColumn get locale => text()();
+  TextColumn get valueText => text().named('text')();
+  TextColumn get reviewState => text()();
+  TextColumn get lastReviewed => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {key, locale};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+  ];
+}
+
+@TableIndex(name: 'idx_usage_events_date', columns: {#localDate})
+class UsageEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get eventType =>
+      text().withDefault(const Constant('screen_view'))();
+  TextColumn get screenId => text()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get localDate => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (event_type IN ('screen_view'))",
+    'CHECK (length(screen_id) > 0)',
+    'CHECK (length(local_date) = 10)',
+  ];
+}
+
+@DriftDatabase(
+  tables: [
+    UserProfiles,
+    WeightLogs,
+    MealLogs,
+    SleepLogs,
+    WaterLogs,
+    Goals,
+    WorkoutPlans,
+    WorkoutLogs,
+    WorkoutBlocks,
+    WorkoutBlockItems,
+    WorkoutSetLogs,
+    ZenTransactions,
+    Milestones,
+    Quotes,
+    MonkeyState,
+    MuscleGroups,
+    MuscleRegions,
+    MuscleGroupMemberships,
+    BodyAreas,
+    MuscleGroupBodyAreas,
+    EquipmentFamilies,
+    EquipmentSubtypes,
+    ExerciseEntries,
+    ExerciseMuscleContributions,
+    ExerciseEquipmentVariants,
+    ExerciseBodyAreas,
+    ExerciseSourceTokens,
+    WikiClaims,
+    WikiCitations,
+    WikiClaimCitations,
+    WikiTerms,
+    WikiTermAliases,
+    LocalizedText,
+    UsageEvents,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.e);
+
+  /// Opens the production local database in the app-support directory. The
+  /// review entrypoints continue to use their JSON review stores until P2.
+  factory AppDatabase.open() => AppDatabase(_openProductionDatabase());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (m) async {
+        await m.createAll();
+        await _createLedgerTriggers();
+      },
+      onUpgrade: (m, from, to) async {
+        // Version 1 is the initial schema. Future migrations must be explicit,
+        // ordered steps here and covered by migration tests/schema snapshots.
+        throw StateError('No migration registered for schema $from -> $to.');
+      },
+      beforeOpen: (details) async {
+        await customStatement('PRAGMA foreign_keys = ON');
+      },
+    );
+  }
+
+  /// D-07: the Zen Coin ledger is append-only. Corrections are new entries;
+  /// source rows may not be updated or deleted.
+  Future<void> _createLedgerTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS zen_transactions_no_update
+      BEFORE UPDATE ON zen_transactions
+      BEGIN
+        SELECT RAISE(ABORT, 'zen_transactions is append-only');
+      END;
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS zen_transactions_no_delete
+      BEFORE DELETE ON zen_transactions
+      BEGIN
+        SELECT RAISE(ABORT, 'zen_transactions is append-only');
+      END;
+    ''');
+  }
+}
+
+LazyDatabase _openProductionDatabase() {
+  return LazyDatabase(() async {
+    final directory = await getApplicationSupportDirectory();
+    final file = File('${directory.path}/zen_monkey.sqlite');
+    return NativeDatabase.createInBackground(file);
+  });
+}

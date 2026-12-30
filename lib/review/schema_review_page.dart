@@ -1,0 +1,439 @@
+import 'package:flutter/material.dart';
+
+import '../theme/zen_tokens.dart';
+
+const _serif = 'serif';
+const _eyebrow = TextStyle(
+  fontSize: 10.5,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 1.6,
+  color: ZenColors.brand,
+);
+const _display = TextStyle(
+  fontSize: 29,
+  height: 1.08,
+  fontWeight: FontWeight.w600,
+  letterSpacing: -0.4,
+  color: ZenColors.ink,
+);
+const _body = TextStyle(fontSize: 14.5, height: 1.45, color: ZenColors.ink);
+const _bodySmall = TextStyle(fontSize: 12, height: 1.4, color: ZenColors.muted);
+
+class _SchemaGroup {
+  const _SchemaGroup({
+    required this.label,
+    required this.description,
+    required this.tables,
+  });
+
+  final String label;
+  final String description;
+  final List<String> tables;
+}
+
+const _schemaGroups = <_SchemaGroup>[
+  _SchemaGroup(
+    label: 'PROFILE, SAFETY & DAILY LOGS',
+    description:
+        'Current targets, local dates, weight trend, meals with P1.10 quality dimensions, sleep nights, water, goals, and opt-in usage events.',
+    tables: [
+      'user_profiles',
+      'weight_logs',
+      'meal_logs',
+      'sleep_logs',
+      'water_logs',
+      'goals',
+      'usage_events',
+    ],
+  ),
+  _SchemaGroup(
+    label: 'WORKOUT PLANNING & LOGGING',
+    description:
+        'Plan blocks with P1.11 structures, target/actual sets and load modes, session-level logs, and completed-set records linked to canonical exercises.',
+    tables: [
+      'workout_plans',
+      'workout_blocks',
+      'workout_block_items',
+      'workout_logs',
+      'workout_set_logs',
+    ],
+  ),
+  _SchemaGroup(
+    label: 'ECONOMY, MILESTONES & AVATAR',
+    description:
+        'The append-only D-07 Zen Coin ledger, milestone triggers, localization-ready quote storage, and domain-owned avatar state.',
+    tables: ['zen_transactions', 'milestones', 'quotes', 'monkey_state'],
+  ),
+  _SchemaGroup(
+    label: 'EXERCISE TAXONOMY & EQUIPMENT',
+    description:
+        'The 63 canonical regions, 24 groups, body areas, equipment families/subtypes, and their mappings.',
+    tables: [
+      'muscle_groups',
+      'muscle_regions',
+      'muscle_group_memberships',
+      'body_areas',
+      'muscle_group_body_areas',
+      'equipment_families',
+      'equipment_subtypes',
+    ],
+  ),
+  _SchemaGroup(
+    label: 'EXERCISE REFERENCE & WIKI',
+    description:
+        'Exercise rows, source mappings, evidence claims, citations, terms/aliases, and key+locale reviewed text.',
+    tables: [
+      'exercise_entries',
+      'exercise_muscle_contributions',
+      'exercise_equipment_variants',
+      'exercise_body_areas',
+      'exercise_source_tokens',
+      'wiki_claims',
+      'wiki_citations',
+      'wiki_claim_citations',
+      'wiki_terms',
+      'wiki_term_aliases',
+      'localized_text',
+    ],
+  ),
+];
+
+class SchemaReviewPage extends StatelessWidget {
+  const SchemaReviewPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('P1.4 local schema')),
+      backgroundColor: ZenColors.paper,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+        children: [
+          const Text('PHASE 1 · P1.4 REVIEW CANDIDATE', style: _eyebrow),
+          const SizedBox(height: 6),
+          const Text(
+            'A local structure for the whole practice',
+            style: _display,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'One local Drift database for logs, economy, exercise science, workout blocks, and opt-in usage context. Initial schema v1; no production data is migrated by this review build.',
+            style: _body,
+          ),
+          const SizedBox(height: 14),
+          const _SchemaSummary(),
+          const SizedBox(height: 14),
+          const _InfoCard(
+            icon: Icons.info_outline_rounded,
+            text:
+                'Review candidate. The schema consumes accepted P1.10/P1.11, final D-07 rules, and D-21 fields. Approval is requested for the initial schema, migration strategy, snapshot, and tests (D-48). P1.5 repository interfaces follow.',
+          ),
+          const SizedBox(height: 22),
+          const _SectionTitle('Table inventory'),
+          const SizedBox(height: 4),
+          const Text(
+            '34 tables. Grouped here for review; exact columns, checks, foreign keys, and indexes are in lib/data/app_database.dart and docs/SCHEMA.md.',
+            style: _bodySmall,
+          ),
+          const SizedBox(height: 10),
+          for (final group in _schemaGroups) ...[
+            _SchemaGroupCard(group: group),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 12),
+          const _SectionTitle('Guarantees in v1'),
+          const SizedBox(height: 10),
+          const _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _RuleRow(
+                  icon: Icons.language_outlined,
+                  title: 'Local day plus UTC timestamp',
+                  text:
+                      'Every analytics source row captures its local date and event origin; the shared D-07 date rule owns bucketing. Local review JSON files are not written into this database.',
+                ),
+                SizedBox(height: 12),
+                _RuleRow(
+                  icon: Icons.account_tree_outlined,
+                  title: 'Normalized blocks and sets',
+                  text:
+                      'Straight sets, supersets, and circuits use blocks/items; every completed set has a required canonical exercise FK, so ad-hoc and planned logs reach analytics the same way.',
+                ),
+                SizedBox(height: 12),
+                _RuleRow(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'Append-only Zen ledger',
+                  text:
+                      'Two SQLite triggers reject UPDATE/DELETE of zen_transactions. Balance is derived from the sum; negative balances are guarded by the domain layer and balance_after check.',
+                ),
+                SizedBox(height: 12),
+                _RuleRow(
+                  icon: Icons.hub_outlined,
+                  title: 'Foreign keys on',
+                  text:
+                      'PRAGMA foreign_keys = ON is set in beforeOpen. Review candidate tests confirm foreign-key, enum, contribution, and ledger-trigger rejection.',
+                ),
+                SizedBox(height: 12),
+                _RuleRow(
+                  icon: Icons.fact_check_outlined,
+                  title: 'Reviewable content',
+                  text:
+                      'Localized text and wiki claims carry review states; draft content is not displayable. The 897-exercise dataset is not seeded here.',
+                ),
+                SizedBox(height: 12),
+                _RuleRow(
+                  icon: Icons.no_food_outlined,
+                  title: 'Privacy and display rules',
+                  text:
+                      'No calorie columns; no decimal body-weight display; body weight stays in weight_logs for trend/range bands only. Usage events are screen ID/time only and purge-controlled.',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+          const _SectionTitle('Migration & tests'),
+          const SizedBox(height: 10),
+          const _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Schema v1 is the initial install. MigrationStrategy.onCreate creates all tables plus the two ledger triggers; beforeOpen turns on foreign keys. Future changes must add ordered onUpgrade steps, new snapshots under test/drift_schemas/, and migration tests. An unregistered transition throws instead of silently opening a mismatched database.',
+                  style: _body,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'Codegen: fvm dart run build_runner build\nSnapshot: fvm dart run drift_dev schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v1.json\nTests: fvm flutter test test/app_database_test.dart (3 schema tests; 34 tables, 21 indexes, 2 triggers).',
+                  style: _bodySmall,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'The schema snapshot is tracked at test/drift_schemas/zen_monkey_v1.json. Generated code is not hand-edited.',
+                  style: _bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+          const _SectionTitle('Open contract boundaries'),
+          const SizedBox(height: 10),
+          const _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'D-06/D-08 avatar-stage, recovery-score and goal-period rules remain P1.9 decisions; the schema stores domain outputs and does not compute them. P1.12 must populate the wiki/claims/citations and resolve the source equipment gaps. P1.8 quote content is being curated in parallel; the quotes table is not seeded here.',
+                  style: _body,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'P1.4 acceptance enables P1.5 repository interfaces. P1.7 cannot finalize against source tables before P1.4 acceptance.',
+                  style: _bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Center(child: _BuildLine()),
+        ],
+      ),
+    );
+  }
+}
+
+class _SchemaSummary extends StatelessWidget {
+  const _SchemaSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      decoration: BoxDecoration(
+        color: ZenColors.surfaceWarm,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('SCHEMA SCOPE', style: _eyebrow),
+          const SizedBox(height: 6),
+          const Text(
+            '34 tables · 21 indexes · 2 append-only triggers · schema v1',
+            style: TextStyle(
+              fontFamily: _serif,
+              fontSize: 19,
+              height: 1.25,
+              fontWeight: FontWeight.w600,
+              color: ZenColors.ink,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Drift 2.31.0 · sqlite3 2.9.4 · sqlite3_flutter_libs 0.5.42. One local file: app-support/zen_monkey.sqlite. No network dependency.',
+            style: _bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SchemaGroupCard extends StatelessWidget {
+  const _SchemaGroupCard({required this.group});
+
+  final _SchemaGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(group.label, style: _eyebrow),
+          const SizedBox(height: 4),
+          Text(group.description, style: _bodySmall),
+          const SizedBox(height: 9),
+          ...group.tables.map(
+            (table) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                table,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: ZenColors.brandDeep,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RuleRow extends StatelessWidget {
+  const _RuleRow({required this.icon, required this.title, required this.text});
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: ZenColors.brand),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: ZenColors.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(text, style: _bodySmall),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: ZenColors.surfaceWarm,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: ZenColors.brand),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: ZenColors.ink,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label.toUpperCase(),
+      style: _eyebrow.copyWith(color: ZenColors.ink, letterSpacing: 1.3),
+    );
+  }
+}
+
+class _BuildLine extends StatelessWidget {
+  const _BuildLine();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text(
+      'P1.4 review candidate · schema v1 · no production data migration',
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
+    );
+  }
+}

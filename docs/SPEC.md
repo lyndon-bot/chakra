@@ -315,8 +315,9 @@ permission or network at runtime. Commit `pubspec.lock` for the app. Any package
 
 ## 12. Data model draft
 
-The following schema is the handoff draft. P1.4 must turn it into a Drift schema, add migration
-versioning, and extend it for PF-001..PF-009 once approved. The P1.10 analytics contract and the
+The following schema is the handoff draft. The P1.4 review candidate turns it into the Drift schema in
+[SCHEMA.md](SCHEMA.md) with migration versioning; that document and the generated Drift code are
+normative where this draft is superseded. The P1.10 analytics contract and the
 P1.11 exercise wiki/taxonomy contract must be reviewed before P1.4 finalization. The P1.11 schema
 requirements in [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §12 and canonical IDs in
 [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) are normative for the exercise/taxonomy/workout-block

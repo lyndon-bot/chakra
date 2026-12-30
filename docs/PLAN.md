@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.3 (consolidated from Planner Handoff v2.0; D-22–D-47 confirmed; P1.10 accepted; P1.11 contract +
+**Plan version:** 2.4 (consolidated from Planner Handoff v2.0; D-22–D-47 confirmed; D-48 proposed; P1.10 accepted; P1.4 review candidate; P1.11 contract +
 MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
 and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
@@ -25,11 +25,12 @@ unstarted. The accepted follow-up adds technique step-flow guides for every exer
 illustrations where matched, all-five Fivefold Garden previews, and the final D-07 Zen Coin rules
 with exercise/workout completion as the live trigger. The P1.10 analytics contract was accepted on
 2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. P1.4 Drift schema/migrations
-is the next dependent Phase 1 deliverable.
+(P1.4 review candidate) and P1.8 quote-library curation (subagent branch
+`review/p1.8-quote-library`) are in progress on separate branches; P1.4/D-48 await review.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
-**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
+**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [SCHEMA.md](SCHEMA.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
 
 ---
 
@@ -353,6 +354,7 @@ before Phase 2 are explicitly gated.
 | **D-45** | Fivefold Garden monkey preview | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** restore the monkey in the exercise library/detail and let the reviewer preview **all five** stages. The selected stage is a preview, not a history-derived avatar state; D-06 remains pending. | Review monkey HUD; future F-001/F-010 | Approver + Design |
 | **D-46** | Review exercise completion as a workout event | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** "Complete practice" on an exercise records a new local workout event and awards Zen Coins under D-07; imported/starter history starts with zero coins and never earns retroactive rewards. Only this exercise/workout trigger is live in the review; other D-07 triggers and spending are recorded but not wired. | Review economy; F-005/F-019 extension | Approver + Planner/Coder |
 | **D-47** | P1.10 analytics contract details | **Confirmed 2026-12-30; P1.10 review accepted and merged as `ed980e7`:** 18 metric IDs across 15 confirmed families; local-day/rolling-7/Monday–Sunday-week/calendar-month windows with partial-prefix baselines; coverage modes and gates (calendar 0.5, records 0.8 plus minimum evidence, authoritative, meta); final insight object v1; local usage events off by default, opt-in, screen ID/time only, 30-day retention, purge on disable; P1.4 schema delta for workout sessions/sets, nutrition-quality enums, captured local dates/origin, usage_events, indexes, and invalidation. D-06/D-08 outputs are consumed, not recomputed. Recorded in [ANALYTICS.md](ANALYTICS.md). | P1.10; P1.4/P1.5 | Data Analyst + Infra + Approver |
+| **D-48** | P1.4 schema/migration details | **Proposed 2026-12-30 for P1.4 review acceptance:** initial Drift schema v1 with 34 tables covering profile/daily logs, workout plans/blocks/items/logs/set logs, the append-only Zen ledger, milestones/quotes/monkey state, canonical muscle/body/equipment taxonomy, exercise reference/wiki/claims/citations/terms/localized text, and usage events. Analytics fields (captured local date/origin, workout sessions/sets/load, nutrition quality enums, usage events) and P1.11 wiki/equipment/evidence tables are present; `workout_set_logs.exercise_id` is required for ad-hoc and planned sets; `weight_logs` is local trend-only; ledger UPDATE/DELETE are rejected by SQLite triggers. Snapshot `test/drift_schemas/zen_monkey_v1.json` and 3 schema tests pass. Detailed mapping in [SCHEMA.md](SCHEMA.md). | P1.4; P1.5 | Infra + Data Analyst + Approver |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 
