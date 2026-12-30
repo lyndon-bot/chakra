@@ -2,6 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/review/gate_review_app.dart';
 
+Future<void> expectNoStaleAcceptanceCopy(WidgetTester tester) async {
+  const stalePhrases = <String>[
+    'review candidate',
+    'review-candidate',
+    'not approved',
+    'pending approval',
+    'not yet merged',
+    'still under review',
+  ];
+
+  final listView = find.byType(ListView);
+  expect(listView, findsWidgets);
+  // Walk the whole page from the top so lazily built rows are checked too.
+  await tester.drag(listView.first, const Offset(0, 12000));
+  await tester.pumpAndSettle();
+  for (var i = 0; i < 24; i++) {
+    for (final phrase in stalePhrases) {
+      expect(
+        find.textContaining(phrase),
+        findsNothing,
+        reason: 'stale review copy "$phrase" remains on the page',
+      );
+    }
+    await tester.drag(listView.first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   testWidgets('Review gate shows the contract, taxonomy, and CI', (
     tester,
@@ -20,7 +48,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). Two review candidates are in this build: the P1.9 schema v2 migration (implemented on this review branch, pending approval) and the full P1.12 wiki content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved). P1.12 final review, P2.12 runtime UI/search/hotlinks, and production seeding remain pending.',
+        'P1.4, P1.5, P1.7, P1.8, P1.9, P1.10, and P1.12 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, analytics contract, and full EN/ES wiki dataset are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d); the P1.9 schema v2 migration and P1.5 contract updates merged as 3f3fce4, and the P1.12 wiki dataset (897 exercises, 24 groups, 63 regions, 120 terms) merged as 9d3a18d. P2.12 runtime UI/search/hotlinks and production seeding remain pending and are not part of these acceptances.',
       ),
       findsOneWidget,
     );
@@ -43,7 +71,7 @@ void main() {
     expect(find.text('Account'), findsOneWidget);
   });
 
-  testWidgets('Review gate marks P1.5, P1.7, and P1.9 as accepted', (
+  testWidgets('Review gate marks accepted P1.9 migration and P1.12 dataset', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 9000);
@@ -58,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). Two review candidates are in this build: the P1.9 schema v2 migration (implemented on this review branch, pending approval) and the full P1.12 wiki content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved). P1.12 final review, P2.12 runtime UI/search/hotlinks, and production seeding remain pending.',
+        'P1.4, P1.5, P1.7, P1.8, P1.9, P1.10, and P1.12 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, analytics contract, and full EN/ES wiki dataset are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d); the P1.9 schema v2 migration and P1.5 contract updates merged as 3f3fce4, and the P1.12 wiki dataset (897 exercises, 24 groups, 63 regions, 120 terms) merged as 9d3a18d. P2.12 runtime UI/search/hotlinks and production seeding remain pending and are not part of these acceptances.',
       ),
       findsOneWidget,
     );
@@ -72,30 +100,27 @@ void main() {
     expect(find.text('P1.9 D-06/D-08 decisions accepted'), findsOneWidget);
     expect(find.textContaining('5 resolved Approver questions'), findsWidgets);
     await tester.scrollUntilVisible(
-      find.text('P1.9 schema v2 migration review candidate'),
+      find.text('P1.9 schema v2 migration accepted'),
       300,
     );
+    expect(find.text('P1.9 schema v2 migration accepted'), findsOneWidget);
     expect(
-      find.text('P1.9 schema v2 migration review candidate'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Review candidate, not yet merged'),
-      findsOneWidget,
-    );
-    await tester.scrollUntilVisible(
-      find.text('P1.12 wiki dataset review candidate'),
-      300,
-    );
-    expect(find.text('P1.12 wiki dataset review candidate'), findsOneWidget);
-    expect(
-      find.textContaining('Review candidate, not approved: 897 exercises'),
-      findsOneWidget,
-    );
-    await tester.scrollUntilVisible(
       find.textContaining(
-        'Current review candidates: the P1.9 schema v2 migration',
+        'Accepted and merged as 3f3fce4: explicit v1 → v2 migration',
       ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('P1.12 wiki dataset accepted'),
+      300,
+    );
+    expect(find.text('P1.12 wiki dataset accepted'), findsOneWidget);
+    expect(
+      find.textContaining('Accepted and merged as 9d3a18d: 897 exercises'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('Accepted and merged: the P1.9 schema v2 migration'),
       600,
     );
     expect(
@@ -105,18 +130,14 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('pending approval, not yet merged'),
-      findsOneWidget,
-    );
-    expect(
       find.textContaining(
-        'P1.12 wiki dataset content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved)',
+        'P1.12 wiki dataset content slice (9d3a18d; 897 exercises, 24 groups, 63 regions, 120 terms)',
       ),
       findsOneWidget,
     );
     expect(
       find.textContaining(
-        'Pending deliverables: P1.12 Approver/Exercise Scientist/Design/native-Spanish review',
+        'Pending deliverables: P2.12 UI/search/hotlink runtime and production seeding',
       ),
       findsOneWidget,
     );
@@ -135,10 +156,11 @@ void main() {
     );
     expect(
       find.textContaining(
-        'P1.9 schema v2 migration + P1.12 wiki dataset review candidates (pending approval)',
+        'P1.9 schema v2 migration (3f3fce4) and P1.12 wiki dataset (9d3a18d) accepted',
       ),
       findsOneWidget,
     );
+    await expectNoStaleAcceptanceCopy(tester);
   });
 
   testWidgets('Review gate opens the P1.13 visual-system preview', (
@@ -201,8 +223,12 @@ void main() {
     await tester.scrollUntilVisible(find.text('DECISION BOUNDARY'), 600);
     expect(find.text('DECISION BOUNDARY'), findsOneWidget);
     expect(
+      find.textContaining('are applied at schema v2 and merged as 3f3fce4'),
+      findsOneWidget,
+    );
+    expect(
       find.textContaining(
-        'applied at schema v2 on this review branch as a review candidate pending approval',
+        'P1.12 wiki content and citations are accepted and merged as 9d3a18d',
       ),
       findsOneWidget,
     );
@@ -211,6 +237,7 @@ void main() {
       600,
     );
     expect(find.textContaining('synthetic contract preview'), findsWidgets);
+    await expectNoStaleAcceptanceCopy(tester);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -249,7 +276,7 @@ void main() {
     );
     expect(
       find.textContaining(
-        'The accepted P1.9 migration (v1 → v2) is applied on this review branch as a review candidate pending approval',
+        'The accepted P1.9 migration (v1 → v2) is applied at schema v2 and merged as 3f3fce4',
       ),
       findsOneWidget,
     );
@@ -286,8 +313,12 @@ void main() {
     await tester.scrollUntilVisible(find.text('OPEN CONTRACT BOUNDARIES'), 600);
     expect(find.text('OPEN CONTRACT BOUNDARIES'), findsOneWidget);
     expect(
+      find.textContaining('are applied at schema v2 and merged as 3f3fce4'),
+      findsOneWidget,
+    );
+    expect(
       find.textContaining(
-        'are applied at schema v2 on this review branch as a review candidate pending approval',
+        'P1.12 wiki content, claims, and citations are accepted and merged as 9d3a18d',
       ),
       findsOneWidget,
     );
@@ -296,9 +327,10 @@ void main() {
       600,
     );
     expect(
-      find.textContaining('migration review candidate pending approval'),
+      find.textContaining('P1.9 migration accepted (3f3fce4)'),
       findsOneWidget,
     );
+    await expectNoStaleAcceptanceCopy(tester);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -483,9 +515,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining(
-        'are applied at schema v2 on this review branch as a review candidate pending approval',
-      ),
+      find.textContaining('are applied at schema v2 (merged as 3f3fce4)'),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
@@ -494,16 +524,19 @@ void main() {
     );
     expect(find.textContaining('P1.5 accepted (cc4f519)'), findsOneWidget);
     expect(
-      find.textContaining('P1.9 fields aligned at schema v2'),
+      find.textContaining(
+        'P1.9 fields aligned at schema v2 (accepted, 3f3fce4)',
+      ),
       findsOneWidget,
     );
+    await expectNoStaleAcceptanceCopy(tester);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Open P1.5 repository interfaces'), findsOneWidget);
   });
 
-  testWidgets('Review gate opens the P1.12 wiki dataset review page', (
+  testWidgets('Review gate opens the accepted P1.12 wiki dataset page', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 16000);
@@ -522,10 +555,17 @@ void main() {
 
     expect(find.text('P1.12 wiki dataset'), findsOneWidget);
     expect(
-      find.text('PHASE 1 · P1.12 WIKI DATASET · REVIEW CANDIDATE'),
+      find.text('PHASE 1 · P1.12 WIKI DATASET · ACCEPTED'),
       findsOneWidget,
     );
-    expect(find.text('A cited wiki layer, still under review'), findsOneWidget);
+    expect(find.text('A cited wiki layer, accepted'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'An accepted content slice for all 897 pinned exercises',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('accepted and merged as 9d3a18d'), findsWidgets);
     expect(
       find.text('897 exercises · 24 groups · 63 regions · 120 terms'),
       findsOneWidget,
@@ -543,12 +583,16 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Review candidate, not approved.'),
+      find.textContaining('Accepted and merged as 9d3a18d.'),
       findsOneWidget,
     );
+    expect(find.textContaining('review candidate'), findsNothing);
 
-    await tester.scrollUntilVisible(find.text('COVERAGE & REVIEW FLAGS'), 400);
-    expect(find.text('COVERAGE & REVIEW FLAGS'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('COVERAGE & TECHNICAL FLAGS'),
+      400,
+    );
+    expect(find.text('COVERAGE & TECHNICAL FLAGS'), findsOneWidget);
     expect(find.text('897/897 EN/ES names + prose'), findsOneWidget);
     expect(
       find.text('137/137 null equipment resolved with provenance'),
@@ -569,10 +613,17 @@ void main() {
     expect(find.text('EVIDENCE HONESTY'), findsOneWidget);
     expect(find.text('Muscle claims: 96 E2 · 54 E3 · 24 E4'), findsOneWidget);
     expect(
-      find.textContaining('150 E1–E3 claims are reviewed'),
+      find.textContaining(
+        'All 174 muscle claims are approved with 104 citations',
+      ),
       findsOneWidget,
     );
-    expect(find.text('Exercise claims: 2,691 E4 draft'), findsOneWidget);
+    expect(find.textContaining('150 E1–E3 claims are cited'), findsOneWidget);
+    expect(find.text('Exercise claims: 2,691 E4 approved'), findsOneWidget);
+    expect(
+      find.textContaining('Three approved E4 claims per exercise'),
+      findsOneWidget,
+    );
     expect(
       find.textContaining(
         '106 citations = 64 journal + 40 institutional + 2 reference-work',
@@ -580,7 +631,11 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Term claims: 120 E4 draft · 0 citations'),
+      find.text('Term claims: 120 E4 approved · 0 citations'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('One approved E4 definition claim per term'),
       findsOneWidget,
     );
     expect(find.textContaining('no term citations were added'), findsOneWidget);
@@ -588,14 +643,24 @@ void main() {
       find.text('No fabricated E1–E3 exercise/term claims'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining(
+        'the muscle slice remains the only approved E1–E3 claim set',
+      ),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(
-      find.text('REVIEW STATE & REMAINING GATES'),
+      find.text('ACCEPTANCE STATE & REMAINING GATES'),
       400,
     );
-    expect(find.text('REVIEW STATE & REMAINING GATES'), findsOneWidget);
+    expect(find.text('ACCEPTANCE STATE & REMAINING GATES'), findsOneWidget);
     expect(
       find.textContaining('All content is a review candidate.'),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('Accepted and merged as 9d3a18d on 2026-12-30.'),
       findsOneWidget,
     );
     expect(
@@ -621,17 +686,18 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.textContaining(
-        'P1.12 wiki dataset review candidate · 897 exercises',
+        'P1.12 wiki dataset accepted (9d3a18d) · 897 exercises',
       ),
       400,
     );
     expect(
       find.textContaining(
-        'P1.12 wiki dataset review candidate · 897 exercises · 120 terms',
+        'P1.12 wiki dataset accepted (9d3a18d) · 897 exercises · 120 terms',
       ),
       findsOneWidget,
     );
     expect(find.textContaining('no production seeding'), findsOneWidget);
+    await expectNoStaleAcceptanceCopy(tester);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -739,13 +805,13 @@ void main() {
     expect(find.text('D-06 and D-08 confirmed'), findsOneWidget);
     expect(
       find.text(
-        'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are implemented at schema v2 on this review branch as a review candidate pending approval; they are not yet merged. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; the migration is implemented in lib/data/app_database.dart on this review branch.',
+        'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are implemented at schema v2 and merged as 3f3fce4. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; the migration is implemented in lib/data/app_database.dart.',
       ),
       findsOneWidget,
     );
     expect(
       find.text(
-        '24 decision rows · 37 test cases · 2 accepted schema migrations implemented at schema v2 on this review branch (pending approval) · 5 resolved Approver questions',
+        '24 decision rows · 37 test cases · 2 accepted schema migrations implemented at schema v2 (merged as 3f3fce4) · 5 resolved Approver questions',
       ),
       findsOneWidget,
     );
@@ -759,7 +825,7 @@ void main() {
     expect(find.text('ACCEPTED SCHEMA MIGRATIONS'), findsOneWidget);
     expect(
       find.textContaining(
-        'Accepted as part of P1.9 — now applied at schema v2 on this review branch, pending approval',
+        'Accepted as part of P1.9 — applied at schema v2 and merged as 3f3fce4 (2026-12-30)',
       ),
       findsOneWidget,
     );
@@ -848,10 +914,11 @@ void main() {
     );
     expect(
       find.textContaining(
-        '2 accepted schema migrations applied at schema v2 on this review branch (pending approval)',
+        '2 accepted schema migrations applied at schema v2 (merged as 3f3fce4)',
       ),
       findsOneWidget,
     );
+    await expectNoStaleAcceptanceCopy(tester);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

@@ -117,7 +117,7 @@ class SchemaReviewPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'One local Drift database for logs, economy, exercise science, workout blocks, and opt-in usage context. Schema v2 applies the accepted P1.9 migrations on this review branch; no production data is migrated by this review build.',
+            'One local Drift database for logs, economy, exercise science, workout blocks, and opt-in usage context. Schema v2 applies the accepted P1.9 migrations (merged as 3f3fce4); no production data is migrated by this review build.',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -126,7 +126,7 @@ class SchemaReviewPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, D-21 fields, and confirmed D-06/D-08 decisions. The accepted P1.9 migration (v1 → v2) is applied on this review branch as a review candidate pending approval; it is not yet merged.',
+                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, D-21 fields, and confirmed D-06/D-08 decisions. The accepted P1.9 migration (v1 → v2) is applied at schema v2 and merged as 3f3fce4; schema v2 is current.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Table inventory'),
@@ -206,7 +206,7 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Schema v1 is the frozen initial schema (34 tables, 27 indexes, 2 ledger triggers). The current schema is v2: an explicit onUpgrade step migrates v1 → v2 by rebuilding only sleep_logs and goals. It adds sleep_logs.recovery_feeling (1–5 check), the recovery_score 0–100 check, and goals.metric_key, recurrence, status, and completed_at with the active/status mirror check. Existing rows are preserved; recovery_feeling is null on migrated nights, out-of-range recovery caches clear to null, and inactive v1 goals become archived. Unregistered transitions throw instead of opening a mismatched database. This follow-up migration is a review candidate pending approval; it is not yet merged.',
+                  'Schema v1 is the frozen initial schema (34 tables, 27 indexes, 2 ledger triggers). The current schema is v2: an explicit onUpgrade step migrates v1 → v2 by rebuilding only sleep_logs and goals. It adds sleep_logs.recovery_feeling (1–5 check), the recovery_score 0–100 check, and goals.metric_key, recurrence, status, and completed_at with the active/status mirror check. Existing rows are preserved; recovery_feeling is null on migrated nights, out-of-range recovery caches clear to null, and inactive v1 goals become archived. Unregistered transitions throw instead of opening a mismatched database. This follow-up migration is accepted and merged as 3f3fce4.',
                   style: _body,
                 ),
                 SizedBox(height: 12),
@@ -230,12 +230,12 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The accepted P1.9 migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are applied at schema v2 on this review branch as a review candidate pending approval. P1.12 wiki content, claims, and citations are a review candidate (see the P1.12 wiki dataset page); the 137 source equipment gaps are resolved with provenance and the 28 other movement patterns / 37 medium-confidence calls remain flagged. The P1.8 quote library is accepted; the quotes table is not seeded here.',
+                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The accepted P1.9 migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are applied at schema v2 and merged as 3f3fce4. P1.12 wiki content, claims, and citations are accepted and merged as 9d3a18d (see the P1.12 wiki dataset page); the 137 source equipment gaps are resolved with provenance and the 28 other movement patterns / 37 medium-confidence calls remain flagged. The P1.8 quote library is accepted; the quotes table is not seeded here.',
                   style: _body,
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'P1.4 acceptance enabled the P1.5 repository interfaces; P1.5, P1.7, and P1.9 decisions are accepted (cc4f519), and the P1.5 sleep/goal/analytics contracts are aligned to schema v2. P2 still owns production implementations.',
+                  'P1.4 acceptance enabled the P1.5 repository interfaces; P1.5, P1.7, and P1.9 decisions are accepted (cc4f519), and the P1.5 sleep/goal/analytics contracts are aligned to schema v2 (P1.5 contract updates merged as 3f3fce4). P2 still owns production implementations.',
                   style: _bodySmall,
                 ),
               ],
@@ -448,7 +448,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.4 accepted · schema v2 (v1 → v2) · migration review candidate pending approval · no production data migrated',
+      'P1.4 accepted · schema v2 (v1 → v2) · P1.9 migration accepted (3f3fce4) · no production data migrated',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );

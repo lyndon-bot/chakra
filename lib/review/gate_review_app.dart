@@ -131,7 +131,7 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). Two review candidates are in this build: the P1.9 schema v2 migration (implemented on this review branch, pending approval) and the full P1.12 wiki content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved). P1.12 final review, P2.12 runtime UI/search/hotlinks, and production seeding remain pending.',
+          'P1.4, P1.5, P1.7, P1.8, P1.9, P1.10, and P1.12 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, analytics contract, and full EN/ES wiki dataset are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d); the P1.9 schema v2 migration and P1.5 contract updates merged as 3f3fce4, and the P1.12 wiki dataset (897 exercises, 24 groups, 63 regions, 120 terms) merged as 9d3a18d. P2.12 runtime UI/search/hotlinks and production seeding remain pending and are not part of these acceptances.',
           style: _body,
         ),
         const SizedBox(height: 8),
@@ -144,7 +144,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.storage_outlined,
           title: 'Open P1.4 local schema',
           detail:
-              '34 tables, 27 indexes, 2 append-only triggers, and schema v2: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and the v1 → v2 P1.9 migration (review candidate pending approval).',
+              '34 tables, 27 indexes, 2 append-only triggers, and schema v2: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and the v1 → v2 P1.9 migration (accepted and merged as 3f3fce4).',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
           ),
@@ -188,7 +188,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.calculate_outlined,
           title: 'Open P1.9 accepted decisions',
           detail:
-              'Accepted (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 2 accepted schema migrations implemented at schema v2 on this review branch (pending approval), and 5 resolved Approver questions. D-07 untouched.',
+              'Accepted (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 2 accepted schema migrations implemented at schema v2 (merged as 3f3fce4), and 5 resolved Approver questions. D-07 untouched.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
@@ -200,7 +200,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.menu_book_outlined,
           title: 'Open P1.12 wiki dataset',
           detail:
-              'Review candidate: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Not approved; P2.12 UI/search/hotlink runtime and production seeding remain pending.',
+              'Accepted and merged as 9d3a18d: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Exercise and term claims are approved at E4; P2.12 UI/search/hotlink runtime and production seeding remain pending.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const WikiDatasetPage()),
           ),
@@ -297,7 +297,7 @@ class _OverviewPage extends StatelessWidget {
           tone: _StatusTone.good,
           title: 'P1.4 local schema accepted',
           detail:
-              'Accepted (D-48; cd47a5d): 34 Drift tables, 27 indexes, append-only ledger triggers, and frozen schema v1 snapshot. The P1.9 v1 → v2 migration is the current review candidate.',
+              'Accepted (D-48; cd47a5d): 34 Drift tables, 27 indexes, append-only ledger triggers, and frozen schema v1 snapshot. The P1.9 v1 → v2 migration is accepted and merged as 3f3fce4; schema v2 is current.',
         ),
         const _StatusCard(
           icon: Icons.format_quote_rounded,
@@ -325,21 +325,21 @@ class _OverviewPage extends StatelessWidget {
           tone: _StatusTone.good,
           title: 'P1.9 D-06/D-08 decisions accepted',
           detail:
-              'Accepted 2026-12-30 (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 5 resolved Approver questions, and 2 accepted schema migrations now implemented at schema v2 on this review branch (pending approval): sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at. D-07 untouched.',
+              'Accepted 2026-12-30 (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 5 resolved Approver questions, and 2 accepted schema migrations implemented at schema v2 and merged as 3f3fce4: sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at. D-07 untouched.',
         ),
         const _StatusCard(
           icon: Icons.storage_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.9 schema v2 migration review candidate',
+          tone: _StatusTone.good,
+          title: 'P1.9 schema v2 migration accepted',
           detail:
-              'Review candidate, not yet merged: explicit v1 → v2 migration adds sleep_logs.recovery_feeling and recovery_score checks plus goal metric/lifecycle fields; 34 tables, 27 indexes, 2 triggers, snapshots v1/v2, and a v1 → v2 migration test. Pending approval.',
+              'Accepted and merged as 3f3fce4: explicit v1 → v2 migration adds sleep_logs.recovery_feeling and recovery_score checks plus goal metric/lifecycle fields; 34 tables, 27 indexes, 2 triggers, snapshots v1/v2, and a v1 → v2 migration test.',
         ),
         const _StatusCard(
           icon: Icons.menu_book_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.12 wiki dataset review candidate',
+          tone: _StatusTone.good,
+          title: 'P1.12 wiki dataset accepted',
           detail:
-              'Review candidate, not approved: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. All E4 exercise/term claims are draft; Approver/Exercise Scientist/Design/native-Spanish review, P2.12 UI/search/hotlinks, and production seeding remain pending.',
+              'Accepted and merged as 9d3a18d: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Exercise and term claims are approved at E4 (no E1–E3 claims fabricated); P2.12 UI/search/hotlinks and production seeding remain pending.',
         ),
         const SizedBox(height: 24),
         const _SectionTitle('Contract at a glance'),
@@ -352,7 +352,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.storage_outlined,
           title: 'P1.4 local schema',
           detail:
-              'The accepted P1.4 schema plus the schema v2 P1.9 migration candidate: table inventory, constraints, migrations, v1/v2 snapshots, and tests; no production data migration.',
+              'The accepted P1.4 schema plus the accepted P1.9 schema v2 migration (3f3fce4): table inventory, constraints, migrations, v1/v2 snapshots, and tests; no production data migration.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
           ),
@@ -394,7 +394,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.calculate_outlined,
           title: 'P1.9 accepted decisions',
           detail:
-              'The accepted D-06/D-08 decision record: scoring, recovery, goals, weight, the two accepted migrations now applied at schema v2 on this review branch (pending approval), and five resolved Approver questions.',
+              'The accepted D-06/D-08 decision record: scoring, recovery, goals, weight, the two accepted migrations applied at schema v2 (merged as 3f3fce4), and five resolved Approver questions.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
@@ -405,7 +405,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.menu_book_outlined,
           title: 'P1.12 wiki dataset',
           detail:
-              'The review-candidate content slice: 897 exercises, 24 groups, 63 regions, 120 terms; claims, citations, aliases, completeness reports, deterministic generators, and validation tests.',
+              'The accepted content slice (merged as 9d3a18d): 897 exercises, 24 groups, 63 regions, 120 terms; claims, citations, aliases, completeness reports, deterministic generators, and validation tests.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const WikiDatasetPage()),
           ),
@@ -469,7 +469,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, and P1.10 analytics contract. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The current review candidates are the P1.9 schema v2 migration and the P1.12 wiki dataset content slice. The P1.9 schema v2 migration is implemented on this review branch pending approval and not yet merged: an explicit v1 → v2 upgrade adds sleep_logs.recovery_feeling, the recovery_score 0–100 check, and goals metric_key/recurrence/status/completed_at, with snapshots v1/v2 and a v1 → v2 migration test; 34 tables, 27 indexes, and 2 ledger triggers remain. The P1.12 wiki dataset is a review candidate, not approved: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Exercise and term claims are E4 draft, and no E1–E3 exercise/term claims were fabricated. Approver, Exercise Scientist, Design, and native-Spanish review, P2.12 UI/search/hotlink runtime, and production seeding remain pending. P1.5 remains an interface-only contract: no production Drift/SQL implementations and no seed changes, while its sleep/goal/analytics contracts align with the schema v2 fields. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, and all five Approver questions are resolved as recommended. P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema and schema v2 migration candidate, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, P1.12 wiki dataset candidate, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not seeded or migrated, and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, P1.10 analytics contract, and P1.12 wiki dataset. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d); the P1.9 schema v2 migration and P1.5 contract updates merged as 3f3fce4, and the P1.12 wiki dataset merged as 9d3a18d. The P1.9 schema v2 migration is accepted: an explicit v1 → v2 upgrade adds sleep_logs.recovery_feeling, the recovery_score 0–100 check, and goals metric_key/recurrence/status/completed_at, with snapshots v1/v2 and a v1 → v2 migration test; 34 tables, 27 indexes, and 2 ledger triggers remain. The P1.12 wiki dataset is accepted: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Exercise and term claims are approved E4 claims, and no E1–E3 exercise/term claims were fabricated. P2.12 UI/search/hotlink runtime and production seeding remain pending and are not part of the P1.12 acceptance. P1.5 remains an interface-only contract: no production Drift/SQL implementations and no seed changes, while its sleep/goal/analytics contracts align with the schema v2 fields. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, and all five Approver questions are resolved as recommended. P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema and schema v2 migration, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, P1.12 wiki dataset, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not seeded or migrated, and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -938,12 +938,12 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '02',
             text:
-                'Current review candidates: the P1.9 schema v2 migration (implemented at schema v2 on this review branch, with explicit v1 → v2 migration, snapshots v1/v2, and a migration test; pending approval, not yet merged) and the P1.12 wiki dataset content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved).',
+                'Accepted and merged: the P1.9 schema v2 migration (3f3fce4; explicit v1 → v2 migration, snapshots v1/v2, and a migration test) and the P1.12 wiki dataset content slice (9d3a18d; 897 exercises, 24 groups, 63 regions, 120 terms).',
           ),
           _NextRow(
             number: '03',
             text:
-                'Pending deliverables: P1.12 Approver/Exercise Scientist/Design/native-Spanish review, P2.12 UI/search/hotlink runtime, and production seeding; P1.8 F-006/P2.6 wiring / quote-table seeding; and P1.8 legal/credit plus Spanish review for the quote library.',
+                'Pending deliverables: P2.12 UI/search/hotlink runtime and production seeding; P1.8 F-006/P2.6 wiring / quote-table seeding; and P1.8 legal/credit plus Spanish review for the quote library.',
           ),
           _NextRow(
             number: '04',
@@ -2993,7 +2993,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 schema v2 migration + P1.12 wiki dataset review candidates (pending approval)',
+          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 schema v2 migration (3f3fce4) and P1.12 wiki dataset (9d3a18d) accepted',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

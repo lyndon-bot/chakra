@@ -80,7 +80,7 @@ class ScoringProposalPage extends StatelessWidget {
           const Text('D-06 and D-08 confirmed', style: _display),
           const SizedBox(height: 8),
           const Text(
-            'Accepted avatar scoring, recovery normalization, goal periods, and weight-display rules for D-06 and D-08. D-06/D-08 were confirmed on 2026-12-30, D-07 is untouched, and the two accepted schema migrations are implemented at schema v2 on this review branch pending approval. This page records the accepted decisions; it implements no formula and does not itself apply a migration.',
+            'Accepted avatar scoring, recovery normalization, goal periods, and weight-display rules for D-06 and D-08. D-06/D-08 were confirmed on 2026-12-30, D-07 is untouched, and the two accepted schema migrations are implemented at schema v2 and merged as 3f3fce4. This page records the accepted decisions; it implements no formula and does not itself apply a migration.',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -89,7 +89,7 @@ class ScoringProposalPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are implemented at schema v2 on this review branch as a review candidate pending approval; they are not yet merged. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; the migration is implemented in lib/data/app_database.dart on this review branch.',
+                'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are implemented at schema v2 and merged as 3f3fce4. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; the migration is implemented in lib/data/app_database.dart.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('D-06 · avatar scoring'),
@@ -234,7 +234,7 @@ class ScoringProposalPage extends StatelessWidget {
           const _SectionTitle('Accepted schema migrations'),
           const SizedBox(height: 4),
           const Text(
-            'Accepted as part of P1.9 — now applied at schema v2 on this review branch, pending approval. Schema v1 remains the frozen baseline and the v1 → v2 migration adds the fields below; P2 still owns the production recovery and goal services. The migration is not yet merged.',
+            'Accepted as part of P1.9 — applied at schema v2 and merged as 3f3fce4 (2026-12-30). Schema v1 remains the frozen baseline and the v1 → v2 migration adds the fields below; P2 still owns the production recovery and goal services.',
             style: _bodySmall,
           ),
           const SizedBox(height: 10),
@@ -332,7 +332,7 @@ class _SummaryCard extends StatelessWidget {
           Text('ACCEPTED SCOPE', style: _eyebrow),
           SizedBox(height: 6),
           Text(
-            '24 decision rows · 37 test cases · 2 accepted schema migrations implemented at schema v2 on this review branch (pending approval) · 5 resolved Approver questions',
+            '24 decision rows · 37 test cases · 2 accepted schema migrations implemented at schema v2 (merged as 3f3fce4) · 5 resolved Approver questions',
             style: TextStyle(
               fontFamily: _serif,
               fontSize: 18,
@@ -574,7 +574,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.9 accepted decisions · D-06/D-08 confirmed 2026-12-30 · D-07 untouched · 2 accepted schema migrations applied at schema v2 on this review branch (pending approval)',
+      'P1.9 accepted decisions · D-06/D-08 confirmed 2026-12-30 · D-07 untouched · 2 accepted schema migrations applied at schema v2 (merged as 3f3fce4)',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );
