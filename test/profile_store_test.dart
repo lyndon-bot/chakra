@@ -4,6 +4,56 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/review/profile_store.dart';
 
+Map<String, Object?> _syntheticProfile({String title = 'Synthetic preview'}) {
+  final synthetic = {
+    'meta': {
+      'title': title,
+      'dated_sessions': 2,
+      'entry_count': 3,
+      'mapped_exercise_entries': 1,
+      'undated_pages': '2-10',
+      'body_weight': {'reading_count': 0, 'direction': 'unknown'},
+    },
+    'top_groups': [
+      {'id': 'quadriceps', 'count': 1},
+    ],
+    'sessions': [
+      {
+        'date_label': 'Jan 1',
+        'focus': 'Synthetic session',
+        'entries': [
+          {
+            'raw': 'Leg press 10 kg 5',
+            'name': 'Leg press',
+            'kind': 'exercise',
+            'groups': ['quadriceps'],
+            'tags': [],
+            'canonical_id': null,
+            'canonical_name': null,
+          },
+          {
+            'raw': 'Super set',
+            'name': 'Super set',
+            'kind': 'header',
+            'groups': [],
+            'tags': [],
+          },
+        ],
+      },
+    ],
+    'undated_entries': [
+      {
+        'raw': 'Synthetic note',
+        'name': '',
+        'kind': 'note',
+        'groups': [],
+        'tags': [],
+      },
+    ],
+  };
+  return synthetic;
+}
+
 void main() {
   test('local review account hashes a passcode and can be reloaded', () async {
     final directory = await Directory.systemTemp.createTemp(
@@ -37,52 +87,7 @@ void main() {
     );
     addTearDown(() => directory.delete(recursive: true));
     final store = ReviewLocalStore(directoryProvider: () async => directory);
-    final synthetic = {
-      'meta': {
-        'title': 'Synthetic preview',
-        'dated_sessions': 2,
-        'entry_count': 3,
-        'mapped_exercise_entries': 1,
-        'undated_pages': '2-10',
-        'body_weight': {'reading_count': 0, 'direction': 'unknown'},
-      },
-      'top_groups': [
-        {'id': 'quadriceps', 'count': 1},
-      ],
-      'sessions': [
-        {
-          'date_label': 'Jan 1',
-          'focus': 'Synthetic session',
-          'entries': [
-            {
-              'raw': 'Leg press 10 kg 5',
-              'name': 'Leg press',
-              'kind': 'exercise',
-              'groups': ['quadriceps'],
-              'tags': [],
-              'canonical_id': null,
-              'canonical_name': null,
-            },
-            {
-              'raw': 'Super set',
-              'name': 'Super set',
-              'kind': 'header',
-              'groups': [],
-              'tags': [],
-            },
-          ],
-        },
-      ],
-      'undated_entries': [
-        {
-          'raw': 'Synthetic note',
-          'name': '',
-          'kind': 'note',
-          'groups': [],
-          'tags': [],
-        },
-      ],
-    };
+    final synthetic = _syntheticProfile();
     await File(
       '${directory.path}/review_profile.json',
     ).writeAsString(jsonEncode(synthetic));
@@ -95,4 +100,55 @@ void main() {
     expect(profile.sessions.single.mappedCount, 1);
     expect(profile.undatedEntries.single.raw, 'Synthetic note');
   });
+
+  test(
+    'local review profile import validates and replaces the local file',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'zen-review-import-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final store = ReviewLocalStore(directoryProvider: () async => directory);
+      await File(
+        '${directory.path}/review_profile.json',
+      ).writeAsString(jsonEncode(_syntheticProfile(title: 'Old title')));
+
+      final imported = await store.importProfileBytes(
+        utf8.encode(jsonEncode(_syntheticProfile(title: 'Imported title'))),
+      );
+      expect(imported.meta.title, 'Imported title');
+      final loaded = await store.loadProfile();
+      expect(loaded, isNotNull);
+      expect(loaded!.meta.title, 'Imported title');
+      expect(loaded.sessions, isNotEmpty);
+    },
+  );
+
+  test(
+    'local review profile import rejects bad files without replacing',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'zen-review-import-invalid-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final store = ReviewLocalStore(directoryProvider: () async => directory);
+      await File(
+        '${directory.path}/review_profile.json',
+      ).writeAsString(jsonEncode(_syntheticProfile(title: 'Keep me')));
+
+      await expectLater(
+        store.importProfileBytes(utf8.encode('not valid json')),
+        throwsFormatException,
+      );
+      await expectLater(
+        store.importProfileBytes(
+          utf8.encode(jsonEncode({'sessions': <Object>[]})),
+        ),
+        throwsFormatException,
+      );
+      final loaded = await store.loadProfile();
+      expect(loaded, isNotNull);
+      expect(loaded!.meta.title, 'Keep me');
+    },
+  );
 }

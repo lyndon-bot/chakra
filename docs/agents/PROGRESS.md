@@ -418,6 +418,23 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Review-Gate Local Profile Import
+
+- [D-38 / P-020] Added a local profile-mapping import to the review Account area: the Android system
+  file picker selects a JSON file, the store validates it, rejects non-profile/empty/invalid files
+  without replacing the existing local profile, and copies it into on-device app-support storage —
+  Coder/Planner — ✅
+- [UI] **Import local data file** is available before account creation, on the sign-in screen, and
+  in the signed-in profile view. Import after unlock refreshes the displayed history; import before
+  unlock is stored and loaded on the next unlock — Coder — ✅
+- [Data boundary] No upload, network call, profile file, or raw data in release assets; imported data
+  stays on the device (D-37/D-38) — Planner — ✅
+- [Verification] `flutter analyze` clean; 7 tests pass; real local mapping imported through the
+  system file picker and displayed after account creation; production release still audited with
+  zero INTERNET and no profile markers — Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

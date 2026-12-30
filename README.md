@@ -52,11 +52,12 @@ commit, pass `--dart-define=REVIEW_BRANCH="$(git branch --show-current)"` and
 `--dart-define=REVIEW_COMMIT="$(git rev-parse HEAD)"`; the release workflow does this automatically.
 
 On first launch, create a display name and 4–8 digit passcode in the **Account** tab. The account and
-the mapped journal preview are stored only in the app's on-device support storage. The raw profile
-file is provisioned locally, not declared as an app asset and not present in this repository; the
-review build's INTERNET permission is present, but the account/profile code makes no network calls
-and normal use remains offline. See D-35 in [docs/PLAN.md](docs/PLAN.md) and R-041 in
-[docs/RISK.md](docs/RISK.md).
+the mapped journal preview are stored only in the app's on-device support storage. Use **Import
+local data file** on the Account/Profile screen to choose a local `review_profile.json` mapping via
+the Android system file picker; the validated copy stays on-device. The raw profile file is not
+declared as an app asset and is not present in this repository; the review build's INTERNET
+permission is present, but the account/profile/import code makes no network calls and normal use
+remains offline. See D-35/D-38 in [docs/PLAN.md](docs/PLAN.md) and R-041 in [docs/RISK.md](docs/RISK.md).
 
 Before any approval request, this build must be installed and left open on the emulator (P-017).
 The review build shows its branch and build commit at the bottom of the Contract tab.
@@ -83,7 +84,7 @@ entrypoint is still the Phase 1 scaffold, so no stable production release exists
 - **No personal data:** release assets never contain the journal, the profile file, a seed, or
   screenshots. The supplied journal is reserved for the first production profile but remains
   local-only on-device (D-37). The review APK's local account/preview still requires private data
-  provisioned locally.
+  provisioned locally, now via the in-app **Import local data file** action (D-38).
 - **Reviews are unstable:** GitHub marks review releases as **Pre-release**. Production releases are
   the normal stable releases from `v*` tags on `main`.
 

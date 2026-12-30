@@ -50,6 +50,16 @@ by disabling verification; block the release and check the signing secrets inste
 Never commit a keystore, password, or recovered key. If a key is suspected compromised, stop release
 publication, rotate both the key and its secret, and record the new fingerprint here.
 
+## Review data import
+
+The unstable review APK includes **Import local data file** on the Account/Profile screens. It opens
+the Android system file picker, validates the chosen JSON, and copies the mapping into the app's
+on-device support storage. The import works before or after creating the local review account, but
+the data is only displayed after unlock. It makes no network call; invalid files are rejected and
+the previous local profile is kept.
+
+The import is review-only (D-38). It does not activate production F-014 history import.
+
 ## Data boundary
 
 The supplied journal is the intended data source for the **first production profile**, but it is
@@ -73,8 +83,9 @@ sha256sum -c SHA256SUMS-vX.Y.Z.txt
 ```
 
 For the review APK, create a local display name and 4–8 digit passcode in **Account** on first
-launch. The review account and mapped preview stay only in on-device app support storage; clearing
-app data removes them. The review build makes no network calls for this flow.
+launch. Use **Import local data file** to choose a local mapping JSON if the device does not already
+have one; the review account and mapped preview stay only in on-device app support storage, and
+clearing app data removes them. The review build makes no network calls for this flow.
 
 ## Handoff and failure rules
 

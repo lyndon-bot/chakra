@@ -15,7 +15,7 @@
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
   review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
   pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
-- D-22–D-37, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- D-22–D-38, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
@@ -39,9 +39,26 @@
   personal data.
 - Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
   checkpoint; all later gates. Production release workflow is staged but not active on main; no
-  stable production Release has been cut.
+  stable production Release has been cut. The review Account area now has local JSON import
+  (D-38/P-020) via the system file picker; production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 15
+
+- **Task:** Add a way to import the mapped journal data into the review app for viewing/testing.
+- **What I did:** Added `file_selector` and an **Import local data file** action on the account
+  create/sign-in screens and the signed-in profile view. Added validated byte import to
+  `ReviewLocalStore` (size cap, JSON object + non-empty session checks, atomic temp rename,
+  invalid files preserve the current profile) and unit tests. Imported the real local mapping via
+  the Android system picker and displayed it after account creation.
+- **What I learned:** The system file picker is enough without adding storage permissions; no MIME
+  filter is needed for an adb-pushed JSON file, so the app must validate rather than rely on a picker
+  filter. Importing before account creation is safe because the data remains gated until unlock.
+- **Mistake made:** An initial adb attempt to tap the create button while the keyboard/layout shifted
+  exited the app once; resolved by submitting the form with the IME action.
+- **Lesson:** For local-only health imports, validate before replacing, keep a working copy on
+  invalid input, use the platform picker with no broad storage permission, and never upload data.
 
 ### 2026-12-29 — Session 14
 

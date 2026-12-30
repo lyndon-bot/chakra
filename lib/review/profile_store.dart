@@ -324,6 +324,38 @@ class ReviewLocalStore {
     }
   }
 
+  /// Imports a user-selected local profile JSON after validating it.
+  ///
+  /// The file stays on this device. Nothing is uploaded or loaded from a
+  /// network. If validation fails, the previous imported profile is untouched.
+  Future<ReviewProfileData> importProfileBytes(List<int> bytes) async {
+    const maxBytes = 15 * 1024 * 1024;
+    if (bytes.length > maxBytes) {
+      throw const FormatException('Profile file is too large.');
+    }
+    var content = utf8.decode(bytes);
+    if (content.startsWith('\uFEFF')) {
+      content = content.substring(1);
+    }
+    final decoded = jsonDecode(content);
+    if (decoded is! Map) {
+      throw const FormatException('Profile file must contain a JSON object.');
+    }
+    final profile = ReviewProfileData.fromJson(
+      Map<String, dynamic>.from(decoded),
+    );
+    if (profile.sessions.isEmpty && profile.undatedEntries.isEmpty) {
+      throw const FormatException(
+        'Profile file has no review sessions or entries.',
+      );
+    }
+    final target = await _profileFile();
+    final temporary = File('${target.path}.import.tmp');
+    await temporary.writeAsString(content, flush: true);
+    await temporary.rename(target.path);
+    return profile;
+  }
+
   Future<bool> hasProfileFile() async {
     try {
       return await (await _profileFile()).exists();

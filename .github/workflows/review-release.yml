@@ -142,7 +142,7 @@ jobs:
 
           ## Download and install
 
-          - zen-monkey-review-profile-${SHORT}.apk — profile-mode review build, signed with the stable review key. It carries the review-only android.permission.INTERNET permission (D-34/D-35) and the local review account/profile preview.
+          - zen-monkey-review-profile-${SHORT}.apk — profile-mode review build, signed with the stable review key. It carries the review-only android.permission.INTERNET permission (D-34/D-35), the local review account/profile preview, and the local **Import local data file** flow (D-38).
           - SHA256SUMS-${SHORT}.txt
 
           This is an **unstable pre-release**, not a production release. Stable production releases are published only from version tags on main.

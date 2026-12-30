@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -1378,6 +1379,48 @@ class _AccountPageState extends State<_AccountPage> {
     });
   }
 
+  Future<void> _importProfile() async {
+    try {
+      final selection = await openFile();
+      if (selection == null || !mounted) return;
+      final bytes = await selection.readAsBytes();
+      final imported = await _store.importProfileBytes(bytes);
+      if (!mounted) return;
+      if (_signedIn) {
+        setState(() => _profile = imported);
+      }
+      final count = imported.sessions.length;
+      final message = _signedIn
+          ? (count == 0
+                ? 'Local profile imported.'
+                : 'Local profile imported: $count dated sessions.')
+          : 'Local profile imported. Unlock or create your review account to view it.';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'That file could not be imported. Choose the local profile mapping JSON.',
+            ),
+          ),
+        );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('The local profile file could not be read.'),
+          ),
+        );
+    }
+  }
+
   void _signOut() {
     setState(() {
       _signedIn = false;
@@ -1403,6 +1446,7 @@ class _AccountPageState extends State<_AccountPage> {
         confirmController: _confirmController,
         error: _error,
         onCreate: _createAccount,
+        onImport: _importProfile,
       );
     }
     if (!_signedIn) {
@@ -1411,6 +1455,7 @@ class _AccountPageState extends State<_AccountPage> {
         passcodeController: _passcodeController,
         error: _error,
         onSignIn: _signIn,
+        onImport: _importProfile,
       );
     }
     return _ProfileView(
@@ -1418,6 +1463,7 @@ class _AccountPageState extends State<_AccountPage> {
       profile: _profile,
       profileLoading: _profileLoading,
       onSignOut: _signOut,
+      onImport: _importProfile,
     );
   }
 }
@@ -1429,6 +1475,7 @@ class _AccountCreateView extends StatelessWidget {
     required this.confirmController,
     required this.error,
     required this.onCreate,
+    required this.onImport,
   });
 
   final TextEditingController nameController;
@@ -1436,6 +1483,7 @@ class _AccountCreateView extends StatelessWidget {
   final TextEditingController confirmController;
   final String? error;
   final VoidCallback onCreate;
+  final VoidCallback onImport;
 
   @override
   Widget build(BuildContext context) {
@@ -1517,8 +1565,10 @@ class _AccountCreateView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
+        _ImportProfileAction(onImport: onImport),
+        const SizedBox(height: 12),
         const Text(
-          'The profile file is loaded from this device only. No health data leaves the emulator.',
+          'The profile file is loaded from this device only. No health data leaves this device.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 11.5, color: ZenColors.muted),
         ),
@@ -1533,12 +1583,14 @@ class _AccountSignInView extends StatelessWidget {
     required this.passcodeController,
     required this.error,
     required this.onSignIn,
+    required this.onImport,
   });
 
   final ReviewLocalAccount account;
   final TextEditingController passcodeController;
   final String? error;
   final VoidCallback onSignIn;
+  final VoidCallback onImport;
 
   @override
   Widget build(BuildContext context) {
@@ -1592,9 +1644,36 @@ class _AccountSignInView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
+        _ImportProfileAction(onImport: onImport),
+        const SizedBox(height: 12),
         const _ReviewNote(
           text:
               'This local account has no network recovery. The imported profile data remains on this device and is unlocked only here.',
+        ),
+      ],
+    );
+  }
+}
+
+class _ImportProfileAction extends StatelessWidget {
+  const _ImportProfileAction({required this.onImport});
+
+  final VoidCallback onImport;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OutlinedButton.icon(
+          onPressed: onImport,
+          icon: const Icon(Icons.file_open_outlined, size: 18),
+          label: const Text('Import local data file'),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Choose a local profile mapping JSON. It stays on this device and is never uploaded.',
+          style: TextStyle(fontSize: 11.5, color: ZenColors.muted),
         ),
       ],
     );
@@ -1704,12 +1783,14 @@ class _ProfileView extends StatelessWidget {
     required this.profile,
     required this.profileLoading,
     required this.onSignOut,
+    required this.onImport,
   });
 
   final ReviewLocalAccount account;
   final ReviewProfileData? profile;
   final bool profileLoading;
   final VoidCallback onSignOut;
+  final VoidCallback onImport;
 
   @override
   Widget build(BuildContext context) {
@@ -1738,6 +1819,8 @@ class _ProfileView extends StatelessWidget {
             TextButton(onPressed: onSignOut, child: const Text('Sign out')),
           ],
         ),
+        const SizedBox(height: 6),
+        _ImportProfileAction(onImport: onImport),
         const SizedBox(height: 10),
         if (profileLoading)
           const Padding(
