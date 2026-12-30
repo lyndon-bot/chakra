@@ -31,14 +31,14 @@ class WikiDatasetPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
         children: [
           const Text(
-            'PHASE 1 · P1.12 WIKI DATASET · REVIEW CANDIDATE',
+            'PHASE 1 · P1.12 WIKI DATASET · ACCEPTED',
             style: _eyebrow,
           ),
           const SizedBox(height: 6),
-          const Text('A cited wiki layer, still under review', style: _display),
+          const Text('A cited wiki layer, accepted', style: _display),
           const SizedBox(height: 8),
           const Text(
-            'A review-candidate content slice for all 897 pinned exercises, the 24 canonical muscle groups and 63 regions, and a 120-term glossary and hotlink registry. The local JSON assets carry EN/ES prose, claim-level evidence, citations, and aliases; they are not seeded into production or wired into P2.12 runtime surfaces.',
+            'An accepted content slice for all 897 pinned exercises, the 24 canonical muscle groups and 63 regions, and a 120-term glossary and hotlink registry. The local JSON assets carry EN/ES prose, claim-level evidence, citations, and aliases; they are accepted and merged as 9d3a18d but are not seeded into production or wired into P2.12 runtime surfaces.',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -47,10 +47,10 @@ class WikiDatasetPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Review candidate, not approved. Every slice is a P1.12 review candidate pending Approver, Exercise Scientist, Design, and native-Spanish review. P2.12 UI/search/hotlink runtime and production seeding remain pending; no Drift schema, migration, production widget, or production table is changed by this content slice. This page is static copy and does not load the JSON datasets.',
+                'Accepted and merged as 9d3a18d. The P1.12 wiki dataset slice is accepted; P2.12 UI/search/hotlink runtime and production seeding remain pending and are not part of this acceptance. No Drift schema, migration, production widget, or production table is changed by this content slice. This page is static copy and does not load the JSON datasets.',
           ),
           const SizedBox(height: 22),
-          const _SectionTitle('Coverage & review flags'),
+          const _SectionTitle('Coverage & technical flags'),
           const SizedBox(height: 10),
           const _Card(
             child: Column(
@@ -98,39 +98,39 @@ class WikiDatasetPage extends StatelessWidget {
                   icon: Icons.fact_check_outlined,
                   title: 'Muscle claims: 96 E2 · 54 E3 · 24 E4',
                   detail:
-                      '174 muscle claims with 104 citations; 150 E1–E3 claims are reviewed, while the 24 E4 taxonomy classification claims are draft and uncited.',
+                      'All 174 muscle claims are approved with 104 citations; 150 E1–E3 claims are cited, while the 24 E4 taxonomy classification claims remain uncited.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
                   icon: Icons.description_outlined,
-                  title: 'Exercise claims: 2,691 E4 draft',
+                  title: 'Exercise claims: 2,691 E4 approved',
                   detail:
-                      'Three claims per exercise; 106 citations = 64 journal + 40 institutional + 2 reference-work. Direct E4 citations are reference works only and do not satisfy D-23.',
+                      'Three approved E4 claims per exercise; 106 citations = 64 journal + 40 institutional + 2 reference-work. Direct E4 citations are reference works only and do not satisfy D-23.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
                   icon: Icons.notes_outlined,
-                  title: 'Term claims: 120 E4 draft · 0 citations',
+                  title: 'Term claims: 120 E4 approved · 0 citations',
                   detail:
-                      'One E4 draft definition claim per term with EN/ES text and caveat; no term citations were added and definitions remain project vocabulary.',
+                      'One approved E4 definition claim per term with EN/ES text and caveat; no term citations were added and definitions remain project vocabulary.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
                   icon: Icons.flag_outlined,
                   title: 'No fabricated E1–E3 exercise/term claims',
                   detail:
-                      'No E1–E3 exercise or term claims were created and there is no exercise-wide evidence grade; the muscle slice remains the only reviewed claim set.',
+                      'No E1–E3 exercise or term claims were created and there is no exercise-wide evidence grade; the muscle slice remains the only approved E1–E3 claim set.',
                 ),
               ],
             ),
           ),
           const SizedBox(height: 22),
-          const _SectionTitle('Review state & remaining gates'),
+          const _SectionTitle('Acceptance state & remaining gates'),
           const SizedBox(height: 10),
           const _InfoCard(
             icon: Icons.lock_clock_outlined,
             text:
-                'All content is a review candidate. Approver, Exercise Scientist, Design, and native-Spanish review remain pending, along with P2.12 UI/search/hotlink runtime and production seeding. Spanish prose and aliases are machine-assisted review-candidate text; do not seed production tables from these JSON assets.',
+                'Accepted and merged as 9d3a18d on 2026-12-30. P2.12 UI/search/hotlink runtime and production seeding remain pending and are not part of this acceptance. Spanish prose and aliases are machine-assisted text and should be treated as a localization caveat; do not seed production tables from these JSON assets.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Generators & validation'),
@@ -249,7 +249,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            'Four review-candidate JSON assets: muscle_wiki.json, exercise_catalog.json, exercise_wiki.json, and wiki_terms.json.',
+            'Four accepted JSON assets: muscle_wiki.json, exercise_catalog.json, exercise_wiki.json, and wiki_terms.json.',
             style: _bodySmall,
           ),
         ],
@@ -419,7 +419,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.12 wiki dataset review candidate · 897 exercises · 120 terms · static review page · no production seeding · no P2.12 runtime',
+      'P1.12 wiki dataset accepted (9d3a18d) · 897 exercises · 120 terms · static review page · no production seeding · no P2.12 runtime',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );
