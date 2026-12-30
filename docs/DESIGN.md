@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.5 (P1.13 accepted + exercise-detail extension prototype; Fivefold Garden art)
+**Version:** 0.6 (P1.13 + exercise-detail extension accepted; Fivefold Garden art)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, and the
@@ -473,11 +473,13 @@ evidence badges, card/hotlink anatomy, and accessibility checks in this section.
 or citation is implied by this review.
 
 
-### 5.8 Exercise-detail extension (review prototype, 2026-12-29)
+### 5.8 Exercise-detail extension (accepted, 2026-12-29)
 
-The Approver approved the P1.13 visual tokens and requested an exercise-detail extension. The
-review prototype is on `review/exercise-detail-prototype`; it is **not merged** and uses reference
-mapping data only, not P1.12 wiki/evidence content. Production F-ID scope is still pending (D-40).
+The Approver approved the P1.13 visual tokens, requested the exercise-detail extension, then
+accepted the review prototype and merged it to `develop` as `725938e`. It uses reference mapping
+data only, not P1.12 wiki/evidence content. Production F-ID scope is still pending (D-40). A later
+review request added how-to diagrams, the monkey avatar, and points; that follow-up is outside this
+accepted scope.
 
 - **Affected-area map:** every reference exercise has a front/back body map made from the approved
   `flutter_body_atlas` group art, with a warm paper base (`body_front.svg` / `body_back.svg`) and

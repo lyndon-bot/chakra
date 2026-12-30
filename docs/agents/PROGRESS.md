@@ -512,6 +512,18 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   not started; P1.6 branch protection remains outstanding — Planner — ⏳
 
 ---
+## 2026-12-29 — Exercise-Detail Extension Accepted; Follow-Up Diagrams, Monkey, and Points
+
+- [D-40–D-43 accepted] Approver reviewed the live `review-74c24c9` build
+  (<https://github.com/lyndon-bot/chakra/releases/tag/review-74c24c9>) and accepted the exercise
+  library, 897 target/supporting maps, inferred early dates, training-load growth, saved
+  Light/Steady/Hard tiers, and hot-swap behavior. Merged to `develop` as `725938e` — Approver — ✅
+- [Follow-up request] Approver requested technique diagrams for completing exercises and the return
+  of the Zen Monkey avatar and points/coins that were missing from this feature pass — Approver — 🔄
+- [State] Extension branch is merged; its production F-ID scope remains pending. The follow-up
+  diagrams/monkey/points work becomes the next review extension — Planner — ⏳
+
+---
 
 ## Standing rules
 

@@ -41,26 +41,37 @@
   raw PDF, imported profiles, private account/device data, and screenshots remain local-only.
 - **Merge status:** reviewed `review/phase1-ci-wiki` line accepted and merged to `develop` (P1.6/P1.11
   and review tooling), followed by the D-39 starter profile merge. P1.13 visual system is accepted
-  and merged (`5fe0063`). The 2026-12-29 exercise-detail extension is a review prototype on
-  `review/exercise-detail-prototype`, not merged. P1.6 remote branch protection is still outstanding.
+  and merged (`5fe0063`). The 2026-12-29 exercise-detail extension was accepted and merged as
+  `725938e`. P1.6 remote branch protection is still outstanding.
 - **P1.13 accepted:** equipment-family base/soft colors + icons, class shapes, body-area chips,
   block connectors, and claim-level E1–E4 badges are documented in `docs/DESIGN.md` §5 and
   merged. The review gate exposes a synthetic preview from the Contract tab. Palette tests enforce
   no food/avatar/status token overlap and measured contrast.
-- **Exercise-detail extension (D-40–D-43):** prototype now includes all 897 reference muscle maps
+- **Exercise-detail extension (D-40–D-43, accepted):** implementation includes all 897 reference muscle maps
   (100/60/30 relative contribution; target/supporting groups and sub-regions), warm front/back body
   base + group layers from the approved atlas art, best-guess early dates (18 inferred sessions,
   May 12–Jun 20, 2026, low confidence), training-load progress (parsed sets × reps × load; 428/957
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- Verification pending: P1.6 remote protection; exercise-detail prototype review; P1.12/P1.10/P1.4+;
-  Phase 1 checkpoint; all later gates. P1.13 is accepted. Production release workflow is staged but not active on main; no
+- Verification pending: P1.6 remote protection; follow-up diagrams/monkey/points review; P1.12/P1.10/P1.4+;
+  Phase 1 checkpoint; all later gates. P1.13 and the exercise-detail extension are accepted. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
   (D-38/P-020) via the system file picker and a bundled public starter fallback (D-39/P-021);
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 20
+
+- **Task:** Merge the accepted exercise-detail extension and scope the next request.
+- **What I did:** Merged `review/exercise-detail-prototype` into `develop` as `725938e`; recorded
+  the approval, release URL, and outstanding production F-ID scope.
+- **Follow-up:** the Approver requested technique how-to diagrams plus the monkey avatar and
+  points/Zen Coins that were missing from the exercise feature pass. This is the next review
+  extension; no production scope is activated yet.
+- **Lesson:** The monkey and Zen Coin economy are product-defining, not decoration. New feature
+  passes must carry them; do not silently drop them from review builds.
 
 ### 2026-12-29 — Session 19
 
