@@ -13,6 +13,7 @@ app credits must be included in the release asset/license inventory before relea
 | [`RepDB`](https://huggingface.co/datasets/RepDB/exercise-dataset) | Free-tier dataset, commit `f0347a22f309cfef33139a273f2391b69e0254a5` | RepDB Free Tier License v1.0; see [licenses/REPDB.md](licenses/REPDB.md). Required visible credit: "Exercise data by RepDB (repdb.co)". | Licensed flat exercise illustrations (start/peak/main) and exercise names used as the base-movement mapping for the review how-to cards (D-44). | RepDB paid-tier/premium samples, animations, and the full dataset are not redistributed; images are not used as AI training input. |
 | [`flutter_body_atlas`](https://pub.dev/packages/flutter_body_atlas) | Package `0.2.3` (review use) | Artwork: CC BY 4.0, Ryan Graves. Package code: BSD 3-Clause. | Interactive body-map rendering (DESIGN.md §3); 24 review group thumbnails and the exercise-detail body-map base/highlight layers derived from the atlas SVG paths with recoloring (warm map neutrals; no geometry edits). | Not used for the Fivefold Garden avatar art. Three groups have no direct atlas layer and are marked `Atlas pending`; exact 63-region visual-ID mapping remains P1.2/P1.11/P1.12. |
 | Zen Monkey Fivefold Garden avatar art | Repo assets `assets/avatars/stage_1.svg`–`stage_5.svg` | Original project artwork; no third-party license. | P1.1 mockups, the design-review build, and the exercise-library monkey stage preview (D-45). | Not yet final production layered avatars (P2.4 will build those). |
+| Quote-library sources (P1.8 / F-006, review candidate) | Per-quote pins/URLs in [QUOTES.md](QUOTES.md): SuttaCentral bilara-data Pali root texts; Chinese Wikisource transcriptions; Perseus Digital Library Greek texts; The Latin Library Seneca texts | Pali root text public domain; bilara-data CC0 1.0; Wikisource transcription CC BY-SA 4.0; Perseus pages CC BY-SA 3.0 US (Hopper) and CC BY-SA 4.0 (beta/Scaife Heraclitus pages); Latin works public domain. | Original-language excerpts, themes, sources, and provenance in `assets/data/quotes.json` and `docs/QUOTES.md`; all EN/ES renderings and commentary are original project content. | Modern translations, CBETA digital-edition material, and Perseus translations/annotations are not included. |
 
 ## Required notices before release
 
@@ -29,6 +30,7 @@ app credits must be included in the release asset/license inventory before relea
   project README; preserve the RepDB Free Tier License and do not redistribute the dataset or use
   its images for generative-AI training. See [licenses/REPDB.md](licenses/REPDB.md).
 - Record the source pins and license review dates in the release verification evidence.
+- Attribute the quote-library sources listed in [QUOTES.md](QUOTES.md) (SuttaCentral, Chinese Wikisource, Perseus Digital Library, The Latin Library) in the release credits, and preserve the Perseus CC BY-SA 3.0 US / CC BY-SA 4.0 and Wikisource CC BY-SA 4.0 notices if the original-language excerpts are shipped.
 
 The `muscle-map`/`free-exercise-db` data establishes reference provenance only; it does not
 satisfy the D-23 evidence standard for exercise claims.

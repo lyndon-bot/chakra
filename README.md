@@ -47,7 +47,11 @@ P1.10 analytics contract (accepted): 18 metric IDs, windows/baselines, coverage 
 insight object, local usage context, and the P1.4 schema delta; the preview is synthetic and the
 analytics engine is not in this build. The Contract tab also opens the P1.4 local schema review
 candidate: 34 Drift tables, 27 indexes, schema v1 migration, append-only ledger triggers, the
-schema snapshot, and 4 database tests; no production data is migrated.
+schema snapshot, and 4 database tests; no production data is migrated. The Contract tab also
+opens the P1.8 quote library review candidate: 62 verified quotes with EN/ES renderings and
+commentary, original-language provenance, license/source records, tone notes, and an EN/ES
+toggle. It is review-only and not wired into F-006/P2.6; source attribution and commercial-use
+legal review remain open.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554

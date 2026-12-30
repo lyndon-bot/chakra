@@ -7,6 +7,7 @@ import '../theme/zen_tokens.dart';
 import 'analytics_contract_page.dart';
 import 'exercise_library_page.dart';
 import 'profile_store.dart';
+import 'quotes_review_page.dart';
 import 'schema_review_page.dart';
 import 'taxonomy_data.dart';
 
@@ -129,6 +130,11 @@ class _OverviewPage extends StatelessWidget {
           'P1.4 local schema: one Drift database for daily logs, economy, exercise science, workout blocks, and opt-in usage context. The schema and migrations are real; production data is not migrated and the analytics/insight features remain later work.',
           style: _body,
         ),
+        const SizedBox(height: 8),
+        const Text(
+          'P1.8 quote library: 62 candidate quotes across Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism, with English and Spanish renderings and commentary, original-language provenance, and tone review. The library is a review candidate only and is not wired into F-006/P2.6 yet.',
+          style: _body,
+        ),
         const SizedBox(height: 14),
         _InspectCard(
           icon: Icons.storage_outlined,
@@ -137,6 +143,16 @@ class _OverviewPage extends StatelessWidget {
               '34 tables, 27 indexes, 2 append-only triggers, and schema v1: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and migration strategy.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _InspectCard(
+          icon: Icons.format_quote_rounded,
+          title: 'Open P1.8 quote library',
+          detail:
+              '62 candidate quotes with EN/ES renderings and commentary, original-language provenance, source editions, licenses, and tone review. Review-only; not wired into F-006/P2.6 yet.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const QuotesReviewPage()),
           ),
         ),
         const SizedBox(height: 4),
@@ -234,6 +250,13 @@ class _OverviewPage extends StatelessWidget {
               'Review candidate (D-48): 34 Drift tables, 27 indexes, initial migration, schema snapshot, append-only ledger triggers, and 4 database tests.',
         ),
         const _StatusCard(
+          icon: Icons.format_quote_rounded,
+          tone: _StatusTone.normal,
+          title: 'P1.8 quote library ready for this review',
+          detail:
+              'Review candidate (F-006): 62 quotes across 4 traditions with EN/ES renderings and commentary, original-language texts, source editions, licenses, and tone notes. Not wired into F-006/P2.6 yet.',
+        ),
+        const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
           tone: _StatusTone.muted,
           title: 'P1.12 dataset not started',
@@ -326,7 +349,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the P1.4 local schema. The 34-table Drift schema, initial migration, snapshot, and tests are real; production data is not migrated and the analytics engine/insight cards remain later work. The accepted P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain available for inspection. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for two unapproved candidates: the P1.4 local schema (D-48) and the P1.8 quote library (F-006, 62 candidate quotes). The 34-table Drift schema, initial migration, snapshot, and tests are real; production data is not migrated and the analytics engine/insight cards remain later work. The quote library is EN/ES review content only and is not wired into F-006/P2.6; original-language texts and source/license records are shown for provenance, and SuttaCentral, Chinese Wikisource, Perseus, and The Latin Library attribution plus a commercial-use legal review remain open points (docs/QUOTES.md). The accepted P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain available for inspection. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -790,15 +813,20 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'Review the P1.4 schema: 34 tables, 27 indexes, initial migration, schema snapshot, ledger triggers, and database tests (D-48).',
+                'Review the P1.4 schema (D-48): 34 tables, 27 indexes, initial migration, schema snapshot, ledger triggers, and database tests.',
           ),
           _NextRow(
             number: '02',
             text:
-                'After approval, P1.5 repository interfaces follow. Then P1.7 aggregate-only report, P1.8 quotes, P1.9 D-06/D-08, and P1.12 content/citations remain.',
+                'Review the P1.8 quote library (F-006): 62 candidate quotes, EN/ES renderings and commentary, source editions, licenses, and tone notes. Neither candidate is approved by this build.',
           ),
           _NextRow(
             number: '03',
+            text:
+                'After P1.4 approval, P1.5 repository interfaces follow. Then P1.7 aggregate-only report, P1.9 D-06/D-08, and P1.12 content/citations remain; P1.8 wiring into F-006/P2.6 and its milestone-copy follow-ups are still separate work.',
+          ),
+          _NextRow(
+            number: '04',
             text:
                 'Apply GitHub branch protection for main and develop when admin access is available.',
           ),
@@ -2845,7 +2873,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.4 schema review candidate · P1.12 dataset pending',
+          'Review line: P1.4 schema + P1.8 quote library review candidates · P1.12 dataset pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

@@ -15,11 +15,26 @@
   P1.2 muscle-map layering plan, and P1.3 color/Zen system are in [DESIGN.md](../../DESIGN.md) and
   `docs/design/`. Pending design review. D-33 is resolved: all **63 source regions** (61 muscle +
   2 tendon) are canonical.
-- Remaining design deliverables: P1.8 quote library; P1.11/P1.12 visual-ID mapping; P1.13
-  exercise-taxonomy/wiki visual system; support for P1.12/P2.12. D-22–D-35, D-05, D-09 are
-  resolved.
+- P1.8 quote library is a review candidate on `review/p1.8-quote-preview` (D-49 proposed):
+  62 verified quotes plus an EN/ES library page. Remaining design deliverables: P1.11/P1.12
+  visual-ID mapping; P1.13 exercise-taxonomy/wiki visual system; support for P1.12/P2.12.
+  D-22–D-35, D-05, D-09 are resolved.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 5
+
+- **Task:** Curate and review the P1.8 quote library.
+- **What I did:** Dispatched and reviewed a 62-quote candidate across Zen/Buddhism (16), Greek
+  philosophy (16), Stoicism (15), and pre-Qin Daoism (15), with original-language excerpts,
+  fresh EN/ES renderings and commentary, per-quote source/license evidence, tone notes, an
+  omissions table for misattributed/apocryphal quotes, and a Contract-tab preview. Proposed D-49.
+- **What I learned:** The widely repeated "let food be thy medicine" line is apocryphal; a genuine
+  Hippocratic passage from *On Ancient Medicine* 3 replaces it. Perseus's CC BY-SA/legal terms and
+  The Latin Library's missing explicit site license need release-credit/legal review.
+- **Mistake made:** None.
+- **Lesson:** Record misattributions explicitly rather than quietly swapping quotes; keep tone and
+  license caveats visible in review surfaces.
 
 ### 2026-12-29 — Session 4
 
