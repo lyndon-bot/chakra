@@ -49,9 +49,14 @@
 - **What I learned:** GitHub Releases need the API; using GitHub Actions with its `GITHUB_TOKEN`
   avoids storing a personal token locally. Having workflow-triggered releases means a new revision
   commit is required before the first auto-published release.
-- **Mistake made:** None yet; GitHub Actions verification pending.
+- **Mistake made:** The first release packaged checksums with `dist/` paths, so downloaded APKs
+  could not be verified with `sha256sum -c` from the download directory. The first workflow attempt
+  also failed at `android-actions/setup-android@v3` under forced Node.js 24; both workflows now use
+  v4.
 - **Lesson:** Prefer workflow-published artifacts over manual releases; keep asset lists explicit and
-  audit APK contents so private files cannot leak into public release assets.
+  audit APK contents so private files cannot leak into public release assets. Test checksum files
+  from the download directory, not from the build tree. GitHub-hosted release CI needs the same
+  setup-android v4 requirement as local CI.
 
 ### 2026-12-29 — Session 12
 

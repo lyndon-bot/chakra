@@ -103,7 +103,10 @@ jobs:
           RELEASE="dist/zen-monkey-production-release-${SHORT}.apk"
           cp "$REVIEW_SRC" "$REVIEW"
           cp "$RELEASE_SRC" "$RELEASE"
-          sha256sum "$REVIEW" "$RELEASE" > "dist/SHA256SUMS-${SHORT}.txt"
+          (
+            cd dist
+            sha256sum "zen-monkey-review-profile-${SHORT}.apk" "zen-monkey-production-release-${SHORT}.apk" > "SHA256SUMS-${SHORT}.txt"
+          )
           cat "dist/SHA256SUMS-${SHORT}.txt"
           echo "short=${SHORT}" >> "$GITHUB_OUTPUT"
           echo "tag=review-${SHORT}" >> "$GITHUB_OUTPUT"

@@ -381,6 +381,19 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Release verification and checksum fix (branch `review/phase1-ci-wiki`)
+
+- [F-009 / B-005] After upgrading to setup-android v4, the Review release run completed all checks,
+  built both APKs, and published `review-b6cb20e` with the review APK, production-release APK, and
+  checksum asset — Infra — ✅
+- [B-006] Release verification caught a packaging defect: the checksum asset listed `dist/...`
+  paths, so downloaded files could not be verified with `sha256sum -c`. Fixed the workflow to write
+  basenames from inside `dist/`; a new revision push will republish — Planner/Infra — 🔄
+- [D-36/P-018] Release page available at
+  <https://github.com/lyndon-bot/chakra/releases/tag/review-b6cb20e> — Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
