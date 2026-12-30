@@ -230,7 +230,7 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The accepted P1.9 migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are applied at schema v2 on this review branch as a review candidate pending approval. P1.12 must populate the wiki/claims/citations and resolve the source equipment gaps. The P1.8 quote library is accepted; the quotes table is not seeded here.',
+                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The accepted P1.9 migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are applied at schema v2 on this review branch as a review candidate pending approval. P1.12 wiki content, claims, and citations are a review candidate (see the P1.12 wiki dataset page); the 137 source equipment gaps are resolved with provenance and the 28 other movement patterns / 37 medium-confidence calls remain flagged. The P1.8 quote library is accepted; the quotes table is not seeded here.',
                   style: _body,
                 ),
                 SizedBox(height: 10),
