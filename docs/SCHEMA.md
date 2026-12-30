@@ -1,15 +1,20 @@
-# Local Data Schema — P1.4 Accepted
+# Local Data Schema — P1.4 Accepted; P1.9 Migrations Applied (v2)
 
 **Status:** P1.4 accepted 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is
-confirmed.
+confirmed. The accepted P1.9 schema migrations (`sleep_logs.recovery_feeling` and goal
+metric/lifecycle fields) are applied at **schema version 2** on `review/p1.9-migrations`; the
+matching P1.5 repository contracts are aligned (see [REPOSITORIES.md](REPOSITORIES.md)). D-06/D-08
+are confirmed in [SCORING.md](SCORING.md).
 **Owner:** Infra (schema/migrations). Contracts consumed: [ANALYTICS.md](ANALYTICS.md) (P1.10,
 v1.0), [EXERCISE_WIKI.md](EXERCISE_WIKI.md) (P1.11), [ECONOMY.md](ECONOMY.md) (D-07) and
 [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md).  
 **Source of truth in code:** `lib/data/app_database.dart`, the included
 `lib/data/ledger_triggers.drift`, and generated `lib/data/app_database.g.dart`.
-**Snapshot:** `test/drift_schemas/zen_monkey_v1.json` (Drift schema export: 34 tables, 27
-indexes, and 2 triggers).
-**Next dependent work:** P1.5 repository interfaces.
+**Snapshots:** `test/drift_schemas/zen_monkey_v1.json` (frozen v1) and
+`test/drift_schemas/zen_monkey_v2.json` (current v2). Both contain 34 tables, 27 indexes, and 2
+triggers.
+**Next dependent work:** P2 production repository/domain implementations (recovery and goals
+services); P1.12 wiki content remains separate.
 
 ## 1. Database setup
 
@@ -18,9 +23,11 @@ indexes, and 2 triggers).
 - **Class:** `AppDatabase` in `lib/data/app_database.dart`. `AppDatabase.open()` opens
   `zen_monkey.sqlite` in the app-support directory through
   `NativeDatabase.createInBackground`; tests use `NativeDatabase.memory()`.
-- **Schema version:** **1** (initial schema). There is no released prior schema; future changes
-  must add ordered `onUpgrade` steps and new schema snapshots. `onUpgrade` deliberately throws
-  for an unregistered transition rather than silently opening a mismatched database.
+- **Schema version:** **2**. Version 1 is the frozen initial schema
+  (`test/drift_schemas/zen_monkey_v1.json`); version 2 applies the accepted P1.9 migrations (see
+  §4). Future changes must add ordered `onUpgrade` steps and new schema snapshots. `onUpgrade`
+  deliberately throws for an unregistered transition rather than silently opening a mismatched
+  database.
 - **Foreign keys:** enabled for every connection in `beforeOpen` with
   `PRAGMA foreign_keys = ON`. `beforeOpen` also enables `PRAGMA recursive_triggers = ON` so an
   `INSERT OR REPLACE` cannot bypass the append-only ledger paths.
@@ -55,9 +62,9 @@ indexes, and 2 triggers).
 | `user_profiles` | Single local profile: name, weight unit (`kg`/`lb`), optional height and sleep target min/max, water target cups, cup ml, timezone (`local` or IANA), usage-events opt-in (default false), timestamps. Checks target ordering and positive cup volume. |
 | `weight_logs` | Local body-weight trend records only: local date, value, unit, origin, timestamp. Never part of training volume or calorie logic; UI must not show a decimal body weight. |
 | `meal_logs` | Meal type, five-color JSON array, processing level, whole-food ratio, optional P1.10 nutrition dimensions (`fiber_richness` low/medium/high, `protein_source_quality` low/mixed/high, `water_content` low/medium/high), notes, captured local date, timestamp, origin. Unknown quality values stay null. |
-| `sleep_logs` | Sleep start/end, local wake date (night bucket), optional duration/quality/recovery score, notes, origin, timestamps. Duration, when present, is non-negative and quality is 1–5. Recovery score is a domain output. |
+| `sleep_logs` | Sleep start/end, local wake date (night bucket), optional duration/quality/recovery feeling/recovery score, notes, origin, timestamps. Duration, when present, is non-negative; quality and recovery feeling are 1–5 when present; recovery score is 0–100 when present. Recovery feeling is a logging input; recovery score is a D-08 domain output/cache. Null means unknown, never zero. |
 | `water_logs` | Cups for a local day, captured date, timestamp, origin. Cups are positive. Target-hit days use the current personal target. |
-| `goals` | Goal type (`habit`/`trend`/`balance`), title, target/current value, unit, optional period and period dates, active flag, timestamps. Goal rollover/completion belongs to the goals domain. |
+| `goals` | Goal type (`habit`/`trend`/`balance`), title, optional metric key, target/current value, unit, optional period and period dates, recurrence (`once`/`periodic`, default `once`), status (`active`/`completed`/`archived`, default `active`), optional completion date, active mirror flag, timestamps. `active` must mirror `status = 'active'`; completed dates are `YYYY-MM-DD` local dates. Goal metric validation, rollover/completion, and the one-active-goal rule belong to the goals domain/repository; the table stores state only. |
 | `usage_events` | Local-only `screen_view` context: screen ID, event timestamp, local date, creation timestamp. No notes/input/content columns. Off by default via `user_profiles.usage_events_opt_in`; disable purges rows; 30-day retention is the P1.10 policy. |
 
 ### 2.2 Workout planning and logging
@@ -109,8 +116,10 @@ indexes, and 2 triggers).
 
 ## 3. Indexes
 
-The initial schema declares **27 indexes** (see `lib/data/app_database.dart` for exact
-definitions), including:
+Schema v2 keeps the same **27 indexes** as v1 (see `lib/data/app_database.dart` for exact
+definitions); the P1.9 migration adds no index. `idx_goals_active` remains on
+`(active, goal_type)` and continues to serve active-goal reads through the mirror flag. The list
+includes:
 
 - date indexes for weight, meal, sleep night, water, workout session (date+kind), set logs, and
   usage events;
@@ -121,36 +130,78 @@ definitions), including:
 - a partial unique primary-variant index;
 - goal active/type and workout-plan name.
 
-`localized_text` is indexable by its `(key, locale)` primary key; v1 does **not** ship a normalized
-full-text search index. P1.5/P2.12 must use an in-memory/local search strategy or add an explicit
-schema migration if a normalized search path is required. P1.4 index coverage is a starting set;
-P1.5 repository queries may add indexes if tests show a missing access path. Any later index
-change is a schema migration.
+`localized_text` is indexable by its `(key, locale)` primary key; v1/v2 do **not** ship a
+normalized full-text search index. P1.5/P2.12 must use an in-memory/local search strategy or add
+an explicit schema migration if a normalized search path is required. P1.4 index coverage is a
+starting set; P1.5 repository queries may add indexes if tests show a missing access path. Any
+later index change is a schema migration. The v1.0 one-active-goal rule remains a goals
+domain/repository invariant, not a partial unique index in v2.
 
 ## 4. Migration strategy
 
-- **v1:** `MigrationStrategy.onCreate` runs `createAll()`, which now creates the tables, indexes,
-  and the two append-only ledger triggers declared in `ledger_triggers.drift`. `beforeOpen`
-  enables foreign keys and recursive triggers.
-- **Future versions:** each version transition must be an explicit ordered step in `onUpgrade`,
-  with a matching `test/drift_schemas/zen_monkey_v<N>.json` snapshot and migration tests. The
-  current `onUpgrade` throws for unregistered transitions instead of silently accepting a
-  mismatched schema.
+- **v1:** frozen initial schema. `MigrationStrategy.onCreate` runs `createAll()`, creating the 34
+  tables, 27 indexes, and the two append-only ledger triggers declared in `ledger_triggers.drift`.
+  `beforeOpen` enables foreign keys and recursive triggers.
+- **v2 (current):** `schemaVersion` is **2**. `onUpgrade` registers an explicit ordered `from < 2`
+  step using Drift's `Migrator`/`TableMigration` SQLite table-rebuild path:
+  - `sleep_logs` adds `recovery_feeling INTEGER NULL` (CHECK 1–5 when present) and adds the
+    `recovery_score` 0–100 CHECK. Any pre-existing out-of-range `recovery_score` value (v1 had no
+    range check) is cleared to NULL before the rebuild because the score is a D-08 domain cache;
+    an invalid cache is unknown and is recomputed by the recovery domain. Existing columns and
+    rows are preserved, and `recovery_feeling` is NULL for migrated nights.
+  - `goals` adds `metric_key TEXT NULL`, `recurrence TEXT NOT NULL DEFAULT 'once'` (CHECK
+    `once`/`periodic`), `status TEXT NOT NULL DEFAULT 'active'` (CHECK
+    `active`/`completed`/`archived`), and `completed_at TEXT NULL` (`length = 10` local-date
+    check). It also adds the CHECK that `active` mirrors `status = 'active'`. Existing v1 rows keep
+    their values; active v1 rows get `status='active'`/`recurrence='once'`, while v1
+    `active=0` rows migrate to `status='archived'` with `completed_at NULL` (v1 has no
+    completion date). `metric_key` remains NULL until the goals domain validates it. v1 did not
+    enforce the one-active-goal rule, so if a v1 database contains multiple active goals the
+    migration preserves all of them rather than choosing one to archive; the goals
+    domain/repository must resolve that legacy state. v2 still has no partial unique index for
+    the rule.
+  - Only these two tables are rebuilt. The ledger triggers, other tables, and all 27 indexes
+    (including `idx_goals_active`) remain and are checked after migration.
+  - Unregistered transitions, including downgrades, still throw `StateError` instead of opening a
+    mismatched database.
+- **Future versions:** each version transition must be an explicit ordered `from < N` step in
+  `onUpgrade`, with a matching `test/drift_schemas/zen_monkey_v<N>.json` snapshot and migration
+  tests. Keep the fail-fast transition guard.
 - **Generated code:** run `fvm dart run build_runner build` after table, index, or trigger
   changes. Do not hand-edit `app_database.g.dart`.
-- **Schema snapshots:** `fvm dart run drift_dev schema dump lib/data/app_database.dart
-  test/drift_schemas/zen_monkey_v1.json`. Keep snapshots in Git for migration verification.
-- **P1.4 tests:** `test/app_database_test.dart` (4 tests) verifies:
+- **Schema snapshots:** keep both `zen_monkey_v1.json` (for migration starts) and
+  `zen_monkey_v2.json` (current). Regenerate the current snapshot with `fvm dart run drift_dev
+  schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v2.json`.
+- **Migration tests (v1 -> v2):** `test/database_migration_test.dart` instantiates a real v1
+  database from the tracked v1 snapshot's DDL, inserts synthetic v1 sleep/goal/ledger rows (two
+  sleep rows including one with an out-of-range recovery cache, one active and one inactive goal,
+  and one append-only ledger entry), then opens `AppDatabase` at v2 through Drift's
+  `SchemaVerifier.migrateAndValidate(db, 2)`. It asserts the resulting schema matches the committed
+  v2 snapshot, all existing data/timestamps survive, `recovery_feeling` is NULL, the invalid
+  recovery cache is cleared, migrated goal defaults/active-to-archived mapping are correct, the
+  new CHECK constraints apply, both ledger triggers still exist, and the append-only update
+  trigger still rejects updates. The test uses a small snapshot-backed `SchemaInstantiationHelper`
+  instead of drift_dev's
+  generated schema classes because the generated classes currently fail to compile for
+  `localized_text.text` (conflicts with Drift's `Table.text`); the verifier still compares
+  against the real tracked v2 snapshot JSON.
+- **Schema tests:** `test/app_database_test.dart` (7 tests) verifies:
   - all 34 tables, 27 indexes, and 2 triggers exist; foreign keys and recursive triggers are
-    enabled; schema is v1; and the live sqlite_master table/index/trigger names match the
-    tracked snapshot;
+    enabled; schema is v2; and the live sqlite_master table/index/trigger names match the v2
+    snapshot;
+  - unregistered transitions (downgrade, v0 start, future target) fail fast with `StateError`;
   - workout/session/set/load and nutrition-quality fields round-trip;
-  - foreign keys, nutritional enum/contribution checks, review-metadata and primary-variant
-    invariants, and UPDATE/DELETE plus INSERT OR REPLACE ledger paths reject invalid writes;
+  - P1.9 recovery-feeling and goal lifecycle fields round-trip, defaults apply, and CHECKs reject
+    invalid feeling/score ranges, recurrence/status tokens, malformed completion dates, and an
+    `active`/`status` mirror mismatch;
+  - existing foreign keys, nutritional enum/contribution checks, review-metadata and
+    primary-variant invariants, and UPDATE/DELETE plus INSERT OR REPLACE ledger paths still reject
+    invalid writes;
   - the test runner uses the host SQLite soname on Linux (`libsqlite3.so.0`) via the `sqlite3`
     open override; Android ships the library through `sqlite3_flutter_libs`.
-- **Acceptance gate:** P1.4 acceptance enables P1.5 repository interfaces. P1.7 cannot finalize
-  its aggregate-only report against source tables until this schema is accepted.
+- **Acceptance gate:** P1.4 acceptance enabled P1.5 repository interfaces. The P1.5 sleep/goal
+  contracts now carry the v2 fields (see [REPOSITORIES.md](REPOSITORIES.md)); P2 still owns the
+  production implementations.
 
 ## 5. Contract reconciliation and open items
 
@@ -165,10 +216,14 @@ change is a schema migration.
   index enforces only the at-most-one primary variant rule.
 - **D-07/D-47:** the D-07 ledger has append-only triggers; D-47's usage-event retention policy is
   expressed in docs and must be enforced by P2 usage-event repository purge logic. `AppDatabase`
-  does not auto-purge rows by itself in v1.
-- **D-06/D-08:** avatar-stage/stability/RPE/recovery-scoring formulas and goal period semantics
-  remain decisions. `monkey_state` stores domain outputs; it is not a formula. `workout_logs.rpe`
-  is stored for later P1.9 rules but is not used in the P1.10 training-volume formula.
+  does not auto-purge rows by itself in v2.
+- **D-06/D-08 (confirmed):** formulas, thresholds, recovery normalization, and goal period/lifecycle
+  semantics are specified in [SCORING.md](SCORING.md). Schema v2 adds only the required storage
+  (`sleep_logs.recovery_feeling` and goal `metric_key`/`recurrence`/`status`/`completed_at`).
+  `monkey_state` stores domain outputs; it is not a formula. `recovery_score` is a 0–100 domain
+  cache, not user evidence. `workout_logs.rpe` remains stored for later rules and is not used in
+  the P1.10 training-volume formula. Production recovery, goals, and avatar domain services
+  remain P2 work; no production repository implementations exist.
 - **P1.8:** the quote-library candidate is at `review/p1.8-quote-preview` (62 quotes with
   source/license/commentary and EN/ES), and the review build exposes it as an asset-backed page.
   The `quotes` table is not seeded by this review build. The JSON carries additional provenance
@@ -177,20 +232,28 @@ change is a schema migration.
 - **P1.12:** the 897-exercise wiki/evidence dataset is not seeded by this review build. Schema
   constraints and review-state checks are ready for it; final content, citations, EN/ES text, and
   equipment-null resolution remain with the Exercise Scientist.
-- **P1.9 accepted follow-up:** [SCORING.md](SCORING.md) is accepted (D-06/D-08 confirmed) and
-  requires migrations adding `sleep_logs.recovery_feeling` (1–5) and goal lifecycle/metric fields
-  (`metric_key`, `recurrence`, `status`, `completed_at`). They are accepted follow-up work but are
-  not in schema v1 yet; implement the migration before P2.3/P2.8 and update the matching P1.5
-  repository contracts.
-- **Migrations:** no v0 data migration exists; v1 is the first install. Future repair
-  and migration rules remain under P3 tests/approval. Trigger changes must stay in
-  `ledger_triggers.drift` and appear in the schema snapshot after regeneration.
+- **P1.9 migrations (applied at v2):** [SCORING.md](SCORING.md) is accepted (D-06/D-08 confirmed).
+  The schema changes (`sleep_logs.recovery_feeling` 1–5; goal `metric_key`, `recurrence`,
+  `status`, `completed_at`) are now implemented in schema v2 with the v1 -> v2 migration. The P1.5
+  repository contracts are updated: `SleepRepository` accepts/exposes `recoveryFeeling` and keeps
+  `recoveryScore` as a domain output; `GoalRepository` carries
+  `metricKey`/`recurrence`/`status`/`completedAt` (with `active` derived/mirrored) and documents
+  the one-active-goal rule; `AnalyticsSourceRepository` row contracts expose the same schema
+  fields. No production repository implementations exist yet. Remaining P2 work: implement the
+  recovery and goals domain services (formula, rollover, completion, one-active transitions),
+  Drift repository implementations, and M-SLP-02/M-GOAL-01 consumption. v2 does not add a
+  `goal_periods`/period-history table, target history, or a partial unique active-goal index.
+- **Migrations:** no v0 data migration exists; v1 is the first install. The v1 -> v2 migration is
+  implemented and tested as described in §4. Future repair and migration rules remain under P3
+  tests/approval. Trigger changes must stay in `ledger_triggers.drift` and appear in the schema
+  snapshot after regeneration.
 - **Body weight:** `weight_logs` stores values for local trend/range bands only; no decimal
   display or weight-bearing training-load use is permitted. D-08 owns the display bands.
 
 ## 6. Acceptance and follow-on
 
-P1.4 and D-48 were accepted on 2026-12-30. P1.5 repository interfaces are the next Phase 1
-deliverable; P1.7 cannot finalize against source tables until those interfaces exist. The schema
-remains v1; the P1.8 quote library is accepted separately and its JSON is not seeded into the
-`quotes` table yet.
+P1.4 and D-48 were accepted on 2026-12-30. P1.5 repository interfaces followed, and the accepted
+P1.9 migrations are now applied at schema v2 with matching sleep/goal contract updates (no
+production repositories yet). P1.8 remains accepted separately; its JSON is not seeded into the
+`quotes` table. Remaining Phase 1/P2 dependencies are P1.12 content and the P2 domain/repository
+implementations.

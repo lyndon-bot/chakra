@@ -664,8 +664,9 @@ Open dependencies (not analytics open questions):
 - **D-06/D-08:** avatar/Zen Stability thresholds and recovery-score normalization/scale are P1.9
   domain decisions; M-AV-01 and M-SLP-02 consume their outputs and cannot be numerically
   finalized until those values exist. P1.9 accepted these outputs in [SCORING.md](SCORING.md)
-  (D-06/D-08 confirmed); it notes required migrations for `sleep_logs.recovery_feeling` and goal
-  lifecycle fields that are not applied in schema v1 yet.
+  (D-06/D-08 confirmed). The required `sleep_logs.recovery_feeling` and goal metric/lifecycle
+  fields are applied in schema v2 ([SCHEMA.md](SCHEMA.md) §4); production recovery/goals domain
+  services remain P2 work.
 - **D-08 goals:** active goal progress/rollover is owned by the goals domain; M-GOAL-01 consumes
   it. D-08 also owns display bands for body weight; body weight is not an analytics metric here.
 - **P1.12:** the 897-exercise wiki/evidence dataset and localized summaries remain pending;

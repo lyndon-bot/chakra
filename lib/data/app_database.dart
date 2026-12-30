@@ -98,6 +98,11 @@ class SleepLogs extends Table {
   TextColumn get localNightDate => text()();
   IntColumn get durationMin => integer().nullable()();
   IntColumn get qualityScore => integer().nullable()();
+
+  /// Optional user-reported recovery feeling, 1–5; null is unknown. This is a
+  /// logging input to the D-08 recovery domain and is stored separately from
+  /// the derived [recoveryScore].
+  IntColumn get recoveryFeeling => integer().nullable()();
   RealColumn get recoveryScore => real().nullable()();
   TextColumn get notes => text().nullable()();
   TextColumn get origin => text().withDefault(const Constant('manual'))();
@@ -110,6 +115,8 @@ class SleepLogs extends Table {
     'CHECK (sleep_end > sleep_start)',
     'CHECK (duration_min IS NULL OR duration_min >= 0)',
     'CHECK (quality_score IS NULL OR (quality_score >= 1 AND quality_score <= 5))',
+    'CHECK (recovery_feeling IS NULL OR (recovery_feeling >= 1 AND recovery_feeling <= 5))',
+    'CHECK (recovery_score IS NULL OR (recovery_score >= 0 AND recovery_score <= 100))',
     "CHECK (origin IN ('manual','imported'))",
   ];
 }
@@ -136,12 +143,23 @@ class Goals extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get goalType => text()();
   TextColumn get title => text().withDefault(const Constant(''))();
+
+  /// Optional P1.10 metric ID or D-06 domain key binding the goal to a
+  /// measurable target. Migrated v1 goals stay null until the goals domain
+  /// validates and sets it.
+  TextColumn get metricKey => text().nullable()();
   RealColumn get targetValue => real().nullable()();
   RealColumn get currentValue => real().nullable()();
   TextColumn get unit => text().nullable()();
   TextColumn get period => text().nullable()();
   TextColumn get periodStart => text().nullable()();
   TextColumn get periodEnd => text().nullable()();
+
+  /// D-08 goal recurrence and lifecycle. `active` remains a compatibility
+  /// mirror of `status = 'active'` for the existing index/read paths.
+  TextColumn get recurrence => text().withDefault(const Constant('once'))();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  TextColumn get completedAt => text().nullable()();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -149,6 +167,10 @@ class Goals extends Table {
   @override
   List<String> get customConstraints => [
     "CHECK (goal_type IN ('habit','trend','balance'))",
+    "CHECK (recurrence IN ('once','periodic'))",
+    "CHECK (status IN ('active','completed','archived'))",
+    'CHECK (completed_at IS NULL OR length(completed_at) = 10)',
+    "CHECK ((active = 1 AND status = 'active') OR (active = 0 AND status IN ('completed','archived')))",
   ];
 }
 
@@ -766,7 +788,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openProductionDatabase());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
@@ -775,14 +797,67 @@ class AppDatabase extends _$AppDatabase {
         await m.createAll();
       },
       onUpgrade: (m, from, to) async {
-        // Version 1 is the initial schema. Future migrations must be explicit,
-        // ordered steps here and covered by migration tests/schema snapshots.
-        throw StateError('No migration registered for schema $from -> $to.');
+        // Ordered, explicit schema migrations. Each `from < N` step upgrades
+        // to schema N; any transition without a registered step fails fast.
+        if (from < 1 || from > to || to > schemaVersion) {
+          throw StateError('No migration registered for schema $from -> $to.');
+        }
+        var version = from;
+        if (version < 2) {
+          await _migrateV1ToV2(m);
+          version = 2;
+        }
+        if (version != to) {
+          throw StateError('No migration registered for schema $from -> $to.');
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
         await customStatement('PRAGMA recursive_triggers = ON');
       },
+    );
+  }
+
+  /// Schema v1 -> v2 (P1.9 accepted migrations).
+  ///
+  /// Rebuilds only `sleep_logs` and `goals` with Drift's SQLite table-rebuild
+  /// path so the new columns and CHECK constraints apply to existing rows.
+  /// The ledger triggers are untouched and remain in place.
+  Future<void> _migrateV1ToV2(Migrator m) async {
+    // recovery_score is a D-08 domain cache. v1 had no range check, so clear
+    // out-of-range cached values before adding the 0..100 CHECK; an invalid
+    // cache is unknown and must be recomputed by the recovery domain.
+    await customStatement(
+      'UPDATE sleep_logs SET recovery_score = NULL '
+      'WHERE recovery_score IS NOT NULL '
+      'AND (recovery_score < 0 OR recovery_score > 100)',
+    );
+    await m.alterTable(
+      // Drift's SQLite table-rebuild helper is experimental in drift 2.31.
+      // ignore: experimental_member_use
+      TableMigration(sleepLogs, newColumns: [sleepLogs.recoveryFeeling]),
+    );
+
+    // v1 `active = 0` rows are inactive goals with no completion timestamp;
+    // migrate them to `archived` so the active/status mirror CHECK holds.
+    // New columns keep their schema defaults (`once`, `active`, nulls).
+    await m.alterTable(
+      // Drift's SQLite table-rebuild helper is experimental in drift 2.31.
+      // ignore: experimental_member_use
+      TableMigration(
+        goals,
+        newColumns: [
+          goals.metricKey,
+          goals.recurrence,
+          goals.status,
+          goals.completedAt,
+        ],
+        columnTransformer: {
+          goals.status: const CustomExpression<String>(
+            "CASE WHEN active = 1 THEN 'active' ELSE 'archived' END",
+          ),
+        },
+      ),
     );
   }
 }
