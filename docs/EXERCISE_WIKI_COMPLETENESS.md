@@ -15,6 +15,13 @@ slice. It is a review candidate, not final P1.12 completion: the curated term/ho
 Approver/Exercise Scientist/Design/native-Spanish review, production UI, schema/migrations, and
 production table seeding remain separate work.
 
+> **Update 2026-12-30 (terms/hotlinks):** The curated glossary/workout-structure/equipment term
+> and hotlink registry is now a separate review candidate:
+> [WIKI_TERMS_COMPLETENESS.md](WIKI_TERMS_COMPLETENESS.md) and
+> [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json). It does not modify
+> `exercise_wiki.json`; the `skierg` label difference between the two review candidates is noted
+> there. Approver/Design/Spanish review, UI, and seeding remain pending.
+
 ## 1. Deliverables in this slice
 
 | File | Purpose |

@@ -18,6 +18,13 @@ registry, or production table seeding. Those remain P1.12/P2.12 work.
 > scoped to the 24-group/63-region muscle slice; its 104 citations are reused unchanged in the
 > exercise dataset. Terms/hotlinks, human review, UI, and seeding remain separate.
 
+> **Update 2026-12-30 (terms/hotlinks):** The curated P1.12 glossary/equipment term and hotlink
+> registry is now a separate review candidate:
+> [WIKI_TERMS_COMPLETENESS.md](WIKI_TERMS_COMPLETENESS.md) and
+> [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json). It preserves all 89 source
+> aliases and their canonical targets, adds curated Spanish aliases, and does not modify
+> `muscle_wiki.json`. Approver/Design/Spanish review, UI, and seeding remain pending.
+
 ## 1. Deliverables in this slice
 
 | File | Purpose |

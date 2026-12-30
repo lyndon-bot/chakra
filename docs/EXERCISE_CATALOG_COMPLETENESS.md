@@ -22,6 +22,13 @@ glossary terms/hotlinks, Approver review, or production table seeding. Those rem
 > this file. Terms/hotlinks, human review, UI, and production seeding remain separate; no final
 > P1.12 completion is claimed.
 
+> **Update 2026-12-30 (terms/hotlinks):** The curated P1.12 term/hotlink registry now defines
+> canonical terms for all 7 equipment families and 66 subtypes, plus glossary/workout-structure
+> terms and the locale-aware alias registry:
+> [WIKI_TERMS_COMPLETENESS.md](WIKI_TERMS_COMPLETENESS.md) and
+> [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json). This structural catalog is
+> unchanged. Approver/Design/Spanish review, UI, and seeding remain pending.
+
 ## 1. Deliverables in this slice
 
 | File | Purpose |
