@@ -1,10 +1,10 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.6 (P1.13 + exercise-detail extension accepted; Fivefold Garden art)
+**Version:** 0.7 (P1.13 + exercise-detail extension accepted; follow-up how-to/monkey/economy review)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
-display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, and the
-2026-12-29 exercise-detail extension prototype.
+display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
+2026-12-29 exercise-detail extension, and its follow-up how-to/monkey/economy review.
 
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
 **Status:** Draft for review; D-06 thresholds are still pending P1.9.
@@ -515,6 +515,43 @@ Remaining boundary: the exact 63-region visual-ID mapping is still a P1.12/P1.13
 the current map is group-level. The exact map percentages are reference contribution levels
 (100/60/30), not measured activation; P1.12 claims/citations are not included.
 
+
+### 5.9 Exercise follow-up — how-to, monkey, and Zen Coins (review, 2026-12-29)
+
+The accepted §5.8 screen is extended for review with three product-defining elements that had
+been missing from the exercise feature pass. Production F-ID scope remains pending.
+
+- **How-to card:** a paper card headed *How to complete*. It carries a **Start / Peak** pair of
+  RepDB flat illustrations when a licensed match exists, or a **written step flow** for every
+  exercise. The flow diagram is a numbered vertical rail: brand-green step nodes, a warm line,
+  and step text. Base-movement illustrations are marked with a warm **Base movement** chip and
+  explicitly say to follow this exercise's own steps. Sources are credited in-place
+  ("Illustration: Exercise data by RepDB (repdb.co)"; steps: free-exercise-db under Unlicense).
+- **Monkey restoration:** the **Garden HUD** shows the current Fivefold Garden stage as a rounded
+  preview tile with the stage name and tagline. "Preview all five" opens a sheet listing all five
+  stages (Still Seed, First Breath, Rooted Balance, Clear Radiance, Zen Bloom) with their stage
+  numbers and cues. The sheet and HUD label the stage as a preview; it is not yet derived from
+  history and does not claim a D-06 outcome. The HUD sits in the library header and, compact, in
+  each exercise detail.
+- **Zen Coins (points):** the HUD carries a gold coin pill whose value is the append-only local
+  ledger sum. The coin pill opens the **Zen Coin ledger** sheet: balance, lifetime earned, completed
+  practices, day streak, recent entries, and the no-retroactive-history/recorded-rules footnote.
+  The exercise detail keeps the accepted Light/Steady/Hard effort chips and adds **Complete
+  practice**, which records a new workout event and the Light 10 / Steady 20 / Hard 30 reward. The
+  Complete button uses the same tier choice as Save; after completion it shows a green check and
+  the earned amount. Gold is reserved for the coin currency; brand green remains the action/rail
+  color; no new category hue is introduced.
+- **Emotional tone:** the HUD uses "garden companion" language and calm serif headings; the
+  stage sheet carries no ranking or "better stage" language. The card keeps the established warm
+  paper, sage, gold, serif, leaf, and quiet-geometry vocabulary.
+
+**Boundary:** the how-to content is a review aid, English-only, with 304 licensed illustrations
+and written step flows for all 897 exercises (two source gaps are paraphrased and labelled
+review-authored). All five monkey stages are previews; the D-06
+avatar derivation remains pending. Zen Coin rules are final in [ECONOMY.md](ECONOMY.md), but only
+exercise/workout completion is wired; the other earning triggers and spending remain for their
+feature passes. No unlicensed free-exercise-db images are used.
+
 ---
 
 ## 6. Open items
@@ -529,9 +566,14 @@ the current map is group-level. The exact map percentages are reference contribu
   before body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
   [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
 - **P1.13:** final tokens and badges are defined in §5 and accepted. The 2026-12-29
-  exercise-detail extension prototype is defined in §5.8 and remains review-only; P1.12 still owns
-  the exercise dataset content, and the exact 63-region visual-ID mapping remains pending.
+  exercise-detail extension is defined in §5.8 and accepted; its follow-up how-to/monkey/economy
+  review is §5.9. P1.12 still owns the exercise dataset content, and the exact 63-region visual-ID
+  mapping remains pending.
 - **Exercise-detail production:** D-40–D-43 must be converted into production F-IDs and merged with
-  the P1.10/P1.12/P2.12 work before shipping; the prototype does not activate saved tiers/hot swap
-  in the production app.
+  the P1.10/P1.12/P2.12 work before shipping; the review does not activate saved tiers/hot swap or
+  the economy in the production app. D-44–D-46 add how-to, preview-monkey, and review-economy scope;
+  D-06 still owns the production avatar derivation.
+- **How-to/licensing:** RepDB illustrations are used under the free-tier license and require the
+  visible RepDB credit; free-exercise-db image files remain unused because their copyright is
+  unresolved. P1.12 content review and localization remain to be done.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

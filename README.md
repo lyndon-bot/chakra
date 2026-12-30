@@ -39,8 +39,10 @@ The current approval review is a separate entrypoint with the contract summary, 
 63-region/24-group taxonomy browser with muscle-group SVG art, the P1.6 CI status, and a local
 review account for the mapped workout-history preview. The Contract tab also opens the
 exercise-detail prototype: all 897 reference exercise maps with target/supporting groups and
-relative contribution percentages, training-load growth, saved Light/Steady/Hard tiers, and
-same-target hot swap. Inferred early dates are marked in the Account profile.
+relative contribution percentages, how-to step-flow guides (897, with two review-authored gap fill-ins) and licensed
+RepDB illustrations where matched (304), the Fivefold Garden monkey preview with all five stages,
+the final Zen Coin HUD/ledger, training-load growth, saved Light/Steady/Hard tiers, and same-target
+hot swap. Inferred early dates are marked in the Account profile.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554
@@ -65,6 +67,21 @@ remains offline. See D-35/D-38 in [docs/PLAN.md](docs/PLAN.md) and R-041 in [doc
 Before any approval request, this build must be installed and left open on the emulator (P-017).
 The review build shows its branch and build commit at the bottom of the Contract tab.
 
+## Credits and licenses
+
+- Exercise reference mapping: [`founden-bot/muscle-map`](https://github.com/founden-bot/muscle-map)
+  1.2.2, with exercise IDs/names from
+  [`free-exercise-db`](https://github.com/yuhonas/free-exercise-db) (Unlicense).
+- Technique steps: `free-exercise-db` JSON at commit `a304abf2afcf2d2e89db658431f2a1ae52b5ebf1`
+  (Unlicense); image files from that source are not used.
+- Technique illustrations: **Exercise data by RepDB (repdb.co)**, RepDB Exercise Dataset (free
+  tier), commit `f0347a22f309cfef33139a273f2391b69e0254a5`, under the RepDB Free Tier License.
+- Muscle artwork: Ryan Graves, CC BY 4.0, via `flutter_body_atlas`.
+- Fivefold Garden monkey stages: original project artwork.
+
+Full notices: [docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md),
+[docs/licenses/](docs/licenses/).
+
 ## GitHub review and production releases
 
 Every push to a branch matching `review/**` triggers
@@ -88,9 +105,13 @@ entrypoint is still the Phase 1 scaffold, so no stable production release exists
   `assets/data/starter_profile.json` and is bundled as the fallback profile (D-39); it now includes
   labelled best-guess early dates and parsed training-load estimates (D-40–D-43). The 897 reference
   muscle maps are public reference data at `assets/data/exercise_muscles.json`, derived from the
-  pinned public exercise/atlas sources. The raw PDF, imported profile files, private account/device
-  data, and private screenshots remain local-only; the review APK can replace the starter with
-  **Import local data file** (D-38). Saved effort tiers and hot-swap choices are device-local.
+  pinned public exercise/atlas sources. The how-to guides use public-domain free-exercise-db step
+  text and licensed RepDB free-tier illustrations for 304 exercises; the required visible credit
+  is "Exercise data by RepDB (repdb.co)" (see [docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md)). The raw
+  PDF, imported profile files, private account/device data, and private screenshots remain
+  local-only; the review APK can replace the starter with **Import local data file** (D-38). Saved
+  effort tiers, hot-swap choices, and the local Zen Coin ledger are device-local; imported/starter
+  history never earns retroactive coins.
 - **Reviews are unstable:** GitHub marks review releases as **Pre-release**. Production releases are
   the normal stable releases from `v*` tags on `main`.
 

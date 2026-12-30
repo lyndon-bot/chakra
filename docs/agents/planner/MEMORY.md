@@ -16,7 +16,7 @@
   review build. P1.6 CI/PR template and the P1.11 contract are accepted and merged to `develop`;
   remote branch protection is still pending. P1.13 visual system was accepted and merged to
   `develop` as `5fe0063`. P1.12 dataset content is not started.
-- D-22–D-43, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- D-22–D-46, D-05, D-07, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
@@ -54,13 +54,29 @@
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- Verification pending: P1.6 remote protection; follow-up diagrams/monkey/points review; P1.12/P1.10/P1.4+;
-  Phase 1 checkpoint; all later gates. P1.13 and the exercise-detail extension are accepted. Production release workflow is staged but not active on main; no
+- Verification pending: P1.6 remote protection; follow-up how-to/monkey/economy review;
+  P1.12/P1.10/P1.4+; Phase 1 checkpoint; all later gates. P1.13 and the exercise-detail extension
+  are accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
   (D-38/P-020) via the system file picker and a bundled public starter fallback (D-39/P-021);
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 21
+
+- **Task:** Follow-up review requested by the Approver: how-to diagrams, restored monkey and points,
+  and final economy now.
+- **Decisions:** Use licensed RepDB diagrams where safe + step cards for all; show all five monkey
+  stages as previews; implement the final D-07 rules with exercise/workout visible now and other
+  triggers recorded; never ship free-exercise-db images without resolved copyright.
+- **What I built:** 304 licensed illustrations, 897 written step flows (2 review-authored gap fill-ins), Garden HUD +
+  all-five stage picker, append-only Zen Coin ledger, scoreboard, practice-completion rewards, and a
+  HUD/ledger sheet. `docs/ECONOMY.md` records the final D-07 rules.
+- **Verification:** 21 tests; local emulator verified HUD, stage picker, how-to, +20 practice
+  completion, ledger. Final signed pre-release and merge review remain.
+- **Lesson:** Product-defining gamification must stay in the review feature pass; source licensing
+  and estimate labels are part of the feature, not post-hoc paperwork.
 
 ### 2026-12-29 — Session 20
 

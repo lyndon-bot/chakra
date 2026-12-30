@@ -124,7 +124,7 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'Exercise-detail review: body maps for all 897 reference exercises, target and supporting groups, training-load growth, saved effort tiers, and hot swap.',
+          'Exercise-detail review: affected-area maps and how-to guides, the Fivefold Garden monkey preview, and the final Zen Coin ledger.',
           style: _body,
         ),
         const SizedBox(height: 14),
@@ -132,7 +132,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.accessibility_new_rounded,
           title: 'Open exercise library',
           detail:
-              'Browse 897 exercise maps, source contribution percentages, group growth, saved Light/Steady/Hard tiers, and same-target hot swaps.',
+              'Browse 897 maps, how-to step guides and licensed movement illustrations, the monkey stage preview, Light/Steady/Hard effort tiers, same-target hot swaps, and Zen Coin practice rewards.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ExerciseLibraryPage(),
@@ -182,11 +182,18 @@ class _OverviewPage extends StatelessWidget {
               'Merged to develop; equipment family colors + icons, class/body-area/block cues, and evidence badges are baseline.',
         ),
         const _StatusCard(
-          icon: Icons.accessibility_new_rounded,
-          tone: _StatusTone.normal,
-          title: 'Exercise-detail prototype ready for this review',
+          icon: Icons.check_circle_rounded,
+          tone: _StatusTone.good,
+          title: 'Exercise-detail extension accepted',
           detail:
-              'All 897 maps, inferred early dates, group training progress, saved effort tiers, and hot swap.',
+              'Merged as 725938e: all 897 maps, inferred early dates, group training progress, saved effort tiers, and hot swap.',
+        ),
+        const _StatusCard(
+          icon: Icons.menu_book_outlined,
+          tone: _StatusTone.normal,
+          title: 'How-to guides + monkey + Zen Coins ready for this review',
+          detail:
+              'Step-flow guides for every exercise, licensed RepDB illustrations where matched, all five monkey stages to preview, and the append-only Zen Coin ledger with practice rewards.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -1937,9 +1944,9 @@ class _ProfileView extends StatelessWidget {
       const SizedBox(height: 12),
       _InspectCard(
         icon: Icons.accessibility_new_rounded,
-        title: 'Open exercise maps',
+        title: 'Open exercise library',
         detail:
-            'Body maps, targeted/supporting groups, training-load growth, saved tiers, and hot swap for all 897 exercises.',
+            'Body maps, how-to step guides, licensed diagrams, monkey preview, Zen Coins, training growth, saved tiers, and hot swap for all 897 exercises.',
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => ExerciseLibraryPage(

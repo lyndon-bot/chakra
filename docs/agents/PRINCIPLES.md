@@ -33,6 +33,7 @@
 - [P-020] Profile-mapping JSON import in the review gate uses the system file picker, validates locally, and stores only on-device; it never uploads data or embeds it in public releases. Production history import remains separately gated. — planner (Approver rule) — 2026-12-29
 - [P-021] The mapped starter profile JSON is approved as public bundled data (D-39); the raw PDF, imported files, and private account/profile data remain local-only. The review app may fall back to the bundled starter only when no local profile exists. — planner (Approver rule) — 2026-12-29
 - [P-022] Exercise-detail estimates must stay labelled: best-guess early dates are inferred (not recorded), "growth" means training-load progress from parsed sets/reps/load (not muscle size), and map percentages are relative reference contribution levels (100/60/30), not measured activation. Never present estimates as measured facts. — planner (Approver decisions D-40–D-43) — 2026-12-29
+- [P-023] Exercise technique illustrations must come from an approved licensed source. The free-exercise-db image files are not shipped while their copyright is unresolved; RepDB free-tier illustrations require "Exercise data by RepDB (repdb.co)" credit. Base-movement illustrations must be labelled as such, and every exercise must keep a step-flow guide; source gaps are explicitly review-authored or called out. — planner (Approver D-44) — 2026-12-29
 
 ## Operating notes
 

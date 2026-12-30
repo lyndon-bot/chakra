@@ -524,6 +524,33 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   diagrams/monkey/points work becomes the next review extension — Planner — ⏳
 
 ---
+## 2026-12-29 — Follow-Up Review: How-To Guides, Monkey, and Zen Coin Economy
+
+- [D-44 diagrams/step flow] Added a step-flow guide for every exercise using free-exercise-db JSON
+  (Unlicense; 897 of 897 have written steps, with two review-authored gap fill-ins) and licensed RepDB free-tier flat illustrations for
+  304 exercises (145 exact, 159 labelled base movements). The free-exercise-db image files are not
+  shipped because their copyright is unresolved. English-only review aids; P1.12 content/
+  localization/evidence remains pending — Coder/Planner — ✅
+- [D-45 monkey] Restored the Fivefold Garden monkey as a Garden HUD in the exercise library and
+  detail, with a sheet to preview all five stages. The selected stage is explicitly labelled a
+  preview, not a D-06 derived state — Coder/Design — ✅
+- [D-07/D-46 economy] Approved final rules are recorded in `docs/ECONOMY.md`: Light 10 / Steady
+  20 / Hard 30 workout completion, append-only local ledger, balance/lifetime/practice/streak
+  scoreboard, no negative balance, one reward per source event, no retroactive coins from imported/
+  starter history; weekly attendance (3+ distinct local days) and blind-spot (all 24 groups covered)
+  definitions recorded but not wired. The review uses `lib/review/zen_economy.dart` and
+  `zen_ledger.json`; only Complete practice is live — Coder/Planner — ✅
+- [UI] Added a HUD and ledger sheets, the How-to card with Start/Peak RepDB frames or step flow,
+  base-movement labels, source credits, and the Complete practice reward flow tied to the existing
+  Light/Steady/Hard controls. Overview copy/status updated — Coder — ✅
+- [Verification] `flutter analyze` clean; 21 tests pass; local emulator verified the HUD, all-five
+  stage picker, 3/4 Sit-Up how-to base diagram and 5-step flow, Steady completion (+20), HUD update,
+  and ledger sheet. Final signed pre-release/install still pending — Planner/Coder — 🔄
+- [Limits] 304/897 licensed illustrations, 897/897 written step flows (2 review-authored gap fill-ins); all stage
+  previews not history-derived; D-06 and production F-005/F-017/F-018/F-019 scope remain pending.
+  `review/exercise-howto-economy` is not merged — Planner — ⏳
+
+---
 
 ## Standing rules
 

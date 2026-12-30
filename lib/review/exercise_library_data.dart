@@ -60,6 +60,45 @@ class ExerciseMuscle {
       : groups.map((group) => group.percent).reduce((a, b) => a > b ? a : b);
 }
 
+class ExerciseDiagramImage {
+  const ExerciseDiagramImage({required this.label, required this.asset});
+
+  final String label;
+  final String asset;
+}
+
+class ExerciseDiagram {
+  const ExerciseDiagram({
+    required this.source,
+    required this.exerciseId,
+    required this.name,
+    required this.match,
+    required this.images,
+  });
+
+  final String source;
+  final String exerciseId;
+  final String name;
+  final String match;
+  final List<ExerciseDiagramImage> images;
+
+  bool get isBaseMovement => match != 'exact';
+}
+
+class ExerciseHowTo {
+  const ExerciseHowTo({
+    required this.steps,
+    this.diagram,
+    this.stepsOrigin = 'free-exercise-db',
+  });
+
+  final List<String> steps;
+  final ExerciseDiagram? diagram;
+  final String stepsOrigin;
+
+  bool get hasReviewAuthoredSteps => stepsOrigin == 'review-authored';
+}
+
 class ExerciseGroupMeta {
   const ExerciseGroupMeta({
     required this.id,
@@ -77,21 +116,28 @@ class ExerciseGroupMeta {
 class ExerciseMuscleLibrary {
   ExerciseMuscleLibrary({
     required this.meta,
+    required this.howToMeta,
     required this.groupMeta,
     required this.exercises,
+    required this.howTos,
   });
 
   final Map<String, dynamic> meta;
+  final Map<String, dynamic> howToMeta;
   final Map<String, ExerciseGroupMeta> groupMeta;
   final List<ExerciseMuscle> exercises;
+  final Map<String, ExerciseHowTo> howTos;
 
   static ExerciseMuscleLibrary? _cached;
 
   static Future<ExerciseMuscleLibrary> load({bool refresh = false}) async {
     if (_cached != null && !refresh) return _cached!;
-    final text = await rootBundle.loadString(
-      'assets/data/exercise_muscles.json',
-    );
+    final loaded = await Future.wait([
+      rootBundle.loadString('assets/data/exercise_muscles.json'),
+      rootBundle.loadString('assets/data/exercise_howto.json'),
+    ]);
+    final text = loaded[0];
+    final howToText = loaded[1];
     final decoded = jsonDecode(text);
     if (decoded is! Map) {
       throw const FormatException('Exercise library is not a JSON object.');
@@ -173,13 +219,85 @@ class ExerciseMuscleLibrary {
         ),
       );
     }
+    final howToDecoded = jsonDecode(howToText);
+    final howToMeta = <String, dynamic>{};
+    final howTos = <String, ExerciseHowTo>{};
+    if (howToDecoded is Map) {
+      final howMap = Map<String, dynamic>.from(howToDecoded);
+      if (howMap['meta'] is Map) {
+        howToMeta.addAll(Map<String, dynamic>.from(howMap['meta'] as Map));
+      }
+      final rawHowTos = howMap['exercises'];
+      if (rawHowTos is Map) {
+        for (final entry in rawHowTos.entries) {
+          if (entry.value is! Map) continue;
+          final row = Map<String, dynamic>.from(entry.value as Map);
+          final steps = <String>[];
+          final rawSteps = row['steps'];
+          if (rawSteps is List) {
+            for (final step in rawSteps) {
+              if (step is String && step.trim().isNotEmpty) steps.add(step);
+            }
+          }
+          ExerciseDiagram? diagram;
+          if (row['diagram'] is Map) {
+            final rawDiagram = Map<String, dynamic>.from(row['diagram'] as Map);
+            final images = <ExerciseDiagramImage>[];
+            if (rawDiagram['images'] is List) {
+              for (final rawImage in rawDiagram['images'] as List) {
+                if (rawImage is! Map) continue;
+                final image = Map<String, dynamic>.from(rawImage);
+                final asset = image['asset'];
+                if (asset is! String) continue;
+                images.add(
+                  ExerciseDiagramImage(
+                    label: image['label'] is String
+                        ? image['label'] as String
+                        : 'Position',
+                    asset: asset,
+                  ),
+                );
+              }
+            }
+            if (images.isNotEmpty) {
+              diagram = ExerciseDiagram(
+                source: rawDiagram['source'] is String
+                    ? rawDiagram['source'] as String
+                    : 'Reference illustration',
+                exerciseId: rawDiagram['exercise_id'] is String
+                    ? rawDiagram['exercise_id'] as String
+                    : '',
+                name: rawDiagram['name'] is String
+                    ? rawDiagram['name'] as String
+                    : '',
+                match: rawDiagram['match'] is String
+                    ? rawDiagram['match'] as String
+                    : 'base',
+                images: images,
+              );
+            }
+          }
+          howTos[entry.key.toString()] = ExerciseHowTo(
+            steps: steps,
+            diagram: diagram,
+            stepsOrigin: row['steps_origin'] is String
+                ? row['steps_origin'] as String
+                : 'free-exercise-db',
+          );
+        }
+      }
+    }
     _cached = ExerciseMuscleLibrary(
       meta: rawMeta,
+      howToMeta: howToMeta,
       groupMeta: groupMeta,
       exercises: exercises,
+      howTos: howTos,
     );
     return _cached!;
   }
+
+  ExerciseHowTo? howToFor(String exerciseId) => howTos[exerciseId];
 
   ExerciseMuscle? byId(String id) {
     for (final exercise in exercises) {
