@@ -2,11 +2,12 @@
 
 ## 2026-12-30 — P1.4 Schema Review Candidate; P1.8 Quotes In Progress
 
-- [P1.4] Implemented the initial Drift schema in `lib/data/app_database.dart`: 34 tables, 21
-  indexes, schema v1, two append-only Zen ledger triggers, foreign keys on, and generated
-  `app_database.g.dart`. Added [SCHEMA.md](../SCHEMA.md), the v1 snapshot
-  (`test/drift_schemas/zen_monkey_v1.json`), and 3 database tests covering all tables, D-21
-  workout/nutrition fields, constraints, and the append-only ledger — Infra — 🔄
+- [P1.4] Implemented the initial Drift schema in `lib/data/app_database.dart`: 34 tables, 27
+  indexes, schema v1, two append-only Zen ledger triggers declared in `ledger_triggers.drift`,
+  foreign-key/recursive-trigger pragmas, and generated `app_database.g.dart`. Added
+  [SCHEMA.md](../SCHEMA.md), the v1 snapshot (`test/drift_schemas/zen_monkey_v1.json`), and 4
+  database tests covering tables/indexes/snapshot, D-21 fields, constraints, and append-only
+  ledger paths (UPDATE/DELETE/INSERT OR REPLACE) — Infra — 🔄
 - [P1.4 review surface] Added `SchemaReviewPage` + Contract-tab entry and updated the accepted
   P1.10/gate copy. Review candidate D-48 asks for acceptance of the schema/migration details
   — Planner/Coder — 🔄

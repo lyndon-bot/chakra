@@ -3,6 +3,664 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $ZenTransactionsTable extends ZenTransactions
+    with TableInfo<$ZenTransactionsTable, ZenTransaction> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ZenTransactionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceEventIdMeta = const VerificationMeta(
+    'sourceEventId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceEventId = GeneratedColumn<String>(
+    'source_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
+    'exerciseId',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+    'exercise_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _exerciseNameMeta = const VerificationMeta(
+    'exerciseName',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseName = GeneratedColumn<String>(
+    'exercise_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _effortMeta = const VerificationMeta('effort');
+  @override
+  late final GeneratedColumn<String> effort = GeneratedColumn<String>(
+    'effort',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _balanceAfterMeta = const VerificationMeta(
+    'balanceAfter',
+  );
+  @override
+  late final GeneratedColumn<int> balanceAfter = GeneratedColumn<int>(
+    'balance_after',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    amount,
+    sourceEventId,
+    exerciseId,
+    exerciseName,
+    effort,
+    note,
+    localDate,
+    createdAt,
+    balanceAfter,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'zen_transactions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ZenTransaction> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('source_event_id')) {
+      context.handle(
+        _sourceEventIdMeta,
+        sourceEventId.isAcceptableOrUnknown(
+          data['source_event_id']!,
+          _sourceEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceEventIdMeta);
+    }
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+        _exerciseIdMeta,
+        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
+      );
+    }
+    if (data.containsKey('exercise_name')) {
+      context.handle(
+        _exerciseNameMeta,
+        exerciseName.isAcceptableOrUnknown(
+          data['exercise_name']!,
+          _exerciseNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('effort')) {
+      context.handle(
+        _effortMeta,
+        effort.isAcceptableOrUnknown(data['effort']!, _effortMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('balance_after')) {
+      context.handle(
+        _balanceAfterMeta,
+        balanceAfter.isAcceptableOrUnknown(
+          data['balance_after']!,
+          _balanceAfterMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_balanceAfterMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ZenTransaction map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ZenTransaction(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      sourceEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_event_id'],
+      )!,
+      exerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_id'],
+      ),
+      exerciseName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_name'],
+      ),
+      effort: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effort'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      balanceAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}balance_after'],
+      )!,
+    );
+  }
+
+  @override
+  $ZenTransactionsTable createAlias(String alias) {
+    return $ZenTransactionsTable(attachedDatabase, alias);
+  }
+}
+
+class ZenTransaction extends DataClass implements Insertable<ZenTransaction> {
+  final int id;
+  final String kind;
+  final int amount;
+  final String sourceEventId;
+  final String? exerciseId;
+  final String? exerciseName;
+  final String? effort;
+  final String? note;
+  final String localDate;
+  final DateTime createdAt;
+  final int balanceAfter;
+  const ZenTransaction({
+    required this.id,
+    required this.kind,
+    required this.amount,
+    required this.sourceEventId,
+    this.exerciseId,
+    this.exerciseName,
+    this.effort,
+    this.note,
+    required this.localDate,
+    required this.createdAt,
+    required this.balanceAfter,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['kind'] = Variable<String>(kind);
+    map['amount'] = Variable<int>(amount);
+    map['source_event_id'] = Variable<String>(sourceEventId);
+    if (!nullToAbsent || exerciseId != null) {
+      map['exercise_id'] = Variable<String>(exerciseId);
+    }
+    if (!nullToAbsent || exerciseName != null) {
+      map['exercise_name'] = Variable<String>(exerciseName);
+    }
+    if (!nullToAbsent || effort != null) {
+      map['effort'] = Variable<String>(effort);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['local_date'] = Variable<String>(localDate);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['balance_after'] = Variable<int>(balanceAfter);
+    return map;
+  }
+
+  ZenTransactionsCompanion toCompanion(bool nullToAbsent) {
+    return ZenTransactionsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      amount: Value(amount),
+      sourceEventId: Value(sourceEventId),
+      exerciseId: exerciseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(exerciseId),
+      exerciseName: exerciseName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(exerciseName),
+      effort: effort == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effort),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      localDate: Value(localDate),
+      createdAt: Value(createdAt),
+      balanceAfter: Value(balanceAfter),
+    );
+  }
+
+  factory ZenTransaction.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ZenTransaction(
+      id: serializer.fromJson<int>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      amount: serializer.fromJson<int>(json['amount']),
+      sourceEventId: serializer.fromJson<String>(json['sourceEventId']),
+      exerciseId: serializer.fromJson<String?>(json['exerciseId']),
+      exerciseName: serializer.fromJson<String?>(json['exerciseName']),
+      effort: serializer.fromJson<String?>(json['effort']),
+      note: serializer.fromJson<String?>(json['note']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      balanceAfter: serializer.fromJson<int>(json['balanceAfter']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(kind),
+      'amount': serializer.toJson<int>(amount),
+      'sourceEventId': serializer.toJson<String>(sourceEventId),
+      'exerciseId': serializer.toJson<String?>(exerciseId),
+      'exerciseName': serializer.toJson<String?>(exerciseName),
+      'effort': serializer.toJson<String?>(effort),
+      'note': serializer.toJson<String?>(note),
+      'localDate': serializer.toJson<String>(localDate),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'balanceAfter': serializer.toJson<int>(balanceAfter),
+    };
+  }
+
+  ZenTransaction copyWith({
+    int? id,
+    String? kind,
+    int? amount,
+    String? sourceEventId,
+    Value<String?> exerciseId = const Value.absent(),
+    Value<String?> exerciseName = const Value.absent(),
+    Value<String?> effort = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? localDate,
+    DateTime? createdAt,
+    int? balanceAfter,
+  }) => ZenTransaction(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    amount: amount ?? this.amount,
+    sourceEventId: sourceEventId ?? this.sourceEventId,
+    exerciseId: exerciseId.present ? exerciseId.value : this.exerciseId,
+    exerciseName: exerciseName.present ? exerciseName.value : this.exerciseName,
+    effort: effort.present ? effort.value : this.effort,
+    note: note.present ? note.value : this.note,
+    localDate: localDate ?? this.localDate,
+    createdAt: createdAt ?? this.createdAt,
+    balanceAfter: balanceAfter ?? this.balanceAfter,
+  );
+  ZenTransaction copyWithCompanion(ZenTransactionsCompanion data) {
+    return ZenTransaction(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      sourceEventId: data.sourceEventId.present
+          ? data.sourceEventId.value
+          : this.sourceEventId,
+      exerciseId: data.exerciseId.present
+          ? data.exerciseId.value
+          : this.exerciseId,
+      exerciseName: data.exerciseName.present
+          ? data.exerciseName.value
+          : this.exerciseName,
+      effort: data.effort.present ? data.effort.value : this.effort,
+      note: data.note.present ? data.note.value : this.note,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      balanceAfter: data.balanceAfter.present
+          ? data.balanceAfter.value
+          : this.balanceAfter,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ZenTransaction(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('amount: $amount, ')
+          ..write('sourceEventId: $sourceEventId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('exerciseName: $exerciseName, ')
+          ..write('effort: $effort, ')
+          ..write('note: $note, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('balanceAfter: $balanceAfter')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    amount,
+    sourceEventId,
+    exerciseId,
+    exerciseName,
+    effort,
+    note,
+    localDate,
+    createdAt,
+    balanceAfter,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ZenTransaction &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.amount == this.amount &&
+          other.sourceEventId == this.sourceEventId &&
+          other.exerciseId == this.exerciseId &&
+          other.exerciseName == this.exerciseName &&
+          other.effort == this.effort &&
+          other.note == this.note &&
+          other.localDate == this.localDate &&
+          other.createdAt == this.createdAt &&
+          other.balanceAfter == this.balanceAfter);
+}
+
+class ZenTransactionsCompanion extends UpdateCompanion<ZenTransaction> {
+  final Value<int> id;
+  final Value<String> kind;
+  final Value<int> amount;
+  final Value<String> sourceEventId;
+  final Value<String?> exerciseId;
+  final Value<String?> exerciseName;
+  final Value<String?> effort;
+  final Value<String?> note;
+  final Value<String> localDate;
+  final Value<DateTime> createdAt;
+  final Value<int> balanceAfter;
+  const ZenTransactionsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.sourceEventId = const Value.absent(),
+    this.exerciseId = const Value.absent(),
+    this.exerciseName = const Value.absent(),
+    this.effort = const Value.absent(),
+    this.note = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.balanceAfter = const Value.absent(),
+  });
+  ZenTransactionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String kind,
+    required int amount,
+    required String sourceEventId,
+    this.exerciseId = const Value.absent(),
+    this.exerciseName = const Value.absent(),
+    this.effort = const Value.absent(),
+    this.note = const Value.absent(),
+    required String localDate,
+    required DateTime createdAt,
+    required int balanceAfter,
+  }) : kind = Value(kind),
+       amount = Value(amount),
+       sourceEventId = Value(sourceEventId),
+       localDate = Value(localDate),
+       createdAt = Value(createdAt),
+       balanceAfter = Value(balanceAfter);
+  static Insertable<ZenTransaction> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<int>? amount,
+    Expression<String>? sourceEventId,
+    Expression<String>? exerciseId,
+    Expression<String>? exerciseName,
+    Expression<String>? effort,
+    Expression<String>? note,
+    Expression<String>? localDate,
+    Expression<DateTime>? createdAt,
+    Expression<int>? balanceAfter,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (amount != null) 'amount': amount,
+      if (sourceEventId != null) 'source_event_id': sourceEventId,
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (exerciseName != null) 'exercise_name': exerciseName,
+      if (effort != null) 'effort': effort,
+      if (note != null) 'note': note,
+      if (localDate != null) 'local_date': localDate,
+      if (createdAt != null) 'created_at': createdAt,
+      if (balanceAfter != null) 'balance_after': balanceAfter,
+    });
+  }
+
+  ZenTransactionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? kind,
+    Value<int>? amount,
+    Value<String>? sourceEventId,
+    Value<String?>? exerciseId,
+    Value<String?>? exerciseName,
+    Value<String?>? effort,
+    Value<String?>? note,
+    Value<String>? localDate,
+    Value<DateTime>? createdAt,
+    Value<int>? balanceAfter,
+  }) {
+    return ZenTransactionsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      amount: amount ?? this.amount,
+      sourceEventId: sourceEventId ?? this.sourceEventId,
+      exerciseId: exerciseId ?? this.exerciseId,
+      exerciseName: exerciseName ?? this.exerciseName,
+      effort: effort ?? this.effort,
+      note: note ?? this.note,
+      localDate: localDate ?? this.localDate,
+      createdAt: createdAt ?? this.createdAt,
+      balanceAfter: balanceAfter ?? this.balanceAfter,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (sourceEventId.present) {
+      map['source_event_id'] = Variable<String>(sourceEventId.value);
+    }
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (exerciseName.present) {
+      map['exercise_name'] = Variable<String>(exerciseName.value);
+    }
+    if (effort.present) {
+      map['effort'] = Variable<String>(effort.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (balanceAfter.present) {
+      map['balance_after'] = Variable<int>(balanceAfter.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ZenTransactionsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('amount: $amount, ')
+          ..write('sourceEventId: $sourceEventId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('exerciseName: $exerciseName, ')
+          ..write('effort: $effort, ')
+          ..write('note: $note, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('balanceAfter: $balanceAfter')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $UserProfilesTable extends UserProfiles
     with TableInfo<$UserProfilesTable, UserProfile> {
   @override
@@ -98,6 +756,18 @@ class $UserProfilesTable extends UserProfiles
     requiredDuringInsert: false,
     defaultValue: const Constant(240),
   );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local'),
+  );
   static const VerificationMeta _usageEventsOptInMeta = const VerificationMeta(
     'usageEventsOptIn',
   );
@@ -147,6 +817,7 @@ class $UserProfilesTable extends UserProfiles
     sleepTargetMax,
     waterTargetCups,
     cupMl,
+    timeZone,
     usageEventsOptIn,
     createdAt,
     updatedAt,
@@ -217,6 +888,12 @@ class $UserProfilesTable extends UserProfiles
         cupMl.isAcceptableOrUnknown(data['cup_ml']!, _cupMlMeta),
       );
     }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    }
     if (data.containsKey('usage_events_opt_in')) {
       context.handle(
         _usageEventsOptInMeta,
@@ -279,6 +956,10 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.int,
         data['${effectivePrefix}cup_ml'],
       )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
+      )!,
       usageEventsOptIn: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}usage_events_opt_in'],
@@ -309,6 +990,10 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final int? sleepTargetMax;
   final int? waterTargetCups;
   final int cupMl;
+
+  /// IANA timezone or 'local' (device timezone). The v1.0 insight carries
+  /// `timezone: local`; captured local dates remain authoritative.
+  final String timeZone;
   final bool usageEventsOptIn;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -321,6 +1006,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     this.sleepTargetMax,
     this.waterTargetCups,
     required this.cupMl,
+    required this.timeZone,
     required this.usageEventsOptIn,
     required this.createdAt,
     required this.updatedAt,
@@ -344,6 +1030,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       map['water_target_cups'] = Variable<int>(waterTargetCups);
     }
     map['cup_ml'] = Variable<int>(cupMl);
+    map['time_zone'] = Variable<String>(timeZone);
     map['usage_events_opt_in'] = Variable<bool>(usageEventsOptIn);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -368,6 +1055,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ? const Value.absent()
           : Value(waterTargetCups),
       cupMl: Value(cupMl),
+      timeZone: Value(timeZone),
       usageEventsOptIn: Value(usageEventsOptIn),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -388,6 +1076,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       sleepTargetMax: serializer.fromJson<int?>(json['sleepTargetMax']),
       waterTargetCups: serializer.fromJson<int?>(json['waterTargetCups']),
       cupMl: serializer.fromJson<int>(json['cupMl']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
       usageEventsOptIn: serializer.fromJson<bool>(json['usageEventsOptIn']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -405,6 +1094,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'sleepTargetMax': serializer.toJson<int?>(sleepTargetMax),
       'waterTargetCups': serializer.toJson<int?>(waterTargetCups),
       'cupMl': serializer.toJson<int>(cupMl),
+      'timeZone': serializer.toJson<String>(timeZone),
       'usageEventsOptIn': serializer.toJson<bool>(usageEventsOptIn),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -420,6 +1110,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     Value<int?> sleepTargetMax = const Value.absent(),
     Value<int?> waterTargetCups = const Value.absent(),
     int? cupMl,
+    String? timeZone,
     bool? usageEventsOptIn,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -438,6 +1129,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
         ? waterTargetCups.value
         : this.waterTargetCups,
     cupMl: cupMl ?? this.cupMl,
+    timeZone: timeZone ?? this.timeZone,
     usageEventsOptIn: usageEventsOptIn ?? this.usageEventsOptIn,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -460,6 +1152,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ? data.waterTargetCups.value
           : this.waterTargetCups,
       cupMl: data.cupMl.present ? data.cupMl.value : this.cupMl,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
       usageEventsOptIn: data.usageEventsOptIn.present
           ? data.usageEventsOptIn.value
           : this.usageEventsOptIn,
@@ -479,6 +1172,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('sleepTargetMax: $sleepTargetMax, ')
           ..write('waterTargetCups: $waterTargetCups, ')
           ..write('cupMl: $cupMl, ')
+          ..write('timeZone: $timeZone, ')
           ..write('usageEventsOptIn: $usageEventsOptIn, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -496,6 +1190,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     sleepTargetMax,
     waterTargetCups,
     cupMl,
+    timeZone,
     usageEventsOptIn,
     createdAt,
     updatedAt,
@@ -512,6 +1207,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.sleepTargetMax == this.sleepTargetMax &&
           other.waterTargetCups == this.waterTargetCups &&
           other.cupMl == this.cupMl &&
+          other.timeZone == this.timeZone &&
           other.usageEventsOptIn == this.usageEventsOptIn &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -526,6 +1222,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<int?> sleepTargetMax;
   final Value<int?> waterTargetCups;
   final Value<int> cupMl;
+  final Value<String> timeZone;
   final Value<bool> usageEventsOptIn;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -538,6 +1235,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.sleepTargetMax = const Value.absent(),
     this.waterTargetCups = const Value.absent(),
     this.cupMl = const Value.absent(),
+    this.timeZone = const Value.absent(),
     this.usageEventsOptIn = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -551,6 +1249,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.sleepTargetMax = const Value.absent(),
     this.waterTargetCups = const Value.absent(),
     this.cupMl = const Value.absent(),
+    this.timeZone = const Value.absent(),
     this.usageEventsOptIn = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -564,6 +1263,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<int>? sleepTargetMax,
     Expression<int>? waterTargetCups,
     Expression<int>? cupMl,
+    Expression<String>? timeZone,
     Expression<bool>? usageEventsOptIn,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -577,6 +1277,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (sleepTargetMax != null) 'sleep_target_max': sleepTargetMax,
       if (waterTargetCups != null) 'water_target_cups': waterTargetCups,
       if (cupMl != null) 'cup_ml': cupMl,
+      if (timeZone != null) 'time_zone': timeZone,
       if (usageEventsOptIn != null) 'usage_events_opt_in': usageEventsOptIn,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -592,6 +1293,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<int?>? sleepTargetMax,
     Value<int?>? waterTargetCups,
     Value<int>? cupMl,
+    Value<String>? timeZone,
     Value<bool>? usageEventsOptIn,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -605,6 +1307,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       sleepTargetMax: sleepTargetMax ?? this.sleepTargetMax,
       waterTargetCups: waterTargetCups ?? this.waterTargetCups,
       cupMl: cupMl ?? this.cupMl,
+      timeZone: timeZone ?? this.timeZone,
       usageEventsOptIn: usageEventsOptIn ?? this.usageEventsOptIn,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -638,6 +1341,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     if (cupMl.present) {
       map['cup_ml'] = Variable<int>(cupMl.value);
     }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
     if (usageEventsOptIn.present) {
       map['usage_events_opt_in'] = Variable<bool>(usageEventsOptIn.value);
     }
@@ -661,6 +1367,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('sleepTargetMax: $sleepTargetMax, ')
           ..write('waterTargetCups: $waterTargetCups, ')
           ..write('cupMl: $cupMl, ')
+          ..write('timeZone: $timeZone, ')
           ..write('usageEventsOptIn: $usageEventsOptIn, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -8007,6 +8714,17 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _repsMeta = const VerificationMeta('reps');
   @override
   late final GeneratedColumn<int> reps = GeneratedColumn<int>(
@@ -8081,6 +8799,40 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8089,6 +8841,7 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     roundIndex,
     exerciseId,
     setIndex,
+    localDate,
     reps,
     durationSeconds,
     loadMode,
@@ -8096,6 +8849,9 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     loadUnit,
     rpe,
     completedAt,
+    origin,
+    createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8154,6 +8910,14 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     } else if (isInserting) {
       context.missing(_setIndexMeta);
     }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
     if (data.containsKey('reps')) {
       context.handle(
         _repsMeta,
@@ -8202,6 +8966,24 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         ),
       );
     }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -8235,6 +9017,10 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         DriftSqlType.int,
         data['${effectivePrefix}set_index'],
       )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
       reps: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}reps'],
@@ -8263,6 +9049,18 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -8282,6 +9080,10 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
   /// sets also carry this value so ad-hoc logs and analytics use the same path.
   final String exerciseId;
   final int setIndex;
+
+  /// Captured at logging time, like the parent session. Set-local analytics
+  /// queries use these rather than re-projecting UTC.
+  final String localDate;
   final int? reps;
   final int? durationSeconds;
   final String loadMode;
@@ -8289,6 +9091,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
   final String? loadUnit;
   final double? rpe;
   final DateTime? completedAt;
+  final String origin;
+  final DateTime createdAt;
+  final DateTime updatedAt;
   const WorkoutSetLog({
     required this.id,
     required this.workoutLogId,
@@ -8296,6 +9101,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     this.roundIndex,
     required this.exerciseId,
     required this.setIndex,
+    required this.localDate,
     this.reps,
     this.durationSeconds,
     required this.loadMode,
@@ -8303,6 +9109,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     this.loadUnit,
     this.rpe,
     this.completedAt,
+    required this.origin,
+    required this.createdAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8317,6 +9126,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     }
     map['exercise_id'] = Variable<String>(exerciseId);
     map['set_index'] = Variable<int>(setIndex);
+    map['local_date'] = Variable<String>(localDate);
     if (!nullToAbsent || reps != null) {
       map['reps'] = Variable<int>(reps);
     }
@@ -8336,6 +9146,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
     }
+    map['origin'] = Variable<String>(origin);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
 
@@ -8351,6 +9164,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           : Value(roundIndex),
       exerciseId: Value(exerciseId),
       setIndex: Value(setIndex),
+      localDate: Value(localDate),
       reps: reps == null && nullToAbsent ? const Value.absent() : Value(reps),
       durationSeconds: durationSeconds == null && nullToAbsent
           ? const Value.absent()
@@ -8366,6 +9180,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
+      origin: Value(origin),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -8381,6 +9198,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       roundIndex: serializer.fromJson<int?>(json['roundIndex']),
       exerciseId: serializer.fromJson<String>(json['exerciseId']),
       setIndex: serializer.fromJson<int>(json['setIndex']),
+      localDate: serializer.fromJson<String>(json['localDate']),
       reps: serializer.fromJson<int?>(json['reps']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       loadMode: serializer.fromJson<String>(json['loadMode']),
@@ -8388,6 +9206,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       loadUnit: serializer.fromJson<String?>(json['loadUnit']),
       rpe: serializer.fromJson<double?>(json['rpe']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
   @override
@@ -8400,6 +9221,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       'roundIndex': serializer.toJson<int?>(roundIndex),
       'exerciseId': serializer.toJson<String>(exerciseId),
       'setIndex': serializer.toJson<int>(setIndex),
+      'localDate': serializer.toJson<String>(localDate),
       'reps': serializer.toJson<int?>(reps),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'loadMode': serializer.toJson<String>(loadMode),
@@ -8407,6 +9229,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       'loadUnit': serializer.toJson<String?>(loadUnit),
       'rpe': serializer.toJson<double?>(rpe),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'origin': serializer.toJson<String>(origin),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
 
@@ -8417,6 +9242,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     Value<int?> roundIndex = const Value.absent(),
     String? exerciseId,
     int? setIndex,
+    String? localDate,
     Value<int?> reps = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
     String? loadMode,
@@ -8424,6 +9250,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     Value<String?> loadUnit = const Value.absent(),
     Value<double?> rpe = const Value.absent(),
     Value<DateTime?> completedAt = const Value.absent(),
+    String? origin,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) => WorkoutSetLog(
     id: id ?? this.id,
     workoutLogId: workoutLogId ?? this.workoutLogId,
@@ -8431,6 +9260,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     roundIndex: roundIndex.present ? roundIndex.value : this.roundIndex,
     exerciseId: exerciseId ?? this.exerciseId,
     setIndex: setIndex ?? this.setIndex,
+    localDate: localDate ?? this.localDate,
     reps: reps.present ? reps.value : this.reps,
     durationSeconds: durationSeconds.present
         ? durationSeconds.value
@@ -8440,6 +9270,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     loadUnit: loadUnit.present ? loadUnit.value : this.loadUnit,
     rpe: rpe.present ? rpe.value : this.rpe,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    origin: origin ?? this.origin,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   WorkoutSetLog copyWithCompanion(WorkoutSetLogsCompanion data) {
     return WorkoutSetLog(
@@ -8457,6 +9290,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           ? data.exerciseId.value
           : this.exerciseId,
       setIndex: data.setIndex.present ? data.setIndex.value : this.setIndex,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
       reps: data.reps.present ? data.reps.value : this.reps,
       durationSeconds: data.durationSeconds.present
           ? data.durationSeconds.value
@@ -8468,6 +9302,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
@@ -8480,13 +9317,17 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           ..write('roundIndex: $roundIndex, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('setIndex: $setIndex, ')
+          ..write('localDate: $localDate, ')
           ..write('reps: $reps, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('loadMode: $loadMode, ')
           ..write('loadValue: $loadValue, ')
           ..write('loadUnit: $loadUnit, ')
           ..write('rpe: $rpe, ')
-          ..write('completedAt: $completedAt')
+          ..write('completedAt: $completedAt, ')
+          ..write('origin: $origin, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -8499,6 +9340,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     roundIndex,
     exerciseId,
     setIndex,
+    localDate,
     reps,
     durationSeconds,
     loadMode,
@@ -8506,6 +9348,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     loadUnit,
     rpe,
     completedAt,
+    origin,
+    createdAt,
+    updatedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -8517,13 +9362,17 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           other.roundIndex == this.roundIndex &&
           other.exerciseId == this.exerciseId &&
           other.setIndex == this.setIndex &&
+          other.localDate == this.localDate &&
           other.reps == this.reps &&
           other.durationSeconds == this.durationSeconds &&
           other.loadMode == this.loadMode &&
           other.loadValue == this.loadValue &&
           other.loadUnit == this.loadUnit &&
           other.rpe == this.rpe &&
-          other.completedAt == this.completedAt);
+          other.completedAt == this.completedAt &&
+          other.origin == this.origin &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
 class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
@@ -8533,6 +9382,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
   final Value<int?> roundIndex;
   final Value<String> exerciseId;
   final Value<int> setIndex;
+  final Value<String> localDate;
   final Value<int?> reps;
   final Value<int?> durationSeconds;
   final Value<String> loadMode;
@@ -8540,6 +9390,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
   final Value<String?> loadUnit;
   final Value<double?> rpe;
   final Value<DateTime?> completedAt;
+  final Value<String> origin;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
   const WorkoutSetLogsCompanion({
     this.id = const Value.absent(),
     this.workoutLogId = const Value.absent(),
@@ -8547,6 +9400,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.roundIndex = const Value.absent(),
     this.exerciseId = const Value.absent(),
     this.setIndex = const Value.absent(),
+    this.localDate = const Value.absent(),
     this.reps = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.loadMode = const Value.absent(),
@@ -8554,6 +9408,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.loadUnit = const Value.absent(),
     this.rpe = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
   });
   WorkoutSetLogsCompanion.insert({
     this.id = const Value.absent(),
@@ -8562,6 +9419,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.roundIndex = const Value.absent(),
     required String exerciseId,
     required int setIndex,
+    required String localDate,
     this.reps = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.loadMode = const Value.absent(),
@@ -8569,9 +9427,13 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.loadUnit = const Value.absent(),
     this.rpe = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
   }) : workoutLogId = Value(workoutLogId),
        exerciseId = Value(exerciseId),
-       setIndex = Value(setIndex);
+       setIndex = Value(setIndex),
+       localDate = Value(localDate);
   static Insertable<WorkoutSetLog> custom({
     Expression<int>? id,
     Expression<int>? workoutLogId,
@@ -8579,6 +9441,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Expression<int>? roundIndex,
     Expression<String>? exerciseId,
     Expression<int>? setIndex,
+    Expression<String>? localDate,
     Expression<int>? reps,
     Expression<int>? durationSeconds,
     Expression<String>? loadMode,
@@ -8586,6 +9449,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Expression<String>? loadUnit,
     Expression<double>? rpe,
     Expression<DateTime>? completedAt,
+    Expression<String>? origin,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -8594,6 +9460,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       if (roundIndex != null) 'round_index': roundIndex,
       if (exerciseId != null) 'exercise_id': exerciseId,
       if (setIndex != null) 'set_index': setIndex,
+      if (localDate != null) 'local_date': localDate,
       if (reps != null) 'reps': reps,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (loadMode != null) 'load_mode': loadMode,
@@ -8601,6 +9468,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       if (loadUnit != null) 'load_unit': loadUnit,
       if (rpe != null) 'rpe': rpe,
       if (completedAt != null) 'completed_at': completedAt,
+      if (origin != null) 'origin': origin,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
 
@@ -8611,6 +9481,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Value<int?>? roundIndex,
     Value<String>? exerciseId,
     Value<int>? setIndex,
+    Value<String>? localDate,
     Value<int?>? reps,
     Value<int?>? durationSeconds,
     Value<String>? loadMode,
@@ -8618,6 +9489,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Value<String?>? loadUnit,
     Value<double?>? rpe,
     Value<DateTime?>? completedAt,
+    Value<String>? origin,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
   }) {
     return WorkoutSetLogsCompanion(
       id: id ?? this.id,
@@ -8626,6 +9500,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       roundIndex: roundIndex ?? this.roundIndex,
       exerciseId: exerciseId ?? this.exerciseId,
       setIndex: setIndex ?? this.setIndex,
+      localDate: localDate ?? this.localDate,
       reps: reps ?? this.reps,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       loadMode: loadMode ?? this.loadMode,
@@ -8633,6 +9508,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       loadUnit: loadUnit ?? this.loadUnit,
       rpe: rpe ?? this.rpe,
       completedAt: completedAt ?? this.completedAt,
+      origin: origin ?? this.origin,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
@@ -8657,6 +9535,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     if (setIndex.present) {
       map['set_index'] = Variable<int>(setIndex.value);
     }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
     if (reps.present) {
       map['reps'] = Variable<int>(reps.value);
     }
@@ -8678,6 +9559,15 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
     return map;
   }
 
@@ -8690,671 +9580,17 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
           ..write('roundIndex: $roundIndex, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('setIndex: $setIndex, ')
+          ..write('localDate: $localDate, ')
           ..write('reps: $reps, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('loadMode: $loadMode, ')
           ..write('loadValue: $loadValue, ')
           ..write('loadUnit: $loadUnit, ')
           ..write('rpe: $rpe, ')
-          ..write('completedAt: $completedAt')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $ZenTransactionsTable extends ZenTransactions
-    with TableInfo<$ZenTransactionsTable, ZenTransaction> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $ZenTransactionsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
-  @override
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
-  @override
-  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
-    'amount',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _sourceEventIdMeta = const VerificationMeta(
-    'sourceEventId',
-  );
-  @override
-  late final GeneratedColumn<String> sourceEventId = GeneratedColumn<String>(
-    'source_event_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
-  );
-  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
-    'exerciseId',
-  );
-  @override
-  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
-    'exercise_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _exerciseNameMeta = const VerificationMeta(
-    'exerciseName',
-  );
-  @override
-  late final GeneratedColumn<String> exerciseName = GeneratedColumn<String>(
-    'exercise_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _effortMeta = const VerificationMeta('effort');
-  @override
-  late final GeneratedColumn<String> effort = GeneratedColumn<String>(
-    'effort',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _noteMeta = const VerificationMeta('note');
-  @override
-  late final GeneratedColumn<String> note = GeneratedColumn<String>(
-    'note',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _localDateMeta = const VerificationMeta(
-    'localDate',
-  );
-  @override
-  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
-    'local_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _balanceAfterMeta = const VerificationMeta(
-    'balanceAfter',
-  );
-  @override
-  late final GeneratedColumn<int> balanceAfter = GeneratedColumn<int>(
-    'balance_after',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    kind,
-    amount,
-    sourceEventId,
-    exerciseId,
-    exerciseName,
-    effort,
-    note,
-    localDate,
-    createdAt,
-    balanceAfter,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'zen_transactions';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<ZenTransaction> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_kindMeta);
-    }
-    if (data.containsKey('amount')) {
-      context.handle(
-        _amountMeta,
-        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_amountMeta);
-    }
-    if (data.containsKey('source_event_id')) {
-      context.handle(
-        _sourceEventIdMeta,
-        sourceEventId.isAcceptableOrUnknown(
-          data['source_event_id']!,
-          _sourceEventIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_sourceEventIdMeta);
-    }
-    if (data.containsKey('exercise_id')) {
-      context.handle(
-        _exerciseIdMeta,
-        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
-      );
-    }
-    if (data.containsKey('exercise_name')) {
-      context.handle(
-        _exerciseNameMeta,
-        exerciseName.isAcceptableOrUnknown(
-          data['exercise_name']!,
-          _exerciseNameMeta,
-        ),
-      );
-    }
-    if (data.containsKey('effort')) {
-      context.handle(
-        _effortMeta,
-        effort.isAcceptableOrUnknown(data['effort']!, _effortMeta),
-      );
-    }
-    if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
-    }
-    if (data.containsKey('local_date')) {
-      context.handle(
-        _localDateMeta,
-        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_localDateMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('balance_after')) {
-      context.handle(
-        _balanceAfterMeta,
-        balanceAfter.isAcceptableOrUnknown(
-          data['balance_after']!,
-          _balanceAfterMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_balanceAfterMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  ZenTransaction map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ZenTransaction(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      amount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount'],
-      )!,
-      sourceEventId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source_event_id'],
-      )!,
-      exerciseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}exercise_id'],
-      ),
-      exerciseName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}exercise_name'],
-      ),
-      effort: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}effort'],
-      ),
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      localDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}local_date'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      balanceAfter: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}balance_after'],
-      )!,
-    );
-  }
-
-  @override
-  $ZenTransactionsTable createAlias(String alias) {
-    return $ZenTransactionsTable(attachedDatabase, alias);
-  }
-}
-
-class ZenTransaction extends DataClass implements Insertable<ZenTransaction> {
-  final int id;
-  final String kind;
-  final int amount;
-  final String sourceEventId;
-  final String? exerciseId;
-  final String? exerciseName;
-  final String? effort;
-  final String? note;
-  final String localDate;
-  final DateTime createdAt;
-  final int balanceAfter;
-  const ZenTransaction({
-    required this.id,
-    required this.kind,
-    required this.amount,
-    required this.sourceEventId,
-    this.exerciseId,
-    this.exerciseName,
-    this.effort,
-    this.note,
-    required this.localDate,
-    required this.createdAt,
-    required this.balanceAfter,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['kind'] = Variable<String>(kind);
-    map['amount'] = Variable<int>(amount);
-    map['source_event_id'] = Variable<String>(sourceEventId);
-    if (!nullToAbsent || exerciseId != null) {
-      map['exercise_id'] = Variable<String>(exerciseId);
-    }
-    if (!nullToAbsent || exerciseName != null) {
-      map['exercise_name'] = Variable<String>(exerciseName);
-    }
-    if (!nullToAbsent || effort != null) {
-      map['effort'] = Variable<String>(effort);
-    }
-    if (!nullToAbsent || note != null) {
-      map['note'] = Variable<String>(note);
-    }
-    map['local_date'] = Variable<String>(localDate);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['balance_after'] = Variable<int>(balanceAfter);
-    return map;
-  }
-
-  ZenTransactionsCompanion toCompanion(bool nullToAbsent) {
-    return ZenTransactionsCompanion(
-      id: Value(id),
-      kind: Value(kind),
-      amount: Value(amount),
-      sourceEventId: Value(sourceEventId),
-      exerciseId: exerciseId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(exerciseId),
-      exerciseName: exerciseName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(exerciseName),
-      effort: effort == null && nullToAbsent
-          ? const Value.absent()
-          : Value(effort),
-      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      localDate: Value(localDate),
-      createdAt: Value(createdAt),
-      balanceAfter: Value(balanceAfter),
-    );
-  }
-
-  factory ZenTransaction.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ZenTransaction(
-      id: serializer.fromJson<int>(json['id']),
-      kind: serializer.fromJson<String>(json['kind']),
-      amount: serializer.fromJson<int>(json['amount']),
-      sourceEventId: serializer.fromJson<String>(json['sourceEventId']),
-      exerciseId: serializer.fromJson<String?>(json['exerciseId']),
-      exerciseName: serializer.fromJson<String?>(json['exerciseName']),
-      effort: serializer.fromJson<String?>(json['effort']),
-      note: serializer.fromJson<String?>(json['note']),
-      localDate: serializer.fromJson<String>(json['localDate']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      balanceAfter: serializer.fromJson<int>(json['balanceAfter']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'kind': serializer.toJson<String>(kind),
-      'amount': serializer.toJson<int>(amount),
-      'sourceEventId': serializer.toJson<String>(sourceEventId),
-      'exerciseId': serializer.toJson<String?>(exerciseId),
-      'exerciseName': serializer.toJson<String?>(exerciseName),
-      'effort': serializer.toJson<String?>(effort),
-      'note': serializer.toJson<String?>(note),
-      'localDate': serializer.toJson<String>(localDate),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'balanceAfter': serializer.toJson<int>(balanceAfter),
-    };
-  }
-
-  ZenTransaction copyWith({
-    int? id,
-    String? kind,
-    int? amount,
-    String? sourceEventId,
-    Value<String?> exerciseId = const Value.absent(),
-    Value<String?> exerciseName = const Value.absent(),
-    Value<String?> effort = const Value.absent(),
-    Value<String?> note = const Value.absent(),
-    String? localDate,
-    DateTime? createdAt,
-    int? balanceAfter,
-  }) => ZenTransaction(
-    id: id ?? this.id,
-    kind: kind ?? this.kind,
-    amount: amount ?? this.amount,
-    sourceEventId: sourceEventId ?? this.sourceEventId,
-    exerciseId: exerciseId.present ? exerciseId.value : this.exerciseId,
-    exerciseName: exerciseName.present ? exerciseName.value : this.exerciseName,
-    effort: effort.present ? effort.value : this.effort,
-    note: note.present ? note.value : this.note,
-    localDate: localDate ?? this.localDate,
-    createdAt: createdAt ?? this.createdAt,
-    balanceAfter: balanceAfter ?? this.balanceAfter,
-  );
-  ZenTransaction copyWithCompanion(ZenTransactionsCompanion data) {
-    return ZenTransaction(
-      id: data.id.present ? data.id.value : this.id,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      amount: data.amount.present ? data.amount.value : this.amount,
-      sourceEventId: data.sourceEventId.present
-          ? data.sourceEventId.value
-          : this.sourceEventId,
-      exerciseId: data.exerciseId.present
-          ? data.exerciseId.value
-          : this.exerciseId,
-      exerciseName: data.exerciseName.present
-          ? data.exerciseName.value
-          : this.exerciseName,
-      effort: data.effort.present ? data.effort.value : this.effort,
-      note: data.note.present ? data.note.value : this.note,
-      localDate: data.localDate.present ? data.localDate.value : this.localDate,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      balanceAfter: data.balanceAfter.present
-          ? data.balanceAfter.value
-          : this.balanceAfter,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ZenTransaction(')
-          ..write('id: $id, ')
-          ..write('kind: $kind, ')
-          ..write('amount: $amount, ')
-          ..write('sourceEventId: $sourceEventId, ')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('exerciseName: $exerciseName, ')
-          ..write('effort: $effort, ')
-          ..write('note: $note, ')
-          ..write('localDate: $localDate, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('origin: $origin, ')
           ..write('createdAt: $createdAt, ')
-          ..write('balanceAfter: $balanceAfter')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    kind,
-    amount,
-    sourceEventId,
-    exerciseId,
-    exerciseName,
-    effort,
-    note,
-    localDate,
-    createdAt,
-    balanceAfter,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ZenTransaction &&
-          other.id == this.id &&
-          other.kind == this.kind &&
-          other.amount == this.amount &&
-          other.sourceEventId == this.sourceEventId &&
-          other.exerciseId == this.exerciseId &&
-          other.exerciseName == this.exerciseName &&
-          other.effort == this.effort &&
-          other.note == this.note &&
-          other.localDate == this.localDate &&
-          other.createdAt == this.createdAt &&
-          other.balanceAfter == this.balanceAfter);
-}
-
-class ZenTransactionsCompanion extends UpdateCompanion<ZenTransaction> {
-  final Value<int> id;
-  final Value<String> kind;
-  final Value<int> amount;
-  final Value<String> sourceEventId;
-  final Value<String?> exerciseId;
-  final Value<String?> exerciseName;
-  final Value<String?> effort;
-  final Value<String?> note;
-  final Value<String> localDate;
-  final Value<DateTime> createdAt;
-  final Value<int> balanceAfter;
-  const ZenTransactionsCompanion({
-    this.id = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.amount = const Value.absent(),
-    this.sourceEventId = const Value.absent(),
-    this.exerciseId = const Value.absent(),
-    this.exerciseName = const Value.absent(),
-    this.effort = const Value.absent(),
-    this.note = const Value.absent(),
-    this.localDate = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.balanceAfter = const Value.absent(),
-  });
-  ZenTransactionsCompanion.insert({
-    this.id = const Value.absent(),
-    required String kind,
-    required int amount,
-    required String sourceEventId,
-    this.exerciseId = const Value.absent(),
-    this.exerciseName = const Value.absent(),
-    this.effort = const Value.absent(),
-    this.note = const Value.absent(),
-    required String localDate,
-    required DateTime createdAt,
-    required int balanceAfter,
-  }) : kind = Value(kind),
-       amount = Value(amount),
-       sourceEventId = Value(sourceEventId),
-       localDate = Value(localDate),
-       createdAt = Value(createdAt),
-       balanceAfter = Value(balanceAfter);
-  static Insertable<ZenTransaction> custom({
-    Expression<int>? id,
-    Expression<String>? kind,
-    Expression<int>? amount,
-    Expression<String>? sourceEventId,
-    Expression<String>? exerciseId,
-    Expression<String>? exerciseName,
-    Expression<String>? effort,
-    Expression<String>? note,
-    Expression<String>? localDate,
-    Expression<DateTime>? createdAt,
-    Expression<int>? balanceAfter,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (kind != null) 'kind': kind,
-      if (amount != null) 'amount': amount,
-      if (sourceEventId != null) 'source_event_id': sourceEventId,
-      if (exerciseId != null) 'exercise_id': exerciseId,
-      if (exerciseName != null) 'exercise_name': exerciseName,
-      if (effort != null) 'effort': effort,
-      if (note != null) 'note': note,
-      if (localDate != null) 'local_date': localDate,
-      if (createdAt != null) 'created_at': createdAt,
-      if (balanceAfter != null) 'balance_after': balanceAfter,
-    });
-  }
-
-  ZenTransactionsCompanion copyWith({
-    Value<int>? id,
-    Value<String>? kind,
-    Value<int>? amount,
-    Value<String>? sourceEventId,
-    Value<String?>? exerciseId,
-    Value<String?>? exerciseName,
-    Value<String?>? effort,
-    Value<String?>? note,
-    Value<String>? localDate,
-    Value<DateTime>? createdAt,
-    Value<int>? balanceAfter,
-  }) {
-    return ZenTransactionsCompanion(
-      id: id ?? this.id,
-      kind: kind ?? this.kind,
-      amount: amount ?? this.amount,
-      sourceEventId: sourceEventId ?? this.sourceEventId,
-      exerciseId: exerciseId ?? this.exerciseId,
-      exerciseName: exerciseName ?? this.exerciseName,
-      effort: effort ?? this.effort,
-      note: note ?? this.note,
-      localDate: localDate ?? this.localDate,
-      createdAt: createdAt ?? this.createdAt,
-      balanceAfter: balanceAfter ?? this.balanceAfter,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (amount.present) {
-      map['amount'] = Variable<int>(amount.value);
-    }
-    if (sourceEventId.present) {
-      map['source_event_id'] = Variable<String>(sourceEventId.value);
-    }
-    if (exerciseId.present) {
-      map['exercise_id'] = Variable<String>(exerciseId.value);
-    }
-    if (exerciseName.present) {
-      map['exercise_name'] = Variable<String>(exerciseName.value);
-    }
-    if (effort.present) {
-      map['effort'] = Variable<String>(effort.value);
-    }
-    if (note.present) {
-      map['note'] = Variable<String>(note.value);
-    }
-    if (localDate.present) {
-      map['local_date'] = Variable<String>(localDate.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (balanceAfter.present) {
-      map['balance_after'] = Variable<int>(balanceAfter.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ZenTransactionsCompanion(')
-          ..write('id: $id, ')
-          ..write('kind: $kind, ')
-          ..write('amount: $amount, ')
-          ..write('sourceEventId: $sourceEventId, ')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('exerciseName: $exerciseName, ')
-          ..write('effort: $effort, ')
-          ..write('note: $note, ')
-          ..write('localDate: $localDate, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('balanceAfter: $balanceAfter')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -14770,9 +15006,9 @@ class $WikiCitationsTable extends WikiCitations
   late final GeneratedColumn<int> year = GeneratedColumn<int>(
     'year',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _venueMeta = const VerificationMeta('venue');
   @override
@@ -14843,9 +15079,9 @@ class $WikiCitationsTable extends WikiCitations
   late final GeneratedColumn<String> lastVerified = GeneratedColumn<String>(
     'last_verified',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _reviewStateMeta = const VerificationMeta(
     'reviewState',
@@ -14912,6 +15148,8 @@ class $WikiCitationsTable extends WikiCitations
         _yearMeta,
         year.isAcceptableOrUnknown(data['year']!, _yearMeta),
       );
+    } else if (isInserting) {
+      context.missing(_yearMeta);
     }
     if (data.containsKey('venue')) {
       context.handle(
@@ -14968,6 +15206,8 @@ class $WikiCitationsTable extends WikiCitations
           _lastVerifiedMeta,
         ),
       );
+    } else if (isInserting) {
+      context.missing(_lastVerifiedMeta);
     }
     if (data.containsKey('review_state')) {
       context.handle(
@@ -15004,7 +15244,7 @@ class $WikiCitationsTable extends WikiCitations
       year: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}year'],
-      ),
+      )!,
       venue: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}venue'],
@@ -15032,7 +15272,7 @@ class $WikiCitationsTable extends WikiCitations
       lastVerified: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}last_verified'],
-      ),
+      )!,
       reviewState: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}review_state'],
@@ -15050,27 +15290,27 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
   final int id;
   final String title;
   final String authorsOrOrg;
-  final int? year;
+  final int year;
   final String venue;
   final String? doiOrPmid;
   final String? url;
   final String sourceKind;
   final String language;
   final String takeawayKey;
-  final String? lastVerified;
+  final String lastVerified;
   final String reviewState;
   const WikiCitation({
     required this.id,
     required this.title,
     required this.authorsOrOrg,
-    this.year,
+    required this.year,
     required this.venue,
     this.doiOrPmid,
     this.url,
     required this.sourceKind,
     required this.language,
     required this.takeawayKey,
-    this.lastVerified,
+    required this.lastVerified,
     required this.reviewState,
   });
   @override
@@ -15079,9 +15319,7 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
     map['id'] = Variable<int>(id);
     map['title'] = Variable<String>(title);
     map['authors_or_org'] = Variable<String>(authorsOrOrg);
-    if (!nullToAbsent || year != null) {
-      map['year'] = Variable<int>(year);
-    }
+    map['year'] = Variable<int>(year);
     map['venue'] = Variable<String>(venue);
     if (!nullToAbsent || doiOrPmid != null) {
       map['doi_or_pmid'] = Variable<String>(doiOrPmid);
@@ -15092,9 +15330,7 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
     map['source_kind'] = Variable<String>(sourceKind);
     map['language'] = Variable<String>(language);
     map['takeaway_key'] = Variable<String>(takeawayKey);
-    if (!nullToAbsent || lastVerified != null) {
-      map['last_verified'] = Variable<String>(lastVerified);
-    }
+    map['last_verified'] = Variable<String>(lastVerified);
     map['review_state'] = Variable<String>(reviewState);
     return map;
   }
@@ -15104,7 +15340,7 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
       id: Value(id),
       title: Value(title),
       authorsOrOrg: Value(authorsOrOrg),
-      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      year: Value(year),
       venue: Value(venue),
       doiOrPmid: doiOrPmid == null && nullToAbsent
           ? const Value.absent()
@@ -15113,9 +15349,7 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
       sourceKind: Value(sourceKind),
       language: Value(language),
       takeawayKey: Value(takeawayKey),
-      lastVerified: lastVerified == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastVerified),
+      lastVerified: Value(lastVerified),
       reviewState: Value(reviewState),
     );
   }
@@ -15129,14 +15363,14 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       authorsOrOrg: serializer.fromJson<String>(json['authorsOrOrg']),
-      year: serializer.fromJson<int?>(json['year']),
+      year: serializer.fromJson<int>(json['year']),
       venue: serializer.fromJson<String>(json['venue']),
       doiOrPmid: serializer.fromJson<String?>(json['doiOrPmid']),
       url: serializer.fromJson<String?>(json['url']),
       sourceKind: serializer.fromJson<String>(json['sourceKind']),
       language: serializer.fromJson<String>(json['language']),
       takeawayKey: serializer.fromJson<String>(json['takeawayKey']),
-      lastVerified: serializer.fromJson<String?>(json['lastVerified']),
+      lastVerified: serializer.fromJson<String>(json['lastVerified']),
       reviewState: serializer.fromJson<String>(json['reviewState']),
     );
   }
@@ -15147,14 +15381,14 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
       'authorsOrOrg': serializer.toJson<String>(authorsOrOrg),
-      'year': serializer.toJson<int?>(year),
+      'year': serializer.toJson<int>(year),
       'venue': serializer.toJson<String>(venue),
       'doiOrPmid': serializer.toJson<String?>(doiOrPmid),
       'url': serializer.toJson<String?>(url),
       'sourceKind': serializer.toJson<String>(sourceKind),
       'language': serializer.toJson<String>(language),
       'takeawayKey': serializer.toJson<String>(takeawayKey),
-      'lastVerified': serializer.toJson<String?>(lastVerified),
+      'lastVerified': serializer.toJson<String>(lastVerified),
       'reviewState': serializer.toJson<String>(reviewState),
     };
   }
@@ -15163,27 +15397,27 @@ class WikiCitation extends DataClass implements Insertable<WikiCitation> {
     int? id,
     String? title,
     String? authorsOrOrg,
-    Value<int?> year = const Value.absent(),
+    int? year,
     String? venue,
     Value<String?> doiOrPmid = const Value.absent(),
     Value<String?> url = const Value.absent(),
     String? sourceKind,
     String? language,
     String? takeawayKey,
-    Value<String?> lastVerified = const Value.absent(),
+    String? lastVerified,
     String? reviewState,
   }) => WikiCitation(
     id: id ?? this.id,
     title: title ?? this.title,
     authorsOrOrg: authorsOrOrg ?? this.authorsOrOrg,
-    year: year.present ? year.value : this.year,
+    year: year ?? this.year,
     venue: venue ?? this.venue,
     doiOrPmid: doiOrPmid.present ? doiOrPmid.value : this.doiOrPmid,
     url: url.present ? url.value : this.url,
     sourceKind: sourceKind ?? this.sourceKind,
     language: language ?? this.language,
     takeawayKey: takeawayKey ?? this.takeawayKey,
-    lastVerified: lastVerified.present ? lastVerified.value : this.lastVerified,
+    lastVerified: lastVerified ?? this.lastVerified,
     reviewState: reviewState ?? this.reviewState,
   );
   WikiCitation copyWithCompanion(WikiCitationsCompanion data) {
@@ -15269,14 +15503,14 @@ class WikiCitationsCompanion extends UpdateCompanion<WikiCitation> {
   final Value<int> id;
   final Value<String> title;
   final Value<String> authorsOrOrg;
-  final Value<int?> year;
+  final Value<int> year;
   final Value<String> venue;
   final Value<String?> doiOrPmid;
   final Value<String?> url;
   final Value<String> sourceKind;
   final Value<String> language;
   final Value<String> takeawayKey;
-  final Value<String?> lastVerified;
+  final Value<String> lastVerified;
   final Value<String> reviewState;
   const WikiCitationsCompanion({
     this.id = const Value.absent(),
@@ -15296,21 +15530,23 @@ class WikiCitationsCompanion extends UpdateCompanion<WikiCitation> {
     this.id = const Value.absent(),
     required String title,
     required String authorsOrOrg,
-    this.year = const Value.absent(),
+    required int year,
     required String venue,
     this.doiOrPmid = const Value.absent(),
     this.url = const Value.absent(),
     required String sourceKind,
     required String language,
     required String takeawayKey,
-    this.lastVerified = const Value.absent(),
+    required String lastVerified,
     required String reviewState,
   }) : title = Value(title),
        authorsOrOrg = Value(authorsOrOrg),
+       year = Value(year),
        venue = Value(venue),
        sourceKind = Value(sourceKind),
        language = Value(language),
        takeawayKey = Value(takeawayKey),
+       lastVerified = Value(lastVerified),
        reviewState = Value(reviewState);
   static Insertable<WikiCitation> custom({
     Expression<int>? id,
@@ -15346,14 +15582,14 @@ class WikiCitationsCompanion extends UpdateCompanion<WikiCitation> {
     Value<int>? id,
     Value<String>? title,
     Value<String>? authorsOrOrg,
-    Value<int?>? year,
+    Value<int>? year,
     Value<String>? venue,
     Value<String?>? doiOrPmid,
     Value<String?>? url,
     Value<String>? sourceKind,
     Value<String>? language,
     Value<String>? takeawayKey,
-    Value<String?>? lastVerified,
+    Value<String>? lastVerified,
     Value<String>? reviewState,
   }) {
     return WikiCitationsCompanion(
@@ -17298,6 +17534,17 @@ class UsageEventsCompanion extends UpdateCompanion<UsageEvent> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $ZenTransactionsTable zenTransactions = $ZenTransactionsTable(
+    this,
+  );
+  late final Trigger zenTransactionsNoUpdate = Trigger(
+    'CREATE TRIGGER zen_transactions_no_update BEFORE UPDATE ON zen_transactions BEGIN SELECT RAISE (ABORT, \'zen_transactions is append-only\');END',
+    'zen_transactions_no_update',
+  );
+  late final Trigger zenTransactionsNoDelete = Trigger(
+    'CREATE TRIGGER zen_transactions_no_delete BEFORE DELETE ON zen_transactions BEGIN SELECT RAISE (ABORT, \'zen_transactions is append-only\');END',
+    'zen_transactions_no_delete',
+  );
   late final $UserProfilesTable userProfiles = $UserProfilesTable(this);
   late final $WeightLogsTable weightLogs = $WeightLogsTable(this);
   late final $MealLogsTable mealLogs = $MealLogsTable(this);
@@ -17317,9 +17564,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkoutBlockItemsTable workoutBlockItems =
       $WorkoutBlockItemsTable(this);
   late final $WorkoutSetLogsTable workoutSetLogs = $WorkoutSetLogsTable(this);
-  late final $ZenTransactionsTable zenTransactions = $ZenTransactionsTable(
-    this,
-  );
   late final $QuotesTable quotes = $QuotesTable(this);
   late final $MilestonesTable milestones = $MilestonesTable(this);
   late final $MonkeyStateTable monkeyState = $MonkeyStateTable(this);
@@ -17392,6 +17636,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_set_logs_exercise',
     'CREATE INDEX idx_set_logs_exercise ON workout_set_logs (exercise_id)',
   );
+  late final Index idxSetLogsDate = Index(
+    'idx_set_logs_date',
+    'CREATE INDEX idx_set_logs_date ON workout_set_logs (local_date)',
+  );
   late final Index idxZenTransactionsDate = Index(
     'idx_zen_transactions_date',
     'CREATE INDEX idx_zen_transactions_date ON zen_transactions (local_date)',
@@ -17399,6 +17647,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxMilestonesTriggered = Index(
     'idx_milestones_triggered',
     'CREATE INDEX idx_milestones_triggered ON milestones (triggered_at)',
+  );
+  late final Index idxGroupMembershipsRegion = Index(
+    'idx_group_memberships_region',
+    'CREATE INDEX idx_group_memberships_region ON muscle_group_memberships (region_id)',
   );
   late final Index idxExerciseEntriesName = Index(
     'idx_exercise_entries_name',
@@ -17416,6 +17668,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_exercise_entries_equipment',
     'CREATE INDEX idx_exercise_entries_equipment ON exercise_entries (primary_equipment_subtype_id)',
   );
+  late final Index idxExerciseContributionsRegion = Index(
+    'idx_exercise_contributions_region',
+    'CREATE INDEX idx_exercise_contributions_region ON exercise_muscle_contributions (region_id)',
+  );
+  late final Index uqExerciseVariantsPrimary = Index(
+    'uq_exercise_variants_primary',
+    'CREATE UNIQUE INDEX uq_exercise_variants_primary ON exercise_equipment_variants (exercise_id) WHERE is_primary = 1',
+  );
+  late final Index idxExerciseBodyAreasArea = Index(
+    'idx_exercise_body_areas_area',
+    'CREATE INDEX idx_exercise_body_areas_area ON exercise_body_areas (body_area_id)',
+  );
   late final Index idxWikiClaimsSubject = Index(
     'idx_wiki_claims_subject',
     'CREATE INDEX idx_wiki_claims_subject ON wiki_claims (subject_kind, subject_id)',
@@ -17423,6 +17687,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxWikiCitationsYear = Index(
     'idx_wiki_citations_year',
     'CREATE INDEX idx_wiki_citations_year ON wiki_citations (year)',
+  );
+  late final Index idxClaimCitationsCitation = Index(
+    'idx_claim_citations_citation',
+    'CREATE INDEX idx_claim_citations_citation ON wiki_claim_citations (citation_id)',
   );
   late final Index idxTermAliasesLookup = Index(
     'idx_term_aliases_lookup',
@@ -17437,6 +17705,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    zenTransactions,
+    zenTransactionsNoUpdate,
+    zenTransactionsNoDelete,
     userProfiles,
     weightLogs,
     mealLogs,
@@ -17451,7 +17722,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exerciseEntries,
     workoutBlockItems,
     workoutSetLogs,
-    zenTransactions,
     quotes,
     milestones,
     monkeyState,
@@ -17482,19 +17752,39 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxWorkoutItemsBlockOrder,
     idxSetLogsWorkoutCompleted,
     idxSetLogsExercise,
+    idxSetLogsDate,
     idxZenTransactionsDate,
     idxMilestonesTriggered,
+    idxGroupMembershipsRegion,
     idxExerciseEntriesName,
     idxExerciseEntriesClass,
     idxExerciseEntriesCategory,
     idxExerciseEntriesEquipment,
+    idxExerciseContributionsRegion,
+    uqExerciseVariantsPrimary,
+    idxExerciseBodyAreasArea,
     idxWikiClaimsSubject,
     idxWikiCitationsYear,
+    idxClaimCitationsCitation,
     idxTermAliasesLookup,
     idxUsageEventsDate,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'zen_transactions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'zen_transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'workout_plans',
@@ -17657,6 +17947,328 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $$ZenTransactionsTableCreateCompanionBuilder =
+    ZenTransactionsCompanion Function({
+      Value<int> id,
+      required String kind,
+      required int amount,
+      required String sourceEventId,
+      Value<String?> exerciseId,
+      Value<String?> exerciseName,
+      Value<String?> effort,
+      Value<String?> note,
+      required String localDate,
+      required DateTime createdAt,
+      required int balanceAfter,
+    });
+typedef $$ZenTransactionsTableUpdateCompanionBuilder =
+    ZenTransactionsCompanion Function({
+      Value<int> id,
+      Value<String> kind,
+      Value<int> amount,
+      Value<String> sourceEventId,
+      Value<String?> exerciseId,
+      Value<String?> exerciseName,
+      Value<String?> effort,
+      Value<String?> note,
+      Value<String> localDate,
+      Value<DateTime> createdAt,
+      Value<int> balanceAfter,
+    });
+
+class $$ZenTransactionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ZenTransactionsTable> {
+  $$ZenTransactionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceEventId => $composableBuilder(
+    column: $table.sourceEventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseName => $composableBuilder(
+    column: $table.exerciseName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effort => $composableBuilder(
+    column: $table.effort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get balanceAfter => $composableBuilder(
+    column: $table.balanceAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ZenTransactionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ZenTransactionsTable> {
+  $$ZenTransactionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceEventId => $composableBuilder(
+    column: $table.sourceEventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseName => $composableBuilder(
+    column: $table.exerciseName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get effort => $composableBuilder(
+    column: $table.effort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get balanceAfter => $composableBuilder(
+    column: $table.balanceAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ZenTransactionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ZenTransactionsTable> {
+  $$ZenTransactionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceEventId => $composableBuilder(
+    column: $table.sourceEventId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get exerciseName => $composableBuilder(
+    column: $table.exerciseName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get effort =>
+      $composableBuilder(column: $table.effort, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get balanceAfter => $composableBuilder(
+    column: $table.balanceAfter,
+    builder: (column) => column,
+  );
+}
+
+class $$ZenTransactionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ZenTransactionsTable,
+          ZenTransaction,
+          $$ZenTransactionsTableFilterComposer,
+          $$ZenTransactionsTableOrderingComposer,
+          $$ZenTransactionsTableAnnotationComposer,
+          $$ZenTransactionsTableCreateCompanionBuilder,
+          $$ZenTransactionsTableUpdateCompanionBuilder,
+          (
+            ZenTransaction,
+            BaseReferences<
+              _$AppDatabase,
+              $ZenTransactionsTable,
+              ZenTransaction
+            >,
+          ),
+          ZenTransaction,
+          PrefetchHooks Function()
+        > {
+  $$ZenTransactionsTableTableManager(
+    _$AppDatabase db,
+    $ZenTransactionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ZenTransactionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ZenTransactionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ZenTransactionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<String> sourceEventId = const Value.absent(),
+                Value<String?> exerciseId = const Value.absent(),
+                Value<String?> exerciseName = const Value.absent(),
+                Value<String?> effort = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> balanceAfter = const Value.absent(),
+              }) => ZenTransactionsCompanion(
+                id: id,
+                kind: kind,
+                amount: amount,
+                sourceEventId: sourceEventId,
+                exerciseId: exerciseId,
+                exerciseName: exerciseName,
+                effort: effort,
+                note: note,
+                localDate: localDate,
+                createdAt: createdAt,
+                balanceAfter: balanceAfter,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String kind,
+                required int amount,
+                required String sourceEventId,
+                Value<String?> exerciseId = const Value.absent(),
+                Value<String?> exerciseName = const Value.absent(),
+                Value<String?> effort = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String localDate,
+                required DateTime createdAt,
+                required int balanceAfter,
+              }) => ZenTransactionsCompanion.insert(
+                id: id,
+                kind: kind,
+                amount: amount,
+                sourceEventId: sourceEventId,
+                exerciseId: exerciseId,
+                exerciseName: exerciseName,
+                effort: effort,
+                note: note,
+                localDate: localDate,
+                createdAt: createdAt,
+                balanceAfter: balanceAfter,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ZenTransactionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ZenTransactionsTable,
+      ZenTransaction,
+      $$ZenTransactionsTableFilterComposer,
+      $$ZenTransactionsTableOrderingComposer,
+      $$ZenTransactionsTableAnnotationComposer,
+      $$ZenTransactionsTableCreateCompanionBuilder,
+      $$ZenTransactionsTableUpdateCompanionBuilder,
+      (
+        ZenTransaction,
+        BaseReferences<_$AppDatabase, $ZenTransactionsTable, ZenTransaction>,
+      ),
+      ZenTransaction,
+      PrefetchHooks Function()
+    >;
 typedef $$UserProfilesTableCreateCompanionBuilder =
     UserProfilesCompanion Function({
       Value<int> id,
@@ -17667,6 +18279,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<int?> sleepTargetMax,
       Value<int?> waterTargetCups,
       Value<int> cupMl,
+      Value<String> timeZone,
       Value<bool> usageEventsOptIn,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -17681,6 +18294,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<int?> sleepTargetMax,
       Value<int?> waterTargetCups,
       Value<int> cupMl,
+      Value<String> timeZone,
       Value<bool> usageEventsOptIn,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -17732,6 +18346,11 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<int> get cupMl => $composableBuilder(
     column: $table.cupMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17800,6 +18419,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get usageEventsOptIn => $composableBuilder(
     column: $table.usageEventsOptIn,
     builder: (column) => ColumnOrderings(column),
@@ -17857,6 +18481,9 @@ class $$UserProfilesTableAnnotationComposer
   GeneratedColumn<int> get cupMl =>
       $composableBuilder(column: $table.cupMl, builder: (column) => column);
 
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
   GeneratedColumn<bool> get usageEventsOptIn => $composableBuilder(
     column: $table.usageEventsOptIn,
     builder: (column) => column,
@@ -17908,6 +18535,7 @@ class $$UserProfilesTableTableManager
                 Value<int?> sleepTargetMax = const Value.absent(),
                 Value<int?> waterTargetCups = const Value.absent(),
                 Value<int> cupMl = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
                 Value<bool> usageEventsOptIn = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -17920,6 +18548,7 @@ class $$UserProfilesTableTableManager
                 sleepTargetMax: sleepTargetMax,
                 waterTargetCups: waterTargetCups,
                 cupMl: cupMl,
+                timeZone: timeZone,
                 usageEventsOptIn: usageEventsOptIn,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -17934,6 +18563,7 @@ class $$UserProfilesTableTableManager
                 Value<int?> sleepTargetMax = const Value.absent(),
                 Value<int?> waterTargetCups = const Value.absent(),
                 Value<int> cupMl = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
                 Value<bool> usageEventsOptIn = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -17946,6 +18576,7 @@ class $$UserProfilesTableTableManager
                 sleepTargetMax: sleepTargetMax,
                 waterTargetCups: waterTargetCups,
                 cupMl: cupMl,
+                timeZone: timeZone,
                 usageEventsOptIn: usageEventsOptIn,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -23886,6 +24517,7 @@ typedef $$WorkoutSetLogsTableCreateCompanionBuilder =
       Value<int?> roundIndex,
       required String exerciseId,
       required int setIndex,
+      required String localDate,
       Value<int?> reps,
       Value<int?> durationSeconds,
       Value<String> loadMode,
@@ -23893,6 +24525,9 @@ typedef $$WorkoutSetLogsTableCreateCompanionBuilder =
       Value<String?> loadUnit,
       Value<double?> rpe,
       Value<DateTime?> completedAt,
+      Value<String> origin,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
     });
 typedef $$WorkoutSetLogsTableUpdateCompanionBuilder =
     WorkoutSetLogsCompanion Function({
@@ -23902,6 +24537,7 @@ typedef $$WorkoutSetLogsTableUpdateCompanionBuilder =
       Value<int?> roundIndex,
       Value<String> exerciseId,
       Value<int> setIndex,
+      Value<String> localDate,
       Value<int?> reps,
       Value<int?> durationSeconds,
       Value<String> loadMode,
@@ -23909,6 +24545,9 @@ typedef $$WorkoutSetLogsTableUpdateCompanionBuilder =
       Value<String?> loadUnit,
       Value<double?> rpe,
       Value<DateTime?> completedAt,
+      Value<String> origin,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
     });
 
 final class $$WorkoutSetLogsTableReferences
@@ -24007,6 +24646,11 @@ class $$WorkoutSetLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get reps => $composableBuilder(
     column: $table.reps,
     builder: (column) => ColumnFilters(column),
@@ -24039,6 +24683,21 @@ class $$WorkoutSetLogsTableFilterComposer
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24136,6 +24795,11 @@ class $$WorkoutSetLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get reps => $composableBuilder(
     column: $table.reps,
     builder: (column) => ColumnOrderings(column),
@@ -24168,6 +24832,21 @@ class $$WorkoutSetLogsTableOrderingComposer
 
   ColumnOrderings<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -24261,6 +24940,9 @@ class $$WorkoutSetLogsTableAnnotationComposer
   GeneratedColumn<int> get setIndex =>
       $composableBuilder(column: $table.setIndex, builder: (column) => column);
 
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
   GeneratedColumn<int> get reps =>
       $composableBuilder(column: $table.reps, builder: (column) => column);
 
@@ -24285,6 +24967,15 @@ class $$WorkoutSetLogsTableAnnotationComposer
     column: $table.completedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   $$WorkoutLogsTableAnnotationComposer get workoutLogId {
     final $$WorkoutLogsTableAnnotationComposer composer = $composerBuilder(
@@ -24397,6 +25088,7 @@ class $$WorkoutSetLogsTableTableManager
                 Value<int?> roundIndex = const Value.absent(),
                 Value<String> exerciseId = const Value.absent(),
                 Value<int> setIndex = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
                 Value<int?> reps = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String> loadMode = const Value.absent(),
@@ -24404,6 +25096,9 @@ class $$WorkoutSetLogsTableTableManager
                 Value<String?> loadUnit = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
               }) => WorkoutSetLogsCompanion(
                 id: id,
                 workoutLogId: workoutLogId,
@@ -24411,6 +25106,7 @@ class $$WorkoutSetLogsTableTableManager
                 roundIndex: roundIndex,
                 exerciseId: exerciseId,
                 setIndex: setIndex,
+                localDate: localDate,
                 reps: reps,
                 durationSeconds: durationSeconds,
                 loadMode: loadMode,
@@ -24418,6 +25114,9 @@ class $$WorkoutSetLogsTableTableManager
                 loadUnit: loadUnit,
                 rpe: rpe,
                 completedAt: completedAt,
+                origin: origin,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
@@ -24427,6 +25126,7 @@ class $$WorkoutSetLogsTableTableManager
                 Value<int?> roundIndex = const Value.absent(),
                 required String exerciseId,
                 required int setIndex,
+                required String localDate,
                 Value<int?> reps = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String> loadMode = const Value.absent(),
@@ -24434,6 +25134,9 @@ class $$WorkoutSetLogsTableTableManager
                 Value<String?> loadUnit = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
               }) => WorkoutSetLogsCompanion.insert(
                 id: id,
                 workoutLogId: workoutLogId,
@@ -24441,6 +25144,7 @@ class $$WorkoutSetLogsTableTableManager
                 roundIndex: roundIndex,
                 exerciseId: exerciseId,
                 setIndex: setIndex,
+                localDate: localDate,
                 reps: reps,
                 durationSeconds: durationSeconds,
                 loadMode: loadMode,
@@ -24448,6 +25152,9 @@ class $$WorkoutSetLogsTableTableManager
                 loadUnit: loadUnit,
                 rpe: rpe,
                 completedAt: completedAt,
+                origin: origin,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -24556,328 +25263,6 @@ typedef $$WorkoutSetLogsTableProcessedTableManager =
         bool blockItemId,
         bool exerciseId,
       })
-    >;
-typedef $$ZenTransactionsTableCreateCompanionBuilder =
-    ZenTransactionsCompanion Function({
-      Value<int> id,
-      required String kind,
-      required int amount,
-      required String sourceEventId,
-      Value<String?> exerciseId,
-      Value<String?> exerciseName,
-      Value<String?> effort,
-      Value<String?> note,
-      required String localDate,
-      required DateTime createdAt,
-      required int balanceAfter,
-    });
-typedef $$ZenTransactionsTableUpdateCompanionBuilder =
-    ZenTransactionsCompanion Function({
-      Value<int> id,
-      Value<String> kind,
-      Value<int> amount,
-      Value<String> sourceEventId,
-      Value<String?> exerciseId,
-      Value<String?> exerciseName,
-      Value<String?> effort,
-      Value<String?> note,
-      Value<String> localDate,
-      Value<DateTime> createdAt,
-      Value<int> balanceAfter,
-    });
-
-class $$ZenTransactionsTableFilterComposer
-    extends Composer<_$AppDatabase, $ZenTransactionsTable> {
-  $$ZenTransactionsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get amount => $composableBuilder(
-    column: $table.amount,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get sourceEventId => $composableBuilder(
-    column: $table.sourceEventId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get exerciseName => $composableBuilder(
-    column: $table.exerciseName,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get effort => $composableBuilder(
-    column: $table.effort,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get localDate => $composableBuilder(
-    column: $table.localDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get balanceAfter => $composableBuilder(
-    column: $table.balanceAfter,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$ZenTransactionsTableOrderingComposer
-    extends Composer<_$AppDatabase, $ZenTransactionsTable> {
-  $$ZenTransactionsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get amount => $composableBuilder(
-    column: $table.amount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get sourceEventId => $composableBuilder(
-    column: $table.sourceEventId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get exerciseName => $composableBuilder(
-    column: $table.exerciseName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get effort => $composableBuilder(
-    column: $table.effort,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get localDate => $composableBuilder(
-    column: $table.localDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get balanceAfter => $composableBuilder(
-    column: $table.balanceAfter,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$ZenTransactionsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ZenTransactionsTable> {
-  $$ZenTransactionsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
-
-  GeneratedColumn<int> get amount =>
-      $composableBuilder(column: $table.amount, builder: (column) => column);
-
-  GeneratedColumn<String> get sourceEventId => $composableBuilder(
-    column: $table.sourceEventId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get exerciseName => $composableBuilder(
-    column: $table.exerciseName,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get effort =>
-      $composableBuilder(column: $table.effort, builder: (column) => column);
-
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
-
-  GeneratedColumn<String> get localDate =>
-      $composableBuilder(column: $table.localDate, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get balanceAfter => $composableBuilder(
-    column: $table.balanceAfter,
-    builder: (column) => column,
-  );
-}
-
-class $$ZenTransactionsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $ZenTransactionsTable,
-          ZenTransaction,
-          $$ZenTransactionsTableFilterComposer,
-          $$ZenTransactionsTableOrderingComposer,
-          $$ZenTransactionsTableAnnotationComposer,
-          $$ZenTransactionsTableCreateCompanionBuilder,
-          $$ZenTransactionsTableUpdateCompanionBuilder,
-          (
-            ZenTransaction,
-            BaseReferences<
-              _$AppDatabase,
-              $ZenTransactionsTable,
-              ZenTransaction
-            >,
-          ),
-          ZenTransaction,
-          PrefetchHooks Function()
-        > {
-  $$ZenTransactionsTableTableManager(
-    _$AppDatabase db,
-    $ZenTransactionsTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$ZenTransactionsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ZenTransactionsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ZenTransactionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> kind = const Value.absent(),
-                Value<int> amount = const Value.absent(),
-                Value<String> sourceEventId = const Value.absent(),
-                Value<String?> exerciseId = const Value.absent(),
-                Value<String?> exerciseName = const Value.absent(),
-                Value<String?> effort = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                Value<String> localDate = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> balanceAfter = const Value.absent(),
-              }) => ZenTransactionsCompanion(
-                id: id,
-                kind: kind,
-                amount: amount,
-                sourceEventId: sourceEventId,
-                exerciseId: exerciseId,
-                exerciseName: exerciseName,
-                effort: effort,
-                note: note,
-                localDate: localDate,
-                createdAt: createdAt,
-                balanceAfter: balanceAfter,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                required String kind,
-                required int amount,
-                required String sourceEventId,
-                Value<String?> exerciseId = const Value.absent(),
-                Value<String?> exerciseName = const Value.absent(),
-                Value<String?> effort = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                required String localDate,
-                required DateTime createdAt,
-                required int balanceAfter,
-              }) => ZenTransactionsCompanion.insert(
-                id: id,
-                kind: kind,
-                amount: amount,
-                sourceEventId: sourceEventId,
-                exerciseId: exerciseId,
-                exerciseName: exerciseName,
-                effort: effort,
-                note: note,
-                localDate: localDate,
-                createdAt: createdAt,
-                balanceAfter: balanceAfter,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$ZenTransactionsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $ZenTransactionsTable,
-      ZenTransaction,
-      $$ZenTransactionsTableFilterComposer,
-      $$ZenTransactionsTableOrderingComposer,
-      $$ZenTransactionsTableAnnotationComposer,
-      $$ZenTransactionsTableCreateCompanionBuilder,
-      $$ZenTransactionsTableUpdateCompanionBuilder,
-      (
-        ZenTransaction,
-        BaseReferences<_$AppDatabase, $ZenTransactionsTable, ZenTransaction>,
-      ),
-      ZenTransaction,
-      PrefetchHooks Function()
     >;
 typedef $$QuotesTableCreateCompanionBuilder =
     QuotesCompanion Function({
@@ -30220,14 +30605,14 @@ typedef $$WikiCitationsTableCreateCompanionBuilder =
       Value<int> id,
       required String title,
       required String authorsOrOrg,
-      Value<int?> year,
+      required int year,
       required String venue,
       Value<String?> doiOrPmid,
       Value<String?> url,
       required String sourceKind,
       required String language,
       required String takeawayKey,
-      Value<String?> lastVerified,
+      required String lastVerified,
       required String reviewState,
     });
 typedef $$WikiCitationsTableUpdateCompanionBuilder =
@@ -30235,14 +30620,14 @@ typedef $$WikiCitationsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> title,
       Value<String> authorsOrOrg,
-      Value<int?> year,
+      Value<int> year,
       Value<String> venue,
       Value<String?> doiOrPmid,
       Value<String?> url,
       Value<String> sourceKind,
       Value<String> language,
       Value<String> takeawayKey,
-      Value<String?> lastVerified,
+      Value<String> lastVerified,
       Value<String> reviewState,
     });
 
@@ -30557,14 +30942,14 @@ class $$WikiCitationsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> authorsOrOrg = const Value.absent(),
-                Value<int?> year = const Value.absent(),
+                Value<int> year = const Value.absent(),
                 Value<String> venue = const Value.absent(),
                 Value<String?> doiOrPmid = const Value.absent(),
                 Value<String?> url = const Value.absent(),
                 Value<String> sourceKind = const Value.absent(),
                 Value<String> language = const Value.absent(),
                 Value<String> takeawayKey = const Value.absent(),
-                Value<String?> lastVerified = const Value.absent(),
+                Value<String> lastVerified = const Value.absent(),
                 Value<String> reviewState = const Value.absent(),
               }) => WikiCitationsCompanion(
                 id: id,
@@ -30585,14 +30970,14 @@ class $$WikiCitationsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String title,
                 required String authorsOrOrg,
-                Value<int?> year = const Value.absent(),
+                required int year,
                 required String venue,
                 Value<String?> doiOrPmid = const Value.absent(),
                 Value<String?> url = const Value.absent(),
                 required String sourceKind,
                 required String language,
                 required String takeawayKey,
-                Value<String?> lastVerified = const Value.absent(),
+                required String lastVerified,
                 required String reviewState,
               }) => WikiCitationsCompanion.insert(
                 id: id,
@@ -32145,6 +32530,8 @@ typedef $$UsageEventsTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$ZenTransactionsTableTableManager get zenTransactions =>
+      $$ZenTransactionsTableTableManager(_db, _db.zenTransactions);
   $$UserProfilesTableTableManager get userProfiles =>
       $$UserProfilesTableTableManager(_db, _db.userProfiles);
   $$WeightLogsTableTableManager get weightLogs =>
@@ -32173,8 +32560,6 @@ class $AppDatabaseManager {
       $$WorkoutBlockItemsTableTableManager(_db, _db.workoutBlockItems);
   $$WorkoutSetLogsTableTableManager get workoutSetLogs =>
       $$WorkoutSetLogsTableTableManager(_db, _db.workoutSetLogs);
-  $$ZenTransactionsTableTableManager get zenTransactions =>
-      $$ZenTransactionsTableTableManager(_db, _db.zenTransactions);
   $$QuotesTableTableManager get quotes =>
       $$QuotesTableTableManager(_db, _db.quotes);
   $$MilestonesTableTableManager get milestones =>

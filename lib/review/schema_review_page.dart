@@ -151,7 +151,7 @@ class SchemaReviewPage extends StatelessWidget {
                   icon: Icons.language_outlined,
                   title: 'Local day plus UTC timestamp',
                   text:
-                      'Every analytics source row captures its local date and event origin; the shared D-07 date rule owns bucketing. Local review JSON files are not written into this database.',
+                      'User-action source rows capture their local date and event origin; D-24 usage events carry local date and screen context (no origin), and goals/ledger/avatar data are authoritative domain tables. Local review JSON files are not written into this database.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
@@ -165,28 +165,28 @@ class SchemaReviewPage extends StatelessWidget {
                   icon: Icons.receipt_long_outlined,
                   title: 'Append-only Zen ledger',
                   text:
-                      'Two SQLite triggers reject UPDATE/DELETE of zen_transactions. Balance is derived from the sum; negative balances are guarded by the domain layer and balance_after check.',
+                      'Two SQLite triggers, declared in ledger_triggers.drift and included in createAll, reject UPDATE/DELETE of zen_transactions. recursive_triggers=ON also blocks INSERT OR REPLACE; the balance is derived from the sum and guarded by the domain layer and balance_after check.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
                   icon: Icons.hub_outlined,
                   title: 'Foreign keys on',
                   text:
-                      'PRAGMA foreign_keys = ON is set in beforeOpen. Review candidate tests confirm foreign-key, enum, contribution, and ledger-trigger rejection.',
+                      'PRAGMA foreign_keys = ON is set in beforeOpen. Review candidate tests confirm foreign-key, enum, review-metadata, variant, and ledger-trigger rejection.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
                   icon: Icons.fact_check_outlined,
                   title: 'Reviewable content',
                   text:
-                      'Localized text and wiki claims carry review states; draft content is not displayable. The 897-exercise dataset is not seeded here.',
+                      'Localized text, exercises, and wiki claims carry review states; reviewed/approved rows require a last-reviewed date, and citations require year and last-verified date. The 897-exercise dataset is not seeded here.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
                   icon: Icons.no_food_outlined,
                   title: 'Privacy and display rules',
                   text:
-                      'No calorie columns; no decimal body-weight display; body weight stays in weight_logs for trend/range bands only. Usage events are screen ID/time only and purge-controlled.',
+                      'No calorie columns; no decimal body-weight display; body weight stays in weight_logs for trend/range bands only. Usage events are opt-in screen ID/time only; the schema enables purge, which P2 must implement.',
                 ),
               ],
             ),
@@ -199,12 +199,12 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Schema v1 is the initial install. MigrationStrategy.onCreate creates all tables plus the two ledger triggers; beforeOpen turns on foreign keys. Future changes must add ordered onUpgrade steps, new snapshots under test/drift_schemas/, and migration tests. An unregistered transition throws instead of silently opening a mismatched database.',
+                  'Schema v1 is the initial install. MigrationStrategy.onCreate creates all tables, 27 indexes, and the two ledger triggers via createAll (ledger_triggers.drift); beforeOpen enables foreign keys and recursive triggers. Future changes must add ordered onUpgrade steps, new snapshots under test/drift_schemas/, and migration tests. An unregistered transition throws instead of silently opening a mismatched database.',
                   style: _body,
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'Codegen: fvm dart run build_runner build\nSnapshot: fvm dart run drift_dev schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v1.json\nTests: fvm flutter test test/app_database_test.dart (3 schema tests; 34 tables, 21 indexes, 2 triggers).',
+                  'Codegen: fvm dart run build_runner build\nSnapshot: fvm dart run drift_dev schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v1.json\nTests: fvm flutter test test/app_database_test.dart (4 schema tests; 34 tables, 27 indexes, 2 triggers; snapshot matches sqlite_master).',
                   style: _bodySmall,
                 ),
                 SizedBox(height: 12),
@@ -260,7 +260,7 @@ class _SchemaSummary extends StatelessWidget {
           const Text('SCHEMA SCOPE', style: _eyebrow),
           const SizedBox(height: 6),
           const Text(
-            '34 tables · 21 indexes · 2 append-only triggers · schema v1',
+            '34 tables · 27 indexes · 2 append-only triggers · schema v1',
             style: TextStyle(
               fontFamily: _serif,
               fontSize: 19,

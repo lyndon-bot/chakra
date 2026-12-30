@@ -17,6 +17,10 @@ class UserProfiles extends Table {
   IntColumn get sleepTargetMax => integer().nullable()();
   IntColumn get waterTargetCups => integer().nullable()();
   IntColumn get cupMl => integer().withDefault(const Constant(240))();
+
+  /// IANA timezone or 'local' (device timezone). The v1.0 insight carries
+  /// `timezone: local`; captured local dates remain authoritative.
+  TextColumn get timeZone => text().withDefault(const Constant('local'))();
   BoolColumn get usageEventsOptIn =>
       boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -28,6 +32,7 @@ class UserProfiles extends Table {
     'CHECK (sleep_target_min IS NULL OR sleep_target_max IS NULL OR sleep_target_min <= sleep_target_max)',
     'CHECK (water_target_cups IS NULL OR water_target_cups >= 0)',
     'CHECK (cup_ml > 0)',
+    "CHECK (length(time_zone) > 0)",
   ];
 }
 
@@ -272,6 +277,7 @@ class WorkoutBlockItems extends Table {
   columns: {#workoutLogId, #completedAt},
 )
 @TableIndex(name: 'idx_set_logs_exercise', columns: {#exerciseId})
+@TableIndex(name: 'idx_set_logs_date', columns: {#localDate})
 class WorkoutSetLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get workoutLogId =>
@@ -288,6 +294,10 @@ class WorkoutSetLogs extends Table {
   TextColumn get exerciseId =>
       text().references(ExerciseEntries, #id, onDelete: KeyAction.restrict)();
   IntColumn get setIndex => integer()();
+
+  /// Captured at logging time, like the parent session. Set-local analytics
+  /// queries use these rather than re-projecting UTC.
+  TextColumn get localDate => text()();
   IntColumn get reps => integer().nullable()();
   IntColumn get durationSeconds => integer().nullable()();
   TextColumn get loadMode => text().withDefault(const Constant('none'))();
@@ -295,6 +305,9 @@ class WorkoutSetLogs extends Table {
   TextColumn get loadUnit => text().nullable()();
   RealColumn get rpe => real().nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
+  TextColumn get origin => text().withDefault(const Constant('manual'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => [
@@ -306,6 +319,8 @@ class WorkoutSetLogs extends Table {
     "CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none'))",
     "CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL))",
     'CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10))',
+    "CHECK (origin IN ('manual','imported'))",
+    'CHECK (length(local_date) = 10)',
   ];
 }
 
@@ -416,6 +431,7 @@ class MuscleRegions extends Table {
   ];
 }
 
+@TableIndex(name: 'idx_group_memberships_region', columns: {#regionId})
 class MuscleGroupMemberships extends Table {
   TextColumn get groupId =>
       text().references(MuscleGroups, #id, onDelete: KeyAction.cascade)();
@@ -505,9 +521,12 @@ class ExerciseEntries extends Table {
     "CHECK (exercise_class <> 'isolation' OR movement_pattern = 'joint_action')",
     "CHECK (joint_action IS NULL OR joint_action IN ('shoulder_flexion','shoulder_extension','shoulder_abduction','shoulder_adduction','shoulder_horizontal_abduction','shoulder_horizontal_adduction','shoulder_external_rotation','shoulder_internal_rotation','scapular_elevation','scapular_depression','scapular_protraction','scapular_retraction','elbow_flexion','elbow_extension','forearm_pronation','forearm_supination','wrist_flexion','wrist_extension','grip','neck_flexion','neck_extension','neck_rotation','neck_lateral_flexion','trunk_flexion','trunk_extension','trunk_lateral_flexion','trunk_rotation','hip_flexion','hip_extension','hip_abduction','hip_adduction','hip_external_rotation','hip_internal_rotation','knee_flexion','knee_extension','ankle_dorsiflexion','ankle_plantarflexion','ankle_inversion','ankle_eversion','toe_flexion','toe_extension','other'))",
     "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+    "CHECK (review_state NOT IN ('reviewed','approved') OR last_reviewed IS NOT NULL)",
+    'CHECK (last_reviewed IS NULL OR length(last_reviewed) = 10)',
   ];
 }
 
+@TableIndex(name: 'idx_exercise_contributions_region', columns: {#regionId})
 class ExerciseMuscleContributions extends Table {
   TextColumn get exerciseId =>
       text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
@@ -524,6 +543,9 @@ class ExerciseMuscleContributions extends Table {
   ];
 }
 
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX uq_exercise_variants_primary ON exercise_equipment_variants (exercise_id) WHERE is_primary = 1',
+)
 class ExerciseEquipmentVariants extends Table {
   TextColumn get exerciseId =>
       text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
@@ -536,6 +558,7 @@ class ExerciseEquipmentVariants extends Table {
   Set<Column> get primaryKey => {exerciseId, equipmentSubtypeId};
 }
 
+@TableIndex(name: 'idx_exercise_body_areas_area', columns: {#bodyAreaId})
 class ExerciseBodyAreas extends Table {
   TextColumn get exerciseId =>
       text().references(ExerciseEntries, #id, onDelete: KeyAction.cascade)();
@@ -581,6 +604,8 @@ class WikiClaims extends Table {
     "CHECK (claim_type IN ('definition','anatomy_function','classification','muscle_target','technique','equipment','training_effect','safety_consideration'))",
     "CHECK (evidence_grade IN ('E1','E2','E3','E4'))",
     "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+    "CHECK (review_state NOT IN ('reviewed','approved') OR last_reviewed IS NOT NULL)",
+    'CHECK (last_reviewed IS NULL OR length(last_reviewed) = 10)',
   ];
 }
 
@@ -589,24 +614,25 @@ class WikiCitations extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title => text()();
   TextColumn get authorsOrOrg => text()();
-  IntColumn get year => integer().nullable()();
+  IntColumn get year => integer()();
   TextColumn get venue => text()();
   TextColumn get doiOrPmid => text().nullable()();
   TextColumn get url => text().nullable()();
   TextColumn get sourceKind => text()();
   TextColumn get language => text()();
   TextColumn get takeawayKey => text()();
-  TextColumn get lastVerified => text().nullable()();
+  TextColumn get lastVerified => text()();
   TextColumn get reviewState => text()();
 
   @override
   List<String> get customConstraints => [
     "CHECK (source_kind IN ('journal','institutional_education','reference_work'))",
-    "CHECK (last_verified IS NULL OR length(last_verified) = 10)",
+    'CHECK (length(last_verified) = 10)',
     "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
   ];
 }
 
+@TableIndex(name: 'idx_claim_citations_citation', columns: {#citationId})
 class WikiClaimCitations extends Table {
   IntColumn get claimId =>
       integer().references(WikiClaims, #id, onDelete: KeyAction.cascade)();
@@ -670,6 +696,8 @@ class LocalizedText extends Table {
   @override
   List<String> get customConstraints => [
     "CHECK (review_state IN ('draft','reviewed','approved','deprecated'))",
+    "CHECK (review_state NOT IN ('reviewed','approved') OR last_reviewed IS NOT NULL)",
+    'CHECK (last_reviewed IS NULL OR length(last_reviewed) = 10)',
   ];
 }
 
@@ -692,6 +720,7 @@ class UsageEvents extends Table {
 }
 
 @DriftDatabase(
+  include: {'ledger_triggers.drift'},
   tables: [
     UserProfiles,
     WeightLogs,
@@ -744,7 +773,6 @@ class AppDatabase extends _$AppDatabase {
     return MigrationStrategy(
       onCreate: (m) async {
         await m.createAll();
-        await _createLedgerTriggers();
       },
       onUpgrade: (m, from, to) async {
         // Version 1 is the initial schema. Future migrations must be explicit,
@@ -753,27 +781,9 @@ class AppDatabase extends _$AppDatabase {
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
+        await customStatement('PRAGMA recursive_triggers = ON');
       },
     );
-  }
-
-  /// D-07: the Zen Coin ledger is append-only. Corrections are new entries;
-  /// source rows may not be updated or deleted.
-  Future<void> _createLedgerTriggers() async {
-    await customStatement('''
-      CREATE TRIGGER IF NOT EXISTS zen_transactions_no_update
-      BEFORE UPDATE ON zen_transactions
-      BEGIN
-        SELECT RAISE(ABORT, 'zen_transactions is append-only');
-      END;
-    ''');
-    await customStatement('''
-      CREATE TRIGGER IF NOT EXISTS zen_transactions_no_delete
-      BEFORE DELETE ON zen_transactions
-      BEGIN
-        SELECT RAISE(ABORT, 'zen_transactions is append-only');
-      END;
-    ''');
   }
 }
 

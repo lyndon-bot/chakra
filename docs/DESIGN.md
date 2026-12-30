@@ -581,12 +581,13 @@ merged it as `ed980e7`.
 The Contract tab exposes a **P1.4 local schema** page. It is an Infra review surface using the
 existing Zen card tokens, not a new product chart or analytics feature.
 
-- Summary card: 34 tables, 21 indexes, two append-only triggers, schema v1.
+- Summary card: 34 tables, 27 indexes, two append-only triggers, schema v1.
 - Grouped table inventory for profile/safety/daily logs, workout planning/logging, economy/
   milestones/avatar, exercise taxonomy/equipment, and exercise reference/wiki.
 - Guarantee cards: local day + UTC timestamp, normalized blocks/sets with required canonical
-  exercise FK, append-only Zen ledger, foreign keys on, reviewable localized content, and privacy/
-  display rules (no calories, no decimal body weight, minimal usage events).
+  exercise FK, append-only Zen ledger (including REPLACE protection), foreign keys on, conditional
+  review metadata, required citation dates, and privacy/display rules (no calories, no decimal
+  body weight, minimal usage events).
 - Migration/test card: schema v1 is the initial install; future changes add ordered steps and
   snapshots; the page names the build/test commands and the snapshot.
 - Review ask: accept the initial schema/migration and D-48. The page states that production data

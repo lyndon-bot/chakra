@@ -134,7 +134,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.storage_outlined,
           title: 'Open P1.4 local schema',
           detail:
-              '34 tables, 21 indexes, 2 append-only triggers, and schema v1: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and migration strategy.',
+              '34 tables, 27 indexes, 2 append-only triggers, and schema v1: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and migration strategy.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
           ),
@@ -231,7 +231,7 @@ class _OverviewPage extends StatelessWidget {
           tone: _StatusTone.normal,
           title: 'P1.4 local schema ready for this review',
           detail:
-              'Review candidate (D-48): 34 Drift tables, initial migration, schema snapshot, append-only ledger triggers, and 3 database tests.',
+              'Review candidate (D-48): 34 Drift tables, 27 indexes, initial migration, schema snapshot, append-only ledger triggers, and 4 database tests.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -790,7 +790,7 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'Review the P1.4 schema: 34 tables, 21 indexes, initial migration, schema snapshot, ledger triggers, and database tests (D-48).',
+                'Review the P1.4 schema: 34 tables, 27 indexes, initial migration, schema snapshot, ledger triggers, and database tests (D-48).',
           ),
           _NextRow(
             number: '02',
