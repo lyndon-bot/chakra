@@ -11,20 +11,150 @@
 
 ## Current Focus
 
-- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 (`feature/app-scaffold`) and P1.1–P1.3
-  (`feature/design-foundation`) were merged locally into `feature/review-build` for a design-review
-  build; nothing is pushed or merged to `develop`. The review APK is installed on emulator-5554.
-- D-22–D-34, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 scaffold and P1.1–P1.3 design foundation
+  were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
+  review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
+  pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
+- D-22–D-38, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
   institutional source, E1–E4. D-34 keeps debug/profile INTERNET tooling permission; release APK
-  must be clean. Flag R-038 workload; R-039 source/license lowered.
+  must be clean. R-039 source/license lowered; R-040 source-gap risk added.
 - Keep analytics/Data Analyst and exercise science/Exercise Scientist boundaries firm: analytics
   consumes canonical taxonomy; Exercise Scientist owns content/evidence/rubric.
-- Verification pending: P1.0/design review and merges; Phase 1 checkpoint; all later gates.
+- The `review/phase1-ci-wiki` review branch combines P1.6 CI + P1.11 contract and carries the
+  approval-gate app (`lib/main_review_gate.dart`). **P-017:** every approval handoff must have a
+  current review build installed and open on the emulator; docs-only review requests are invalid.
+- **D-35 review-only extension:** the review build carries a local passcode account and a local
+  session-level journal preview; raw profile data stays on-device/gitignored. Debug/profile INTERNET
+  is allowed for this review build only; production release remains zero-INTERNET and F-014 remains
+  inactive. The preview found 85 dated headings (preliminary note: 84) and 10 weight readings.
+- **D-36/D-37/P-018/P-019 release rule:** every review revision pushed to `review/**` is an
+  unstable GitHub pre-release signed with the stable review key and carrying the review APK +
+  checksums. Stable production releases are `vMAJOR.MINOR.PATCH` tags on `main`, signed with the
+  separate production key. Keys live in GitHub Actions secrets with local gitignored backups at
+  `private/signing/`; emulator handoff (P-017) and release URL are both required. The supplied
+  journal is reserved as the local-only first production profile; no public release assets carry
+  personal data.
+- Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
+  checkpoint; all later gates. Production release workflow is staged but not active on main; no
+  stable production Release has been cut. The review Account area now has local JSON import
+  (D-38/P-020) via the system file picker; production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 15
+
+- **Task:** Add a way to import the mapped journal data into the review app for viewing/testing.
+- **What I did:** Added `file_selector` and an **Import local data file** action on the account
+  create/sign-in screens and the signed-in profile view. Added validated byte import to
+  `ReviewLocalStore` (size cap, JSON object + non-empty session checks, atomic temp rename,
+  invalid files preserve the current profile) and unit tests. Imported the real local mapping via
+  the Android system picker and displayed it after account creation.
+- **What I learned:** The system file picker is enough without adding storage permissions; no MIME
+  filter is needed for an adb-pushed JSON file, so the app must validate rather than rely on a picker
+  filter. Importing before account creation is safe because the data remains gated until unlock.
+- **Mistake made:** An initial adb attempt to tap the create button while the keyboard/layout shifted
+  exited the app once; resolved by submitting the form with the IME action.
+- **Lesson:** For local-only health imports, validate before replacing, keep a working copy on
+  invalid input, use the platform picker with no broad storage permission, and never upload data.
+
+### 2026-12-29 — Session 14
+
+- **Task:** Wire stable signing via GitHub Actions secrets; mark reviews unstable and define
+  stable production releases; reserve the supplied journal for the first production profile.
+- **What I did:** Generated separate review/production keystores locally (gitignored), set the four
+  Actions secrets with `gh`, added Gradle signing config for profile/release, switched the review
+  workflow to pre-releases signed with the review key and review-APK-only assets, and added a
+  tag-gated production workflow signed with the production key. Marked legacy review releases as
+  pre-releases, verified local and GitHub-signed review APKs and in-place installation, and recorded
+  D-37/P-019: the journal is reserved for the local-only first production profile.
+- **What I learned:** Per-run GitHub-hosted debug keys block in-place updates; a stable review key
+  makes each revision installable over the last. A version tag on `main` is a clean separation for
+  stable production releases, but the production workflow only activates after merge to `main`.
+  Keeping signing keys in Actions secrets satisfies the no-keystore-in-repo rule.
+- **Mistake made:** None in the final implementation; the earlier per-run debug-signed releases
+  caused the one-time uninstall transition.
+- **Lesson:** Treat review and production as separate channels with separate signing identities and
+  asset sets. Reserve private data for the first production profile without ever embedding it in
+  public release assets.
+
+### 2026-12-29 — Session 13
+
+- **Task:** Add a GitHub Release for every revision so reviewed builds are downloadable.
+- **What I did:** Added `.github/workflows/review-release.yml` triggered by `review/**` branch
+  pushes; it analyzes/tests, builds profile review and release production APKs, audits permissions,
+  verifies no private profile markers, and publishes a release with checksums. Added D-36/P-018,
+  docs/RELEASES.md, README/PR-template/handoff updates, and `REVIEW_BRANCH` build define support.
+- **What I learned:** GitHub Releases need the API; using GitHub Actions with its `GITHUB_TOKEN`
+  avoids storing a personal token locally. Having workflow-triggered releases means a new revision
+  commit is required before the first auto-published release.
+- **Mistake made:** The first release packaged checksums with `dist/` paths, so downloaded APKs
+  could not be verified with `sha256sum -c` from the download directory. The first workflow attempt
+  also failed at `android-actions/setup-android@v3` under forced Node.js 24; both workflows now use
+  v4.
+- **Lesson:** Prefer workflow-published artifacts over manual releases; keep asset lists explicit and
+  audit APK contents so private files cannot leak into public release assets. Test checksum files
+  from the download directory, not from the build tree. GitHub-hosted release CI needs the same
+  setup-android v4 requirement as local CI.
+
+### 2026-12-29 — Session 12
+
+- **Task:** Add per-item muscle-group SVG art and a review-only local account/profile preview for
+  the supplied journal, with INTERNET limited to the review build.
+- **What I did:** Generated 24 group SVGs from `flutter_body_atlas` assets for the taxonomy cards
+  (21 groups with direct atlas layers; 3 marked pending), added attribution/license notes. Built a
+  local passcode account store (salted hash), a profile store that reads a device-local mapped JSON
+  file, and a review-only profile view. Added 85 date-stamped sessions (preliminary note said 84),
+  772 mapped exercise lines, 19 groups, and 10 trend-only weight readings. Built the profile review
+  APK with INTERNET.
+- **What I learned:** The approved atlas lacks direct layers for lower-back, serratus, and ribs, so
+  those need an explicit fallback rather than invented anatomy. The PDF has a real 85-vs-84
+  inconsistency; the preview surfaces it rather than hiding it. A local profile JSON can be loaded
+  without shipping it in the APK, preserving the release offline rule.
+- **Mistake made:** Early profile parsing double-counted curl mappings (leg curls mapped to biceps)
+  and lost plural/s typo words; corrected the normalization rules and specificity. The first app
+  build also used debug mode after deciding on INTERNET; switched to a profile-mode review build for
+  the final handoff.
+- **Lesson:** When a user asks for network-enabled review features, separate the review artifact
+  from the production release, keep the raw data out of the build and repository, and verify the
+  release manifest separately. A visual fallback must be labelled rather than fabricated.
+
+### 2026-12-29 — Session 11
+
+- **Task:** Make a current review build available and turn the emulator-review requirement into a
+  standing handoff rule.
+- **What I did:** Added P-017 to shared principles; updated the handoff gate in AGENTS/README,
+  planner skills, PLAN §7, EXECUTION_ORDER, and PR template. Created `review/phase1-ci-wiki` from
+  `develop` and merged the pending CI and wiki branches. Added `lib/main_review_gate.dart` (Contract,
+  searchable Taxonomy, CI tabs), generated taxonomy review data, and installed the gate build.
+- **What I learned:** A docs-heavy approval request still needs an in-app review surface. A custom
+  review-gate app can show the contract summary, the 63-region taxonomy, and CI status without
+  pretending the P1.12 dataset exists. The previous P1.6/P1.11 handoff was too docs-only.
+- **Mistake made:** Asked for P1.6/P1.11 review without a fresh emulator build; the Approver caught
+  it. The gate build and standing rule now correct that.
+- **Lesson:** Treat the review build as a required handoff artifact. Install it, open it to the
+  relevant screen, and verify the installed build before asking for approval; never ask from docs
+  alone.
+
+### 2026-12-29 — Session 10
+
+- **Task:** Accept the Phase 1 foundation, prepare P1.6 CI, and finalize P1.11.
+- **What I did:** Merged the approved P1.0/design/review foundation into `develop`; recorded
+  acceptance; created `feature/ci` with CI/PR/branch-protection artifacts; created
+  `feature/exercise-wiki-contract` with EXERCISE_WIKI v1.0, MUSCLE_TAXONOMY, ATTRIBUTIONS, source
+  validation, and R-040. Verified source counts and added schema/block/evidence contracts.
+- **What I learned:** GitHub remote protection needs repository-admin credentials not available
+  here; it must be recorded as pending rather than claimed complete. The reference source has 63
+  group-bearing regions with 77 group memberships and one group/region slug collision (`obliques`);
+  3 regions are unreached by source exercises and 137 exercises have null equipment. CI can run both
+  analyze/test and a release-manifest audit, but the release action is unverified until pushed.
+- **Mistake made:** Initially treated the 63→24 mapping as a simple one-to-one roll-up; corrected
+  after counting 77 memberships/multi-group regions. Also had to separate P1.6 local work from the
+  unavailable remote protection step.
+- **Lesson:** Validate source cardinalities and namespaces before writing contracts; make source
+  gaps explicit; keep P1.6's remote protection pending as a gate, not a completed claim.
 
 ### 2026-12-29 — Session 9
 

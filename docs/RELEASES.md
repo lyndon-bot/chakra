@@ -1,0 +1,99 @@
+# Release channels
+
+**Status:** Unstable review channel active; production channel staged for `main` (D-36/D-37, P-018/P-019).  
+**Workflows:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml),
+[`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml)  
+**Releases page:** <https://github.com/lyndon-bot/chakra/releases>
+
+## Channel matrix
+
+| Channel | Trigger | GitHub Release | Tag | Assets | Signing key |
+|---|---|---|---|---|---|
+| **Unstable review** | Push to `review/**`, or `workflow_dispatch` | **Pre-release** | `review-<7-char-commit>` | `zen-monkey-review-profile-<sha>.apk`, `SHA256SUMS-<sha>.txt` | `REVIEW_KEYSTORE_*` |
+| **Stable production** | Semver tag `vMAJOR.MINOR.PATCH` on `main` | Normal release | `vMAJOR.MINOR.PATCH` | `zen-monkey-production-vX.Y.Z.apk`, `SHA256SUMS-vX.Y.Z.txt` | `PRODUCTION_KEYSTORE_*` |
+
+The review workflow runs analysis/tests, builds the profile-mode review APK with the stable review
+key, audits its permissions and contents, and publishes a GitHub **pre-release**. It no longer
+attaches a production APK (D-37).
+
+The production workflow only runs for a semver tag whose commit is on `main` and whose tag matches
+the `version` name in `pubspec.yaml`. It builds the release-mode production APK with the production
+key, audits zero `INTERNET`, and publishes a normal GitHub Release. The current production
+entrypoint is still the Phase 1 scaffold, so no stable production release has been cut yet. The
+production workflow is staged on the review line and becomes available for tags once that workflow
+file is merged to `main` as part of the release gate.
+
+Both workflows explicitly reject release assets that contain a profile file, seed, or raw journal.
+
+## Stable signing
+
+The signing keys are outside the repository. They are backed up locally (gitignored) at
+`private/signing/` and stored as repository Actions secrets:
+
+| Secret | Used by |
+|---|---|
+| `REVIEW_KEYSTORE_BASE64`, `REVIEW_KEYSTORE_PASSWORD` | Unstable review pre-release |
+| `PRODUCTION_KEYSTORE_BASE64`, `PRODUCTION_KEYSTORE_PASSWORD` | Stable production release |
+
+Aliases are fixed as `review` and `production`. The review and production keys are separate, and
+the workflows fail if the expected certificate fingerprint is not found on the built APK:
+
+- Review: `1B:DD:88:91:2B:D3:2E:F1:F9:44:C9:0E:BA:F6:3B:A0:A3:DB:2A:87:FF:2A:89:7D:FC:57:11:6B:D0:20:CF:48`
+- Production: `34:46:DE:DD:5F:3A:F1:1A:81:33:8E:AD:17:13:76:7A:3F:33:02:DB:1C:37:4B:3E:E8:F6:8B:50:3E:27:EE:F0`
+
+Future review pre-releases are signed with the same review key, so they can update over one
+another. The earlier `review-bddff18` and `review-b6cb20e` releases were signed with a per-run
+GitHub-hosted debug key and are now marked pre-release as legacy; moving to the first stable-key
+review release requires one uninstall of the old app. A signature mismatch should never be resolved
+by disabling verification; block the release and check the signing secrets instead.
+
+Never commit a keystore, password, or recovered key. If a key is suspected compromised, stop release
+publication, rotate both the key and its secret, and record the new fingerprint here.
+
+## Review data import
+
+The unstable review APK includes **Import local data file** on the Account/Profile screens. It opens
+the Android system file picker, validates the chosen JSON, and copies the mapping into the app's
+on-device support storage. The import works before or after creating the local review account, but
+the data is only displayed after unlock. It makes no network call; invalid files are rejected and
+the previous local profile is kept.
+
+The import is review-only (D-38). It does not activate production F-014 history import.
+
+## Data boundary
+
+The supplied journal is the intended data source for the **first production profile**, but it is
+local-only on the owner's device. No journal PDF, mapped profile JSON, seed, screenshots, or personal
+health data goes into GitHub, release assets, CI artifacts, or public release notes. Public review
+and production releases remain data-free. First-profile activation/import remains a separate
+production task (D-37); F-014 runtime import is not enabled by the release workflow.
+
+## Download and verify
+
+Open <https://github.com/lyndon-bot/chakra/releases>:
+
+```bash
+# unstable review APK (profile mode, review-only INTERNET permission)
+adb install -r zen-monkey-review-profile-<sha>.apk
+sha256sum -c SHA256SUMS-<sha>.txt
+
+# stable production APK (release mode, zero INTERNET) when a production tag exists
+adb install -r zen-monkey-production-vX.Y.Z.apk
+sha256sum -c SHA256SUMS-vX.Y.Z.txt
+```
+
+For the review APK, create a local display name and 4–8 digit passcode in **Account** on first
+launch. Use **Import local data file** to choose a local mapping JSON if the device does not already
+have one; the review account and mapped preview stay only in on-device app support storage, and
+clearing app data removes them. The review build makes no network calls for this flow.
+
+## Handoff and failure rules
+
+- A review handoff requires both a live emulator build (P-017) and a GitHub Release URL for the
+  same commit (P-018); the GitHub artifact must be an **unstable pre-release**.
+- If a review workflow fails, no review release exists for that revision; fix and push a new
+  revision. Never hand off a failed-but-tagged revision.
+- If a stable production tag run fails, fix `main` and create a new semver tag; never reuse a tag.
+- A rerun for a commit/tag that already has a release is a no-op.
+- Report the exact release URL, channel (pre-release vs stable production), branch/commit (or
+  version tag), and which asset was verified in the handoff.

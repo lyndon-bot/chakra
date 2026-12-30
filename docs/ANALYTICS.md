@@ -279,7 +279,7 @@ populated and that the analytics metrics are not synthetic placeholders.
 
 ## 9. Ownership and tasks
 
-- **P1.7 — First-profile analysis** (Data Analyst, confirmed D-20): normalize the 84 dated sessions
+- **P1.7 — First-profile analysis** (Data Analyst, confirmed D-20): normalize the dated sessions (latest review pass: 85; preliminary note: 84)
   into local seed records, reconcile ambiguity, and produce a **local baseline trend report**
   (monthly session frequency, category/muscle coverage, cardio composition, weight direction only)
   with page/date provenance and confidence flags. No in-app import or retroactive rewards until

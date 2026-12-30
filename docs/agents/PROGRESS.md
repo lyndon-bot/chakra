@@ -270,6 +270,171 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — P1.6 CI Prepared (branch `feature/ci`)
+
+- [P1.6 / F-009] Added `.github/workflows/ci.yml` with `Analyze and test` and
+  `Release manifest audit` jobs, both pinned to Flutter 3.41.9 / JDK 17. The audit builds the
+  release APK and fails if `android.permission.INTERNET` is present (D-34) — Infra — 🟡 local ready
+- [P1.6 / F-009] Added `.github/pull_request_template.md` with required Feature/Bug reference,
+  linked issue, gate checklist, privacy check, and Approver sign-off — Infra — ✅
+- [P1.6 / F-009] Added `.github/BRANCH_PROTECTION.md` with the exact `main`/`develop` settings and
+  `gh api` payload; branch protection still requires a repository administrator — Infra — ⏳ remote
+- [Verification] `flutter analyze` clean; `flutter test` — 2 passed; default release APK built
+  (42.2 MB) and its manifest audited: no `android.permission.INTERNET` — Infra — ✅
+- P1.6 is **not complete** until remote protection is applied and the required checks are visible
+  on GitHub. The CI workflow has not run on GitHub because nothing has been pushed — Planner — ⏳
+
+---
+
+## 2026-12-29 — P1.11 Exercise Wiki Contract (branch `feature/exercise-wiki-contract`)
+
+- [P1.11 / F-017] Finalized [EXERCISE_WIKI.md](../EXERCISE_WIKI.md) v1.0: entity/claim/equipment/
+  classification/evidence/hotlink contracts, final movement and body-area vocabularies, block
+  validation and load semantics, schema requirements, and P1.12 completeness gates — Exercise
+  Scientist — ✅ ready for review
+- [Taxonomy] Added [MUSCLE_TAXONOMY.md](../MUSCLE_TAXONOMY.md) with all **63 regions** (61 muscle +
+  2 tendon), **24 groups**, names, 77 memberships, source aliases, and the body-area crosswalk;
+  typed `group:`/`region:` refs resolve the `obliques` slug collision — Exercise Scientist — ✅
+- [Source validation] Pinned `muscle-map@1.2.2` (commit `e88b959`); verified 897 unique exercises,
+  897 unique names, 63 group-bearing regions, 24 groups, 67/67 muscle tokens resolving, 60/63
+  regions reached after group expansion. Three regions (`intercostals`, `iliotibial-band`,
+  `achilles-tendon`) have no source exercise association; 137 source rows have null equipment —
+  Exercise Scientist — ✅ evidenced
+- [Attribution/risk] Added [ATTRIBUTIONS.md](../ATTRIBUTIONS.md); pinned source/license, excluded
+  muscle-map artwork, added R-040 for source-gap/content quality and updated R-039/R-034/R-036 —
+  Planner/Exercise Scientist — ✅
+- [Schema] Added explicit P1.4 schema requirements and SPEC reconciliation for muscle taxonomy,
+  exercise contributions/equipment, wiki claims/citations/terms/localization, and blocks/load;
+  owner remains Infra — Exercise Scientist/Infra — ✅ requirements
+- **P1.11 contract is ready for review; P1.12 has not started.** No content/citations are claimed
+  complete. P1.6 is separately on `feature/ci`; remote branch protection remains pending —
+  Planner — 🚀
+
+---
+
+## 2026-12-29 — Approval Handoff Rule and Review Gate Build (branch `review/phase1-ci-wiki`)
+
+- [P-017] Approver added a standing handoff rule: every approval/review request must have a current
+  review build installed and open on the running emulator, with branch/commit and screen/tab in
+  the handoff. Recorded in PRINCIPLES, agents/README, planner/SKILLS, PLAN §7, EXECUTION_ORDER,
+  and the PR template — Planner — ✅
+- [Review branch] Created `review/phase1-ci-wiki` from `develop` and merged `feature/ci` and
+  `feature/exercise-wiki-contract` for review. Nothing was pushed — Planner — ✅
+- [Review gate app] Added `lib/main_review_gate.dart` with three tabs: Contract summary,
+  searchable 63-region taxonomy, and P1.6 CI status; generated `lib/review/taxonomy_data.dart`
+  from the pinned source (not P1.12 content) — Coder/Design — ✅
+- [Verification] `flutter analyze` clean; `flutter test` — 3 passed; default release APK builds
+  at 42.2 MB with no INTERNET permission. The review-gate APK is local-only — Planner — ✅
+- [Handoff] The current review-gate build is installed and open on emulator-5554. The prior
+  P1.6/P1.11 handoff was corrected: docs-only approval requests without a fresh emulator build are
+  no longer allowed — Planner — ✅
+
+---
+
+## 2026-12-29 — Review Extension: Group Art, Local Account, Mapped Journal (branch `review/phase1-ci-wiki`)
+
+- [P1.2 / review] Added 24 group SVG thumbnails in `assets/taxonomy/` derived from
+  `flutter_body_atlas` 0.2.3; 21/24 groups have direct atlas layers. `lower-back`, `serratus`, and
+  `ribs` are marked `Atlas pending`; exact 63-region visual-ID mapping remains open. Each region
+  card shows its primary group art and can open a larger view — Design/Coder — ✅ review-only
+- [D-35] Approver confirmed a review-only extension: profile/debug review build may carry INTERNET;
+  local on-device passcode account; session-level mapping of the supplied journal kept on-device
+  and gitignored; production F-014 stays inactive and release stays zero-INTERNET — Approver — ✅
+- [Review-only preview] Added local account and profile preview UI. Mapping review found **85
+  dated headings** (preliminary note: 84), 772 mapped exercise lines, 19/24 groups used, and 10
+  body-weight readings (trend only; exact values hidden). Raw profile JSON is not in Git/CI/docs/
+  screenshots — Coder/Data Analyst — ✅ preview
+- [Attribution] Added [docs/licenses/FLUTTER_BODY_ATLAS.md](../licenses/FLUTTER_BODY_ATLAS.md) and
+  updated ATTRIBUTIONS/DESIGN for the derived group artwork — Planner/Design — ✅
+- [Verification] `flutter analyze` clean; all tests pass (5); profile-mode review APK carries
+  `android.permission.INTERNET`; default release target still audited offline. No P1.6/P1.11 branch
+  was merged or pushed — Planner — ✅
+- [Handoff] The review build is installed and open on emulator-5554 with the local profile file in
+  app support storage. No test account remains; the user can create their own local review account
+  — Planner — ✅
+
+---
+
+## 2026-12-29 — Per-Revision GitHub Review Releases (branch `review/phase1-ci-wiki`)
+
+- [D-36 / P-018] Added [`.github/workflows/review-release.yml`](../../.github/workflows/review-release.yml):
+  pushes to `review/**` run analysis/tests, build the profile review APK and production release APK,
+  audit permissions, and publish a GitHub Release (`review-<shortsha>`) with checksums — Infra/Planner
+  — 🔄 first run pending
+- [Handoff rule] P-017 now pairs with P-018: the emulator build and the downloadable GitHub Release
+  must both be from the same commit. Release assets never contain the profile file, seed, or
+  screenshots — Planner — ✅
+- [Docs] Added [docs/RELEASES.md](../RELEASES.md), updated README, PR template, handoff docs, and the
+  risk entry for public release assets — Planner — ✅
+- [Verification pending] GitHub Actions run and downloadable release link for the pushed review
+  revision — Planner — ⏳
+
+---
+
+## 2026-12-29 — Review release workflow fix (branch `review/phase1-ci-wiki`)
+
+- [B-005 / F-009] First Review release run failed at `android-actions/setup-android@v3` under the
+  forced Node.js 24 runtime; upgraded both `review-release.yml` and `ci.yml` to
+  `android-actions/setup-android@v4` — Infra — 🔄 rerun pending
+- [D-36/P-018] No release was published by the failed run; the next revision push will trigger a
+  fresh build/release — Planner — ⏳
+
+---
+
+## 2026-12-29 — Release verification and checksum fix (branch `review/phase1-ci-wiki`)
+
+- [F-009 / B-005] After upgrading to setup-android v4, the Review release run completed all checks,
+  built both APKs, and published `review-b6cb20e` with the review APK, production-release APK, and
+  checksum asset — Infra — ✅
+- [B-006] Release verification caught a packaging defect: the checksum asset listed `dist/...`
+  paths, so downloaded files could not be verified with `sha256sum -c`. Fixed the workflow to write
+  basenames from inside `dist/`; a new revision push will republish — Planner/Infra — 🔄
+- [D-36/P-018] Release page available at
+  <https://github.com/lyndon-bot/chakra/releases/tag/review-b6cb20e> — Planner — ✅
+
+---
+
+## 2026-12-29 — Stable Review Signing, Production Channel, First Profile Reservation
+
+- [D-37 / P-019] Approver confirmed separate signing keys, review releases as unstable GitHub
+  pre-releases, and stable production releases from semver tags. The supplied journal is reserved as
+  the first production profile source but stays local-only; public release assets stay data-free —
+  Approver + Planner — ✅
+- [Signing] Generated separate review and production keystores outside the repo at
+  `private/signing/`, stored four repository Actions secrets, and added certificate-fingerprint
+  checks. Review cert `1bdd…cf48`; production cert `3446…eef0` — Infra/Planner — ✅
+- [Review channel] Review workflow now publishes **pre-releases** signed with the stable review key
+  and only the review APK plus checksums. `review-cb7527a` verified; legacy review releases were
+  marked pre-release, and a review-key APK update installed in place successfully — Infra/Planner —
+  ✅
+- [Production channel] Added [`.github/workflows/production-release.yml`](../../.github/workflows/production-release.yml)
+  for semver tags on `main` signed with the separate production key; local production APK cert
+  verified. No stable production release is cut while `main`/`lib/main.dart` remains the Phase 1
+  scaffold and the workflow is not yet merged to `main` — Planner/Infra — 🔄 staged
+- [Data] The journal remains the intended first production profile, local-only and gitignored; it
+  is not embedded in any release. F-014 production import remains a separate task — Planner — ✅
+- [Verification] `flutter analyze` clean; 5 tests pass; review/production local builds signed with
+  expected certs; review pre-release downloadable and checksum-verified — Planner — ✅
+
+---
+
+## 2026-12-29 — Review-Gate Local Profile Import
+
+- [D-38 / P-020] Added a local profile-mapping import to the review Account area: the Android system
+  file picker selects a JSON file, the store validates it, rejects non-profile/empty/invalid files
+  without replacing the existing local profile, and copies it into on-device app-support storage —
+  Coder/Planner — ✅
+- [UI] **Import local data file** is available before account creation, on the sign-in screen, and
+  in the signed-in profile view. Import after unlock refreshes the displayed history; import before
+  unlock is stored and loaded on the next unlock — Coder — ✅
+- [Data boundary] No upload, network call, profile file, or raw data in release assets; imported data
+  stays on the device (D-37/D-38) — Planner — ✅
+- [Verification] `flutter analyze` clean; 7 tests pass; real local mapping imported through the
+  system file picker and displayed after account creation; production release still audited with
+  zero INTERNET and no profile markers — Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

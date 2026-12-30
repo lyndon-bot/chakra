@@ -46,5 +46,8 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# Local release staging
+/dist/
+
 # Local-only personal planning data (never commit raw health information)
 /private/

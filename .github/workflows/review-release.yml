@@ -1,0 +1,181 @@
+name: Review release
+
+on:
+  push:
+    branches:
+      - 'review/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  REVIEW_CERT_SHA256: '1bdd88912bd32ef1f944c90ebaf63ba0a3db2a87ff2a897dfc57116bd020cf48'
+
+jobs:
+  publish:
+    name: Build and publish unstable review
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+
+      - name: Verify toolchain pins
+        run: |
+          set -euo pipefail
+          java -version
+          flutter --version
+          grep -q '"flutter": "3.41.9"' .fvmrc
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Install stable review signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REVIEW_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.REVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::REVIEW_KEYSTORE_BASE64 and REVIEW_KEYSTORE_PASSWORD secrets are required for stable review signing."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/review.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "REVIEW_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "REVIEW_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Install Dart/Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build unstable review profile APK
+        run: |
+          set -euo pipefail
+          flutter build apk --profile -t lib/main_review_gate.dart \
+            --dart-define=REVIEW_COMMIT="${GITHUB_SHA}" \
+            --dart-define=REVIEW_BRANCH="${GITHUB_REF_NAME}"
+
+      - name: Package and audit assets
+        id: assets
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA::7}"
+          REVIEW_SRC="build/app/outputs/flutter-apk/app-profile.apk"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT="${SDK_ROOT}/build-tools/35.0.0/aapt"
+          APKSIGNER="${SDK_ROOT}/build-tools/35.0.0/apksigner"
+          if [ ! -x "$AAPT" ]; then
+            AAPT="$(find "$SDK_ROOT" -path '*/build-tools/*/aapt' -type f 2>/dev/null | sort -V | tail -1)"
+          fi
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER="$(find "$SDK_ROOT" -path '*/build-tools/*/apksigner' -type f 2>/dev/null | sort -V | tail -1)"
+          fi
+          if [ -z "$AAPT" ] || [ ! -x "$AAPT" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error::aapt or apksigner was not found in the Android SDK"
+            exit 1
+          fi
+          REVIEW_PERMS="$("$AAPT" dump permissions "$REVIEW_SRC")"
+          echo "--- review APK permissions ---"
+          echo "$REVIEW_PERMS"
+          if ! grep -q "android.permission.INTERNET" <<<"$REVIEW_PERMS"; then
+            echo "::error::Review APK must carry the review-only INTERNET permission (D-34/D-35)."
+            exit 1
+          fi
+          if unzip -l "$REVIEW_SRC" | grep -Eqi 'review_profile.json|Workout.pdf'; then
+            echo "::error::Private profile data must never be bundled in a review APK."
+            exit 1
+          fi
+          CERT="$("$APKSIGNER" verify --print-certs "$REVIEW_SRC" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
+          echo "Review signing certificate SHA-256: $CERT"
+          if [ "$CERT" != "$REVIEW_CERT_SHA256" ]; then
+            echo "::error::Review APK was not signed with the configured stable review key."
+            exit 1
+          fi
+          mkdir -p dist
+          REVIEW="dist/zen-monkey-review-profile-${SHORT}.apk"
+          cp "$REVIEW_SRC" "$REVIEW"
+          (
+            cd dist
+            sha256sum "zen-monkey-review-profile-${SHORT}.apk" > "SHA256SUMS-${SHORT}.txt"
+          )
+          cat "dist/SHA256SUMS-${SHORT}.txt"
+          echo "short=${SHORT}" >> "$GITHUB_OUTPUT"
+          echo "tag=review-${SHORT}" >> "$GITHUB_OUTPUT"
+          echo "cert=${CERT}" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release notes
+        env:
+          SHORT: ${{ steps.assets.outputs.short }}
+          CERT: ${{ steps.assets.outputs.cert }}
+        run: |
+          set -euo pipefail
+          cat > dist/RELEASE_NOTES.md <<EOF
+          # Zen Monkey unstable review pre-release
+
+          - Branch: ${GITHUB_REF_NAME}
+          - Commit: ${GITHUB_SHA}
+          - Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          - Signing certificate SHA-256: ${CERT}
+
+          ## Download and install
+
+          - zen-monkey-review-profile-${SHORT}.apk — profile-mode review build, signed with the stable review key. It carries the review-only android.permission.INTERNET permission (D-34/D-35), the local review account/profile preview, and the local **Import local data file** flow (D-38).
+          - SHA256SUMS-${SHORT}.txt
+
+          This is an **unstable pre-release**, not a production release. Stable production releases are published only from version tags on main.
+
+          ## Data boundary
+
+          This release contains no journal, profile, seed, or screenshot data. The review APK's local account and profile preview work only with a private data file provisioned on the device. Do not upload personal data to issues or releases.
+
+          ## Known review limits
+
+          - Exact 63-region visual-ID mapping and P1.12 content are not complete.
+          - The lower-back, serratus, and ribs group art is marked Atlas pending.
+          - The profile mapping is provisional; it is not the final P1.7/P1.12 import and only appears when a private data file is provisioned on-device.
+          EOF
+
+      - name: Publish GitHub pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.assets.outputs.tag }}
+          SHORT: ${{ steps.assets.outputs.short }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; no duplicate published."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "Unstable review build ${SHORT} — ${GITHUB_REF_NAME}" \
+            --notes-file dist/RELEASE_NOTES.md \
+            --prerelease \
+            --latest=false \
+            "dist/zen-monkey-review-profile-${SHORT}.apk" \
+            "dist/SHA256SUMS-${SHORT}.txt"
+          gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" --json url,assets --jq '{url: .url, assets: [.assets[].name]}' >> "$GITHUB_STEP_SUMMARY"

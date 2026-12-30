@@ -16,10 +16,22 @@
   `docs/design/`. Pending design review. D-33 is resolved: all **63 source regions** (61 muscle +
   2 tendon) are canonical.
 - Remaining design deliverables: P1.8 quote library; P1.11/P1.12 visual-ID mapping; P1.13
-  exercise-taxonomy/wiki visual system; support for P1.12/P2.12. D-22–D-34, D-05, D-09 are
+  exercise-taxonomy/wiki visual system; support for P1.12/P2.12. D-22–D-35, D-05, D-09 are
   resolved.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 4
+
+- **Task:** Add group SVG thumbnails to every taxonomy item in the review build.
+- **What I did:** Used 24 assets generated from the approved `flutter_body_atlas` 0.2.3 SVG layers;
+  recolored the available group paths and showed the primary-group thumbnail on each of the 63
+  region cards (tap to enlarge). Marked `lower-back`, `serratus`, and `ribs` as `Atlas pending`
+  because the package has no direct layer for them. Added attribution/license notes.
+- **What I learned:** Group-level visuals are feasible now; exact 63-region mapping still needs a
+  P1.2/P1.11/P1.12 table. Three groups require explicit placeholders, not invented geometry.
+- **Mistake made:** None.
+- **Lesson:** Label partial anatomical coverage; do not fake missing layers.
 
 ### 2026-12-29 — Session 3
 

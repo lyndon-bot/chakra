@@ -26,7 +26,7 @@ workout log, the cover image, or the complete sequence of personal measurements.
 
 | Measure | Finding |
 |---|---|
-| Distinct date-stamped sessions | **84** (June 23 through December 28; year unknown), roughly **3.1 dated sessions per week** across the 27-week inclusive span |
+| Distinct date-stamped sessions | **85** (latest layout-preserving pass; earlier count 84; June 23 through December 28; year unknown), roughly **3.1 dated sessions per week** across the 27-week inclusive span |
 | Undated log section | 9 pages before the first date heading; additional sessions exist there but cannot be assigned to weeks |
 | Recorded body-weight readings | **10** all in the undated early section; first **103.6 kg**, last **99.8 kg**; range **99.8–103.6 kg** |
 | Body-weight unit consistency | Mostly kg; one reading (100.1) has no unit printed |
@@ -34,9 +34,11 @@ workout log, the cover image, or the complete sequence of personal measurements.
 | Strength structure | Frequent supersets, mixed machines/cables/free weights/bodyweight, consistent core work |
 | Missing data categories | **No food/color, sleep, water, RPE, strength-session duration, or rest-day records** |
 
-The count of **84** is from distinct date headings in the extracted text after a second regex pass.
-The date labels are abbreviated and sometimes misspelled; one false token from “X4 Jun” was excluded.
-Some dated sessions are followed by additional undated prose. The count excludes the undated pages.
+The count is now **85** from a layout-preserving re-extraction on 2026-12-29. The earlier preliminary
+pass reported 84; that pass missed date headings containing a `del` variant and a month typo. The
+review-only preview (D-35) uses 85 and exposes the discrepancy. P1.7 must reconcile this count before
+locking any baseline. The date labels are abbreviated and sometimes misspelled; some dated sessions
+are followed by additional undated prose. The count excludes the undated pages.
 
 Weight movement from 103.6 kg to 99.8 kg is visible in the early, undated section. The dates and
 measurement conditions are unknown, so the app must not infer a rate, cause, or medical conclusion.
@@ -117,7 +119,7 @@ approved (D-07/D-09). Imported data is baseline context, not proof of an in-app 
 **Proposed owner:** Data Analyst, with Design review (D-20; see [ANALYTICS.md](ANALYTICS.md)). The
 Data Analyst role was added in planning iteration 2.
 
-1. Re-extract or verify the 84 dated sessions and the undated early section, preserving page
+1. Re-extract or verify the dated sessions (latest pass: 85; earlier pass: 84) and the undated early section, preserving page
    provenance.
 2. Normalize into proposed session records with explicit `needs_review` flags for missing year,
    ambiguous dates, mixed units, and ambiguous set notation.
