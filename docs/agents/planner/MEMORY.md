@@ -13,8 +13,9 @@
 
 - **Phase 0 is signed off; Phase 1 is authorized.** P1.0 scaffold and P1.1–P1.3 design foundation
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
-  review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
-  pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
+  review build. P1.6 CI/PR template and the P1.11 contract are accepted and merged to `develop`;
+  remote branch protection is still pending. The P1.13 visual-system proposal is on
+  `review/p1.13-visual-system` for review (not merged). P1.12 dataset content is not started.
 - D-22–D-39, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
@@ -39,14 +40,39 @@
   (`assets/data/starter_profile.json`), used only as a fallback when no local profile exists. The
   raw PDF, imported profiles, private account/device data, and screenshots remain local-only.
 - **Merge status:** reviewed `review/phase1-ci-wiki` line accepted and merged to `develop` (P1.6/P1.11
-  and review tooling). P1.6 remote branch protection is still outstanding; Phase 1 continues with
-  the remaining queue.
-- Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
+  and review tooling), followed by the D-39 starter profile merge. P1.6 remote branch protection is
+  still outstanding; Phase 1 continues with the remaining queue. The P1.13 proposal is isolated on
+  `review/p1.13-visual-system` and awaits review.
+- **P1.13 proposal:** final equipment-family base/soft colors + icons, class shapes, body-area
+  chips, block connectors, and claim-level E1–E4 badges are documented in `docs/DESIGN.md` §5.
+  The review gate exposes a synthetic preview from the Contract tab. Palette tests enforce no
+  food/avatar/status token overlap and measured contrast. P1.12 remains untouched.
+- Verification pending: P1.6 remote protection; P1.13 review; P1.12/P1.10/P1.4+; Phase 1
   checkpoint; all later gates. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
-  (D-38/P-020) via the system file picker; production F-014 import remains separate.
+  (D-38/P-020) via the system file picker and a bundled public starter fallback (D-39/P-021);
+  production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 17
+
+- **Task:** After merging the review line and adding starter data, take the next Phase 1 deliverable.
+  The Approver selected P1.13 visual system rather than the much larger P1.12 dataset pass.
+- **What I did:** Proposed the exercise visual system in `docs/DESIGN.md` §5: seven equipment
+  family colors/soft surfaces/icons, five class shapes, body-area and block channels, claim-level
+  evidence badges, wiki-card/hotlink anatomy, measured contrast, and palette conflict checks.
+  Added theme tokens and a synthetic review-gate preview accessible from the Contract tab. Added
+  palette/contrast tests and a review-route test.
+- **What I learned:** Seven family hues cannot all remain distinct under a protan/deutan
+  simulation (several converge), so labels and unique icons must be mandatory rather than
+  decorative. One soft tint collided with an evidence soft tint; the uniqueness test caught it
+  before release.
+- **Mistake made:** Kept the visual test's first assertions off-screen; fixed by using a tall test
+  viewport and the uppercase section-title strings. Also started the review overview update phrase
+  without verifying it matched; later corrected.
+- **Lesson:** Treat the visual-system preview as synthetic layout only; never let a design review
+  imply fabricated P1.12 content or citations.
 
 ### 2026-12-29 — Session 16
 

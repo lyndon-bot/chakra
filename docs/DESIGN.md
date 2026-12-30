@@ -1,9 +1,9 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.2 (Phase 1 draft for Approver review; Fivefold Garden art)  
+**Version:** 0.3 (P1.13 exercise visual-system proposal; Fivefold Garden art)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
-display rules, and insight-card anatomy. P1.13 will extend the exercise taxonomy/wiki visual system.
+display rules, insight-card anatomy, and the P1.13 exercise taxonomy/wiki visual system.
 
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
 **Status:** Draft for review; D-06 thresholds are still pending P1.9.
@@ -249,7 +249,7 @@ Always pair with dimension names and a distinct shape/line pattern in charts.
 - No color-only meaning; see §4.6.
 - Unit labels are explicit: cups for water, minutes for duration, kg/lb for training load, RPE for
   effort. Body weight trend is exempt from decimal display but training load can show its unit/value.
-- Exercise taxonomy colors/labels are P1.13 scope; do not introduce them ad hoc.
+- Exercise taxonomy colors/labels are defined in §5; do not introduce them ad hoc.
 
 ### 4.8 Insight-card anatomy (Design collaboration with Data Analyst)
 
@@ -269,9 +269,210 @@ Card language must be neutral: observations and comparisons, never cause or medi
 visible "How this was calculated" or source-provenance link rather than hiding the method. The card
 must remain readable without color and with screen readers.
 
+
 ---
 
-## 5. Open items
+## 5. P1.13 — Exercise visual system (proposed final tokens)
+
+**Status:** proposed for review on `review/p1.13-visual-system` (2026-12-29). It does not change
+P1.1–P1.3 art/tokens; it adds the exercise channels and records the final family/evidence tokens.
+**Inputs:** D-26/D-30, [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §4–§7, and the accepted 24-group/
+63-region taxonomy. P1.12 supplies names, classes, body areas, claims, citations, and review dates;
+this section supplies display semantics only.
+
+### 5.1 Channel hierarchy
+
+The exercise system uses one primary categorical color channel, then shape/icon/label channels:
+
+1. **Equipment family** — base color + soft surface + unique icon + localized label. The family
+   color is the primary color code; subtypes are labels/filters and inherit the family color.
+2. **Exercise class** — geometric shape/glyph + localized word. Class uses neutral ink on paper;
+   class is never encoded by an equipment color or by a workout block type.
+3. **Body area** — icon + localized word on a quiet warm chip. The heatmap may use intensity
+   shading, but a body area never carries success/failure or medical meaning.
+4. **Block format** — explicit connector/bracket + localized label. Supersets and circuits are
+   also described in text (“Superset”, “Circuit ×3”); color is secondary.
+5. **Evidence grade** — grade code + glyph + localized label + citations, at claim level only.
+   There is no exercise-wide grade and no numeric score.
+6. **Hotlink** — same-state text treatment (dotted underline + link icon) plus a 48 dp tap target;
+   never color alone.
+
+Coder must load these tokens/constraints from the theme rather than inventing category hues.
+Every chip includes a text label; icons/shapes are decorative when the text already names the
+category, and have semantic labels when used standalone.
+
+### 5.2 Equipment family palette
+
+Base colors are the family identity (icons, accent bars, small dots, large white-on-base chips).
+Soft surfaces back chips whose text is `ink`. None of the base or soft values is a food-lane or
+avatar accent token.
+
+| Family ID | Base | Soft | Icon | EN label | ES label |
+|---|---|---|---|---|---|
+| `machine` | `#3F5468` | `#E4EAF0` | `precision_manufacturing_outlined` | Machine | Máquina |
+| `free_weights` | `#5A4A72` | `#ECE7F2` | `fitness_center` | Free weights | Peso libre |
+| `weighted_calisthenics` | `#6D5A2F` | `#F0E8D8` | `sports_gymnastics_outlined` | Weighted calisthenics | Calistenia con peso |
+| `bodyweight_calisthenics` | `#3E6358` | `#E1EBE5` | `accessibility_new_rounded` | Bodyweight / calisthenics | Peso corporal / calistenia |
+| `bands_suspension` | `#4F6C8A` | `#E3EAF1` | `waves` | Bands / suspension | Bandas / suspensión |
+| `cardio_equipment` | `#7A4F5D` | `#F3E5E8` | `directions_run` | Cardio equipment | Equipo de cardio |
+| `conditioning_functional` | `#6A5F2B` | `#F0ECD8` | `flash_on` | Conditioning / functional | Acondicionamiento / funcional |
+
+Rules:
+
+- Family order is fixed for legends/filters: machine → free weights → weighted calisthenics →
+  bodyweight/calisthenics → bands/suspension → cardio equipment → conditioning/functional.
+- Equipment icons are paired with the family label in legends, chips, and filter rows. When space
+  is constrained (for example a single badge), the icon is accompanied by the label on the card;
+  the color dot alone is not an identifier.
+- Display subtype IDs as secondary labels, never as new colors. The 7-family/40+-subtype mapping
+  and source `equipment` mapping are owned by [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §4.
+- “Machine” means the broad family in charts and filters; an exercise's card also names the
+  subtype (for example “Machine · cable”) when known.
+- The base color may fill a large badge with white text only where the measured white/base contrast
+  is at least 4.5:1; all seven pass (minimum 5.46:1, bands/suspension). Default chips use
+  `ink` on soft, never white on soft.
+
+### 5.3 Class, body area, and block channels
+
+**Exercise class** — neutral badge, shape icon + word. The shape vocabulary is fixed; the icon
+names below are the Material icon equivalents, and the geometric shape remains the lasting cue.
+
+| Class ID | Shape | Material icon | EN label | ES label |
+|---|---|---|---|---|
+| `compound` | hexagon | `hexagon_outlined` | Compound | Compuesto |
+| `isolation` | circle | `circle_outlined` | Isolation | Aislamiento |
+| `cardio` | diamond | `diamond_outlined` | Cardio | Cardio |
+| `mobility` | square | `square_outlined` | Mobility | Movilidad |
+| `balance` | triangle | `change_history_rounded` | Balance | Equilibrio |
+
+**Body areas** — warm neutral chip, directional/focus icon + word; no equipment-family hue or
+semantic success/error hue. The tag set is exactly `upper_body`, `lower_body`, `core`, plus the
+derived `full_body` from [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §6.4.
+
+| Body area | Icon | EN label | ES label |
+|---|---|---|---|
+| `upper_body` | `north_rounded` | Upper body | Tren superior |
+| `lower_body` | `south_rounded` | Lower body | Tren inferior |
+| `core` | `center_focus_strong_outlined` | Core | Core |
+| `full_body` | `all_inclusive_rounded` | Full body | Cuerpo completo |
+
+**Workout structures** — connectors/brackets are mandatory; the color accent is decorative.
+Straight sets show order and set count; supersets enclose the grouped exercises in a bracket with
+the label “Superset”; circuits enclose a round group with “Circuit ×N”.
+
+| Block format | Connector cue | Accent | EN label | ES label |
+|---|---|---|---|---|
+| straight sets | ordered rows; no group bracket | `ink` | Straight sets | Series rectas |
+| superset | linked bracket joining 2+ exercises | `brand` | Superset | Superserie |
+| circuit | rounded loop/bracket with round count | `gold` (decorative only) | Circuit ×N | Circuito ×N |
+
+No connector or accent may be the only difference between formats. Exercise class is a property
+of the exercise, never of the block.
+
+### 5.4 Evidence-grade badges
+
+**Not a score.** These four tokens label a claim's evidence grade, never an exercise's worth,
+safety, or medical appropriateness. The grade code and label always appear in the same chip.
+E1–E3 require ≥1 journal and ≥1 institutional educational citation; E4 may omit them under D-32.
+The citation links, caveats, and last-reviewed date sit with the claim.
+
+| Grade | Base | Soft | Glyph icon | EN label | ES label |
+|---|---|---|---|---|---|
+| E1 — Strong | `#2F513F` | `#E4EDE6` | `verified_rounded` | E1 · Strong | E1 · Fuerte |
+| E2 — Moderate | `#3C5962` | `#E2EBEE` | `check_circle_outline_rounded` | E2 · Moderate | E2 · Moderada |
+| E3 — Limited | `#6F5C31` | `#F1EADB` | `help_outline_rounded` | E3 · Limited | E3 · Limitada |
+| E4 — Insufficient | `#625F58` | `#ECE9E2` | `radio_button_unchecked_rounded` | E4 · Insufficient | E4 · Insuficiente |
+
+- Use `ink` for the badge text; use the base for the glyph and border tint. Do not use the
+  `success`, `warning`, or `error` semantic tokens for evidence grades: the grade is not an
+  outcome or a safety judgement.
+- A grade never appears without its code and label, and never as a color-only dot. Do not add a
+  numeric truth score, percentage, or an exercise-wide “evidence rating”.
+- E4 means “no adequate direct evidence; provisional or omitted”; it is not “bad exercise”.
+- The evidence colors are deliberately darker/more muted than the food/avatar lanes and are
+  outside food/status semantics; they are used only in the evidence badge/citation context.
+
+### 5.5 Wiki card and hotlink anatomy
+
+**Wiki card**
+
+1. **Accent**: 4 dp equipment-family bar at the top (base color) + equipment chip (icon + label,
+   optionally subtype). The family remains identifiable without the bar via the label.
+2. **Title block**: localized canonical name (20–24 sp) plus anatomical/common aliases in
+   `muted`; no all-caps title. The source ID stays available in the provenance row.
+3. **Classification row**: class shape+word chip, body-area icon+word chips. These are neutral
+   chips, not equipment-colored.
+4. **Summary**: 16 sp minimum body text, plain language, 1.4 line height; no diagnosis, treatment,
+   cure, or guaranteed outcome. Claim text comes from localized keys.
+5. **Claims**: each substantive claim renders as a claim row with an evidence-grade badge, its
+   citation count/link area, optional caveats, and `last_reviewed`. E1–E3 links must meet D-23;
+   E4 stays visibly labelled “E4 · Insufficient”.
+6. **Provenance**: source record/ID, taxonomy IDs, review state, and current locale; do not show
+   the raw imported profile or private account data on the card.
+7. **Actions**: only local navigation/tap-through (for example open citations in the system
+   browser); no in-app network fetch.
+
+Use a 20 dp card radius, 1 dp `line` border, `surface` fill, 16–20 dp gutters, and a 48 dp minimum
+tap target for every action. Cards must reflow at 200% text scale without hiding the label, badge,
+or citation access.
+
+**Hotlinks**
+
+- Inline wiki terms use `brandDeep` text with a dotted underline (1.5 dp) and a trailing link icon
+  (14 dp). The icon is decorative when the link text already names the term.
+- On a `surface`/`paper` background the brand text contrast is 5.11:1 or better; do not use gold,
+  clay, or pale family tints for link text.
+- A tapped term opens the local entry, preserving back navigation and scroll position. Aliases only
+  open terms flagged `hotlink_enabled` for the current locale (EXERCISE_WIKI §8.1).
+- Do not auto-link arbitrary words, headings, citations, or the raw imported journal.
+
+### 5.6 Accessibility and conflict checks
+
+Measured WCAG contrast for the tokens above (normal text target 4.5:1; graphics 3:1):
+
+| Token set | `ink` on soft (minimum) | base on soft (minimum) | white on base (minimum) |
+|---|---:|---:|---:|
+| Equipment families | 10.07:1 (`cardio_equipment`) | 4.50:1 (`bands_suspension`) | 5.46:1 (`bands_suspension`) |
+| Evidence grades | 10.15:1 (`E4`) | 5.25:1 (`E4`) | 6.37:1 (`E4`) |
+
+Checks and rules:
+
+- **No exact palette overlap** with the 5 food tiers, 5 avatar accents, or core action/status
+  tokens; tests assert the token sets against each other. Semantic use is also separate (equipment
+  family vs food composition vs avatar dimensions).
+- **Color-blind simulation:** a protanopia/deuteranopia simulation shows some family base hues
+  converge (for example machine/bands/cardio and weighted/conditioning). Therefore family color is
+  never the sole identifier: each family has a unique icon and text label, and legends/filters
+  repeat both. The same redundancy applies to class, body area, block, and evidence badges
+  (shape/glyph/icon + label). The palette is checked for contrast and semantic separation, not
+  claimed to be a color-only identification system.
+- **Shape/icon redundancy:** class shapes (hexagon/circle/diamond/square/triangle), body-area
+  icons, block brackets/loops, and evidence glyphs are distinguishable without hue.
+- **Food and avatar lanes stay intact:** no food swatch is reused for equipment; no avatar accent
+  becomes a category color; no equipment color is used as a success/warning/error state.
+- **Text-only fallback:** if color rendering is unavailable, labels, shapes, bracket connectors,
+  and grade codes still carry the meaning. This is required for screen readers and monochrome
+  output.
+- **Contrast measurement method:** WCAG 2.x relative-luminance calculation against the paired
+  surface; re-check any later token change and record the result here before adoption.
+- **Touch and text scale:** 48 dp minimum tap targets; test at 200% text scaling for chip overflow
+  and for the grade code/label remaining visible.
+
+### 5.7 P1.13 review surface
+
+The review gate (`review/p1.13-visual-system`) adds a **Visual system** entry on the Contract tab
+that opens a read-only preview. The preview shows the seven equipment family chips, five class
+shapes, body-area chips, three block formats, four evidence-grade badges, a sample wiki-card
+layout, a hotlink sample, and the conflict/contrast summary. It uses synthetic layout content only;
+P1.12 remains the owner of all exercise content and citations.
+
+**Approval asks:** accept the equipment palette/icons, class shapes, body-area/block semantics,
+evidence badges, card/hotlink anatomy, and accessibility checks in this section. No P1.12 content
+or citation is implied by this review.
+
+---
+
+## 6. Open items
 
 - **D-06:** exact stage thresholds/combination formula remain for P1.9; mockups show the target
   visual progression only.
@@ -282,6 +483,7 @@ must remain readable without color and with screen readers.
   and `ribs` are explicitly `Atlas pending`. The exact 63-region visual-ID mapping remains required
   before body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
   [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
-- **P1.13:** exercise equipment/class/block/evidence palette and badges; verify distinctness from
-  food/avatar colors and add contrast/color-blind checks.
+- **P1.13:** final tokens and badges are defined in §5 and are proposed for review on the
+  `review/p1.13-visual-system` branch. After approval, merge the visual-system tokens into
+  `develop`; P1.12 still owns the exercise dataset content.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

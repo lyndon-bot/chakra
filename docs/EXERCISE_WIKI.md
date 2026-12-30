@@ -464,10 +464,13 @@ We need a **multi-channel** system rather than “color-only” categories:
    icon) with accessible contrast; tapping opens the local entry.
 
 D-26 confirmed primary color by equipment family; class, body-area, block-format, and evidence
-grade use additional labeled/icon/shape channels. The palette must be visibly distinct from food
-and avatar color semantics and tested for contrast/color-blind accessibility. P1.13 defines final
-tokens; Coder never invents category colors. Equipment-family mapping (provisional cues) in the
-existing design draft is a starting point only.
+grade use additional labeled/icon/shape channels. The final token set is in
+[DESIGN.md](DESIGN.md) §5 (P1.13 proposal on `review/p1.13-visual-system`): seven desaturated
+equipment-family base/soft pairs with unique icons, neutral class shapes, warm body-area chips,
+bracket/loop block cues, and muted claim-level evidence badges. No exact color overlaps with the
+food, avatar, or action/status lanes; a color-blind simulation shows some family hues can converge,
+so labels and icons are mandatory and color is never the sole identifier. P1.13 finalizes these
+tokens; Coder never invents category colors or alternate hues.
 
 ---
 

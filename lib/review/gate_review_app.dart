@@ -123,8 +123,18 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.6 CI, the P1.11 Exercise Science Wiki contract, and the local review account preview.',
+          'P1.13 exercise visual system: equipment families, class and body-area glyphs, block connectors, and claim-level evidence badges.',
           style: _body,
+        ),
+        const SizedBox(height: 14),
+        _InspectCard(
+          icon: Icons.palette_outlined,
+          title: 'Open P1.13 visual system',
+          detail:
+              'Seven equipment colors, five class shapes, body areas, block formats, evidence badges, wiki card, and hotlink treatment.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const _VisualSystemPage()),
+          ),
         ),
         const SizedBox(height: 18),
         const _MetricCard(),
@@ -138,24 +148,25 @@ class _OverviewPage extends StatelessWidget {
           detail: 'Merged to develop; Fivefold Garden review build included.',
         ),
         const _StatusCard(
-          icon: Icons.science_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.6 CI prepared locally',
+          icon: Icons.check_circle_rounded,
+          tone: _StatusTone.good,
+          title: 'P1.6 CI + P1.11 contract accepted',
           detail:
-              'Workflow, PR template, and branch-protection runbook are ready.',
+              'Merged to develop; remote main/develop branch protection is still pending.',
         ),
         const _StatusCard(
-          icon: Icons.menu_book_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.11 contract ready for this review',
-          detail: 'v1.0 contract plus canonical 63-region/24-group taxonomy.',
+          icon: Icons.lock_open_rounded,
+          tone: _StatusTone.good,
+          title: 'Starter profile data published',
+          detail:
+              'The approved starter JSON is bundled as the fallback; local imports stay on-device.',
         ),
         const _StatusCard(
-          icon: Icons.person_outline_rounded,
+          icon: Icons.palette_outlined,
           tone: _StatusTone.normal,
-          title: 'Review-only account preview ready',
+          title: 'P1.13 visual system ready for this review',
           detail:
-              'Local login; imported history is mapped on-device. Production remains offline.',
+              'Equipment family colors + icons; class/body-area/block cues; claim-level evidence badges.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -186,10 +197,19 @@ class _OverviewPage extends StatelessWidget {
           onTap: () => onOpenTab(1),
         ),
         _InspectCard(
+          icon: Icons.palette_outlined,
+          title: 'Visual system',
+          detail:
+              'The P1.13 equipment, class, body-area, block, and evidence preview; synthetic layout only.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const _VisualSystemPage()),
+          ),
+        ),
+        _InspectCard(
           icon: Icons.person_outline_rounded,
           title: 'Account',
           detail:
-              'Create a local review account; the supplied journal is mapped on this device only.',
+              'Create a local review account; starter data is the fallback and local imports stay on-device.',
           onTap: () => onOpenTab(2),
         ),
         _InspectCard(
@@ -210,7 +230,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the review artifact required by P-017. The contract views contain no user data; the imported journal is unlocked only by the local review account and stays on this device. This review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for P1.13. The visual-system page is synthetic layout content, not P1.12 exercise data; the starter profile JSON is the approved public asset and local imports stay on this device. This review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -671,16 +691,19 @@ class _NextCard extends StatelessWidget {
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _NextRow(number: '01', text: 'Approve or revise the P1.11 contract.'),
+          _NextRow(
+            number: '01',
+            text: 'Approve or revise the P1.13 visual system.',
+          ),
           _NextRow(
             number: '02',
             text:
-                'Apply GitHub branch protection for main and develop; the workflow is ready but remote checks are unverified.',
+                'Then finalize the P1.10 analytics contract and merge P1.13 into develop.',
           ),
           _NextRow(
             number: '03',
             text:
-                'After approval: P1.10 analytics contract and P1.13 visual system become the next dependency-ready tasks.',
+                'P1.12 remains a separate content/evidence pass; apply GitHub branch protection when admin access is available.',
           ),
         ],
       ),
@@ -2634,7 +2657,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Pending branches: feature/ci · feature/exercise-wiki-contract',
+          'Review line: review/p1.13-visual-system · P1.12 dataset pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),
@@ -2682,3 +2705,698 @@ const _eyebrow = TextStyle(
 const _body = TextStyle(fontSize: 14.5, height: 1.45, color: ZenColors.ink);
 
 const _bodySmall = TextStyle(fontSize: 13, height: 1.4, color: ZenColors.muted);
+
+// ---------------------------------------------------------------------------
+// P1.13 visual-system preview. Layout content is synthetic; no exercise data.
+// ---------------------------------------------------------------------------
+
+class _EquipmentVisual {
+  const _EquipmentVisual({
+    required this.label,
+    required this.detail,
+    required this.icon,
+    required this.base,
+    required this.soft,
+  });
+
+  final String label;
+  final String detail;
+  final IconData icon;
+  final Color base;
+  final Color soft;
+}
+
+const _equipmentVisuals = <_EquipmentVisual>[
+  _EquipmentVisual(
+    label: 'Machine',
+    detail: 'selectorized · cable · smith',
+    icon: Icons.precision_manufacturing_outlined,
+    base: ZenColors.equipmentMachine,
+    soft: ZenColors.equipmentMachineSoft,
+  ),
+  _EquipmentVisual(
+    label: 'Free weights',
+    detail: 'barbell · dumbbell · kettlebell',
+    icon: Icons.fitness_center,
+    base: ZenColors.equipmentFreeWeights,
+    soft: ZenColors.equipmentFreeWeightsSoft,
+  ),
+  _EquipmentVisual(
+    label: 'Weighted calisthenics',
+    detail: 'weight vest · dip belt · chains',
+    icon: Icons.sports_gymnastics_outlined,
+    base: ZenColors.equipmentWeightedCalisthenics,
+    soft: ZenColors.equipmentWeightedCalisthenicsSoft,
+  ),
+  _EquipmentVisual(
+    label: 'Bodyweight / calisthenics',
+    detail: 'bodyweight · pull-up bar · bench',
+    icon: Icons.accessibility_new_rounded,
+    base: ZenColors.equipmentBodyweightCalisthenics,
+    soft: ZenColors.equipmentBodyweightCalisthenicsSoft,
+  ),
+  _EquipmentVisual(
+    label: 'Bands / suspension',
+    detail: 'band · tube · suspension trainer',
+    icon: Icons.waves,
+    base: ZenColors.equipmentBandsSuspension,
+    soft: ZenColors.equipmentBandsSuspensionSoft,
+  ),
+  _EquipmentVisual(
+    label: 'Cardio equipment',
+    detail: 'treadmill · bike · rower',
+    icon: Icons.directions_run,
+    base: ZenColors.equipmentCardioEquipment,
+    soft: ZenColors.equipmentCardioEquipmentSoft,
+  ),
+  _EquipmentVisual(
+    label: 'Conditioning / functional',
+    detail: 'sled · medicine ball · battle rope',
+    icon: Icons.flash_on,
+    base: ZenColors.equipmentConditioningFunctional,
+    soft: ZenColors.equipmentConditioningFunctionalSoft,
+  ),
+];
+
+class _ClassVisual {
+  const _ClassVisual({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
+const _classVisuals = <_ClassVisual>[
+  _ClassVisual(label: 'Compound', icon: Icons.hexagon_outlined),
+  _ClassVisual(label: 'Isolation', icon: Icons.circle_outlined),
+  _ClassVisual(label: 'Cardio', icon: Icons.diamond_outlined),
+  _ClassVisual(label: 'Mobility', icon: Icons.square_outlined),
+  _ClassVisual(label: 'Balance', icon: Icons.change_history_rounded),
+];
+
+class _BodyAreaVisual {
+  const _BodyAreaVisual({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
+const _bodyAreaVisuals = <_BodyAreaVisual>[
+  _BodyAreaVisual(label: 'Upper body', icon: Icons.north_rounded),
+  _BodyAreaVisual(label: 'Lower body', icon: Icons.south_rounded),
+  _BodyAreaVisual(label: 'Core', icon: Icons.center_focus_strong_outlined),
+  _BodyAreaVisual(label: 'Full body', icon: Icons.all_inclusive_rounded),
+];
+
+class _BlockVisual {
+  const _BlockVisual({
+    required this.label,
+    required this.icon,
+    required this.accent,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color accent;
+}
+
+const _blockVisuals = <_BlockVisual>[
+  _BlockVisual(
+    label: 'Straight sets',
+    icon: Icons.format_list_numbered_rounded,
+    accent: ZenColors.ink,
+  ),
+  _BlockVisual(
+    label: 'Superset',
+    icon: Icons.link_rounded,
+    accent: ZenColors.brand,
+  ),
+  _BlockVisual(
+    label: 'Circuit ×N',
+    icon: Icons.loop_rounded,
+    accent: ZenColors.gold,
+  ),
+];
+
+class _EvidenceVisual {
+  const _EvidenceVisual({
+    required this.code,
+    required this.label,
+    required this.icon,
+    required this.base,
+    required this.soft,
+  });
+
+  final String code;
+  final String label;
+  final IconData icon;
+  final Color base;
+  final Color soft;
+}
+
+const _evidenceVisuals = <_EvidenceVisual>[
+  _EvidenceVisual(
+    code: 'E1',
+    label: 'Strong',
+    icon: Icons.verified_rounded,
+    base: ZenColors.evidenceE1,
+    soft: ZenColors.evidenceE1Soft,
+  ),
+  _EvidenceVisual(
+    code: 'E2',
+    label: 'Moderate',
+    icon: Icons.check_circle_outline_rounded,
+    base: ZenColors.evidenceE2,
+    soft: ZenColors.evidenceE2Soft,
+  ),
+  _EvidenceVisual(
+    code: 'E3',
+    label: 'Limited',
+    icon: Icons.help_outline_rounded,
+    base: ZenColors.evidenceE3,
+    soft: ZenColors.evidenceE3Soft,
+  ),
+  _EvidenceVisual(
+    code: 'E4',
+    label: 'Insufficient',
+    icon: Icons.radio_button_unchecked_rounded,
+    base: ZenColors.evidenceE4,
+    soft: ZenColors.evidenceE4Soft,
+  ),
+];
+
+class _VisualSystemPage extends StatelessWidget {
+  const _VisualSystemPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('P1.13 visual system')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          const Text('P1.13 · EXERCISE VISUAL SYSTEM', style: _eyebrow),
+          const SizedBox(height: 6),
+          const Text('Color is a cue, never the only cue', style: _display),
+          const SizedBox(height: 8),
+          const Text(
+            'Equipment families use one primary color channel. Class, body area, block format, and evidence grade carry their own labeled shapes or glyphs, so meaning survives grayscale and color-vision differences.',
+            style: _body,
+          ),
+          const SizedBox(height: 14),
+          const _ReviewNote(
+            text:
+                'Synthetic layout preview only. P1.12 owns exercise names, EN/ES content, claims, citations, and review dates; nothing on this page is an exercise claim.',
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Equipment families'),
+          const SizedBox(height: 10),
+          const _EquipmentPalette(),
+          const SizedBox(height: 24),
+          const _SectionTitle('Exercise class shapes'),
+          const SizedBox(height: 10),
+          _VisualPanel(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final visual in _classVisuals)
+                  _VisualChip(icon: visual.icon, label: visual.label),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Body areas'),
+          const SizedBox(height: 10),
+          _VisualPanel(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final visual in _bodyAreaVisuals)
+                  _VisualChip(
+                    icon: visual.icon,
+                    label: visual.label,
+                    background: ZenColors.surfaceWarm,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Workout structures'),
+          const SizedBox(height: 10),
+          _VisualPanel(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final visual in _blockVisuals)
+                  _VisualChip(
+                    icon: visual.icon,
+                    label: visual.label,
+                    iconColor: visual.accent,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Claim-level evidence badges'),
+          const SizedBox(height: 10),
+          _VisualPanel(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final visual in _evidenceVisuals)
+                      _EvidenceBadge(grade: visual),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Claim-level only: the code, label, glyph, and citation links travel together. There is no exercise-wide grade or numeric truth score.',
+                  style: _bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Wiki card preview'),
+          const SizedBox(height: 10),
+          const _WikiCardPreview(
+            family: _EquipmentVisual(
+              label: 'Free weights',
+              detail: 'barbell · dumbbell · kettlebell',
+              icon: Icons.fitness_center,
+              base: ZenColors.equipmentFreeWeights,
+              soft: ZenColors.equipmentFreeWeightsSoft,
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Hotlink treatment'),
+          const SizedBox(height: 10),
+          const _VisualPanel(
+            padding: EdgeInsets.fromLTRB(14, 14, 14, 14),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 3,
+              runSpacing: 2,
+              children: [
+                Text('Open the local entry for ', style: _body),
+                Text(
+                  'deadlift',
+                  style: TextStyle(
+                    fontSize: 16,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: ZenColors.brandDeep,
+                    decoration: TextDecoration.underline,
+                    decorationStyle: TextDecorationStyle.dotted,
+                    decorationColor: ZenColors.brand,
+                    decorationThickness: 1.5,
+                  ),
+                ),
+                Icon(Icons.link_rounded, size: 16, color: ZenColors.brand),
+                Text(' in the local wiki.', style: _body),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const _SectionTitle('Accessibility and conflict checks'),
+          const SizedBox(height: 10),
+          const _VisualPanel(
+            padding: EdgeInsets.fromLTRB(14, 12, 14, 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _CheckRow(
+                  text:
+                      'Equipment contrast: ink on soft ≥ 10.07:1; base on soft ≥ 4.50:1; white on base ≥ 5.46:1.',
+                ),
+                _CheckRow(
+                  text:
+                      'Evidence contrast: ink on soft ≥ 10.15:1; base on soft ≥ 5.25:1; white on base ≥ 6.37:1.',
+                ),
+                _CheckRow(
+                  text:
+                      'No exact overlap with food, avatar, or action/status tokens; semantic lanes stay separate.',
+                ),
+                _CheckRow(
+                  text:
+                      'Color-blind simulation can merge some equipment hues, so every family keeps a unique icon and label; hue is never the sole cue.',
+                ),
+                _CheckRow(
+                  text:
+                      'Class shapes, body-area icons, block brackets/loops, and evidence glyphs remain distinct in grayscale.',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Center(child: _BuildLine()),
+        ],
+      ),
+    );
+  }
+}
+
+BoxDecoration _visualPanelDecoration() {
+  return BoxDecoration(
+    color: ZenColors.surface,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: ZenColors.line),
+  );
+}
+
+class _VisualPanel extends StatelessWidget {
+  const _VisualPanel({
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: _visualPanelDecoration(),
+      child: child,
+    );
+  }
+}
+
+class _EquipmentPalette extends StatelessWidget {
+  const _EquipmentPalette();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: _visualPanelDecoration(),
+      child: Column(
+        children: [
+          for (var index = 0; index < _equipmentVisuals.length; index++) ...[
+            _EquipmentRow(family: _equipmentVisuals[index]),
+            if (index < _equipmentVisuals.length - 1)
+              const Divider(height: 1, color: ZenColors.line),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EquipmentRow extends StatelessWidget {
+  const _EquipmentRow({required this.family});
+
+  final _EquipmentVisual family;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: family.soft,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: family.base.withValues(alpha: 0.35)),
+            ),
+            child: Icon(family.icon, color: family.base, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  family.label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: ZenColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  family.detail,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    height: 1.3,
+                    color: ZenColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 10,
+            height: 30,
+            decoration: BoxDecoration(
+              color: family.base,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VisualChip extends StatelessWidget {
+  const _VisualChip({
+    required this.icon,
+    required this.label,
+    this.background = ZenColors.surface,
+    this.iconColor = ZenColors.ink,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color background;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: iconColor),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: ZenColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EvidenceBadge extends StatelessWidget {
+  const _EvidenceBadge({required this.grade});
+
+  final _EvidenceVisual grade;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Evidence grade ${grade.code} ${grade.label}',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: grade.soft,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: grade.base.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(grade.icon, size: 16, color: grade.base),
+            const SizedBox(width: 5),
+            Text(
+              '${grade.code} · ${grade.label}',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: ZenColors.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FamilyBadge extends StatelessWidget {
+  const _FamilyBadge({required this.family});
+
+  final _EquipmentVisual family;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: family.soft,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: family.base.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(family.icon, size: 15, color: family.base),
+          const SizedBox(width: 5),
+          Text(
+            family.label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: ZenColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WikiCardPreview extends StatelessWidget {
+  const _WikiCardPreview({required this.family});
+
+  final _EquipmentVisual family;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: _visualPanelDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(height: 4, color: family.base),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 14, 15, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Example exercise', style: _cardTitle),
+                const SizedBox(height: 2),
+                const Text(
+                  'Alias / common name appears here',
+                  style: _bodySmall,
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _FamilyBadge(family: family),
+                    const _VisualChip(
+                      icon: Icons.hexagon_outlined,
+                      label: 'Compound',
+                    ),
+                    const _VisualChip(
+                      icon: Icons.north_rounded,
+                      label: 'Lower body',
+                      background: ZenColors.surfaceWarm,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Plain-language EN/ES summary and alias text live here. Class, body areas, equipment variants, review state, and source IDs are structured fields; P1.12 supplies the verified content.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.4,
+                    color: ZenColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: ZenColors.line),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _EvidenceBadge(
+                      grade: _EvidenceVisual(
+                        code: 'E2',
+                        label: 'Moderate',
+                        icon: Icons.check_circle_outline_rounded,
+                        base: ZenColors.evidenceE2,
+                        soft: ZenColors.evidenceE2Soft,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'A claim row shows its grade code, label, citation links, caveats, and last-reviewed date. No exercise-wide grade.',
+                        style: _bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.check_circle_outline_rounded,
+              size: 16,
+              color: ZenColors.brand,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: ZenColors.ink,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
