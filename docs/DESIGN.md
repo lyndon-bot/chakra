@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.8 (P1.13, exercise-detail extension, and how-to/monkey/economy follow-up accepted)
+**Version:** 0.9 (P1.13 and accepted review extensions; P1.10 analytics contract preview)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
@@ -553,6 +553,28 @@ avatar derivation remains pending. Zen Coin rules are final in [ECONOMY.md](ECON
 exercise/workout completion is wired; the other earning triggers and spending remain for their
 feature passes. No unlicensed free-exercise-db images are used.
 
+
+### 5.10 P1.10 analytics contract preview (review candidate, 2026-12-30)
+
+The review gate exposes a synthetic **P1.10 analytics contract** page from the Contract tab. It is
+a contract preview, not an analytics engine.
+
+- A summary card shows the scope: 18 metric IDs across 15 confirmed families, four window grains,
+  four coverage modes, and the 30-day local usage-event retention proposal.
+- The metric dictionary groups the IDs by Workout, Sleep, Nutrition, Hydration, Economy/streak/
+  goals, and Avatar/meta. Each row pairs the metric ID/name with unit, default grain, coverage
+  mode, and improvement sign; the rows are text, not color-only.
+- A synthetic insight sample uses the existing Zen card tokens: `M-WRK-01`, value 3, baseline 2,
+  “up vs 2 last week”, coverage `3 of 3 complete`, action refs, a separate local-context ref, and
+  the copy key. A dark code card shows the JSON shape for the same sample. It uses paper, ink,
+  sage, and gold only; no new category hue is introduced.
+- Windows/baseline, coverage gates, display states, local usage context, and the P1.4 schema delta
+  are shown as contract cards. The preview states that D-06/D-08 domain outputs are consumed, not
+  recomputed, and that P1.12 content/citations remain pending.
+- The review-ask is D-47 technical approval. The overview copy, next-step list, and review note
+  point to this contract preview; the accepted exercise library, monkey/coin HUD, and how-to guide
+  remain available in the same review build.
+
 ---
 
 ## 6. Open items
@@ -577,4 +599,8 @@ feature passes. No unlicensed free-exercise-db images are used.
 - **How-to/licensing:** RepDB illustrations are used under the free-tier license and require the
   visible RepDB credit; free-exercise-db image files remain unused because their copyright is
   unresolved. P1.12 content review and localization remain to be done.
+- **P1.10 analytics:** the contract preview is synthetic. D-47 technical choices remain open until
+  approval; the production analytics engine (P2.10) and insight cards (P2.11) are not part of this
+  review build. D-06/D-08 domain outputs, P1.12 content, P1.7 aggregate report, and P1.4 schema
+  work remain pending.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

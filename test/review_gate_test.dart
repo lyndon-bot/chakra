@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'Exercise-detail review: affected-area maps and how-to guides, the Fivefold Garden monkey preview, and the final Zen Coin ledger.',
+        'P1.10 analytics contract: local metrics, explicit windows and baselines, coverage gates, and an inspectable insight object. The preview is synthetic; the analytics engine comes later.',
       ),
       findsOneWidget,
     );
@@ -71,5 +71,43 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Open P1.13 visual system'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.10 analytics contract preview', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 9000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open P1.10 analytics contract'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Analytics with a ledger of reasons'), findsOneWidget);
+    expect(find.text('M-WRK-01'), findsWidgets);
+    expect(find.text('M-NUT-04a'), findsOneWidget);
+    expect(find.text('M-AV-01'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('LOCAL USAGE CONTEXT · D-24'),
+      600,
+    );
+    expect(find.text('LOCAL USAGE CONTEXT · D-24'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('SCHEMA DELTA FOR P1.4'), 600);
+    expect(find.text('SCHEMA DELTA FOR P1.4'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('synthetic contract preview'),
+      600,
+    );
+    expect(find.textContaining('synthetic contract preview'), findsWidgets);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.10 analytics contract'), findsOneWidget);
   });
 }
