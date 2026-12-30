@@ -6,8 +6,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/zen_tokens.dart';
 import 'analytics_contract_page.dart';
 import 'exercise_library_page.dart';
+import 'profile_analysis_page.dart';
 import 'profile_store.dart';
 import 'quotes_review_page.dart';
+import 'repository_contract_page.dart';
 import 'schema_review_page.dart';
 import 'taxonomy_data.dart';
 
@@ -127,7 +129,7 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.4 and P1.8 are accepted: the local Drift schema and the 62-quote library are merged to develop. The next Phase 1 work is P1.5 repository interfaces and the P1.7 aggregate-only report; this build remains the latest accepted review artifact.',
+          'P1.4, P1.8, and P1.10 are accepted: the local Drift schema, the 62-quote library, and the analytics contract are merged to develop. P1.5 repository interfaces and the P1.7 aggregate-only report are now review candidates in this build; P1.9 D-06/D-08 decisions and P1.12 content/citations remain pending.',
           style: _body,
         ),
         const SizedBox(height: 8),
@@ -153,6 +155,30 @@ class _OverviewPage extends StatelessWidget {
               '62 quotes with EN/ES renderings and commentary, original-language provenance, source editions, licenses, and tone review. Accepted; not wired into F-006/P2.6 yet.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const QuotesReviewPage()),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _InspectCard(
+          icon: Icons.account_tree_outlined,
+          title: 'Open P1.5 repository interfaces',
+          detail:
+              'Review candidate: 18 interfaces across 23 Dart libraries; one repository per aggregate root, shared LocalDate/LocalDayService rules, consent ownership, and imported-history exclusion. Interface-only — no Drift/SQL implementations or schema changes.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const RepositoryContractPage(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _InspectCard(
+          icon: Icons.bar_chart_rounded,
+          title: 'Open P1.7 baseline report',
+          detail:
+              'Review candidate: aggregate-only baseline from 85 dated sessions, 19/24 groups, 28/85 sessions with cardio, parsed-load estimates, and weight direction only. No raw entries, no exact body weight, no runtime seed.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ProfileAnalysisPage(),
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -257,6 +283,20 @@ class _OverviewPage extends StatelessWidget {
               'Accepted (D-49; 70959af): 62 quotes across 4 traditions with EN/ES renderings and commentary, original-language texts, source editions, licenses, and tone notes. Not wired into F-006/P2.6 yet.',
         ),
         const _StatusCard(
+          icon: Icons.account_tree_outlined,
+          tone: _StatusTone.normal,
+          title: 'P1.5 repository interfaces review candidate',
+          detail:
+              'Review candidate, not approved: 18 interfaces across 23 Dart libraries, shared LocalDate/LocalDayService and consent rules, no decimal weight API, no formulas in repositories, and append-only ledger boundaries. No production Drift/SQL implementations; no schema or seed changes; schema v1 constraints unaffected.',
+        ),
+        const _StatusCard(
+          icon: Icons.bar_chart_rounded,
+          tone: _StatusTone.normal,
+          title: 'P1.7 baseline report review candidate',
+          detail:
+              'Review candidate, not approved: aggregate-only public starter report — 85 dated sessions (preliminary 84 reconciled), 18 inferred early sessions held apart, 19/24 groups, 28/85 sessions with cardio, 428/957 parsed sets-reps-load, 10 weight readings direction-only. Not an ANALYTICS report; no runtime seed; F-014 inactive.',
+        ),
+        const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
           tone: _StatusTone.muted,
           title: 'P1.12 dataset not started',
@@ -287,6 +327,28 @@ class _OverviewPage extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const AnalyticsContractPage(),
+            ),
+          ),
+        ),
+        _InspectCard(
+          icon: Icons.account_tree_outlined,
+          title: 'P1.5 repository interfaces',
+          detail:
+              'The review-candidate contract: 18 interfaces, shared local-day/consent rules, no decimal weight API, and the scope boundary.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const RepositoryContractPage(),
+            ),
+          ),
+        ),
+        _InspectCard(
+          icon: Icons.bar_chart_rounded,
+          title: 'P1.7 baseline report',
+          detail:
+              'The review-candidate aggregate report: dated cadence, 24-group presence, cardio tokens, parsed-load caveat, and weight direction only.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ProfileAnalysisPage(),
             ),
           ),
         ),
@@ -349,7 +411,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48) and P1.8 quote library (D-49), plus the accepted P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger. The 34-table Drift schema, initial migration, snapshot, and tests are real; production data is not migrated and the analytics engine/insight cards remain later work. The quote library is EN/ES content and is not wired into F-006/P2.6; original-language texts and source/license records are shown for provenance, and SuttaCentral, Chinese Wikisource, Perseus, and The Latin Library attribution plus a commercial-use legal review remain open points (docs/QUOTES.md). Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.8 quote library (D-49), and P1.10 analytics contract, plus the P1.5 repository interfaces and P1.7 aggregate-only baseline report as review candidates. P1.5 is an interface-only contract: no production Drift/SQL implementations, no schema or seed changes, and the accepted schema v1 constraints are unaffected. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. Neither candidate is approved. P1.9 D-06/D-08 decisions and P1.12 content/citations remain pending, and P1.6 remote branch protection for main/develop is still pending. The accepted P1.4 schema, P1.8 quote library (not yet wired into F-006/P2.6; attribution and a commercial-use legal review remain open points in docs/QUOTES.md), P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not migrated and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -813,22 +875,22 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'P1.4 schema (D-48) and P1.8 quote library (D-49) are accepted and merged.',
+                'P1.4 schema (D-48), P1.8 quote library (D-49), and P1.10 analytics are accepted and merged.',
           ),
           _NextRow(
             number: '02',
             text:
-                'P1.5 repository interfaces are next, followed by the P1.7 aggregate-only report, P1.9 D-06/D-08, and P1.12 content/citations.',
+                'P1.5 repository interfaces and the P1.7 aggregate-only report are review candidates awaiting sign-off; they are not approved yet.',
           ),
           _NextRow(
             number: '03',
             text:
-                'P1.8 wiring into F-006/P2.6, quote-table seeding, and legal/credit/Spanish review remain separate work.',
+                'P1.9 D-06/D-08 decisions and P1.12 content/citations remain pending; P1.8 wiring into F-006/P2.6 and quote-table seeding remain separate work.',
           ),
           _NextRow(
             number: '04',
             text:
-                'Apply GitHub branch protection for main and develop when admin access is available.',
+                'P1.6: apply GitHub branch protection for main and develop when admin access is available (remote protection still pending).',
           ),
         ],
       ),
@@ -2873,7 +2935,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.4 schema + P1.8 quote library accepted · P1.5/P1.7 next',
+          'Review line: P1.5 + P1.7 review candidates · P1.9 D-06/D-08 & P1.12 pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

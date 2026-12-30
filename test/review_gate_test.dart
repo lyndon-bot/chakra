@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.4 and P1.8 are accepted: the local Drift schema and the 62-quote library are merged to develop. The next Phase 1 work is P1.5 repository interfaces and the P1.7 aggregate-only report; this build remains the latest accepted review artifact.',
+        'P1.4, P1.8, and P1.10 are accepted: the local Drift schema, the 62-quote library, and the analytics contract are merged to develop. P1.5 repository interfaces and the P1.7 aggregate-only report are now review candidates in this build; P1.9 D-06/D-08 decisions and P1.12 content/citations remain pending.',
       ),
       findsOneWidget,
     );
@@ -166,10 +166,7 @@ void main() {
       find.text('PHASE 1 · P1.8 QUOTE LIBRARY · ACCEPTED'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('62 quotes · 4 traditions'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('62 quotes · 4 traditions'), findsOneWidget);
     expect(find.textContaining('not wired into F-006/P2.6'), findsOneWidget);
     expect(find.textContaining('docs/QUOTES.md'), findsOneWidget);
 
@@ -242,5 +239,106 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Open P1.8 quote library'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.5 repository interfaces page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 16000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open P1.5 repository interfaces'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('P1.5 repository interfaces'), findsOneWidget);
+    expect(find.text('PHASE 1 · P1.5 REVIEW CANDIDATE'), findsOneWidget);
+    expect(
+      find.text(
+        '18 repository interfaces · 23 Dart libraries · interface-only contract',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('ProfileRepository'), findsOneWidget);
+    expect(
+      find.textContaining('No production Drift or SQL implementations yet'),
+      findsWidgets,
+    );
+    expect(
+      find.textContaining('schema v1 constraints are unaffected'),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('AnalyticsSourceRepository'),
+      600,
+    );
+    expect(find.text('AnalyticsSourceRepository'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('SCOPE BOUNDARY'), 600);
+    expect(find.text('SCOPE BOUNDARY'), findsOneWidget);
+    expect(find.textContaining('No schema changes'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.5 repository interfaces'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.7 baseline report page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 16000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open P1.7 baseline report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('P1.7 baseline report'), findsOneWidget);
+    expect(find.text('PHASE 1 · P1.7 REVIEW CANDIDATE'), findsOneWidget);
+    expect(
+      find.text(
+        '85 dated sessions · 18 inferred early sessions · 19/24 groups · 28/85 sessions with cardio · 428/957 parsed sets-reps-load · 10 weight readings, direction only',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('19/24'), findsOneWidget);
+    expect(find.text('28/85'), findsOneWidget);
+    expect(find.text('428/957'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+
+    expect(find.text('July · full month'), findsOneWidget);
+    expect(find.text('13'), findsOneWidget);
+    expect(find.text('ribs'), findsOneWidget);
+    expect(find.text('rotator-cuff'), findsOneWidget);
+    expect(find.text('serratus'), findsOneWidget);
+    expect(find.text('shins'), findsOneWidget);
+    expect(find.text('tendons'), findsOneWidget);
+    expect(find.textContaining('Presence only — not weakness'), findsOneWidget);
+    expect(
+      find.textContaining('Aggregate public starter only'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no raw entries'), findsOneWidget);
+    expect(find.textContaining('F-014 remains inactive'), findsOneWidget);
+    expect(
+      find.textContaining('not an ANALYTICS report or insight'),
+      findsOneWidget,
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.7 baseline report'), findsOneWidget);
   });
 }
