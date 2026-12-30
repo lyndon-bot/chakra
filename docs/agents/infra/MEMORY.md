@@ -24,8 +24,9 @@
   exposes quote/milestone repositories without seeding production content.
 - P1.5 repository interfaces were accepted 2026-12-30 (merged `cc4f519`): 18 interfaces, 23 Dart
   libraries, shared local-day contract, and no production Drift implementations yet. D-06/D-08
-  are confirmed; their accepted schema migrations (`sleep_logs.recovery_feeling`, goal
-  metric/lifecycle fields) are the next infrastructure follow-up and are not applied yet.
+  are confirmed; their schema v2 migrations (`sleep_logs.recovery_feeling`, goal
+  metric/lifecycle fields) and matching contracts are implemented on `review/p1.9-migrations`
+  pending review, with real v1->v2 migration tests.
 
 ## Session Log (most recent first, max 50 entries)
 

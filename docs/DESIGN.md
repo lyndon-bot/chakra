@@ -662,4 +662,5 @@ paper/ink/sage/gold tokens; no new palette or product feature is introduced.
   release gates before commercial/F-006 use. The SPEC §9 Hippocrates copy is aligned.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues. P1.5
   repository interfaces and P1.7 baseline report are accepted; P1.9's accepted
-  `sleep_logs.recovery_feeling` and goal lifecycle migrations are not yet applied.
+  `sleep_logs.recovery_feeling` and goal lifecycle migrations are implemented at schema v2 on
+  `review/p1.9-migrations` pending review.

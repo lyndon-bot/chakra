@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). P1.12 content/citations remain pending; the two accepted P1.9 schema migrations are not yet applied.',
+        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The P1.9 schema migrations are now applied at schema v2 on this review branch as the current review candidate (pending approval, not yet merged); P1.12 content/citations remain pending.',
       ),
       findsOneWidget,
     );
@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). P1.12 content/citations remain pending; the two accepted P1.9 schema migrations are not yet applied.',
+        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The P1.9 schema migrations are now applied at schema v2 on this review branch as the current review candidate (pending approval, not yet merged); P1.12 content/citations remain pending.',
       ),
       findsOneWidget,
     );
@@ -71,7 +71,18 @@ void main() {
     expect(find.text('P1.7 baseline report accepted'), findsOneWidget);
     expect(find.text('P1.9 D-06/D-08 decisions accepted'), findsOneWidget);
     expect(find.textContaining('5 resolved Approver questions'), findsWidgets);
-    expect(find.textContaining('review candidate'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('P1.9 schema v2 migration review candidate'),
+      300,
+    );
+    expect(
+      find.text('P1.9 schema v2 migration review candidate'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Review candidate, not yet merged'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('P1.12 dataset not started'),
       300,
@@ -80,14 +91,18 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.textContaining(
-        'Next infrastructure follow-up: implement the two accepted P1.9 schema migrations',
+        'Current review candidate: the P1.9 schema v2 migration',
       ),
       600,
     );
     expect(
       find.textContaining(
-        'They are not yet applied; schema v1 and lib/data/app_database.dart are unchanged.',
+        'explicit v1 → v2 migration, snapshots v1/v2, and a migration test',
       ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Pending approval; not yet merged.'),
       findsOneWidget,
     );
     expect(
@@ -108,7 +123,9 @@ void main() {
       600,
     );
     expect(
-      find.textContaining('P1.9 migrations not applied · P1.12 pending'),
+      find.textContaining(
+        'P1.9 schema v2 migration review candidate (pending approval) · P1.12 pending',
+      ),
       findsOneWidget,
     );
   });
@@ -170,6 +187,14 @@ void main() {
     expect(find.text('LOCAL USAGE CONTEXT · D-24'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('SCHEMA DELTA FOR P1.4'), 600);
     expect(find.text('SCHEMA DELTA FOR P1.4'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('DECISION BOUNDARY'), 600);
+    expect(find.text('DECISION BOUNDARY'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'applied at schema v2 on this review branch as a review candidate pending approval',
+      ),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.textContaining('synthetic contract preview'),
       600,
@@ -199,15 +224,70 @@ void main() {
       find.text('A local structure for the whole practice'),
       findsOneWidget,
     );
+    expect(find.text('PHASE 1 · P1.4 ACCEPTED'), findsOneWidget);
     expect(find.textContaining('34 tables'), findsWidgets);
+    expect(
+      find.text('34 tables · 27 indexes · 2 append-only triggers · schema v2'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'v1 + P1.9 migrations · migration 1 → 2 · snapshots v1/v2 · migration test',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'The accepted P1.9 migration (v1 → v2) is applied on this review branch as a review candidate pending approval',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('SCHEMA SCOPE'), findsOneWidget);
     expect(find.text('PROFILE, SAFETY & DAILY LOGS'), findsOneWidget);
     expect(find.text('EXERCISE REFERENCE & WIKI'), findsOneWidget);
-    expect(find.text('GUARANTEES IN V1'), findsOneWidget);
+    expect(find.text('GUARANTEES IN V1/V2'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('P1.9 recovery and goal migration'),
+      400,
+    );
+    expect(find.text('P1.9 recovery and goal migration'), findsOneWidget);
+    expect(
+      find.textContaining('Schema v2 adds sleep_logs.recovery_feeling'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(find.text('MIGRATION & TESTS'), 600);
     expect(find.text('MIGRATION & TESTS'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'migrates v1 → v2 by rebuilding only sleep_logs and goals',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('test/drift_schemas/zen_monkey_v2.json'),
+      findsWidgets,
+    );
+    expect(
+      find.textContaining('test/database_migration_test.dart'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('7 tests'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('OPEN CONTRACT BOUNDARIES'), 600);
     expect(find.text('OPEN CONTRACT BOUNDARIES'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'are applied at schema v2 on this review branch as a review candidate pending approval',
+      ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('P1.4 accepted · schema v2 (v1 → v2)'),
+      600,
+    );
+    expect(
+      find.textContaining('migration review candidate pending approval'),
+      findsOneWidget,
+    );
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -347,14 +427,43 @@ void main() {
     );
     expect(
       find.textContaining('schema v1 constraints are unaffected'),
+      findsNothing,
+    );
+    expect(
+      find.textContaining(
+        'The Sleep, Goal, and AnalyticsSource contracts include the accepted P1.9 fields at schema v2',
+      ),
       findsOneWidget,
     );
-
+    expect(
+      find.textContaining(
+        'sleep/goal/analytics contracts align with the P1.9 schema v2 fields',
+      ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(find.text('SleepRepository'), 400);
+    expect(
+      find.textContaining(
+        'schema v2 recoveryFeeling/recoveryScore fields align with sleep_logs',
+      ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(find.text('GoalRepository'), 400);
+    expect(
+      find.textContaining(
+        'Goal types, period dates, metric key, recurrence, status, and completed date',
+      ),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('AnalyticsSourceRepository'),
       600,
     );
     expect(find.text('AnalyticsSourceRepository'), findsOneWidget);
+    expect(
+      find.textContaining('schema v2 sleep rows expose recovery feeling/score'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(find.text('SCOPE BOUNDARY'), 600);
     expect(find.text('SCOPE BOUNDARY'), findsOneWidget);
     expect(find.textContaining('No schema changes'), findsOneWidget);
@@ -364,7 +473,7 @@ void main() {
     );
     expect(
       find.textContaining(
-        'accepted P1.9 schema migrations are not yet applied',
+        'are applied at schema v2 on this review branch as a review candidate pending approval',
       ),
       findsOneWidget,
     );
@@ -373,6 +482,10 @@ void main() {
       600,
     );
     expect(find.textContaining('P1.5 accepted (cc4f519)'), findsOneWidget);
+    expect(
+      find.textContaining('P1.9 fields aligned at schema v2'),
+      findsOneWidget,
+    );
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -480,13 +593,13 @@ void main() {
     expect(find.text('D-06 and D-08 confirmed'), findsOneWidget);
     expect(
       find.text(
-        'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are not yet applied. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; no production code, schema, migration, asset, or test is changed.',
+        'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are implemented at schema v2 on this review branch as a review candidate pending approval; they are not yet merged. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; the migration is implemented in lib/data/app_database.dart on this review branch.',
       ),
       findsOneWidget,
     );
     expect(
       find.text(
-        '24 decision rows · 37 test cases · 2 accepted schema migrations pending implementation · 5 resolved Approver questions',
+        '24 decision rows · 37 test cases · 2 accepted schema migrations implemented at schema v2 on this review branch (pending approval) · 5 resolved Approver questions',
       ),
       findsOneWidget,
     );
@@ -499,15 +612,21 @@ void main() {
     );
     expect(find.text('ACCEPTED SCHEMA MIGRATIONS'), findsOneWidget);
     expect(
-      find.textContaining('Accepted as part of P1.9 — not applied'),
+      find.textContaining(
+        'Accepted as part of P1.9 — now applied at schema v2 on this review branch, pending approval',
+      ),
       findsOneWidget,
     );
     expect(
-      find.text('RECOVERY · ACCEPTED MIGRATION (NOT APPLIED)'),
+      find.text('RECOVERY · ACCEPTED MIGRATION · APPLIED AT SCHEMA V2'),
       findsOneWidget,
     );
     expect(
-      find.text('GOALS · ACCEPTED MIGRATION (NOT APPLIED)'),
+      find.text('GOALS · ACCEPTED MIGRATION · APPLIED AT SCHEMA V2'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('schema v2 also adds the recovery_score 0–100 check'),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
@@ -579,6 +698,12 @@ void main() {
     );
     expect(
       find.textContaining('P1.9 accepted decisions · D-06/D-08 confirmed'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        '2 accepted schema migrations applied at schema v2 on this review branch (pending approval)',
+      ),
       findsOneWidget,
     );
 

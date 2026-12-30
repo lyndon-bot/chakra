@@ -235,6 +235,7 @@ final class AnalyticsSleepRow {
     required this.localNightDate,
     required this.durationMin,
     required this.qualityScore,
+    required this.recoveryFeeling,
     required this.recoveryScore,
     required this.origin,
     required this.occurredAtUtc,
@@ -259,6 +260,10 @@ final class AnalyticsSleepRow {
 
   /// Optional user quality 1–5.
   final int? qualityScore;
+
+  /// Optional user recovery feeling 1–5; a recovery-domain input. Analytics
+  /// consumes the derived recovery output and must not recompute it.
+  final int? recoveryFeeling;
 
   /// Optional D-08 domain recovery output; consume, never recompute.
   final double? recoveryScore;
@@ -317,12 +322,16 @@ final class AnalyticsGoalRow {
   const AnalyticsGoalRow({
     required this.id,
     required this.type,
+    required this.metricKey,
     required this.targetValue,
     required this.currentValue,
     required this.unit,
     required this.period,
     required this.periodStart,
     required this.periodEnd,
+    required this.recurrence,
+    required this.status,
+    required this.completedAt,
     required this.active,
     required this.createdAtUtc,
     required this.updatedAtUtc,
@@ -333,6 +342,9 @@ final class AnalyticsGoalRow {
 
   /// Goal type.
   final GoalType type;
+
+  /// Optional P1.10 metric ID or D-06 domain key.
+  final String? metricKey;
 
   /// Optional target value.
   final double? targetValue;
@@ -352,7 +364,16 @@ final class AnalyticsGoalRow {
   /// Optional local period end.
   final LocalDate? periodEnd;
 
-  /// Active flag.
+  /// Whether the goal repeats across natural periods.
+  final GoalRecurrence recurrence;
+
+  /// Lifecycle state owned by the D-08 goals domain.
+  final GoalStatus status;
+
+  /// Optional local completion date.
+  final LocalDate? completedAt;
+
+  /// Compatibility mirror of `status == GoalStatus.active`.
   final bool active;
 
   /// UTC creation timestamp.

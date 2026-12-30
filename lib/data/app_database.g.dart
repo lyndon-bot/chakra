@@ -2782,6 +2782,17 @@ class $SleepLogsTable extends SleepLogs
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _recoveryFeelingMeta = const VerificationMeta(
+    'recoveryFeeling',
+  );
+  @override
+  late final GeneratedColumn<int> recoveryFeeling = GeneratedColumn<int>(
+    'recovery_feeling',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _recoveryScoreMeta = const VerificationMeta(
     'recoveryScore',
   );
@@ -2855,6 +2866,7 @@ class $SleepLogsTable extends SleepLogs
     localNightDate,
     durationMin,
     qualityScore,
+    recoveryFeeling,
     recoveryScore,
     notes,
     origin,
@@ -2919,6 +2931,15 @@ class $SleepLogsTable extends SleepLogs
         qualityScore.isAcceptableOrUnknown(
           data['quality_score']!,
           _qualityScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recovery_feeling')) {
+      context.handle(
+        _recoveryFeelingMeta,
+        recoveryFeeling.isAcceptableOrUnknown(
+          data['recovery_feeling']!,
+          _recoveryFeelingMeta,
         ),
       );
     }
@@ -2996,6 +3017,10 @@ class $SleepLogsTable extends SleepLogs
         DriftSqlType.int,
         data['${effectivePrefix}quality_score'],
       ),
+      recoveryFeeling: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recovery_feeling'],
+      ),
       recoveryScore: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}recovery_score'],
@@ -3039,6 +3064,11 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
   final String localNightDate;
   final int? durationMin;
   final int? qualityScore;
+
+  /// Optional user-reported recovery feeling, 1–5; null is unknown. This is a
+  /// logging input to the D-08 recovery domain and is stored separately from
+  /// the derived [recoveryScore].
+  final int? recoveryFeeling;
   final double? recoveryScore;
   final String? notes;
   final String origin;
@@ -3052,6 +3082,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
     required this.localNightDate,
     this.durationMin,
     this.qualityScore,
+    this.recoveryFeeling,
     this.recoveryScore,
     this.notes,
     required this.origin,
@@ -3071,6 +3102,9 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
     }
     if (!nullToAbsent || qualityScore != null) {
       map['quality_score'] = Variable<int>(qualityScore);
+    }
+    if (!nullToAbsent || recoveryFeeling != null) {
+      map['recovery_feeling'] = Variable<int>(recoveryFeeling);
     }
     if (!nullToAbsent || recoveryScore != null) {
       map['recovery_score'] = Variable<double>(recoveryScore);
@@ -3097,6 +3131,9 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
       qualityScore: qualityScore == null && nullToAbsent
           ? const Value.absent()
           : Value(qualityScore),
+      recoveryFeeling: recoveryFeeling == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recoveryFeeling),
       recoveryScore: recoveryScore == null && nullToAbsent
           ? const Value.absent()
           : Value(recoveryScore),
@@ -3122,6 +3159,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
       localNightDate: serializer.fromJson<String>(json['localNightDate']),
       durationMin: serializer.fromJson<int?>(json['durationMin']),
       qualityScore: serializer.fromJson<int?>(json['qualityScore']),
+      recoveryFeeling: serializer.fromJson<int?>(json['recoveryFeeling']),
       recoveryScore: serializer.fromJson<double?>(json['recoveryScore']),
       notes: serializer.fromJson<String?>(json['notes']),
       origin: serializer.fromJson<String>(json['origin']),
@@ -3140,6 +3178,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
       'localNightDate': serializer.toJson<String>(localNightDate),
       'durationMin': serializer.toJson<int?>(durationMin),
       'qualityScore': serializer.toJson<int?>(qualityScore),
+      'recoveryFeeling': serializer.toJson<int?>(recoveryFeeling),
       'recoveryScore': serializer.toJson<double?>(recoveryScore),
       'notes': serializer.toJson<String?>(notes),
       'origin': serializer.toJson<String>(origin),
@@ -3156,6 +3195,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
     String? localNightDate,
     Value<int?> durationMin = const Value.absent(),
     Value<int?> qualityScore = const Value.absent(),
+    Value<int?> recoveryFeeling = const Value.absent(),
     Value<double?> recoveryScore = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     String? origin,
@@ -3169,6 +3209,9 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
     localNightDate: localNightDate ?? this.localNightDate,
     durationMin: durationMin.present ? durationMin.value : this.durationMin,
     qualityScore: qualityScore.present ? qualityScore.value : this.qualityScore,
+    recoveryFeeling: recoveryFeeling.present
+        ? recoveryFeeling.value
+        : this.recoveryFeeling,
     recoveryScore: recoveryScore.present
         ? recoveryScore.value
         : this.recoveryScore,
@@ -3194,6 +3237,9 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
       qualityScore: data.qualityScore.present
           ? data.qualityScore.value
           : this.qualityScore,
+      recoveryFeeling: data.recoveryFeeling.present
+          ? data.recoveryFeeling.value
+          : this.recoveryFeeling,
       recoveryScore: data.recoveryScore.present
           ? data.recoveryScore.value
           : this.recoveryScore,
@@ -3216,6 +3262,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
           ..write('localNightDate: $localNightDate, ')
           ..write('durationMin: $durationMin, ')
           ..write('qualityScore: $qualityScore, ')
+          ..write('recoveryFeeling: $recoveryFeeling, ')
           ..write('recoveryScore: $recoveryScore, ')
           ..write('notes: $notes, ')
           ..write('origin: $origin, ')
@@ -3234,6 +3281,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
     localNightDate,
     durationMin,
     qualityScore,
+    recoveryFeeling,
     recoveryScore,
     notes,
     origin,
@@ -3251,6 +3299,7 @@ class SleepLog extends DataClass implements Insertable<SleepLog> {
           other.localNightDate == this.localNightDate &&
           other.durationMin == this.durationMin &&
           other.qualityScore == this.qualityScore &&
+          other.recoveryFeeling == this.recoveryFeeling &&
           other.recoveryScore == this.recoveryScore &&
           other.notes == this.notes &&
           other.origin == this.origin &&
@@ -3266,6 +3315,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
   final Value<String> localNightDate;
   final Value<int?> durationMin;
   final Value<int?> qualityScore;
+  final Value<int?> recoveryFeeling;
   final Value<double?> recoveryScore;
   final Value<String?> notes;
   final Value<String> origin;
@@ -3279,6 +3329,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
     this.localNightDate = const Value.absent(),
     this.durationMin = const Value.absent(),
     this.qualityScore = const Value.absent(),
+    this.recoveryFeeling = const Value.absent(),
     this.recoveryScore = const Value.absent(),
     this.notes = const Value.absent(),
     this.origin = const Value.absent(),
@@ -3293,6 +3344,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
     required String localNightDate,
     this.durationMin = const Value.absent(),
     this.qualityScore = const Value.absent(),
+    this.recoveryFeeling = const Value.absent(),
     this.recoveryScore = const Value.absent(),
     this.notes = const Value.absent(),
     this.origin = const Value.absent(),
@@ -3310,6 +3362,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
     Expression<String>? localNightDate,
     Expression<int>? durationMin,
     Expression<int>? qualityScore,
+    Expression<int>? recoveryFeeling,
     Expression<double>? recoveryScore,
     Expression<String>? notes,
     Expression<String>? origin,
@@ -3324,6 +3377,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
       if (localNightDate != null) 'local_night_date': localNightDate,
       if (durationMin != null) 'duration_min': durationMin,
       if (qualityScore != null) 'quality_score': qualityScore,
+      if (recoveryFeeling != null) 'recovery_feeling': recoveryFeeling,
       if (recoveryScore != null) 'recovery_score': recoveryScore,
       if (notes != null) 'notes': notes,
       if (origin != null) 'origin': origin,
@@ -3340,6 +3394,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
     Value<String>? localNightDate,
     Value<int?>? durationMin,
     Value<int?>? qualityScore,
+    Value<int?>? recoveryFeeling,
     Value<double?>? recoveryScore,
     Value<String?>? notes,
     Value<String>? origin,
@@ -3354,6 +3409,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
       localNightDate: localNightDate ?? this.localNightDate,
       durationMin: durationMin ?? this.durationMin,
       qualityScore: qualityScore ?? this.qualityScore,
+      recoveryFeeling: recoveryFeeling ?? this.recoveryFeeling,
       recoveryScore: recoveryScore ?? this.recoveryScore,
       notes: notes ?? this.notes,
       origin: origin ?? this.origin,
@@ -3383,6 +3439,9 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
     }
     if (qualityScore.present) {
       map['quality_score'] = Variable<int>(qualityScore.value);
+    }
+    if (recoveryFeeling.present) {
+      map['recovery_feeling'] = Variable<int>(recoveryFeeling.value);
     }
     if (recoveryScore.present) {
       map['recovery_score'] = Variable<double>(recoveryScore.value);
@@ -3414,6 +3473,7 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
           ..write('localNightDate: $localNightDate, ')
           ..write('durationMin: $durationMin, ')
           ..write('qualityScore: $qualityScore, ')
+          ..write('recoveryFeeling: $recoveryFeeling, ')
           ..write('recoveryScore: $recoveryScore, ')
           ..write('notes: $notes, ')
           ..write('origin: $origin, ')
@@ -3910,6 +3970,17 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _metricKeyMeta = const VerificationMeta(
+    'metricKey',
+  );
+  @override
+  late final GeneratedColumn<String> metricKey = GeneratedColumn<String>(
+    'metric_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _targetValueMeta = const VerificationMeta(
     'targetValue',
   );
@@ -3972,6 +4043,39 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _recurrenceMeta = const VerificationMeta(
+    'recurrence',
+  );
+  @override
+  late final GeneratedColumn<String> recurrence = GeneratedColumn<String>(
+    'recurrence',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('once'),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<String> completedAt = GeneratedColumn<String>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -4014,12 +4118,16 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     id,
     goalType,
     title,
+    metricKey,
     targetValue,
     currentValue,
     unit,
     period,
     periodStart,
     periodEnd,
+    recurrence,
+    status,
+    completedAt,
     active,
     createdAt,
     updatedAt,
@@ -4051,6 +4159,12 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
       context.handle(
         _titleMeta,
         title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('metric_key')) {
+      context.handle(
+        _metricKeyMeta,
+        metricKey.isAcceptableOrUnknown(data['metric_key']!, _metricKeyMeta),
       );
     }
     if (data.containsKey('target_value')) {
@@ -4098,6 +4212,27 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta),
       );
     }
+    if (data.containsKey('recurrence')) {
+      context.handle(
+        _recurrenceMeta,
+        recurrence.isAcceptableOrUnknown(data['recurrence']!, _recurrenceMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('active')) {
       context.handle(
         _activeMeta,
@@ -4137,6 +4272,10 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      metricKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metric_key'],
+      ),
       targetValue: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}target_value'],
@@ -4160,6 +4299,18 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
       periodEnd: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}period_end'],
+      ),
+      recurrence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recurrence'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}completed_at'],
       ),
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -4186,12 +4337,23 @@ class Goal extends DataClass implements Insertable<Goal> {
   final int id;
   final String goalType;
   final String title;
+
+  /// Optional P1.10 metric ID or D-06 domain key binding the goal to a
+  /// measurable target. Migrated v1 goals stay null until the goals domain
+  /// validates and sets it.
+  final String? metricKey;
   final double? targetValue;
   final double? currentValue;
   final String? unit;
   final String? period;
   final String? periodStart;
   final String? periodEnd;
+
+  /// D-08 goal recurrence and lifecycle. `active` remains a compatibility
+  /// mirror of `status = 'active'` for the existing index/read paths.
+  final String recurrence;
+  final String status;
+  final String? completedAt;
   final bool active;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -4199,12 +4361,16 @@ class Goal extends DataClass implements Insertable<Goal> {
     required this.id,
     required this.goalType,
     required this.title,
+    this.metricKey,
     this.targetValue,
     this.currentValue,
     this.unit,
     this.period,
     this.periodStart,
     this.periodEnd,
+    required this.recurrence,
+    required this.status,
+    this.completedAt,
     required this.active,
     required this.createdAt,
     required this.updatedAt,
@@ -4215,6 +4381,9 @@ class Goal extends DataClass implements Insertable<Goal> {
     map['id'] = Variable<int>(id);
     map['goal_type'] = Variable<String>(goalType);
     map['title'] = Variable<String>(title);
+    if (!nullToAbsent || metricKey != null) {
+      map['metric_key'] = Variable<String>(metricKey);
+    }
     if (!nullToAbsent || targetValue != null) {
       map['target_value'] = Variable<double>(targetValue);
     }
@@ -4233,6 +4402,11 @@ class Goal extends DataClass implements Insertable<Goal> {
     if (!nullToAbsent || periodEnd != null) {
       map['period_end'] = Variable<String>(periodEnd);
     }
+    map['recurrence'] = Variable<String>(recurrence);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<String>(completedAt);
+    }
     map['active'] = Variable<bool>(active);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -4244,6 +4418,9 @@ class Goal extends DataClass implements Insertable<Goal> {
       id: Value(id),
       goalType: Value(goalType),
       title: Value(title),
+      metricKey: metricKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metricKey),
       targetValue: targetValue == null && nullToAbsent
           ? const Value.absent()
           : Value(targetValue),
@@ -4260,6 +4437,11 @@ class Goal extends DataClass implements Insertable<Goal> {
       periodEnd: periodEnd == null && nullToAbsent
           ? const Value.absent()
           : Value(periodEnd),
+      recurrence: Value(recurrence),
+      status: Value(status),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       active: Value(active),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -4275,12 +4457,16 @@ class Goal extends DataClass implements Insertable<Goal> {
       id: serializer.fromJson<int>(json['id']),
       goalType: serializer.fromJson<String>(json['goalType']),
       title: serializer.fromJson<String>(json['title']),
+      metricKey: serializer.fromJson<String?>(json['metricKey']),
       targetValue: serializer.fromJson<double?>(json['targetValue']),
       currentValue: serializer.fromJson<double?>(json['currentValue']),
       unit: serializer.fromJson<String?>(json['unit']),
       period: serializer.fromJson<String?>(json['period']),
       periodStart: serializer.fromJson<String?>(json['periodStart']),
       periodEnd: serializer.fromJson<String?>(json['periodEnd']),
+      recurrence: serializer.fromJson<String>(json['recurrence']),
+      status: serializer.fromJson<String>(json['status']),
+      completedAt: serializer.fromJson<String?>(json['completedAt']),
       active: serializer.fromJson<bool>(json['active']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -4293,12 +4479,16 @@ class Goal extends DataClass implements Insertable<Goal> {
       'id': serializer.toJson<int>(id),
       'goalType': serializer.toJson<String>(goalType),
       'title': serializer.toJson<String>(title),
+      'metricKey': serializer.toJson<String?>(metricKey),
       'targetValue': serializer.toJson<double?>(targetValue),
       'currentValue': serializer.toJson<double?>(currentValue),
       'unit': serializer.toJson<String?>(unit),
       'period': serializer.toJson<String?>(period),
       'periodStart': serializer.toJson<String?>(periodStart),
       'periodEnd': serializer.toJson<String?>(periodEnd),
+      'recurrence': serializer.toJson<String>(recurrence),
+      'status': serializer.toJson<String>(status),
+      'completedAt': serializer.toJson<String?>(completedAt),
       'active': serializer.toJson<bool>(active),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -4309,12 +4499,16 @@ class Goal extends DataClass implements Insertable<Goal> {
     int? id,
     String? goalType,
     String? title,
+    Value<String?> metricKey = const Value.absent(),
     Value<double?> targetValue = const Value.absent(),
     Value<double?> currentValue = const Value.absent(),
     Value<String?> unit = const Value.absent(),
     Value<String?> period = const Value.absent(),
     Value<String?> periodStart = const Value.absent(),
     Value<String?> periodEnd = const Value.absent(),
+    String? recurrence,
+    String? status,
+    Value<String?> completedAt = const Value.absent(),
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -4322,12 +4516,16 @@ class Goal extends DataClass implements Insertable<Goal> {
     id: id ?? this.id,
     goalType: goalType ?? this.goalType,
     title: title ?? this.title,
+    metricKey: metricKey.present ? metricKey.value : this.metricKey,
     targetValue: targetValue.present ? targetValue.value : this.targetValue,
     currentValue: currentValue.present ? currentValue.value : this.currentValue,
     unit: unit.present ? unit.value : this.unit,
     period: period.present ? period.value : this.period,
     periodStart: periodStart.present ? periodStart.value : this.periodStart,
     periodEnd: periodEnd.present ? periodEnd.value : this.periodEnd,
+    recurrence: recurrence ?? this.recurrence,
+    status: status ?? this.status,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     active: active ?? this.active,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -4337,6 +4535,7 @@ class Goal extends DataClass implements Insertable<Goal> {
       id: data.id.present ? data.id.value : this.id,
       goalType: data.goalType.present ? data.goalType.value : this.goalType,
       title: data.title.present ? data.title.value : this.title,
+      metricKey: data.metricKey.present ? data.metricKey.value : this.metricKey,
       targetValue: data.targetValue.present
           ? data.targetValue.value
           : this.targetValue,
@@ -4349,6 +4548,13 @@ class Goal extends DataClass implements Insertable<Goal> {
           ? data.periodStart.value
           : this.periodStart,
       periodEnd: data.periodEnd.present ? data.periodEnd.value : this.periodEnd,
+      recurrence: data.recurrence.present
+          ? data.recurrence.value
+          : this.recurrence,
+      status: data.status.present ? data.status.value : this.status,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       active: data.active.present ? data.active.value : this.active,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -4361,12 +4567,16 @@ class Goal extends DataClass implements Insertable<Goal> {
           ..write('id: $id, ')
           ..write('goalType: $goalType, ')
           ..write('title: $title, ')
+          ..write('metricKey: $metricKey, ')
           ..write('targetValue: $targetValue, ')
           ..write('currentValue: $currentValue, ')
           ..write('unit: $unit, ')
           ..write('period: $period, ')
           ..write('periodStart: $periodStart, ')
           ..write('periodEnd: $periodEnd, ')
+          ..write('recurrence: $recurrence, ')
+          ..write('status: $status, ')
+          ..write('completedAt: $completedAt, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -4379,12 +4589,16 @@ class Goal extends DataClass implements Insertable<Goal> {
     id,
     goalType,
     title,
+    metricKey,
     targetValue,
     currentValue,
     unit,
     period,
     periodStart,
     periodEnd,
+    recurrence,
+    status,
+    completedAt,
     active,
     createdAt,
     updatedAt,
@@ -4396,12 +4610,16 @@ class Goal extends DataClass implements Insertable<Goal> {
           other.id == this.id &&
           other.goalType == this.goalType &&
           other.title == this.title &&
+          other.metricKey == this.metricKey &&
           other.targetValue == this.targetValue &&
           other.currentValue == this.currentValue &&
           other.unit == this.unit &&
           other.period == this.period &&
           other.periodStart == this.periodStart &&
           other.periodEnd == this.periodEnd &&
+          other.recurrence == this.recurrence &&
+          other.status == this.status &&
+          other.completedAt == this.completedAt &&
           other.active == this.active &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -4411,12 +4629,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
   final Value<int> id;
   final Value<String> goalType;
   final Value<String> title;
+  final Value<String?> metricKey;
   final Value<double?> targetValue;
   final Value<double?> currentValue;
   final Value<String?> unit;
   final Value<String?> period;
   final Value<String?> periodStart;
   final Value<String?> periodEnd;
+  final Value<String> recurrence;
+  final Value<String> status;
+  final Value<String?> completedAt;
   final Value<bool> active;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -4424,12 +4646,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     this.id = const Value.absent(),
     this.goalType = const Value.absent(),
     this.title = const Value.absent(),
+    this.metricKey = const Value.absent(),
     this.targetValue = const Value.absent(),
     this.currentValue = const Value.absent(),
     this.unit = const Value.absent(),
     this.period = const Value.absent(),
     this.periodStart = const Value.absent(),
     this.periodEnd = const Value.absent(),
+    this.recurrence = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -4438,12 +4664,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     this.id = const Value.absent(),
     required String goalType,
     this.title = const Value.absent(),
+    this.metricKey = const Value.absent(),
     this.targetValue = const Value.absent(),
     this.currentValue = const Value.absent(),
     this.unit = const Value.absent(),
     this.period = const Value.absent(),
     this.periodStart = const Value.absent(),
     this.periodEnd = const Value.absent(),
+    this.recurrence = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -4452,12 +4682,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Expression<int>? id,
     Expression<String>? goalType,
     Expression<String>? title,
+    Expression<String>? metricKey,
     Expression<double>? targetValue,
     Expression<double>? currentValue,
     Expression<String>? unit,
     Expression<String>? period,
     Expression<String>? periodStart,
     Expression<String>? periodEnd,
+    Expression<String>? recurrence,
+    Expression<String>? status,
+    Expression<String>? completedAt,
     Expression<bool>? active,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -4466,12 +4700,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       if (id != null) 'id': id,
       if (goalType != null) 'goal_type': goalType,
       if (title != null) 'title': title,
+      if (metricKey != null) 'metric_key': metricKey,
       if (targetValue != null) 'target_value': targetValue,
       if (currentValue != null) 'current_value': currentValue,
       if (unit != null) 'unit': unit,
       if (period != null) 'period': period,
       if (periodStart != null) 'period_start': periodStart,
       if (periodEnd != null) 'period_end': periodEnd,
+      if (recurrence != null) 'recurrence': recurrence,
+      if (status != null) 'status': status,
+      if (completedAt != null) 'completed_at': completedAt,
       if (active != null) 'active': active,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -4482,12 +4720,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Value<int>? id,
     Value<String>? goalType,
     Value<String>? title,
+    Value<String?>? metricKey,
     Value<double?>? targetValue,
     Value<double?>? currentValue,
     Value<String?>? unit,
     Value<String?>? period,
     Value<String?>? periodStart,
     Value<String?>? periodEnd,
+    Value<String>? recurrence,
+    Value<String>? status,
+    Value<String?>? completedAt,
     Value<bool>? active,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -4496,12 +4738,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       id: id ?? this.id,
       goalType: goalType ?? this.goalType,
       title: title ?? this.title,
+      metricKey: metricKey ?? this.metricKey,
       targetValue: targetValue ?? this.targetValue,
       currentValue: currentValue ?? this.currentValue,
       unit: unit ?? this.unit,
       period: period ?? this.period,
       periodStart: periodStart ?? this.periodStart,
       periodEnd: periodEnd ?? this.periodEnd,
+      recurrence: recurrence ?? this.recurrence,
+      status: status ?? this.status,
+      completedAt: completedAt ?? this.completedAt,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -4519,6 +4765,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
+    }
+    if (metricKey.present) {
+      map['metric_key'] = Variable<String>(metricKey.value);
     }
     if (targetValue.present) {
       map['target_value'] = Variable<double>(targetValue.value);
@@ -4538,6 +4787,15 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     if (periodEnd.present) {
       map['period_end'] = Variable<String>(periodEnd.value);
     }
+    if (recurrence.present) {
+      map['recurrence'] = Variable<String>(recurrence.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<String>(completedAt.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -4556,12 +4814,16 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
           ..write('id: $id, ')
           ..write('goalType: $goalType, ')
           ..write('title: $title, ')
+          ..write('metricKey: $metricKey, ')
           ..write('targetValue: $targetValue, ')
           ..write('currentValue: $currentValue, ')
           ..write('unit: $unit, ')
           ..write('period: $period, ')
           ..write('periodStart: $periodStart, ')
           ..write('periodEnd: $periodEnd, ')
+          ..write('recurrence: $recurrence, ')
+          ..write('status: $status, ')
+          ..write('completedAt: $completedAt, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -19241,6 +19503,7 @@ typedef $$SleepLogsTableCreateCompanionBuilder =
       required String localNightDate,
       Value<int?> durationMin,
       Value<int?> qualityScore,
+      Value<int?> recoveryFeeling,
       Value<double?> recoveryScore,
       Value<String?> notes,
       Value<String> origin,
@@ -19256,6 +19519,7 @@ typedef $$SleepLogsTableUpdateCompanionBuilder =
       Value<String> localNightDate,
       Value<int?> durationMin,
       Value<int?> qualityScore,
+      Value<int?> recoveryFeeling,
       Value<double?> recoveryScore,
       Value<String?> notes,
       Value<String> origin,
@@ -19300,6 +19564,11 @@ class $$SleepLogsTableFilterComposer
 
   ColumnFilters<int> get qualityScore => $composableBuilder(
     column: $table.qualityScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recoveryFeeling => $composableBuilder(
+    column: $table.recoveryFeeling,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19373,6 +19642,11 @@ class $$SleepLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get recoveryFeeling => $composableBuilder(
+    column: $table.recoveryFeeling,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get recoveryScore => $composableBuilder(
     column: $table.recoveryScore,
     builder: (column) => ColumnOrderings(column),
@@ -19439,6 +19713,11 @@ class $$SleepLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get recoveryFeeling => $composableBuilder(
+    column: $table.recoveryFeeling,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get recoveryScore => $composableBuilder(
     column: $table.recoveryScore,
     builder: (column) => column,
@@ -19496,6 +19775,7 @@ class $$SleepLogsTableTableManager
                 Value<String> localNightDate = const Value.absent(),
                 Value<int?> durationMin = const Value.absent(),
                 Value<int?> qualityScore = const Value.absent(),
+                Value<int?> recoveryFeeling = const Value.absent(),
                 Value<double?> recoveryScore = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String> origin = const Value.absent(),
@@ -19509,6 +19789,7 @@ class $$SleepLogsTableTableManager
                 localNightDate: localNightDate,
                 durationMin: durationMin,
                 qualityScore: qualityScore,
+                recoveryFeeling: recoveryFeeling,
                 recoveryScore: recoveryScore,
                 notes: notes,
                 origin: origin,
@@ -19524,6 +19805,7 @@ class $$SleepLogsTableTableManager
                 required String localNightDate,
                 Value<int?> durationMin = const Value.absent(),
                 Value<int?> qualityScore = const Value.absent(),
+                Value<int?> recoveryFeeling = const Value.absent(),
                 Value<double?> recoveryScore = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String> origin = const Value.absent(),
@@ -19537,6 +19819,7 @@ class $$SleepLogsTableTableManager
                 localNightDate: localNightDate,
                 durationMin: durationMin,
                 qualityScore: qualityScore,
+                recoveryFeeling: recoveryFeeling,
                 recoveryScore: recoveryScore,
                 notes: notes,
                 origin: origin,
@@ -19799,12 +20082,16 @@ typedef $$GoalsTableCreateCompanionBuilder =
       Value<int> id,
       required String goalType,
       Value<String> title,
+      Value<String?> metricKey,
       Value<double?> targetValue,
       Value<double?> currentValue,
       Value<String?> unit,
       Value<String?> period,
       Value<String?> periodStart,
       Value<String?> periodEnd,
+      Value<String> recurrence,
+      Value<String> status,
+      Value<String?> completedAt,
       Value<bool> active,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -19814,12 +20101,16 @@ typedef $$GoalsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> goalType,
       Value<String> title,
+      Value<String?> metricKey,
       Value<double?> targetValue,
       Value<double?> currentValue,
       Value<String?> unit,
       Value<String?> period,
       Value<String?> periodStart,
       Value<String?> periodEnd,
+      Value<String> recurrence,
+      Value<String> status,
+      Value<String?> completedAt,
       Value<bool> active,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -19845,6 +20136,11 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metricKey => $composableBuilder(
+    column: $table.metricKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19875,6 +20171,21 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
 
   ColumnFilters<String> get periodEnd => $composableBuilder(
     column: $table.periodEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recurrence => $composableBuilder(
+    column: $table.recurrence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19918,6 +20229,11 @@ class $$GoalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get metricKey => $composableBuilder(
+    column: $table.metricKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get targetValue => $composableBuilder(
     column: $table.targetValue,
     builder: (column) => ColumnOrderings(column),
@@ -19945,6 +20261,21 @@ class $$GoalsTableOrderingComposer
 
   ColumnOrderings<String> get periodEnd => $composableBuilder(
     column: $table.periodEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recurrence => $composableBuilder(
+    column: $table.recurrence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -19982,6 +20313,9 @@ class $$GoalsTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
+  GeneratedColumn<String> get metricKey =>
+      $composableBuilder(column: $table.metricKey, builder: (column) => column);
+
   GeneratedColumn<double> get targetValue => $composableBuilder(
     column: $table.targetValue,
     builder: (column) => column,
@@ -20005,6 +20339,19 @@ class $$GoalsTableAnnotationComposer
 
   GeneratedColumn<String> get periodEnd =>
       $composableBuilder(column: $table.periodEnd, builder: (column) => column);
+
+  GeneratedColumn<String> get recurrence => $composableBuilder(
+    column: $table.recurrence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -20047,12 +20394,16 @@ class $$GoalsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> goalType = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String?> metricKey = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
                 Value<double?> currentValue = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
                 Value<String?> period = const Value.absent(),
                 Value<String?> periodStart = const Value.absent(),
                 Value<String?> periodEnd = const Value.absent(),
+                Value<String> recurrence = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> completedAt = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -20060,12 +20411,16 @@ class $$GoalsTableTableManager
                 id: id,
                 goalType: goalType,
                 title: title,
+                metricKey: metricKey,
                 targetValue: targetValue,
                 currentValue: currentValue,
                 unit: unit,
                 period: period,
                 periodStart: periodStart,
                 periodEnd: periodEnd,
+                recurrence: recurrence,
+                status: status,
+                completedAt: completedAt,
                 active: active,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -20075,12 +20430,16 @@ class $$GoalsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String goalType,
                 Value<String> title = const Value.absent(),
+                Value<String?> metricKey = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
                 Value<double?> currentValue = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
                 Value<String?> period = const Value.absent(),
                 Value<String?> periodStart = const Value.absent(),
                 Value<String?> periodEnd = const Value.absent(),
+                Value<String> recurrence = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> completedAt = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -20088,12 +20447,16 @@ class $$GoalsTableTableManager
                 id: id,
                 goalType: goalType,
                 title: title,
+                metricKey: metricKey,
                 targetValue: targetValue,
                 currentValue: currentValue,
                 unit: unit,
                 period: period,
                 periodStart: periodStart,
                 periodEnd: periodEnd,
+                recurrence: recurrence,
+                status: status,
+                completedAt: completedAt,
                 active: active,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

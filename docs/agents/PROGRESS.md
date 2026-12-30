@@ -1,5 +1,20 @@
 # Progress Log
 
+## 2026-12-30 — P1.9 Schema Migrations Implemented (Review Candidate)
+
+- [P1.9 migrations] Implemented schema v2 and a real v1 -> v2 migration:
+  `sleep_logs.recovery_feeling` (1–5) and goal `metric_key`/`recurrence`/`status`/`completed_at`
+  with defaults, constraints, and safe migration of v1 rows. Added the v2 snapshot and Drift
+  SchemaVerifier migration test; all 34 tables/27 indexes/2 triggers are preserved — Infra — 🔄
+- [P1.5 contracts] Sleep/Goal/Analytics source contracts now carry the accepted fields; no
+  production repository implementations are added — Infra — 🔄
+- [Review] Branch `review/p1.9-migrations` includes accepted tracking/review copy from develop;
+  full suite 41 tests and analysis clean; signed pre-release pending — Planner — ⏳
+- [Next] P1.12 full EN/ES dataset with evidence/citations; P1.6 remote protection and P1.8
+  legal/credit gates remain — Exercise Scientist/Design — ⏳
+
+---
+
 ## 2026-12-30 — P1.5/P1.7/P1.9 Accepted; D-06/D-08 Confirmed
 
 - [Acceptance] Approver accepted review-97a4d6d and merged `review/phase1-p15-p17-p19` as

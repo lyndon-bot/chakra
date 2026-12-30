@@ -1,9 +1,9 @@
 /// Sleep logging contract.
 ///
 /// A sleep night is assigned to the local date on which sleep ends (the wake
-/// date), so a night crossing midnight is one night. Duration/quality are
-/// logging inputs; the recovery score is a D-08 domain output and is never
-/// computed by the repository.
+/// date), so a night crossing midnight is one night. Duration, quality, and
+/// recovery feeling are logging inputs; the recovery score is a D-08 domain
+/// output and is never computed by the repository.
 library;
 
 import 'local_day.dart';
@@ -19,6 +19,7 @@ final class SleepLog {
     required this.localNightDate,
     required this.durationMin,
     required this.qualityScore,
+    required this.recoveryFeeling,
     required this.recoveryScore,
     required this.notes,
     required this.origin,
@@ -44,6 +45,12 @@ final class SleepLog {
 
   /// Optional user quality score, 1–5; null is unknown.
   final int? qualityScore;
+
+  /// Optional user recovery feeling, 1–5; null is unknown.
+  ///
+  /// This is a logging input to the D-08 recovery domain, stored separately
+  /// from the derived [recoveryScore].
+  final int? recoveryFeeling;
 
   /// Optional D-08 domain recovery score; null is unknown, never zero.
   ///
@@ -76,6 +83,7 @@ final class SleepLogDraft {
     required this.localNightDate,
     required this.durationMin,
     required this.qualityScore,
+    required this.recoveryFeeling,
     required this.recoveryScore,
     required this.notes,
     required this.occurredAtUtc,
@@ -97,6 +105,9 @@ final class SleepLogDraft {
   /// Optional quality score, 1–5.
   final int? qualityScore;
 
+  /// Optional recovery feeling, 1–5; null is unknown.
+  final int? recoveryFeeling;
+
   /// Optional D-08 domain recovery score supplied by the approved domain.
   final double? recoveryScore;
 
@@ -113,9 +124,10 @@ final class SleepLogDraft {
 /// Sleep repository (aggregate root: `sleep_logs`).
 ///
 /// Reads are keyed by [SleepLog.localNightDate]. Validation covers timestamp
-/// ordering, quality range, non-negative duration, local-night date, and
-/// origin. The repository never computes the D-08 recovery score; it only
-/// stores/returns the value produced by the approved recovery domain.
+/// ordering, quality and recovery-feeling ranges (1–5), non-negative duration,
+/// local-night date, and origin. The repository never computes the D-08
+/// recovery score; it only stores/returns the value produced by the approved
+/// recovery domain.
 abstract interface class SleepRepository {
   /// Watches sleep nights whose wake date is inside [nightRange].
   Stream<List<SleepLog>> watchSleepLogs({required LocalDateRange nightRange});

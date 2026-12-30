@@ -130,7 +130,7 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). P1.12 content/citations remain pending; the two accepted P1.9 schema migrations are not yet applied.',
+          'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The P1.9 schema migrations are now applied at schema v2 on this review branch as the current review candidate (pending approval, not yet merged); P1.12 content/citations remain pending.',
           style: _body,
         ),
         const SizedBox(height: 8),
@@ -143,7 +143,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.storage_outlined,
           title: 'Open P1.4 local schema',
           detail:
-              '34 tables, 27 indexes, 2 append-only triggers, and schema v1: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and migration strategy.',
+              '34 tables, 27 indexes, 2 append-only triggers, and schema v2: daily logs, workout blocks/sets, exercise wiki, economy, usage events, and the v1 → v2 P1.9 migration (review candidate pending approval).',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
           ),
@@ -163,7 +163,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.account_tree_outlined,
           title: 'Open P1.5 repository interfaces',
           detail:
-              'Accepted (cc4f519): 18 interfaces across 23 Dart libraries; one repository per aggregate root, shared LocalDate/LocalDayService rules, consent ownership, and imported-history exclusion. Interface-only — no Drift/SQL implementations or schema changes.',
+              'Accepted (cc4f519): 18 interfaces across 23 Dart libraries; one repository per aggregate root, shared LocalDate/LocalDayService rules, consent ownership, and imported-history exclusion. Interface-only — no Drift/SQL implementations; sleep/goal/analytics contracts include the P1.9 schema v2 fields.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const RepositoryContractPage(),
@@ -187,7 +187,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.calculate_outlined,
           title: 'Open P1.9 accepted decisions',
           detail:
-              'Accepted (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 2 accepted schema migrations pending implementation, and 5 resolved Approver questions. D-07 untouched. Migrations are not yet applied.',
+              'Accepted (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 2 accepted schema migrations implemented at schema v2 on this review branch (pending approval), and 5 resolved Approver questions. D-07 untouched.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
@@ -286,7 +286,7 @@ class _OverviewPage extends StatelessWidget {
           tone: _StatusTone.good,
           title: 'P1.4 local schema accepted',
           detail:
-              'Accepted (D-48; cd47a5d): 34 Drift tables, 27 indexes, initial migration, schema snapshot, append-only ledger triggers, and 4 database tests.',
+              'Accepted (D-48; cd47a5d): 34 Drift tables, 27 indexes, append-only ledger triggers, and frozen schema v1 snapshot. The P1.9 v1 → v2 migration is the current review candidate.',
         ),
         const _StatusCard(
           icon: Icons.format_quote_rounded,
@@ -300,7 +300,7 @@ class _OverviewPage extends StatelessWidget {
           tone: _StatusTone.good,
           title: 'P1.5 repository interfaces accepted',
           detail:
-              'Accepted 2026-12-30 (cc4f519): 18 interfaces across 23 Dart libraries, shared LocalDate/LocalDayService and consent rules, no decimal weight API, no formulas in repositories, and append-only ledger boundaries. Interface-only: no production Drift/SQL implementations; no schema or seed changes; schema v1 constraints unaffected.',
+              'Accepted 2026-12-30 (cc4f519): 18 interfaces across 23 Dart libraries, shared LocalDate/LocalDayService and consent rules, no decimal weight API, no formulas in repositories, and append-only ledger boundaries. Interface-only: no production Drift/SQL implementations; no seed changes; sleep/goal/analytics contracts align with the P1.9 schema v2 fields.',
         ),
         const _StatusCard(
           icon: Icons.bar_chart_rounded,
@@ -314,7 +314,14 @@ class _OverviewPage extends StatelessWidget {
           tone: _StatusTone.good,
           title: 'P1.9 D-06/D-08 decisions accepted',
           detail:
-              'Accepted 2026-12-30 (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 5 resolved Approver questions, and 2 accepted schema migrations pending implementation (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at). D-07 untouched; schema v1 unchanged; migrations not applied.',
+              'Accepted 2026-12-30 (cc4f519): D-06/D-08 confirmed — 24 decision rows, 37 test cases, 5 resolved Approver questions, and 2 accepted schema migrations now implemented at schema v2 on this review branch (pending approval): sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at. D-07 untouched.',
+        ),
+        const _StatusCard(
+          icon: Icons.storage_outlined,
+          tone: _StatusTone.normal,
+          title: 'P1.9 schema v2 migration review candidate',
+          detail:
+              'Review candidate, not yet merged: explicit v1 → v2 migration adds sleep_logs.recovery_feeling and recovery_score checks plus goal metric/lifecycle fields; 34 tables, 27 indexes, 2 triggers, snapshots v1/v2, and a v1 → v2 migration test. Pending approval.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -334,7 +341,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.storage_outlined,
           title: 'P1.4 local schema',
           detail:
-              'The accepted schema: table inventory, constraints, migrations, snapshot, and tests; no production data migration.',
+              'The accepted P1.4 schema plus the schema v2 P1.9 migration candidate: table inventory, constraints, migrations, v1/v2 snapshots, and tests; no production data migration.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
           ),
@@ -354,7 +361,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.account_tree_outlined,
           title: 'P1.5 repository interfaces',
           detail:
-              'The accepted interface-only contract: 18 interfaces, shared local-day/consent rules, no decimal weight API, and the scope boundary.',
+              'The accepted interface-only contract: 18 interfaces, shared local-day/consent rules, no decimal weight API, the scope boundary, and sleep/goal/analytics fields aligned to schema v2.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const RepositoryContractPage(),
@@ -376,7 +383,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.calculate_outlined,
           title: 'P1.9 accepted decisions',
           detail:
-              'The accepted D-06/D-08 decision record: scoring, recovery, goals, weight, the two accepted migrations (not applied), and five resolved Approver questions.',
+              'The accepted D-06/D-08 decision record: scoring, recovery, goals, weight, the two accepted migrations now applied at schema v2 on this review branch (pending approval), and five resolved Approver questions.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
@@ -442,7 +449,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, and P1.10 analytics contract. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). P1.5 remains an interface-only contract: no production Drift/SQL implementations, no schema or seed changes, and the accepted schema v1 constraints are unaffected. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, the two accepted schema migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are not applied, and all five Approver questions are resolved as recommended. P1.12 content/citations remain pending, P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not migrated and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, and P1.10 analytics contract. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The current review candidate is the P1.9 schema v2 migration: an explicit v1 → v2 upgrade adds sleep_logs.recovery_feeling, the recovery_score 0–100 check, and goals metric_key/recurrence/status/completed_at, with snapshots v1/v2 and a v1 → v2 migration test; 34 tables, 27 indexes, and 2 ledger triggers remain. It is applied on this review branch pending approval and not yet merged. P1.5 remains an interface-only contract: no production Drift/SQL implementations and no seed changes, while its sleep/goal/analytics contracts align with the schema v2 fields. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, and all five Approver questions are resolved as recommended. P1.12 content/citations remain pending, P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema and schema v2 migration candidate, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not migrated and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -911,7 +918,7 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '02',
             text:
-                'Next infrastructure follow-up: implement the two accepted P1.9 schema migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at). They are not yet applied; schema v1 and lib/data/app_database.dart are unchanged.',
+                'Current review candidate: the P1.9 schema v2 migration (sleep_logs.recovery_feeling and recovery_score checks; goals metric_key/recurrence/status/completed_at) is applied on this review branch with an explicit v1 → v2 migration, snapshots v1/v2, and a migration test. Pending approval; not yet merged.',
           ),
           _NextRow(
             number: '03',
@@ -2966,7 +2973,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 migrations not applied · P1.12 pending',
+          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 schema v2 migration review candidate (pending approval) · P1.12 pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

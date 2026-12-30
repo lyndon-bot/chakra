@@ -1,8 +1,10 @@
 # Scoring, Recovery, Goals, and Weight Display — P1.9 Accepted Decisions
 
 **Status:** Accepted 2026-12-30; P1.9 merged as `cc4f519` (release `review-97a4d6d`). **D-06 and
-D-08 are confirmed.** D-07 is confirmed and was not reopened. The two schema-migration
-recommendations remain follow-up implementation work and are not applied to schema v1.
+D-08 are confirmed.** D-07 is confirmed and was not reopened. The two accepted schema migrations
+are now implemented at schema v2 (`sleep_logs.recovery_feeling` and goal
+`metric_key`/`recurrence`/`status`/`completed_at`; see [SCHEMA.md](SCHEMA.md) §4); the decision
+content below is unchanged.
 **Date:** 2026-12-30 (America/Mexico_City)
 **Owners:** Design + Infra; Data Analyst consult; Approver decision.
 **Related:** [PLAN.md](PLAN.md) (D-06/D-08, P1.9), [ANALYTICS.md](ANALYTICS.md) §§2.1, 4.2, 4.5, 4.6,
@@ -327,6 +329,11 @@ Optionally add `CHECK (recovery_score IS NULL OR (recovery_score >= 0 AND recove
 and document that `recovery_score` is a domain cache. Until this field exists, D-08 recovery is
 uncomputable and M-SLP-02 must show `insufficient_data` rather than inventing a value.
 
+**Migration status (applied at schema v2):** `sleep_logs.recovery_feeling` (1–5, nullable) and the
+`recovery_score` 0–100 CHECK are present in schema v2; the v1 -> v2 migration clears any
+out-of-range v1 recovery cache to NULL before adding the check. `recovery_score` remains a D-08
+domain cache. See [SCHEMA.md](SCHEMA.md) §4.
+
 ---
 
 ## 4. D-08 — Goals, periods, rollover, and completion
@@ -351,6 +358,13 @@ Keep existing `active` as a mirror of `status='active'` for the existing index/b
 Domain-enforce one active goal (below) and validate that active goals have a valid period,
 period dates, positive target, and metric key. A goal with a missing/invalid metric key or period
 is `insufficient_data` (`invalid_goal`), not a zero-progress goal.
+
+**Migration status (applied at schema v2):** the four goal fields and the active/status mirror
+CHECK are present in schema v2. Migrated v1 `active=0` rows become `archived` with a null
+`completed_at`; migrated rows keep `metric_key` NULL until the goals domain validates them. The
+one-active-goal rule remains a goals domain/repository invariant (no partial unique index in v2);
+legacy v1 rows with multiple active goals are preserved by the migration and must be reconciled
+by the domain. See [SCHEMA.md](SCHEMA.md) §4.
 
 **Metric binding:**
 - `habit`: a P1.10 count metric, e.g. `M-WRK-01`, `M-WRK-02`, `M-SLP-01`, `M-NUT-02`, `M-HYD-01`.
