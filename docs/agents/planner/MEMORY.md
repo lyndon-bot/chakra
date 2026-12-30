@@ -62,9 +62,9 @@
   library page. Not wired into F-006/P2.6; legal/credit and Spanish localization review remain
   release gates. The SPEC §9 Hippocrates copy is aligned.
 - **P1.5/P1.7/P1.9 accepted; D-06/D-08 confirmed:** merged as `cc4f519` (release
-  `review-97a4d6d`). Next: implement the accepted P1.9 schema migrations and update P1.5
-  `SleepRepository`/`GoalRepository` contracts; then P1.12 full dataset/citations. P1.6 remote
-  protection and P1.8 legal/credit gates remain.
+  `review-97a4d6d`). P1.9 schema v2 migrations and matching P1.5 contracts are implemented on
+  `review/p1.9-migrations` pending review. Next after that: P1.12 full dataset/citations. P1.6
+  remote protection and P1.8 legal/credit gates remain.
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -73,6 +73,17 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 30
+
+- **Task:** Apply accepted P1.9 decisions as a schema migration and prepare the next review.
+- **What I did:** Dispatched P1.9 migrations and P1.12 muscle/region content; merged acceptance UI
+  into develop; integrated it into `review/p1.9-migrations`; recorded schema v2, 41 tests, real
+  v1->v2 migration test, and updated Sleep/Goal/Analytics contracts. Migration UI copy and P1.12
+  review still in progress.
+- **Next:** Finish review UI for migrations, publish the signed pre-release, then continue P1.12.
+- **Lesson:** Accepted decisions that add fields should be implemented as explicit schema
+  version bumps with real migration tests; do not silently alter accepted schema v1.
 
 ### 2026-12-30 — Session 29
 

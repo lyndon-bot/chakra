@@ -87,7 +87,7 @@ void main() {
     }
   });
 
-  test('initial schema creates all P1.4 tables and append-only triggers', () async {
+  test('schema v2 creates all tables, indexes, and append-only triggers', () async {
     final db = _memoryDatabase();
     addTearDown(db.close);
 
@@ -151,7 +151,7 @@ void main() {
       triggers,
       containsAll(['zen_transactions_no_update', 'zen_transactions_no_delete']),
     );
-    expect(db.schemaVersion, 1);
+    expect(db.schemaVersion, 2);
 
     final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(fk.data.values.first, 1);
@@ -162,7 +162,7 @@ void main() {
 
     final snapshot =
         jsonDecode(
-              File('test/drift_schemas/zen_monkey_v1.json').readAsStringSync(),
+              File('test/drift_schemas/zen_monkey_v2.json').readAsStringSync(),
             )
             as Map<String, dynamic>;
     final entities = (snapshot['entities'] as List)
@@ -205,6 +205,9 @@ void main() {
     expect(actualTables, expected['table']);
     expect(actualIndexes, expected['index']);
     expect(actualTriggers, expected['trigger']);
+    expect(actualTables, hasLength(34));
+    expect(actualIndexes, hasLength(27));
+    expect(actualTriggers, hasLength(2));
   });
 
   test('D-21 fields and workout set/load fields round-trip', () async {
@@ -459,4 +462,218 @@ void main() {
       reason: 'at most one primary equipment variant per exercise',
     );
   });
+
+  test('unregistered schema transitions fail fast', () async {
+    final db = _memoryDatabase();
+    addTearDown(db.close);
+
+    await expectLater(
+      db.migration.onUpgrade(Migrator(db), 2, 1),
+      throwsA(isA<StateError>()),
+    );
+    await expectLater(
+      db.migration.onUpgrade(Migrator(db), 0, 2),
+      throwsA(isA<StateError>()),
+    );
+    await expectLater(
+      db.migration.onUpgrade(Migrator(db), 1, 3),
+      throwsA(isA<StateError>()),
+    );
+  });
+
+  test('P1.9 recovery-feeling and goal lifecycle fields round-trip', () async {
+    final db = _memoryDatabase();
+    addTearDown(db.close);
+
+    final sleepId = await db
+        .into(db.sleepLogs)
+        .insert(
+          SleepLogsCompanion.insert(
+            sleepStart: DateTime.utc(2026, 12, 29, 23),
+            sleepEnd: DateTime.utc(2026, 12, 30, 7),
+            localNightDate: '2026-12-30',
+            durationMin: const Value(480),
+            qualityScore: const Value(4),
+            recoveryFeeling: const Value(3),
+            recoveryScore: const Value(76),
+            notes: const Value('synthetic night'),
+            occurredAt: DateTime.utc(2026, 12, 30, 7),
+          ),
+        );
+    final sleep = await (db.select(
+      db.sleepLogs,
+    )..where((row) => row.id.equals(sleepId))).getSingle();
+    expect(sleep.recoveryFeeling, 3);
+    expect(sleep.recoveryScore, 76);
+    expect(sleep.qualityScore, 4);
+
+    final unknownSleepId = await db
+        .into(db.sleepLogs)
+        .insert(
+          SleepLogsCompanion.insert(
+            sleepStart: DateTime.utc(2026, 12, 30, 23),
+            sleepEnd: DateTime.utc(2026, 12, 31, 7),
+            localNightDate: '2026-12-31',
+            occurredAt: DateTime.utc(2026, 12, 31, 7),
+          ),
+        );
+    final unknownSleep = await (db.select(
+      db.sleepLogs,
+    )..where((row) => row.id.equals(unknownSleepId))).getSingle();
+    expect(unknownSleep.recoveryFeeling, isNull);
+    expect(unknownSleep.recoveryScore, isNull);
+    expect(unknownSleep.qualityScore, isNull);
+
+    final goalId = await db
+        .into(db.goals)
+        .insert(
+          GoalsCompanion.insert(
+            goalType: 'habit',
+            title: const Value('Hydration target days'),
+            metricKey: const Value('M-HYD-01'),
+            targetValue: const Value(5),
+            currentValue: const Value(3),
+            period: const Value('week'),
+            periodStart: const Value('2026-12-28'),
+            periodEnd: const Value('2027-01-03'),
+            recurrence: const Value('periodic'),
+            status: const Value('active'),
+          ),
+        );
+    final goal = await (db.select(
+      db.goals,
+    )..where((row) => row.id.equals(goalId))).getSingle();
+    expect(goal.metricKey, 'M-HYD-01');
+    expect(goal.recurrence, 'periodic');
+    expect(goal.status, 'active');
+    expect(goal.completedAt, isNull);
+    expect(goal.active, isTrue);
+
+    final completedId = await db
+        .into(db.goals)
+        .insert(
+          GoalsCompanion.insert(
+            goalType: 'trend',
+            title: const Value('Stability level'),
+            metricKey: const Value('zen_stability'),
+            targetValue: const Value(60),
+            recurrence: const Value('once'),
+            status: const Value('completed'),
+            completedAt: const Value('2026-12-30'),
+            active: const Value(false),
+          ),
+        );
+    final completed = await (db.select(
+      db.goals,
+    )..where((row) => row.id.equals(completedId))).getSingle();
+    expect(completed.metricKey, 'zen_stability');
+    expect(completed.status, 'completed');
+    expect(completed.completedAt, '2026-12-30');
+    expect(completed.active, isFalse);
+
+    final defaultGoalId = await db
+        .into(db.goals)
+        .insert(GoalsCompanion.insert(goalType: 'balance'));
+    final defaultGoal = await (db.select(
+      db.goals,
+    )..where((row) => row.id.equals(defaultGoalId))).getSingle();
+    expect(defaultGoal.metricKey, isNull);
+    expect(defaultGoal.recurrence, 'once');
+    expect(defaultGoal.status, 'active');
+    expect(defaultGoal.completedAt, isNull);
+    expect(defaultGoal.active, isTrue);
+  });
+
+  test('P1.9 recovery-feeling and goal checks reject invalid rows', () async {
+    final db = _memoryDatabase();
+    addTearDown(db.close);
+
+    Future<void> insertSleep({int? recoveryFeeling, double? recoveryScore}) {
+      return db
+          .into(db.sleepLogs)
+          .insert(
+            SleepLogsCompanion.insert(
+              sleepStart: DateTime.utc(2026, 12, 29, 23),
+              sleepEnd: DateTime.utc(2026, 12, 30, 7),
+              localNightDate: '2026-12-30',
+              occurredAt: DateTime.utc(2026, 12, 30, 7),
+              recoveryFeeling: Value(recoveryFeeling),
+              recoveryScore: Value(recoveryScore),
+            ),
+          );
+    }
+
+    Future<void> insertGoal({
+      String recurrence = 'once',
+      String status = 'active',
+      bool active = true,
+      String? completedAt,
+    }) {
+      return db
+          .into(db.goals)
+          .insert(
+            GoalsCompanion.insert(
+              goalType: 'habit',
+              recurrence: Value(recurrence),
+              status: Value(status),
+              active: Value(active),
+              completedAt: Value(completedAt),
+            ),
+          );
+    }
+
+    await _expectInsertFails(
+      () => insertSleep(recoveryFeeling: 0),
+      'recovery feeling is 1-5',
+    );
+    await _expectInsertFails(
+      () => insertSleep(recoveryFeeling: 6),
+      'recovery feeling is 1-5',
+    );
+    await _expectInsertFails(
+      () => insertSleep(recoveryScore: -1),
+      'recovery score is 0-100',
+    );
+    await _expectInsertFails(
+      () => insertSleep(recoveryScore: 101),
+      'recovery score is 0-100',
+    );
+    await _expectInsertFails(
+      () => insertGoal(recurrence: 'weekly'),
+      'goal recurrence is once/periodic',
+    );
+    await _expectInsertFails(
+      () => insertGoal(status: 'paused', active: false),
+      'goal status is active/completed/archived',
+    );
+    await _expectInsertFails(
+      () => insertGoal(
+        status: 'completed',
+        active: false,
+        completedAt: '2026-12-3',
+      ),
+      'completed_at is a 10-character local date',
+    );
+    await _expectInsertFails(
+      () => insertGoal(active: false),
+      'active mirrors status=active',
+    );
+    await _expectInsertFails(
+      () => insertGoal(status: 'archived', active: true),
+      'active mirrors status=active',
+    );
+  });
+}
+
+Future<void> _expectInsertFails(
+  Future<void> Function() action,
+  String reason,
+) async {
+  var threw = false;
+  try {
+    await action();
+  } catch (_) {
+    threw = true;
+  }
+  expect(threw, isTrue, reason: reason);
 }

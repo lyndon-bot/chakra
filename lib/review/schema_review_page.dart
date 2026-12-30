@@ -117,7 +117,7 @@ class SchemaReviewPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'One local Drift database for logs, economy, exercise science, workout blocks, and opt-in usage context. Initial schema v1; no production data is migrated by this review build.',
+            'One local Drift database for logs, economy, exercise science, workout blocks, and opt-in usage context. Schema v2 applies the accepted P1.9 migrations on this review branch; no production data is migrated by this review build.',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -126,7 +126,7 @@ class SchemaReviewPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, and D-21 fields. P1.5 repository interfaces and P1.7/P1.9 decisions were accepted on 2026-12-30 (cc4f519).',
+                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, D-21 fields, and confirmed D-06/D-08 decisions. The accepted P1.9 migration (v1 → v2) is applied on this review branch as a review candidate pending approval; it is not yet merged.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Table inventory'),
@@ -141,7 +141,7 @@ class SchemaReviewPage extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           const SizedBox(height: 12),
-          const _SectionTitle('Guarantees in v1'),
+          const _SectionTitle('Guarantees in v1/v2'),
           const SizedBox(height: 10),
           const _Card(
             child: Column(
@@ -188,6 +188,13 @@ class SchemaReviewPage extends StatelessWidget {
                   text:
                       'No calorie columns; no decimal body-weight display; body weight stays in weight_logs for trend/range bands only. Usage events are opt-in screen ID/time only; the schema enables purge, which P2 must implement.',
                 ),
+                SizedBox(height: 12),
+                _RuleRow(
+                  icon: Icons.fact_check_outlined,
+                  title: 'P1.9 recovery and goal migration',
+                  text:
+                      'Schema v2 adds sleep_logs.recovery_feeling (1–5 when present), constrains recovery_score to 0–100, and adds goals.metric_key, recurrence, status, and completed_at with the active/status mirror check. Migrated nights keep recovery_feeling null; invalid recovery caches clear to null; inactive v1 goals become archived.',
+                ),
               ],
             ),
           ),
@@ -199,17 +206,17 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Schema v1 is the initial install. MigrationStrategy.onCreate creates all tables, 27 indexes, and the two ledger triggers via createAll (ledger_triggers.drift); beforeOpen enables foreign keys and recursive triggers. Future changes must add ordered onUpgrade steps, new snapshots under test/drift_schemas/, and migration tests. An unregistered transition throws instead of silently opening a mismatched database.',
+                  'Schema v1 is the frozen initial schema (34 tables, 27 indexes, 2 ledger triggers). The current schema is v2: an explicit onUpgrade step migrates v1 → v2 by rebuilding only sleep_logs and goals. It adds sleep_logs.recovery_feeling (1–5 check), the recovery_score 0–100 check, and goals.metric_key, recurrence, status, and completed_at with the active/status mirror check. Existing rows are preserved; recovery_feeling is null on migrated nights, out-of-range recovery caches clear to null, and inactive v1 goals become archived. Unregistered transitions throw instead of opening a mismatched database. This follow-up migration is a review candidate pending approval; it is not yet merged.',
                   style: _body,
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'Codegen: fvm dart run build_runner build\nSnapshot: fvm dart run drift_dev schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v1.json\nTests: fvm flutter test test/app_database_test.dart (4 schema tests; 34 tables, 27 indexes, 2 triggers; snapshot matches sqlite_master).',
+                  'Codegen: fvm dart run build_runner build\nSnapshots: test/drift_schemas/zen_monkey_v1.json (frozen v1) and test/drift_schemas/zen_monkey_v2.json (current v2)\nSchema tests: fvm flutter test test/app_database_test.dart (7 tests; 34 tables, 27 indexes, 2 triggers; v2 snapshot matches sqlite_master)\nMigration test: fvm flutter test test/database_migration_test.dart (v1 → v2 with Drift SchemaVerifier; data/defaults, recovery cache clearing, and ledger triggers).',
                   style: _bodySmall,
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'The schema snapshot is tracked at test/drift_schemas/zen_monkey_v1.json. Generated code is not hand-edited.',
+                  'Both snapshots are tracked at test/drift_schemas/zen_monkey_v1.json and test/drift_schemas/zen_monkey_v2.json. Generated code is not hand-edited.',
                   style: _bodySmall,
                 ),
               ],
@@ -223,12 +230,12 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The two accepted P1.9 schema migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are not yet applied. P1.12 must populate the wiki/claims/citations and resolve the source equipment gaps. The P1.8 quote library is accepted; the quotes table is not seeded here.',
+                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The accepted P1.9 migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are applied at schema v2 on this review branch as a review candidate pending approval. P1.12 must populate the wiki/claims/citations and resolve the source equipment gaps. The P1.8 quote library is accepted; the quotes table is not seeded here.',
                   style: _body,
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'P1.4 acceptance enabled the P1.5 repository interfaces; P1.5 and the P1.7 aggregate-only baseline report are now accepted (cc4f519).',
+                  'P1.4 acceptance enabled the P1.5 repository interfaces; P1.5, P1.7, and P1.9 decisions are accepted (cc4f519), and the P1.5 sleep/goal/analytics contracts are aligned to schema v2. P2 still owns production implementations.',
                   style: _bodySmall,
                 ),
               ],
@@ -260,13 +267,23 @@ class _SchemaSummary extends StatelessWidget {
           const Text('SCHEMA SCOPE', style: _eyebrow),
           const SizedBox(height: 6),
           const Text(
-            '34 tables · 27 indexes · 2 append-only triggers · schema v1',
+            '34 tables · 27 indexes · 2 append-only triggers · schema v2',
             style: TextStyle(
               fontFamily: _serif,
               fontSize: 19,
               height: 1.25,
               fontWeight: FontWeight.w600,
               color: ZenColors.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'v1 + P1.9 migrations · migration 1 → 2 · snapshots v1/v2 · migration test',
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.4,
+              fontWeight: FontWeight.w600,
+              color: ZenColors.brandDeep,
             ),
           ),
           const SizedBox(height: 10),
@@ -431,7 +448,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.4 accepted · schema v1 · no production data migration',
+      'P1.4 accepted · schema v2 (v1 → v2) · migration review candidate pending approval · no production data migrated',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );

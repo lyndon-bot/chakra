@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.8 (consolidated from Planner Handoff v2.0; D-22–D-49 and D-06/D-08 confirmed; P1.10, P1.4, P1.8, P1.5, P1.7, P1.9 accepted; P1.11 contract +
+**Plan version:** 2.9 (consolidated from Planner Handoff v2.0; D-22–D-49 and D-06/D-08 confirmed; P1.10, P1.4, P1.8, P1.5, P1.7, P1.9 accepted; P1.9 migrations review candidate; P1.11 contract +
 MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
 and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
@@ -29,9 +29,10 @@ P1.8 quote curation was accepted on 2026-12-30 and merged as `70959af` (release
 `review-c8a1305`); D-49 is confirmed. P1.5 repository interfaces, the P1.7 aggregate baseline
 report, and the P1.9 D-06/D-08 proposal were accepted on 2026-12-30 and merged as `cc4f519`
 (release `review-97a4d6d`). D-06/D-08 are confirmed. The two accepted P1.9 schema migrations
-(`sleep_logs.recovery_feeling` and goal metric/lifecycle fields) are the next infrastructure
-follow-up, followed by P1.12 dataset content/citations; P1.6 remote branch protection remains
-pending.
+(`sleep_logs.recovery_feeling` and goal metric/lifecycle fields) are implemented as schema v2 on
+`review/p1.9-migrations` with a v1 -> v2 migration test; that implementation is pending review.
+P1.12 dataset content/citations remain the largest outstanding deliverable; P1.6 remote branch
+protection remains pending.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
