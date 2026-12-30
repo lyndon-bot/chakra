@@ -19,8 +19,8 @@ const _display = TextStyle(
 const _body = TextStyle(fontSize: 14.5, height: 1.45, color: ZenColors.ink);
 const _bodySmall = TextStyle(fontSize: 12, height: 1.4, color: ZenColors.muted);
 
-class _QuestionData {
-  const _QuestionData({
+class _DecisionData {
+  const _DecisionData({
     required this.number,
     required this.title,
     required this.detail,
@@ -31,36 +31,36 @@ class _QuestionData {
   final String detail;
 }
 
-const _questions = <_QuestionData>[
-  _QuestionData(
+const _decisions = <_DecisionData>[
+  _DecisionData(
     number: '1',
-    title: 'Stage feel',
+    title: 'Stage feel confirmed: 20/40/60/80 with ±2 hysteresis',
     detail:
-        'Accept the 20/40/60/80 bands, ±2 hysteresis, initial band assignment, and one-step-per-day cadence? Alternatively prefer faster transitions or two-consecutive-day confirmation.',
+        'Confirmed: 20/40/60/80 stage bands, ±2 hysteresis (enter the next stage at 22/42/62/82; exit below 18/38/58/78), initial band assignment, and at most one stage step per local day. The recommended answer was accepted.',
   ),
-  _QuestionData(
+  _DecisionData(
     number: '2',
-    title: '90-min Posture default',
+    title: 'Posture Lightness: 90-minute default, weight excluded',
     detail:
-        'Accept the 90-minutes-per-rolling-7-days cardio product default for Posture Lightness, or keep Posture unknown until a personal movement target exists (which would require a new profile field/migration)? Body weight stays excluded from Posture and every avatar input.',
+        'Confirmed: the 90-minutes-per-rolling-7-days cardio product default applies to Posture Lightness; body weight stays excluded from Posture and every avatar input. The recommended answer was accepted.',
   ),
-  _QuestionData(
+  _DecisionData(
     number: '3',
-    title: 'One active goal & aligned rollover',
+    title: 'One active goal with natural-period rollover',
     detail:
-        'Confirm one active goal overall (vs one per type/metric), natural-period alignment that counts earlier qualifying logs in the current period, and periodic goals that auto-advance without per-period history.',
+        'Confirmed: at most one active goal overall (not one per type/metric), natural-period alignment that counts earlier qualifying logs in the current period, and periodic goals that auto-advance without per-period history. The recommended answer was accepted.',
   ),
-  _QuestionData(
+  _DecisionData(
     number: '4',
-    title: 'All-three recovery inputs & 20–100 mapping',
+    title: 'All three recovery inputs required; 20–100 mapping',
     detail:
-        'Confirm all three recovery inputs are required for a valid nightly score, the 1–5 → 20–100 mapping, and that both sleep target bounds are required (vs treating a single bound as a point target).',
+        'Confirmed: all three recovery inputs are required for a valid nightly score, the 1–5 → 20–100 mapping is used, and both sleep target bounds are required (a single bound is not treated as a point target). The recommended answer was accepted.',
   ),
-  _QuestionData(
+  _DecisionData(
     number: '5',
-    title: 'Weight IQR / ±1% band & no weight goal',
+    title: 'Weight display: 90-day IQR, ±1% guard, no weight goal',
     detail:
-        'Accept the personal 90-day IQR range band and ±1% median trend guard, and confirm that v1.0 has no weight goal, weight rate, or weight/avatar reward.',
+        'Confirmed: the personal 90-day Q1–Q3 range band and ±1% median trend guard apply, and v1.0 has no weight goal, weight rate, or weight/avatar reward. The recommended answer was accepted.',
   ),
 ];
 
@@ -70,17 +70,17 @@ class ScoringProposalPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('P1.9 scoring proposal')),
+      appBar: AppBar(title: const Text('P1.9 accepted decisions')),
       backgroundColor: ZenColors.paper,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
         children: [
-          const Text('PHASE 1 · P1.9 DECISION PROPOSAL', style: _eyebrow),
+          const Text('PHASE 1 · P1.9 ACCEPTED DECISIONS', style: _eyebrow),
           const SizedBox(height: 6),
-          const Text('Proposals for D-06 and D-08', style: _display),
+          const Text('D-06 and D-08 confirmed', style: _display),
           const SizedBox(height: 8),
           const Text(
-            'Proposed avatar scoring, recovery normalization, goal periods, and weight-display rules for the Approver to accept or amend. This page is a decision proposal under review; it implements no formula and applies no migration.',
+            'Accepted avatar scoring, recovery normalization, goal periods, and weight-display rules for D-06 and D-08. D-06/D-08 were confirmed on 2026-12-30, D-07 is untouched, and the two accepted schema migrations are not yet applied. This page records the accepted decisions; it implements no formula and applies no migration.',
             style: _body,
           ),
           const SizedBox(height: 14),
@@ -89,7 +89,7 @@ class ScoringProposalPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'D-06/D-08 open — proposal only, not approved; D-07 untouched. Every formula, threshold, default, and migration on this page is a recommendation awaiting Approver acceptance or amendment; no production code, schema, migration, asset, or test is changed.',
+                'Accepted 2026-12-30 and merged as cc4f519 (release review-97a4d6d). D-06/D-08 are confirmed; D-07 is untouched. The two accepted schema migrations — sleep_logs.recovery_feeling and goals metric_key/recurrence/status/completed_at — are not yet applied. Every formula, threshold, default, and migration on this page is the accepted record in docs/SCORING.md; no production code, schema, migration, asset, or test is changed.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('D-06 · avatar scoring'),
@@ -133,7 +133,7 @@ class ScoringProposalPage extends StatelessWidget {
                   icon: Icons.monitor_weight_outlined,
                   title: 'Body weight excluded from Posture/avatar',
                   detail:
-                      'Posture Lightness uses cardio minutes only; body weight is never an avatar input or reward. If approved, this proposal supersedes the SPEC §2 wording that lists weight trends as a Posture driver.',
+                      'Posture Lightness uses cardio minutes only; body weight is never an avatar input or reward. This accepted decision supersedes the SPEC §2 wording that lists weight trends as a Posture driver.',
                 ),
               ],
             ),
@@ -231,10 +231,10 @@ class ScoringProposalPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const _SectionTitle('Required schema migrations'),
+          const _SectionTitle('Accepted schema migrations'),
           const SizedBox(height: 4),
           const Text(
-            'Recommendations only — not applied. Schema v1 and lib/data/app_database.dart are unchanged; these migrations must be scheduled before P2.3/P2.8.',
+            'Accepted as part of P1.9 — not applied. Schema v1 and lib/data/app_database.dart are unchanged; these two migrations are follow-up implementation work before P2.3/P2.8.',
             style: _bodySmall,
           ),
           const SizedBox(height: 10),
@@ -243,7 +243,7 @@ class ScoringProposalPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'RECOVERY · REQUIRED MIGRATION RECOMMENDATION',
+                  'RECOVERY · ACCEPTED MIGRATION (NOT APPLIED)',
                   style: _eyebrow,
                 ),
                 SizedBox(height: 8),
@@ -254,7 +254,7 @@ class ScoringProposalPage extends StatelessWidget {
                 ),
                 SizedBox(height: 14),
                 Text(
-                  'GOALS · REQUIRED MIGRATION RECOMMENDATION',
+                  'GOALS · ACCEPTED MIGRATION (NOT APPLIED)',
                   style: _eyebrow,
                 ),
                 SizedBox(height: 8),
@@ -283,10 +283,10 @@ class ScoringProposalPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const _SectionTitle('Five open questions for the Approver'),
+          const _SectionTitle('Five resolved Approver questions'),
           const SizedBox(height: 4),
           const Text(
-            'These product choices remain open; the recommendations above are the proposed answers, not decisions.',
+            'All five were resolved on 2026-12-30 when the Approver accepted the recommended answer (P1.9 merged as cc4f519). Each item below is a confirmed decision.',
             style: _bodySmall,
           ),
           const SizedBox(height: 10),
@@ -294,9 +294,9 @@ class ScoringProposalPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (var i = 0; i < _questions.length; i++) ...[
-                  _QuestionRow(question: _questions[i]),
-                  if (i < _questions.length - 1)
+                for (var i = 0; i < _decisions.length; i++) ...[
+                  _DecisionRow(decision: _decisions[i]),
+                  if (i < _decisions.length - 1)
                     const Divider(
                       height: 18,
                       thickness: 1,
@@ -329,10 +329,10 @@ class _SummaryCard extends StatelessWidget {
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('PROPOSAL SCOPE', style: _eyebrow),
+          Text('ACCEPTED SCOPE', style: _eyebrow),
           SizedBox(height: 6),
           Text(
-            '24 decision rows · 37 test cases · 2 required schema-migration recommendations · 5 open Approver questions',
+            '24 decision rows · 37 test cases · 2 accepted schema migrations pending implementation · 5 resolved Approver questions',
             style: TextStyle(
               fontFamily: _serif,
               fontSize: 18,
@@ -343,7 +343,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            'Covers D-06 avatar dimensions, Aura, Stability, stages and unknown handling; D-08 recovery, goals/rollover, and weight arrow/band. No new economy reward, weight goal, runtime import, or F-014 activation is proposed.',
+            'Covers accepted D-06 avatar dimensions, Aura, Stability, stages and unknown handling; D-08 recovery, goals/rollover, and weight arrow/band. This decision record adds no new economy reward, weight goal, runtime import, or F-014 activation.',
             style: _bodySmall,
           ),
         ],
@@ -416,10 +416,10 @@ class _MigrationRow extends StatelessWidget {
   }
 }
 
-class _QuestionRow extends StatelessWidget {
-  const _QuestionRow({required this.question});
+class _DecisionRow extends StatelessWidget {
+  const _DecisionRow({required this.decision});
 
-  final _QuestionData question;
+  final _DecisionData decision;
 
   @override
   Widget build(BuildContext context) {
@@ -429,7 +429,7 @@ class _QuestionRow extends StatelessWidget {
         SizedBox(
           width: 22,
           child: Text(
-            question.number,
+            decision.number,
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -442,7 +442,7 @@ class _QuestionRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                question.title,
+                decision.title,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -450,7 +450,7 @@ class _QuestionRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(question.detail, style: _bodySmall),
+              Text(decision.detail, style: _bodySmall),
             ],
           ),
         ),
@@ -574,7 +574,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.9 decision proposal · D-06/D-08 open · proposal only, not approved · D-07 untouched',
+      'P1.9 accepted decisions · D-06/D-08 confirmed 2026-12-30 · D-07 untouched · 2 accepted schema migrations not applied',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );

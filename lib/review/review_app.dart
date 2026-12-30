@@ -307,7 +307,7 @@ class _StagesPage extends StatelessWidget {
           const SizedBox(height: 22),
           const _ReviewNote(
             text:
-                'Visual direction only. Stage thresholds and the composite mapping are still a P1.9 decision; this build previews the garden metaphor, not the final scoring.',
+                'Visual direction only. Stage thresholds and the composite mapping are confirmed P1.9 decisions (see docs/SCORING.md); this build previews the garden metaphor, not the final scoring.',
           ),
         ],
       ),
@@ -523,7 +523,7 @@ class _SystemPage extends StatelessWidget {
         const SizedBox(height: 26),
         const _ReviewNote(
           text:
-              'This review build contains no real health data. The exercise wiki palette and labels arrive in P1.13; the avatar thresholds remain P1.9 / D-06.',
+              'This review build contains no real health data. The exercise wiki palette and labels are part of accepted P1.13; the avatar thresholds are confirmed P1.9 / D-06.',
         ),
         const SizedBox(height: 12),
         const Center(
