@@ -81,10 +81,10 @@ entrypoint is still the Phase 1 scaffold, so no stable production release exists
 - **Signing:** separate stable review and production keys live only in GitHub Actions secrets;
   reviews and production use different keys and the workflows verify certificate fingerprints.
   Local key backups are gitignored under `private/signing/`.
-- **No personal data:** release assets never contain the journal, the profile file, a seed, or
-  screenshots. The supplied journal is reserved for the first production profile but remains
-  local-only on-device (D-37). The review APK's local account/preview still requires private data
-  provisioned locally, now via the in-app **Import local data file** action (D-38).
+- **Data boundary:** the approved mapped starter JSON is public at
+  `assets/data/starter_profile.json` and is bundled as the fallback profile (D-39). The raw PDF,
+  imported profile files, private account/device data, and private screenshots remain local-only;
+  the review APK can replace the starter with **Import local data file** (D-38).
 - **Reviews are unstable:** GitHub marks review releases as **Pre-release**. Production releases are
   the normal stable releases from `v*` tags on `main`.
 

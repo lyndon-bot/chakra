@@ -29,7 +29,7 @@ not product features and are tracked in PROGRESS.md.
 
 Approved 2026-12-29. F-014/runtime import is inactive per D-09. See PLAN.md D-05 and §6.1.
 **Review-only exception (D-35):** `review/phase1-ci-wiki` may show a local session-level mapping of the supplied journal in the review build; this does not activate F-014, add production import, or permit raw data in Git, CI, docs, or screenshots.
-**First production profile (D-37):** the supplied journal is reserved as the data source for the first production profile; it remains local-only/on-device and public release assets remain data-free. F-014 production import remains a separate task.
+**First production profile (D-37/D-39):** the supplied journal is the first-profile source; the mapped JSON is approved as public bundled starter data, while the raw PDF and imported profiles remain local-only. F-014 production import remains a separate task.
 **Review import (D-38):** the review Account area can import a local profile-mapping JSON via the system file picker and store it in on-device app support. This is not production F-014 activation; no data enters release assets.
 
 | ID | Feature | Owner | Status | Acceptance Criteria | Source |

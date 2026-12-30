@@ -55,6 +55,8 @@ Map<String, Object?> _syntheticProfile({String title = 'Synthetic preview'}) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('local review account hashes a passcode and can be reloaded', () async {
     final directory = await Directory.systemTemp.createTemp(
       'zen-review-account-',
@@ -151,4 +153,18 @@ void main() {
       expect(loaded!.meta.title, 'Keep me');
     },
   );
+
+  test('bundled starter profile loads as a fallback', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'zen-review-starter-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final store = ReviewLocalStore(directoryProvider: () async => directory);
+    expect(await store.loadProfile(), isNull);
+
+    final starter = await store.loadStarterProfile();
+    expect(starter, isNotNull);
+    expect(starter!.meta.title, 'Starter workout journal');
+    expect(starter.sessions, isNotEmpty);
+  });
 }

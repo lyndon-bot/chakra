@@ -1289,6 +1289,7 @@ class _AccountPageState extends State<_AccountPage> {
   bool _loading = true;
   bool _signedIn = false;
   bool _profileLoading = false;
+  bool _usingStarter = false;
   String? _error;
 
   @override
@@ -1371,11 +1372,17 @@ class _AccountPageState extends State<_AccountPage> {
 
   Future<void> _loadProfile() async {
     setState(() => _profileLoading = true);
-    final profile = await _store.loadProfile();
+    var profile = await _store.loadProfile();
+    var usingStarter = false;
+    if (profile == null) {
+      profile = await _store.loadStarterProfile();
+      usingStarter = profile != null;
+    }
     if (!mounted) return;
     setState(() {
       _profile = profile;
       _profileLoading = false;
+      _usingStarter = usingStarter;
     });
   }
 
@@ -1387,7 +1394,10 @@ class _AccountPageState extends State<_AccountPage> {
       final imported = await _store.importProfileBytes(bytes);
       if (!mounted) return;
       if (_signedIn) {
-        setState(() => _profile = imported);
+        setState(() {
+          _profile = imported;
+          _usingStarter = false;
+        });
       }
       final count = imported.sessions.length;
       final message = _signedIn
@@ -1425,6 +1435,7 @@ class _AccountPageState extends State<_AccountPage> {
     setState(() {
       _signedIn = false;
       _profile = null;
+      _usingStarter = false;
       _error = null;
     });
   }
@@ -1462,6 +1473,7 @@ class _AccountPageState extends State<_AccountPage> {
       account: _account!,
       profile: _profile,
       profileLoading: _profileLoading,
+      usingStarter: _usingStarter,
       onSignOut: _signOut,
       onImport: _importProfile,
     );
@@ -1782,6 +1794,7 @@ class _ProfileView extends StatelessWidget {
     required this.account,
     required this.profile,
     required this.profileLoading,
+    required this.usingStarter,
     required this.onSignOut,
     required this.onImport,
   });
@@ -1789,6 +1802,7 @@ class _ProfileView extends StatelessWidget {
   final ReviewLocalAccount account;
   final ReviewProfileData? profile;
   final bool profileLoading;
+  final bool usingStarter;
   final VoidCallback onSignOut;
   final VoidCallback onImport;
 
@@ -1821,6 +1835,13 @@ class _ProfileView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         _ImportProfileAction(onImport: onImport),
+        if (usingStarter) ...[
+          const SizedBox(height: 8),
+          const _ReviewNote(
+            text:
+                'Starter data is loaded from the app bundle. Import a local file to replace it on this device; the import stays local-only.',
+          ),
+        ],
         const SizedBox(height: 10),
         if (profileLoading)
           const Padding(

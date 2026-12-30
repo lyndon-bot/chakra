@@ -1,19 +1,20 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 1.9 (consolidated from Planner Handoff v2.0; D-22–D-38 confirmed; P1.11 contract +
-MUSCLE_TAXONOMY added; review/production release channels, stable signing, and local review
-import recorded)  
+**Plan version:** 2.0 (consolidated from Planner Handoff v2.0; D-22–D-39 confirmed; P1.11 contract +
+MUSCLE_TAXONOMY added; release channels/signing/local import and the approved public starter
+profile recorded)  
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-22–D-38, D-05, and D-09 are resolved; feature proposals are
-approved as F-011–F-019. P1.0 and P1.1–P1.3 are accepted and merged to `develop`; P1.6 is locally
-prepared on `feature/ci` (remote branch protection pending); the P1.11 contract is ready for review
-on `feature/exercise-wiki-contract`. The `review/phase1-ci-wiki` review build also carries the
-D-35 review-only local account/profile preview; production scope remains offline and F-014 remains
-inactive. D-36/D-37 require each reviewed revision to be published as a GitHub pre-release and define
-stable production releases separately; the supplied journal is reserved for the local-only first
-production profile. D-38 adds review-gate local profile JSON import via the system file picker.  
+complete. Phase 1 is authorized. D-22–D-39, D-05, and D-09 are resolved; feature proposals are
+approved as F-011–F-019. P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
+`review/phase1-ci-wiki` line (P1.6 CI/PR template, P1.11 contract, review tooling) was accepted and
+merged to `develop` on 2026-12-29. Remote `main`/`develop` branch protection is still pending. The
+`review/phase1-ci-wiki` review build also carries the
+D-35 review-only local account/profile preview; production F-014 remains inactive. D-36/D-37 define
+unstable review pre-releases and stable production releases separately. D-38 adds review-gate local
+profile JSON import via the system file picker. D-39 approves the mapped journal JSON as the public
+bundled starter profile; the raw PDF and imported profiles remain local-only.  
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
 **Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
@@ -85,7 +86,7 @@ The Approver approved the plan with the following necessary corrections to the h
 4. **No release/tag before P4.2 and P4.3.** `main` is release-only and Approver-controlled.
 5. Every change references **`Feature: F-###`** or **`Bug: B-###`**. Until a proposed feature is
    approved and numbered, it cannot be used as a production-code reference.
-6. Core Principles P-001..P-004 are immutable. No raw health data in Git. No network permission.
+6. Core Principles P-001..P-004 are immutable. No raw health data in Git, except the Approver-approved public starter mapping in D-39. No network permission.
 7. Every worker reads the startup context in §4 and returns the structured report in §5.
 8. The Router (Planner) dispatches only tasks whose dependencies are complete and whose gate is open.
 9. Any newly discovered defect gets a `B-###` entry before a fix is claimed "done".
@@ -328,18 +329,19 @@ before Phase 2 are explicitly gated.
 | **D-33** | Canonical 63-entry scope vs source grouped regions | **Confirmed 2026-12-29:** use **all 63 group-bearing source regions** (61 muscle regions + 2 tendon regions) as the canonical muscle/region set; the source README's 50 count is superseded. Must map 63→24 groups and publish canonical names/aliases in P1.11; no further merging | P1.2, P1.11, P1.12 | Approver + Exercise Scientist + Design |
 | **D-34** | Development-only INTERNET permission | **Confirmed 2026-12-29:** keep Flutter's standard INTERNET permission in debug/profile tooling manifests for hot reload/VM service; release APK/manifest must have zero `android.permission.INTERNET`. CI/P4.3 audit the release artifact/code | P1.0, P1.6, P4.3 | Approver + Infra + Planner |
 | **D-35** | Review-only local account and mapped-history preview | **Confirmed 2026-12-29 (Approver):** for the review gate only, add a local on-device passcode account (no server/sync), build the review artifact in debug/profile with INTERNET, and show session-level mapping of the supplied journal with raw data kept on-device/gitignored and out of Git/CI/docs/screenshots. Production F-014 remains inactive; P1.7 remains aggregate-only and the release stays offline/zero-INTERNET. | Review build only; no production scope change | Approver + Planner |
-| **D-36** | Per-revision GitHub review releases | **Confirmed 2026-12-29 (Approver):** each revision pushed to a `review/**` branch is published as a downloadable GitHub Release from that commit, built by GitHub Actions, with the profile-mode review APK, the release-mode production APK for offline audit, and SHA-256 checksums. Releases never include raw journal/profile data, a seed, or screenshots; the production APK remains zero-`INTERNET`. **See D-37:** the review pre-release asset set is now the review APK only; the production APK is published in stable production releases. | Review release pipeline; all review handoffs | Approver + Planner/Infra |
-| **D-37** | Release channels, stable signing, and first production profile | **Confirmed 2026-12-29 (Approver):** review releases are unstable GitHub pre-releases (review APK + SHA-256 checks) signed with a stable review key; stable production releases are semver tags `vMAJOR.MINOR.PATCH` on `main` signed with a separate production key and carry the production APK. Keys live only in GitHub Actions secrets; no keystores in Git. The supplied journal is the intended data source for the first production profile but stays local-only on-device; public release assets remain data-free and production history import remains a separate task. | Release channels; future F-014 activation | Approver + Planner/Infra |
+| **D-36** | Per-revision GitHub review releases | **Confirmed 2026-12-29 (Approver):** each revision pushed to a `review/**` branch is published as a downloadable GitHub Release from that commit, built by GitHub Actions, with the profile-mode review APK, the release-mode production APK for offline audit, and SHA-256 checksums. Releases never include raw journal/profile data, a seed, or screenshots, except the D-39 approved public starter JSON; the production APK remains zero-`INTERNET`. **See D-37/D-39:** the review pre-release asset set is now the review APK only; the production APK is published in stable production releases; D-39 approves the bundled starter JSON. | Review release pipeline; all review handoffs | Approver + Planner/Infra |
+| **D-37** | Release channels, stable signing, and first production profile | **Confirmed 2026-12-29 (Approver):** review releases are unstable GitHub pre-releases (review APK + SHA-256 checks) signed with a stable review key; stable production releases are semver tags `vMAJOR.MINOR.PATCH` on `main` signed with a separate production key and carry the production APK. Keys live only in GitHub Actions secrets; no keystores in Git. The supplied journal is the intended data source for the first production profile. D-39 (below) later approved the mapped starter JSON for public bundling; the raw PDF and imported profiles remain local-only and production history import remains a separate task. | Release channels; future F-014 activation | Approver + Planner/Infra |
 | **D-38** | Review-gate local profile import | **Confirmed 2026-12-29 (Approver):** the review Account area may import a local profile-mapping JSON through the system file picker, validate it, and copy it into on-device app-support storage. Import is local-only, makes no network call, accepts only profile JSON, and does not include any data in release assets. It remains review-only; production F-014 import and first-production-profile activation remain separate tasks. | Review import / future F-014 | Approver + Planner/Coder |
+| **D-39** | Public starter profile mapping | **Confirmed 2026-12-29 (Approver):** the mapped journal JSON (`assets/data/starter_profile.json`) is approved as public bundled starter data in the repository and release APKs. The review app falls back to it only when no local profile/import exists. The raw PDF, imported profile files, and private account/device data remain local-only and gitignored. This is the sole exception to the otherwise data-free public release rule. | Starter profile; first production profile | Approver + Planner |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 
 **Approved 2026-12-29.** Production code uses the assigned F IDs; PF labels are retained below and
 in history as proposal aliases. F-014 remains inactive because D-09 resolved "no runtime import
-now" and aggregate-only P1.7. D-37 reserves the supplied journal as the local-only source for the
-first production profile but does not activate runtime import. D-38 adds only a review-gate local
-JSON import into app support storage. F-015–F-019 implement the confirmed analytics/exercise-science
-scope.
+now" and aggregate-only P1.7. D-37 reserves the supplied journal as the first-profile source and
+D-39 approves the mapped JSON as public bundled starter data; runtime import is still not activated.
+D-38 adds only a review-gate local JSON import into app support storage. F-015–F-019 implement the
+confirmed analytics/exercise-science scope.
 
 | ID | Feature | Owner | Acceptance criteria | Spec source |
 |---|---|---|---|---|

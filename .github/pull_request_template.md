@@ -45,7 +45,8 @@ Commands run and results:
 ## Privacy and data review
 
 - [ ] No raw profile PDF, images, extracted logs, or personal health data in the diff, tests,
-      fixtures, PR body, CI artifacts, or GitHub release assets (P-007 / R-011).
+      fixtures, PR body, CI artifacts, or GitHub release assets (P-007 / R-011), except the
+      Approver-approved D-39 starter JSON.
 - [ ] Aggregate-only findings stay aggregate-only.
 - [ ] No secrets, tokens, or keystores are included.
 - [ ] Release assets are a fixed APK/checksum list, do not bundle a profile file or seed, and are

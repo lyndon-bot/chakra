@@ -31,6 +31,7 @@
 - [P-018] Every review revision must also be published as a downloadable GitHub Release from the same commit, including the review APK, the production-release APK for offline audit, and SHA-256 checksums; never include raw journal/profile data. Both the live emulator build (P-017) and the release URL are required for handoff. — planner (Approver rule) — 2026-12-29
 - [P-019] Review releases are unstable GitHub pre-releases; stable production releases are version-tagged `main` releases. Use separate stable review and production signing keys stored only in GitHub Actions secrets; the supplied journal is the local-only source for the first production profile and never enters public release assets. — planner (Approver rule) — 2026-12-29
 - [P-020] Profile-mapping JSON import in the review gate uses the system file picker, validates locally, and stores only on-device; it never uploads data or embeds it in public releases. Production history import remains separately gated. — planner (Approver rule) — 2026-12-29
+- [P-021] The mapped starter profile JSON is approved as public bundled data (D-39); the raw PDF, imported files, and private account/profile data remain local-only. The review app may fall back to the bundled starter only when no local profile exists. — planner (Approver rule) — 2026-12-29
 
 ## Operating notes
 

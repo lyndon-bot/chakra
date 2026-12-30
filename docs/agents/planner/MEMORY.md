@@ -15,7 +15,7 @@
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
   review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
   pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
-- D-22–D-38, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- D-22–D-39, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
@@ -34,15 +34,36 @@
   unstable GitHub pre-release signed with the stable review key and carrying the review APK +
   checksums. Stable production releases are `vMAJOR.MINOR.PATCH` tags on `main`, signed with the
   separate production key. Keys live in GitHub Actions secrets with local gitignored backups at
-  `private/signing/`; emulator handoff (P-017) and release URL are both required. The supplied
-  journal is reserved as the local-only first production profile; no public release assets carry
-  personal data.
+  `private/signing/`; emulator handoff (P-017) and release URL are both required.
+- **D-39/P-021 starter data:** the mapped journal JSON is approved as public bundled starter data
+  (`assets/data/starter_profile.json`), used only as a fallback when no local profile exists. The
+  raw PDF, imported profiles, private account/device data, and screenshots remain local-only.
+- **Merge status:** reviewed `review/phase1-ci-wiki` line accepted and merged to `develop` (P1.6/P1.11
+  and review tooling). P1.6 remote branch protection is still outstanding; Phase 1 continues with
+  the remaining queue.
 - Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
   checkpoint; all later gates. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
   (D-38/P-020) via the system file picker; production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 16
+
+- **Task:** Merge the approved review line, add the supplied JSON as public boilerplate starter
+  data, and continue Phase 1.
+- **What I did:** Merged `review/phase1-ci-wiki` into `develop` as `726f7ad` (CI/PR template,
+  P1.11 contract, taxonomy, review tooling). Generated `assets/data/starter_profile.json` from the
+  mapped journal with approved starter metadata; added fallback loading in the review store and
+  starter/import states; added tests and workflow checks for the starter asset; recorded D-39/P-021.
+- **What I learned:** Making the mapped JSON public is a deliberate exception to the otherwise
+  local-only profile rule. The raw PDF and imported files still need to stay out of release assets;
+  the starter asset must be distinguished in release checks and docs.
+- **Mistake made:** Started editing starter changes while checked out on `develop`; moved them onto
+  the review branch before committing so the review/release workflow remains the source for the
+  next pre-release.
+- **Lesson:** A public starter asset must be treated as a distinct approved artifact, not as a
+  loophole for raw/imported health data.
 
 ### 2026-12-29 — Session 15
 

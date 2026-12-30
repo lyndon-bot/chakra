@@ -108,6 +108,10 @@ jobs:
             echo "::error::Private profile data must never be bundled in a review APK."
             exit 1
           fi
+          if ! unzip -l "$REVIEW_SRC" | grep -q 'assets/data/starter_profile.json'; then
+            echo "::error::The approved D-39 starter profile JSON is missing from the review APK."
+            exit 1
+          fi
           CERT="$("$APKSIGNER" verify --print-certs "$REVIEW_SRC" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
           echo "Review signing certificate SHA-256: $CERT"
           if [ "$CERT" != "$REVIEW_CERT_SHA256" ]; then
@@ -149,7 +153,7 @@ jobs:
 
           ## Data boundary
 
-          This release contains no journal, profile, seed, or screenshot data. The review APK's local account and profile preview work only with a private data file provisioned on the device. Do not upload personal data to issues or releases.
+          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. The review APK falls back to the starter until a local file is imported.
 
           ## Known review limits
 

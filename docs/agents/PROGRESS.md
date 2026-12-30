@@ -435,6 +435,25 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Merge to develop and public starter profile mapping
+
+- [P1.6/P1.11 merge] Approver accepted and merged the reviewed `review/phase1-ci-wiki` line into
+  `develop` as `726f7ad`; CI/PR-template work, Exercise Science Wiki v1.0 + taxonomy, and review
+  tooling are now on `develop`. Remote `main`/`develop` branch protection is still outstanding —
+  Planner/Infra — ✅ merge; ⏳ protection
+- [D-39 / P-021] Approver approved the mapped journal JSON as public bundled starter data.
+  Added `assets/data/starter_profile.json` (metadata updated; raw PDF and imports remain local).
+  The review profile loader falls back to the bundled starter only when no on-device profile exists.
+  Release workflows require the starter asset and still reject raw `review_profile.json`/
+  `Workout.pdf` — Planner/Coder — ✅
+- [Privacy] P-007/P-019's otherwise data-free release rule now has the explicit D-39 starter
+  exception; raw PDF, imported profiles, private account data, and screenshots remain local-only —
+  Planner — ✅
+- [Verification] `flutter analyze` clean; 8 tests pass (including bundled-starter fallback) —
+  Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

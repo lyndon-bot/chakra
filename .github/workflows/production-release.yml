@@ -124,6 +124,10 @@ jobs:
             echo "::error::Private profile data must never be bundled in a production APK."
             exit 1
           fi
+          if ! unzip -l "$RELEASE_SRC" | grep -q 'assets/data/starter_profile.json'; then
+            echo "::error::The approved D-39 starter profile JSON is missing from the production APK."
+            exit 1
+          fi
           CERT="$("$APKSIGNER" verify --print-certs "$RELEASE_SRC" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
           echo "Production signing certificate SHA-256: $CERT"
           if [ "$CERT" != "$PRODUCTION_CERT_SHA256" ]; then
@@ -160,7 +164,7 @@ jobs:
 
           ## Data boundary
 
-          This release contains no journal, profile, seed, or screenshot data. The intended first production profile data remains local-only on the owner's device and is not embedded in public release assets. Production history import is not activated by this release.
+          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. Production history import is not activated by this release.
 
           ## Production scope
 
