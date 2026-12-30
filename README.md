@@ -61,21 +61,31 @@ and normal use remains offline. See D-35 in [docs/PLAN.md](docs/PLAN.md) and R-0
 Before any approval request, this build must be installed and left open on the emulator (P-017).
 The review build shows its branch and build commit at the bottom of the Contract tab.
 
-## GitHub review releases
+## GitHub review and production releases
 
 Every push to a branch matching `review/**` triggers
-[`.github/workflows/review-release.yml`](.github/workflows/review-release.yml). GitHub Actions
-runs analysis/tests, builds the **profile-mode review APK** and the **release-mode production
-APK**, audits their manifests, and publishes a GitHub Release for the same commit.
+[`.github/workflows/review-release.yml`](.github/workflows/review-release.yml). It runs
+analysis/tests, builds the **profile-mode review APK**, audits its permissions/contents, and
+publishes an **unstable GitHub pre-release** tagged `review-<7-char-commit>`.
+
+Stable production releases are separate: pushing a `vMAJOR.MINOR.PATCH` tag on `main` (matching
+`pubspec.yaml`) triggers
+[`.github/workflows/production-release.yml`](.github/workflows/production-release.yml), which builds
+and audits the release-mode production APK and publishes a normal GitHub Release. The production
+entrypoint is still the Phase 1 scaffold, so no stable production release exists yet.
 
 - **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
-- **Tag format:** `review-<7-char-commit>`
-- **Assets:** `zen-monkey-review-profile-<sha>.apk`,
-  `zen-monkey-production-release-<sha>.apk`, and `SHA256SUMS-<sha>.txt`.
+- **Review assets:** `zen-monkey-review-profile-<sha>.apk` and `SHA256SUMS-<sha>.txt`.
+- **Production assets:** `zen-monkey-production-vX.Y.Z.apk` and `SHA256SUMS-vX.Y.Z.txt`.
+- **Signing:** separate stable review and production keys live only in GitHub Actions secrets;
+  reviews and production use different keys and the workflows verify certificate fingerprints.
+  Local key backups are gitignored under `private/signing/`.
 - **No personal data:** release assets never contain the journal, the profile file, a seed, or
-  screenshots. The review APK's local account/profile preview only works with private data
-  provisioned on-device.
+  screenshots. The supplied journal is reserved for the first production profile but remains
+  local-only on-device (D-37). The review APK's local account/preview still requires private data
+  provisioned locally.
+- **Reviews are unstable:** GitHub marks review releases as **Pre-release**. Production releases are
+  the normal stable releases from `v*` tags on `main`.
 
-The newest revision is published as the newest GitHub Release. Review releases are review
-artifacts, not production-signing or Play Store deliverables. The workflow details and failure
-rules are in [docs/RELEASES.md](docs/RELEASES.md).
+Details, fingerprints, and failure rules are in [docs/RELEASES.md](docs/RELEASES.md). The review
+build shows its branch and build commit at the bottom of the Contract tab.

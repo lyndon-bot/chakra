@@ -29,6 +29,7 @@
 
 - [P-017] Before any approval/review handoff, install and leave open a current review build on the running emulator; state the branch/commit, build, and screen/tab to inspect. Do not ask for review from an old build or from docs alone; if no build can be produced, stop and escalate. — planner (Approver rule) — 2026-12-29
 - [P-018] Every review revision must also be published as a downloadable GitHub Release from the same commit, including the review APK, the production-release APK for offline audit, and SHA-256 checksums; never include raw journal/profile data. Both the live emulator build (P-017) and the release URL are required for handoff. — planner (Approver rule) — 2026-12-29
+- [P-019] Review releases are unstable GitHub pre-releases; stable production releases are version-tagged `main` releases. Use separate stable review and production signing keys stored only in GitHub Actions secrets; the supplied journal is the local-only source for the first production profile and never enters public release assets. — planner (Approver rule) — 2026-12-29
 
 ## Operating notes
 

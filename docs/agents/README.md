@@ -68,7 +68,7 @@ Every worker reads, in this order:
 
 The Router reads the shared files and PROGRESS before every dispatch. The Data Analyst
 (`docs/agents/analyst/`) and Exercise Scientist (`docs/agents/exercise-scientist/`) are the two
-additional roles. D-22–D-36, D-05, and D-09 were resolved on 2026-12-29; F-011–F-019 are approved and
+additional roles. D-22–D-37, D-05, and D-09 were resolved on 2026-12-29; F-011–F-019 are approved and
 F-014/import is inactive.
 
 ## 3. Task interpretation
@@ -111,8 +111,9 @@ The Approver requires a viewable version before every approval/review request (P
 
 - Install the current review build on the running emulator and leave it open on the screen/tab that
   represents the work under review.
-- Publish the same commit as a GitHub Release using the `review/**` branch push workflow; include the
-  release URL in the handoff (P-018).
+- Publish the same commit as an **unstable GitHub pre-release** using the `review/**` branch push
+  workflow; include the release URL in the handoff (P-018/P-019). Stable production releases are
+  separate `v*` tags on `main` signed with the production key (D-37).
 - The handoff must state the branch, commit, build/entrypoint, release URL, and the screen/tab to
   inspect.
 - A docs-only review still needs an in-app review screen and a release; do not hand off docs alone.

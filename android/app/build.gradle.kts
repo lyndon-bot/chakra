@@ -5,6 +5,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val reviewKeystorePath: String? = System.getenv("REVIEW_KEYSTORE_PATH")
+val reviewKeystorePassword: String? = System.getenv("REVIEW_KEYSTORE_PASSWORD")
+val productionKeystorePath: String? = System.getenv("PRODUCTION_KEYSTORE_PATH")
+val productionKeystorePassword: String? = System.getenv("PRODUCTION_KEYSTORE_PASSWORD")
+
 android {
     namespace = "com.lyndonbot.zen_monkey"
     compileSdk = flutter.compileSdkVersion
@@ -30,11 +35,42 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!reviewKeystorePath.isNullOrBlank()) {
+            create("review") {
+                storeFile = file(reviewKeystorePath)
+                storePassword = reviewKeystorePassword
+                keyAlias = "review"
+                keyPassword = reviewKeystorePassword
+            }
+        }
+        if (!productionKeystorePath.isNullOrBlank()) {
+            create("production") {
+                storeFile = file(productionKeystorePath)
+                storePassword = productionKeystorePassword
+                keyAlias = "production"
+                keyPassword = productionKeystorePassword
+            }
+        }
+    }
+
     buildTypes {
+        // Review builds are profile-mode so they can carry the tooling INTERNET
+        // permission allowed by D-34/D-35. Use the stable review key when supplied.
+        getByName("profile") {
+            if (!reviewKeystorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("review")
+            }
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Local release builds fall back to debug signing. Release workflows
+            // require PRODUCTION_KEYSTORE_* so stable production artifacts are signed
+            // with the production key instead.
+            signingConfig = if (!productionKeystorePath.isNullOrBlank()) {
+                signingConfigs.getByName("production")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

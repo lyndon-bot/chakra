@@ -1,73 +1,88 @@
-# Review releases
+# Release channels
 
-**Status:** Active review pipeline (D-36 / P-018).  
-**Workflow:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml)  
+**Status:** Unstable review channel active; production channel staged for `main` (D-36/D-37, P-018/P-019).  
+**Workflows:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml),
+[`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml)  
 **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
 
-## What triggers a release
+## Channel matrix
 
-Every push to a branch matching `review/**` triggers one release for the pushed commit.
-`workflow_dispatch` is also available for a rerun. The `review/phase1-ci-wiki` branch is the current
-review line.
+| Channel | Trigger | GitHub Release | Tag | Assets | Signing key |
+|---|---|---|---|---|---|
+| **Unstable review** | Push to `review/**`, or `workflow_dispatch` | **Pre-release** | `review-<7-char-commit>` | `zen-monkey-review-profile-<sha>.apk`, `SHA256SUMS-<sha>.txt` | `REVIEW_KEYSTORE_*` |
+| **Stable production** | Semver tag `vMAJOR.MINOR.PATCH` on `main` | Normal release | `vMAJOR.MINOR.PATCH` | `zen-monkey-production-vX.Y.Z.apk`, `SHA256SUMS-vX.Y.Z.txt` | `PRODUCTION_KEYSTORE_*` |
 
-The workflow runs analysis and tests, builds the two APKs below, verifies their permissions, and
-publishes the release with the GitHub Actions token. The release tag is:
+The review workflow runs analysis/tests, builds the profile-mode review APK with the stable review
+key, audits its permissions and contents, and publishes a GitHub **pre-release**. It no longer
+attaches a production APK (D-37).
 
-```text
-review-<7-char-commit>
-```
+The production workflow only runs for a semver tag whose commit is on `main` and whose tag matches
+the `version` name in `pubspec.yaml`. It builds the release-mode production APK with the production
+key, audits zero `INTERNET`, and publishes a normal GitHub Release. The current production
+entrypoint is still the Phase 1 scaffold, so no stable production release has been cut yet. The
+production workflow is staged on the review line and becomes available for tags once that workflow
+file is merged to `main` as part of the release gate.
 
-The release title is `Review build <short-sha> — <branch>`, and the release is linked to the same
-commit used for the emulator handoff (P-017/P-018).
+Both workflows explicitly reject release assets that contain a profile file, seed, or raw journal.
 
-## Assets
+## Stable signing
 
-| Asset | Build | Purpose |
-|---|---|---|
-| `zen-monkey-review-profile-<sha>.apk` | `flutter build apk --profile -t lib/main_review_gate.dart` | The review artifact. It includes the local account/profile preview and carries the tooling `INTERNET` permission allowed for review scope (D-34/D-35). |
-| `zen-monkey-production-release-<sha>.apk` | `flutter build apk --release` | Offline production-scope check. The workflow fails if `android.permission.INTERNET` appears. The review account/profile UI is not part of this entrypoint. |
-| `SHA256SUMS-<sha>.txt` | `sha256sum` | Download-integrity check for both APKs. |
+The signing keys are outside the repository. They are backed up locally (gitignored) at
+`private/signing/` and stored as repository Actions secrets:
 
-Both APKs currently use the repository's debug signing configuration. They are review artifacts, not
-Play Store-signed production deliverables.
+| Secret | Used by |
+|---|---|
+| `REVIEW_KEYSTORE_BASE64`, `REVIEW_KEYSTORE_PASSWORD` | Unstable review pre-release |
+| `PRODUCTION_KEYSTORE_BASE64`, `PRODUCTION_KEYSTORE_PASSWORD` | Stable production release |
+
+Aliases are fixed as `review` and `production`. The review and production keys are separate, and
+the workflows fail if the expected certificate fingerprint is not found on the built APK:
+
+- Review: `1B:DD:88:91:2B:D3:2E:F1:F9:44:C9:0E:BA:F6:3B:A0:A3:DB:2A:87:FF:2A:89:7D:FC:57:11:6B:D0:20:CF:48`
+- Production: `34:46:DE:DD:5F:3A:F1:1A:81:33:8E:AD:17:13:76:7A:3F:33:02:DB:1C:37:4B:3E:E8:F6:8B:50:3E:27:EE:F0`
+
+Future review pre-releases are signed with the same review key, so they can update over one
+another. The earlier `review-bddff18` and `review-b6cb20e` releases were signed with a per-run
+GitHub-hosted debug key and are now marked pre-release as legacy; moving to the first stable-key
+review release requires one uninstall of the old app. A signature mismatch should never be resolved
+by disabling verification; block the release and check the signing secrets instead.
+
+Never commit a keystore, password, or recovered key. If a key is suspected compromised, stop release
+publication, rotate both the key and its secret, and record the new fingerprint here.
 
 ## Data boundary
 
-The release contains **no** journal PDF, profile JSON, seed, screenshots, or personal health data.
-The workflow checks both APKs for profile-file markers before upload. The review APK's local account
-and profile preview only work when the private file is provisioned on that device; the release does
-not make the file downloadable. Never upload a private profile or seed to a release, issue, or PR.
-
-Review releases are published as normal GitHub Releases so the newest revision is easy to find.
-The title and body identify them as review artifacts; they are not a production release approval.
+The supplied journal is the intended data source for the **first production profile**, but it is
+local-only on the owner's device. No journal PDF, mapped profile JSON, seed, screenshots, or personal
+health data goes into GitHub, release assets, CI artifacts, or public release notes. Public review
+and production releases remain data-free. First-profile activation/import remains a separate
+production task (D-37); F-014 runtime import is not enabled by the release workflow.
 
 ## Download and verify
 
-Open <https://github.com/lyndon-bot/chakra/releases>, choose the revision by tag/commit, and download:
+Open <https://github.com/lyndon-bot/chakra/releases>:
 
 ```bash
-# review APK (profile mode, INTERNET permission)
+# unstable review APK (profile mode, review-only INTERNET permission)
 adb install -r zen-monkey-review-profile-<sha>.apk
-
-# optional offline audit build (release mode, zero INTERNET)
-adb install -r zen-monkey-production-release-<sha>.apk
-
-# checksum verification
 sha256sum -c SHA256SUMS-<sha>.txt
+
+# stable production APK (release mode, zero INTERNET) when a production tag exists
+adb install -r zen-monkey-production-vX.Y.Z.apk
+sha256sum -c SHA256SUMS-vX.Y.Z.txt
 ```
 
-On first launch, create a local display name and 4–8 digit passcode in **Account**. The account and
-the mapped preview stay in the app's on-device support storage; clearing app data removes them.
-The review build makes no network calls for this flow.
+For the review APK, create a local display name and 4–8 digit passcode in **Account** on first
+launch. The review account and mapped preview stay only in on-device app support storage; clearing
+app data removes them. The review build makes no network calls for this flow.
 
 ## Handoff and failure rules
 
-- A handoff is not complete until the same commit has a GitHub Release URL and the review APK has
-  been installed/verified for the emulator handoff (P-017/P-018).
-- If the workflow fails, no release exists for that revision; fix the failure and push a new
-  revision. Do not hand off a failed-but-tagged revision.
-- A rerun for a commit that already has a release is a no-op; the same commit does not get a second
-  release.
-- The workflow must retain `contents: write` for release creation and must keep the fixed asset list
-  and APK audits in place.
-- Report the exact release URL, branch, commit, and which asset to install in the handoff.
+- A review handoff requires both a live emulator build (P-017) and a GitHub Release URL for the
+  same commit (P-018); the GitHub artifact must be an **unstable pre-release**.
+- If a review workflow fails, no review release exists for that revision; fix and push a new
+  revision. Never hand off a failed-but-tagged revision.
+- If a stable production tag run fails, fix `main` and create a new semver tag; never reuse a tag.
+- A rerun for a commit/tag that already has a release is a no-op.
+- Report the exact release URL, channel (pre-release vs stable production), branch/commit (or
+  version tag), and which asset was verified in the handoff.

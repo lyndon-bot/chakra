@@ -9,9 +9,12 @@ on:
 permissions:
   contents: write
 
+env:
+  REVIEW_CERT_SHA256: '1bdd88912bd32ef1f944c90ebaf63ba0a3db2a87ff2a897dfc57116bd020cf48'
+
 jobs:
   publish:
-    name: Build and publish review revision
+    name: Build and publish unstable review
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -43,6 +46,22 @@ jobs:
           sdkmanager --install "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "platform-tools"
           yes | sdkmanager --licenses >/dev/null || true
 
+      - name: Install stable review signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REVIEW_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.REVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::REVIEW_KEYSTORE_BASE64 and REVIEW_KEYSTORE_PASSWORD secrets are required for stable review signing."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/review.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "REVIEW_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "REVIEW_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Install Dart/Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
@@ -52,15 +71,12 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Build review profile APK
+      - name: Build unstable review profile APK
         run: |
           set -euo pipefail
           flutter build apk --profile -t lib/main_review_gate.dart \
             --dart-define=REVIEW_COMMIT="${GITHUB_SHA}" \
             --dart-define=REVIEW_BRANCH="${GITHUB_REF_NAME}"
-
-      - name: Build production release APK
-        run: flutter build apk --release
 
       - name: Package and audit assets
         id: assets
@@ -68,66 +84,68 @@ jobs:
           set -euo pipefail
           SHORT="${GITHUB_SHA::7}"
           REVIEW_SRC="build/app/outputs/flutter-apk/app-profile.apk"
-          RELEASE_SRC="build/app/outputs/flutter-apk/app-release.apk"
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           AAPT="${SDK_ROOT}/build-tools/35.0.0/aapt"
+          APKSIGNER="${SDK_ROOT}/build-tools/35.0.0/apksigner"
           if [ ! -x "$AAPT" ]; then
             AAPT="$(find "$SDK_ROOT" -path '*/build-tools/*/aapt' -type f 2>/dev/null | sort -V | tail -1)"
           fi
-          if [ -z "$AAPT" ] || [ ! -x "$AAPT" ]; then
-            echo "::error::aapt was not found in the Android SDK"
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER="$(find "$SDK_ROOT" -path '*/build-tools/*/apksigner' -type f 2>/dev/null | sort -V | tail -1)"
+          fi
+          if [ -z "$AAPT" ] || [ ! -x "$AAPT" ] || [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error::aapt or apksigner was not found in the Android SDK"
             exit 1
           fi
           REVIEW_PERMS="$("$AAPT" dump permissions "$REVIEW_SRC")"
-          RELEASE_PERMS="$("$AAPT" dump permissions "$RELEASE_SRC")"
           echo "--- review APK permissions ---"
           echo "$REVIEW_PERMS"
-          echo "--- production APK permissions ---"
-          echo "$RELEASE_PERMS"
           if ! grep -q "android.permission.INTERNET" <<<"$REVIEW_PERMS"; then
             echo "::error::Review APK must carry the review-only INTERNET permission (D-34/D-35)."
             exit 1
           fi
-          if grep -q "android.permission.INTERNET" <<<"$RELEASE_PERMS"; then
-            echo "::error::Production release APK must not request INTERNET (D-34)."
+          if unzip -l "$REVIEW_SRC" | grep -Eqi 'review_profile.json|Workout.pdf'; then
+            echo "::error::Private profile data must never be bundled in a review APK."
             exit 1
           fi
-          for apk in "$REVIEW_SRC" "$RELEASE_SRC"; do
-            if unzip -l "$apk" | grep -Eqi 'review_profile.json|Workout.pdf'; then
-              echo "::error::Private profile data must never be bundled in a release APK."
-              exit 1
-            fi
-          done
+          CERT="$("$APKSIGNER" verify --print-certs "$REVIEW_SRC" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
+          echo "Review signing certificate SHA-256: $CERT"
+          if [ "$CERT" != "$REVIEW_CERT_SHA256" ]; then
+            echo "::error::Review APK was not signed with the configured stable review key."
+            exit 1
+          fi
           mkdir -p dist
           REVIEW="dist/zen-monkey-review-profile-${SHORT}.apk"
-          RELEASE="dist/zen-monkey-production-release-${SHORT}.apk"
           cp "$REVIEW_SRC" "$REVIEW"
-          cp "$RELEASE_SRC" "$RELEASE"
           (
             cd dist
-            sha256sum "zen-monkey-review-profile-${SHORT}.apk" "zen-monkey-production-release-${SHORT}.apk" > "SHA256SUMS-${SHORT}.txt"
+            sha256sum "zen-monkey-review-profile-${SHORT}.apk" > "SHA256SUMS-${SHORT}.txt"
           )
           cat "dist/SHA256SUMS-${SHORT}.txt"
           echo "short=${SHORT}" >> "$GITHUB_OUTPUT"
           echo "tag=review-${SHORT}" >> "$GITHUB_OUTPUT"
+          echo "cert=${CERT}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare release notes
         env:
           SHORT: ${{ steps.assets.outputs.short }}
+          CERT: ${{ steps.assets.outputs.cert }}
         run: |
           set -euo pipefail
           cat > dist/RELEASE_NOTES.md <<EOF
-          # Zen Monkey review revision
+          # Zen Monkey unstable review pre-release
 
           - Branch: ${GITHUB_REF_NAME}
           - Commit: ${GITHUB_SHA}
           - Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          - Signing certificate SHA-256: ${CERT}
 
           ## Download and install
 
-          - zen-monkey-review-profile-${SHORT}.apk — profile-mode review build. It carries the review-only android.permission.INTERNET permission (D-34/D-35) and the local review account/profile preview. Use this artifact to test the review gate.
-          - zen-monkey-production-release-${SHORT}.apk — release-mode production build. The workflow audits it for zero INTERNET; it does not include the review-only account/profile preview.
+          - zen-monkey-review-profile-${SHORT}.apk — profile-mode review build, signed with the stable review key. It carries the review-only android.permission.INTERNET permission (D-34/D-35) and the local review account/profile preview.
           - SHA256SUMS-${SHORT}.txt
+
+          This is an **unstable pre-release**, not a production release. Stable production releases are published only from version tags on main.
 
           ## Data boundary
 
@@ -138,11 +156,9 @@ jobs:
           - Exact 63-region visual-ID mapping and P1.12 content are not complete.
           - The lower-back, serratus, and ribs group art is marked Atlas pending.
           - The profile mapping is provisional; it is not the final P1.7/P1.12 import and only appears when a private data file is provisioned on-device.
-
-          Both APKs use the repository's current debug signing configuration and are review artifacts, not Play Store production-signed deliverables.
           EOF
 
-      - name: Publish GitHub release
+      - name: Publish GitHub pre-release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.assets.outputs.tag }}
@@ -156,9 +172,10 @@ jobs:
           gh release create "$TAG" \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
-            --title "Review build ${SHORT} — ${GITHUB_REF_NAME}" \
+            --title "Unstable review build ${SHORT} — ${GITHUB_REF_NAME}" \
             --notes-file dist/RELEASE_NOTES.md \
+            --prerelease \
+            --latest=false \
             "dist/zen-monkey-review-profile-${SHORT}.apk" \
-            "dist/zen-monkey-production-release-${SHORT}.apk" \
             "dist/SHA256SUMS-${SHORT}.txt"
           gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" --json url,assets --jq '{url: .url, assets: [.assets[].name]}' >> "$GITHUB_STEP_SUMMARY"
