@@ -14,7 +14,9 @@ merged to `develop` on 2026-12-29. Remote `main`/`develop` branch protection is 
 D-35 review-only local account/profile preview; production F-014 remains inactive. D-36/D-37 define
 unstable review pre-releases and stable production releases separately. D-38 adds review-gate local
 profile JSON import via the system file picker. D-39 approves the mapped journal JSON as the public
-bundled starter profile; the raw PDF and imported profiles remain local-only.  
+bundled starter profile; the raw PDF and imported profiles remain local-only. P1.12 is not started;
+the P1.13 visual-system proposal is on `review/p1.13-visual-system` for review and is not merged.
+
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
 **Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)

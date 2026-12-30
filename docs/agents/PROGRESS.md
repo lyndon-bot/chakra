@@ -453,6 +453,27 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   Planner — ✅
 
 ---
+## 2026-12-29 — P1.13 Exercise Visual-System Proposal
+
+- [P1.13] Proposed final exercise visual system in [DESIGN.md](../DESIGN.md) §5: seven equipment
+  family base/soft pairs + unique icons + EN/ES labels; five neutral class shapes; body-area,
+  block-format, and claim-level E1–E4 evidence badges; wiki-card anatomy and hotlink treatment —
+  Design/Planner — 🔄 review pending
+- [Palette] Added equipment/evidence tokens to `lib/theme/zen_tokens.dart`; no exact overlap with
+  food, avatar, or core action/status tokens. Measured minimums: ink on soft 10.07:1, family base
+  on soft 4.50:1, white on base 5.46:1. Color-blind simulation convergence is covered by mandatory
+  icon + label redundancy — Design/Coder — ✅
+- [Review preview] Added a **Visual system** entry on the review gate Contract tab and a
+  synthetic preview page for family colors, class shapes, body areas, block formats, evidence
+  badges, a wiki-card layout, a hotlink sample, and the accessibility summary. This is layout only;
+  P1.12 owns exercise content/citations — Coder — ✅
+- [Verification] `flutter analyze` clean; 11 tests pass including palette/contrast/conflict tests;
+  local signed review build inspected on the emulator. The branch is
+  `review/p1.13-visual-system` — Planner/Coder — 🔄 review pending
+- [State] P1.13 is **not merged** to `develop`; P1.12 dataset content remains not started. Branch
+  protection for `main`/`develop` remains outstanding — Planner — ⏳
+
+---
 
 ## Standing rules
 

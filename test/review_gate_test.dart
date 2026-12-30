@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.6 CI, the P1.11 Exercise Science Wiki contract, and the local review account preview.',
+        'P1.13 exercise visual system: equipment families, class and body-area glyphs, block connectors, and claim-level evidence badges.',
       ),
       findsOneWidget,
     );
@@ -41,5 +41,35 @@ void main() {
     expect(find.text('Two CI jobs, one rule'), findsOneWidget);
     expect(find.text('Remote protection pending'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.13 visual-system preview', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 9000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open P1.13 visual system'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Color is a cue, never the only cue'), findsOneWidget);
+    expect(find.text('Machine'), findsOneWidget);
+    expect(find.text('Free weights'), findsWidgets);
+
+    expect(find.text('EXERCISE CLASS SHAPES'), findsOneWidget);
+    expect(find.text('E1 · Strong'), findsOneWidget);
+    expect(find.text('E2 · Moderate'), findsWidgets);
+    expect(find.text('ACCESSIBILITY AND CONFLICT CHECKS'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.13 visual system'), findsOneWidget);
   });
 }
