@@ -61,9 +61,10 @@
   EN/ES renderings/commentary, original-language provenance, license/tone notes, and a Contract-tab
   library page. Not wired into F-006/P2.6; legal/credit and Spanish localization review remain
   release gates. The SPEC §9 Hippocrates copy is aligned.
-- **P1.5/P1.7/P1.9 review candidates:** combined branch `review/phase1-p15-p17-p19` has repository
-  interfaces, aggregate baseline report, and D-06/D-08 proposals. D-06/D-08 remain open. P1.12
-  full dataset/citations and P1.6 remote protection remain.
+- **P1.5/P1.7/P1.9 accepted; D-06/D-08 confirmed:** merged as `cc4f519` (release
+  `review-97a4d6d`). Next: implement the accepted P1.9 schema migrations and update P1.5
+  `SleepRepository`/`GoalRepository` contracts; then P1.12 full dataset/citations. P1.6 remote
+  protection and P1.8 legal/credit gates remain.
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -72,6 +73,17 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 29
+
+- **Task:** Accept P1.5/P1.7/P1.9 and continue Phase 1.
+- **What I did:** Merged `review/phase1-p15-p17-p19` as `cc4f519`; confirmed D-06 and D-08 with
+  SCORING.md as the accepted decision record; updated PLAN/SPEC/DESIGN/SCHEMA/ANALYTICS/
+  REPOSITORIES/PROFILE_ANALYSIS/release docs and progress. P1.9 accepted schema migrations remain
+  to implement.
+- **Next:** Implement the two accepted migrations + P1.5 interface updates, then P1.12 content.
+- **Lesson:** Record accepted decisions as accepted in both canonical docs and review surfaces; a
+  decision can expose follow-up schema work while accepted schema v1 remains unchanged.
 
 ### 2026-12-30 — Session 28
 

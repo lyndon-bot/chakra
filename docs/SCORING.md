@@ -1,7 +1,8 @@
-# Scoring, Recovery, Goals, and Weight Display — P1.9 Decision Proposal
+# Scoring, Recovery, Goals, and Weight Display — P1.9 Accepted Decisions
 
-**Status:** Proposal for P1.9. **D-06 and D-08 remain open.** D-07 is confirmed and is **not** reopened.
-This is an Approver decision proposal, not a self-approval.
+**Status:** Accepted 2026-12-30; P1.9 merged as `cc4f519` (release `review-97a4d6d`). **D-06 and
+D-08 are confirmed.** D-07 is confirmed and was not reopened. The two schema-migration
+recommendations remain follow-up implementation work and are not applied to schema v1.
 **Date:** 2026-12-30 (America/Mexico_City)
 **Owners:** Design + Infra; Data Analyst consult; Approver decision.
 **Related:** [PLAN.md](PLAN.md) (D-06/D-08, P1.9), [ANALYTICS.md](ANALYTICS.md) §§2.1, 4.2, 4.5, 4.6,
@@ -9,9 +10,10 @@ This is an Approver decision proposal, not a self-approval.
 [ECONOMY.md](ECONOMY.md), [SCHEMA.md](SCHEMA.md) §§2.1, 2.3, 5, [PROFILE_ANALYSIS.md](PROFILE_ANALYSIS.md)
 §§7, 9, [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md) §5, [RISK.md](RISK.md) R-014.
 
-> **Proposal boundary.** Every formula, threshold, default, and migration below is a **proposal**
-> requiring Approver acceptance or amendment. It is not an approved contract. No production code,
-> schema, asset, or test is changed by this document. D-09/F-014 import remains inactive.
+> **Decision boundary.** The formulas, thresholds, defaults, and migration recommendations below
+> are now accepted D-06/D-08 decisions. This document remains a specification, not an
+> implementation: no production code, schema, asset, or test was changed by the acceptance.
+> D-09/F-014 import remains inactive.
 
 ---
 

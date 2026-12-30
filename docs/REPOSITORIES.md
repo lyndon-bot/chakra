@@ -1,6 +1,6 @@
 # Repository Interfaces — P1.5
 
-**Status:** P1.5 **review candidate**; interface contract aligned with the accepted P1.4 schema (`docs/SCHEMA.md`,
+**Status:** P1.5 accepted 2026-12-30 (merged `cc4f519`); interface contract aligned with the accepted P1.4 schema (`docs/SCHEMA.md`,
 `lib/data/app_database.dart`), P1.10 analytics v1.0, P1.11 exercise wiki/taxonomy contract,
 Design data needs, and D-07 economy rules. This is an interface-only deliverable: no production
 SQL/Drift repositories are implemented, no schema or seed data changes are made, and P2 owns the
@@ -142,14 +142,13 @@ explicit marker. Evidence grades stay claim-level.
    injected `LocalDayService`, the usage-event screen allowlist, and the approved domain policies
    for weight/economy/recovery/avatar/goals. Keep SQL out of widgets; use transactions for atomic
    plan saves, ledger append/balance checks, goal updates, and usage-event disable+purge.
-2. **P1.9 decisions still pending.** D-06/D-08 avatar stage/stability/dimension formulas, recovery
-   normalization/scale, goal periods/rollover, and weight display bands/trend thresholds are not
-   defined by these interfaces; nullable/opaque fields must not be filled with invented rules.
-   The P1.9 proposal in [SCORING.md](SCORING.md) identifies two schema gaps: a
-   `sleep_logs.recovery_feeling` field and goal metric/lifecycle fields (`metric_key`, `recurrence`,
-   `status`, `completed_at`). If accepted, a follow-up schema migration and matching updates to
-   `SleepRepository`/`GoalRepository` are required before P2.3/P2.8; this branch does not apply
-   them.
+2. **P1.9 decisions confirmed; migrations pending.** D-06/D-08 avatar stage/stability/dimension
+   formulas, recovery normalization/scale, goal periods/rollover, and weight display bands/trend
+   thresholds are now confirmed in [SCORING.md](SCORING.md). That proposal identifies two schema
+   gaps: a `sleep_logs.recovery_feeling` field and goal metric/lifecycle fields (`metric_key`,
+   `recurrence`, `status`, `completed_at`). The accepted follow-up schema migration and matching
+   updates to `SleepRepository`/`GoalRepository` are required before P2.3/P2.8; this branch does
+   not apply them.
 3. **Usage-event retention/consent.** P2 must implement the allowlisted screen registry, atomic
    `disableAndPurge`, and a 30-local-day purge hook using the shared date service. The schema
    trigger/columns do not auto-purge.

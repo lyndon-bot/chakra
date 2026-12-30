@@ -1,13 +1,13 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 1.4 (P1.13, accepted P1.4/P1.8/P1.10, and P1.5/P1.7/P1.9 review pages)
+**Version:** 1.5 (P1.13, accepted P1.4/P1.8/P1.10, and accepted P1.5/P1.7/P1.9)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
 2026-12-29 exercise-detail extension, and its follow-up how-to/monkey/economy review.
 
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
-**Status:** Draft for review; D-06/D-08 are pending P1.9 approval, with proposals in [SCORING.md](SCORING.md).
+**Status:** Living design system; D-06/D-08 are confirmed, with accepted formulas in [SCORING.md](SCORING.md).
 
 ---
 
@@ -53,9 +53,9 @@ Coder must not invent new stages independently.
 
 ### 2.2 Dimension-to-visual mapping
 
-The five visual dimensions from the product spec map to explicit, separable channels. The actual
-stage thresholds and composite formula remain D-06 (P1.9); this mapping defines what changes
-visually, not when a stage triggers.
+The five visual dimensions from the product spec map to explicit, separable channels. The stage
+thresholds and composite formula are confirmed in D-06 and [SCORING.md](SCORING.md); this mapping
+defines what changes visually, not when a stage triggers.
 
 | Dimension | Visual channel | 1 → 5 progression |
 |---|---|---|
@@ -612,7 +612,7 @@ existing Zen card typography and paper/ink tokens; it does not add a new palette
 - P1.8/D-49 was accepted on 2026-12-30 and merged as `70959af`. The library is not wired into
   F-006/P2.6; legal/credit and Spanish review remain release gates.
 
-### 5.13 P1.5/P1.7/P1.9 next-review pages (review candidates, 2026-12-30)
+### 5.13 P1.5/P1.7/P1.9 next-review pages (accepted, 2026-12-30)
 
 The combined Phase 1 review branch exposes three further Contract-tab pages using the existing
 paper/ink/sage/gold tokens; no new palette or product feature is introduced.
@@ -624,17 +624,17 @@ paper/ink/sage/gold tokens; no new palette or product feature is introduced.
 - **P1.7 baseline report:** aggregate-only public-starter metrics (85 dated sessions, 18 inferred
   early sessions held apart, 19/24 groups, cardio composition, parsed-load caveat, weight
   direction only), with privacy/method limits and no runtime seed/import.
-- **P1.9 scoring proposal:** D-06/D-08 formulas, stage bands/hysteresis, unknown handling, recovery
-  normalization, goal periods/rollover, weight-display rules, five open Approver questions, and
-  the two unapplied schema-migration recommendations. The page is explicitly a proposal; D-07 is
-  untouched and D-06/D-08 are not approved.
+- **P1.9 scoring decisions:** D-06/D-08 formulas, stage bands/hysteresis, unknown handling, recovery
+  normalization, goal periods/rollover, weight-display rules, the five questions resolved by the
+  approval, and the two accepted-but-unapplied schema-migration recommendations. The page must be
+  refreshed to the accepted state in the next review build; D-07 is untouched.
 
 ---
 
 ## 6. Open items
 
-- **D-06:** exact stage thresholds/combination formula remain for P1.9; mockups show the target
-  visual progression only.
+- **D-06:** confirmed 2026-12-30 (P1.9); exact stage thresholds/combination formula are in
+  [SCORING.md](SCORING.md); mockups show the target visual progression.
 - **P1.11/P1.12:** D-33 confirmed all 63 source regions (61 muscle + 2 tendon); canonical
   names/aliases and the 63→24 roll-up are published in
   [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). Review group thumbnails now use 24 derived
@@ -649,17 +649,17 @@ paper/ink/sage/gold tokens; no new palette or product feature is introduced.
 - **Exercise-detail production:** D-40–D-43 must be converted into production F-IDs and merged with
   the P1.10/P1.12/P2.12 work before shipping; the review does not activate saved tiers/hot swap or
   the economy in the production app. D-44–D-46 add how-to, preview-monkey, and review-economy scope;
-  D-06 still owns the production avatar derivation.
+  D-06 now owns the confirmed production avatar derivation in [SCORING.md](SCORING.md).
 - **How-to/licensing:** RepDB illustrations are used under the free-tier license and require the
   visible RepDB credit; free-exercise-db image files remain unused because their copyright is
   unresolved. P1.12 content review and localization remain to be done.
 - **P1.10 analytics:** the contract is accepted (D-47 confirmed), but its review preview is
   synthetic. The production analytics engine (P2.10) and insight cards (P2.11) are not part of this
-  build. P1.12 content remains pending; D-06/D-08 proposals are in [SCORING.md](SCORING.md).
+  build. P1.12 content remains pending; D-06/D-08 are confirmed in [SCORING.md](SCORING.md).
 - **P1.8 quotes:** the 62-quote library and page are accepted (D-49 confirmed) and merged as
   `70959af`. The library is not wired into F-006/P2.6 and the quotes table is not seeded.
   Perseus/Wikisource/Latin Library legal and credit review and Spanish localization review remain
   release gates before commercial/F-006 use. The SPEC §9 Hippocrates copy is aligned.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues. P1.5
-  repository interfaces and P1.7 baseline report are review candidates; P1.9's recommended
-  `sleep_logs.recovery_feeling` and goal lifecycle migrations are not applied.
+  repository interfaces and P1.7 baseline report are accepted; P1.9's accepted
+  `sleep_logs.recovery_feeling` and goal lifecycle migrations are not yet applied.

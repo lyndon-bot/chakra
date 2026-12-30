@@ -22,9 +22,10 @@
   triggers, and 4 schema tests. P1.5 repository interfaces are next.
 - P1.8 quote library is accepted (`70959af`; D-49 confirmed) but not wired; P1.5 interface design
   exposes quote/milestone repositories without seeding production content.
-- P1.5 repository interfaces are a review candidate on `review/phase1-p15-p17-p19`: 18 interfaces,
-  23 Dart libraries, shared local-day contract, and no production Drift implementations yet. P1.9
-  proposes migration additions (`sleep_logs.recovery_feeling`, goal metric/lifecycle) not applied.
+- P1.5 repository interfaces were accepted 2026-12-30 (merged `cc4f519`): 18 interfaces, 23 Dart
+  libraries, shared local-day contract, and no production Drift implementations yet. D-06/D-08
+  are confirmed; their accepted schema migrations (`sleep_logs.recovery_feeling`, goal
+  metric/lifecycle fields) are the next infrastructure follow-up and are not applied yet.
 
 ## Session Log (most recent first, max 50 entries)
 

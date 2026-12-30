@@ -52,8 +52,8 @@ with EN/ES renderings and commentary, original-language provenance, license/sour
 notes, and an EN/ES toggle. It is not wired into F-006/P2.6; source attribution and commercial-use
 legal review remain release gates. The next review branch, `review/phase1-p15-p17-p19`, adds
 P1.5 repository interfaces, the P1.7 aggregate-only baseline report, and the P1.9 D-06/D-08
-decision proposal, each inspectable from the Contract tab. P1.5/P1.7 are review candidates; P1.9
-is a proposal and D-06/D-08 remain open. P1.12 content/citations and P1.6 remote protection remain.
+decisions, each inspectable from the Contract tab; all are accepted in `develop`. The accepted
+P1.9 migrations and P1.12 content/citations remain, as does P1.6 remote protection.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554

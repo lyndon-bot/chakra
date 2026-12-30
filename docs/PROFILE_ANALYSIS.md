@@ -1,6 +1,6 @@
 # Profile Analysis — Aggregate Baseline Trend Report (P1.7)
 
-**Status:** Phase 1 P1.7 review candidate — aggregate-only planning evidence. Not a production import, runtime seed, analytics insight, or medical assessment.
+**Status:** Phase 1 P1.7 accepted 2026-12-30 (merged `cc4f519`) — aggregate-only planning evidence. Not a production import, runtime seed, analytics insight, or medical assessment.
 
 **Owner:** Data Analyst; Design review (D-20).
 
@@ -125,7 +125,7 @@ the same 239 lines (verified: 239 flattened entries, same identity fields), not 
 | **Source fact** | 85 date-stamped session objects; 85 distinct dates; 239 undated lines; line kinds; group fields; `top_groups`; body-weight reading count and direction metadata | High for what the public starter contains; not a new PDF audit |
 | **Inferred** | Year 2026; inferred early dates May 12–June 20; the 3-session/week early cadence; month attribution of early lines | Medium for the year; **low** for early dates |
 | **Parsed estimate** | Sets/reps/load counts parsed from starter fields; explicit minute-token cardio classification; group-level presence derived from the reference mapping | Low–medium; not production metrics and not measured training volume |
-| **Unknown** | Recorded year; early dates; structured cardio duration; strength duration; RPE; calories; food/color, sleep, water; weight measurement dates/conditions; canonical exercise identity for most lines; target/supporting split | Must remain unknown / not-enough-data; D-06 unknown handling is pending |
+| **Unknown** | Recorded year; early dates; structured cardio duration; strength duration; RPE; calories; food/color, sleep, water; weight measurement dates/conditions; canonical exercise identity for most lines; target/supporting split | Must remain unknown / not-enough-data; D-06 was confirmed after this report (see [SCORING.md](SCORING.md)) |
 
 ---
 
@@ -307,7 +307,7 @@ not merged into the dated cardio counts.
   weight values.
 - No exact or decimal body-weight values, no rate of change, no goal, and no medical or causal
   conclusion is reported or supported. Body weight is a trend/range-only display concept
-  (DESIGN §4.7, SPEC), not an ANALYTICS metric; D-08 band/arrow rules remain pending.
+  (DESIGN §4.7, SPEC), not an ANALYTICS metric; D-08 band/arrow rules were confirmed after this report (see [SCORING.md](SCORING.md)).
 - The unit inconsistency documented in PROFILE_EXTRACT §2 remains an open normalization issue and is
   not resolved by this report.
 

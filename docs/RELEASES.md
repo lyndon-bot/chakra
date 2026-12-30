@@ -97,10 +97,10 @@ provenance). It is public reference content, not personal data. The quotes are n
 F-006/P2.6 and the quotes table is not seeded; source/legal/credit review is tracked in
 [QUOTES.md](QUOTES.md) and [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 
-The next review branch (`review/phase1-p15-p17-p19`) adds the P1.5 repository interface contract,
-the P1.7 aggregate baseline report, and the P1.9 D-06/D-08 decision proposal. It adds no personal
-profile data, runtime import seed, or production SQL repositories. P1.9 schema-migration
-recommendations are recorded but not applied in the review build.
+The accepted `review-97a4d6d` line adds the P1.5 repository interface contract, the P1.7
+aggregate baseline report, and the P1.9 D-06/D-08 decisions (merged as `cc4f519`). It adds no
+personal profile data, runtime import seed, or production SQL repositories. The accepted P1.9
+schema migrations are not yet applied.
 
 ## Download and verify
 

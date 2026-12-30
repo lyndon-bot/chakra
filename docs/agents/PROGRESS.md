@@ -1,5 +1,21 @@
 # Progress Log
 
+## 2026-12-30 — P1.5/P1.7/P1.9 Accepted; D-06/D-08 Confirmed
+
+- [Acceptance] Approver accepted review-97a4d6d and merged `review/phase1-p15-p17-p19` as
+  `cc4f519`: P1.5 repository interfaces, P1.7 aggregate baseline report, and P1.9 D-06/D-08
+  decisions. D-06/D-08 are confirmed — Approver — ✅
+- [P1.9 follow-up] Accepted schema migrations are not yet applied: add
+  `sleep_logs.recovery_feeling` and goal metric/lifecycle fields (`metric_key`, `recurrence`,
+  `status`, `completed_at`), update the schema snapshot/migration tests and P1.5 repository
+  contracts — Infra — 🔄
+- [P1.12] Full 897-exercise EN/ES wiki dataset with 24 groups, 63 regions, claims/citations,
+  attribution/review dates remains the largest Phase 1 deliverable — Exercise Scientist/Design — ⏳
+- [Remaining] P1.6 remote branch protection (needs GitHub admin), P1.8 legal/credit and Spanish
+  review gates, P1.12, then the Phase 1 checkpoint — Planner — ⏳
+
+---
+
 ## 2026-12-30 — P1.5/P1.7/P1.9 Review Candidates
 
 - [P1.5] Repository interface contract delivered: 18 interfaces, 23 Dart libraries, shared

@@ -36,7 +36,7 @@ Baseline: a seated, meditating monkey in simple monk robes with a calm expressio
 | Dimension | Driving data | Visual expression |
 |---|---|---|
 | **Muscle Definition** | Strength frequency + muscle-group coverage | Shoulder/arm/chest/leg lines become defined |
-| **Posture Lightness** | Cardio + weight trends | Abdomen tightens, posture straightens |
+| **Posture Lightness** | Cardio consistency (body weight is excluded from avatar inputs; D-06) | Abdomen tightens, posture straightens |
 | **Coat Luster** | Food-color diversity | Healthy fur/skin sheen |
 | **Mental Vitality** | Sleep quality + duration | Clear eyes, steadier posture |
 | **Zen Aura** | Composite of the four-dimension balance score | Golden halo, stronger with higher balance |
@@ -49,7 +49,8 @@ Constraints:
   contract. The final choice between using the atlas IDs or a custom map is P1.2; IDs must be
   documented before Coder work.
 - Use **5 stages** for visual mockups (F-010). The exact stage thresholds and data-to-visual
-  mapping are a Phase 1 decision (see PLAN.md D-06); they must not be invented inside widgets.
+  mapping are confirmed in D-06 and [SCORING.md](SCORING.md); they must not be invented inside
+  widgets.
 - Every displayed exercise/muscle/group must expose **anatomical and colloquial names**, a
   readable educational summary, equipment/body-area labels, and verified **educational/
   medical-journal citations** with provenance (PF-007/PF-008; [EXERCISE_WIKI.md](EXERCISE_WIKI.md),
@@ -119,8 +120,9 @@ Tracked nutrition dimensions:
 - Water content.
 
 A meal with **≥3 colors** earns **+5 Zen Coin** (F-003). Exact scoring normalization, the
-relationship between processing score and visual/aura state, and how unknown meal data is treated
-are D-06–D-08 decisions before Phase 2.
+relationship between processing quality and visual/aura state, and how unknown meal data is treated
+are defined in [SCORING.md](SCORING.md): processing quality remains an analytics dimension, not an
+avatar input, and unknown values remain unknown.
 
 ---
 
@@ -140,8 +142,8 @@ Recovery Score = 0.4 × Duration + 0.35 × Quality + 0.25 × Recovery Feeling
 ```
 
 - Duration is scored against the user's **personal target range**, never a fixed 8 hours.
-- Quality and recovery feeling must be normalized to a comparable scale before weighting; the
-  exact normalization and rounding are D-08 decisions in Phase 1.
+- Quality and recovery feeling are normalized and rounded as defined in [SCORING.md](SCORING.md)
+  (D-08 confirmed).
 - Sleep crossing midnight must be handled by a local-date rule, not by naive time subtraction.
 
 ---
@@ -172,8 +174,8 @@ Display:
 - Four-dimension radar chart.
 - Chart library: **`fl_chart`** (Line/Bar/Pie/Scatter/Radar; customizable).
 
-Goal CRUD, period rollover, and completion semantics are PF-003 and D-08; charts alone do not
-constitute a complete goals feature.
+Goal CRUD, period rollover, and completion semantics are F-013 and the confirmed D-08 rules in
+[SCORING.md](SCORING.md); charts alone do not constitute a complete goals feature.
 
 ---
 
@@ -470,10 +472,9 @@ permissions/network dependencies. That deferral is explicit (D-10), not an omiss
 
 ## 15. Open product decisions
 
-The authoritative decision table is in [PLAN.md §6](PLAN.md#6-open-decisions). In particular,
-the following must close before Phase 2: D-05 (feature proposals), D-06 (avatar/scoring formulas),
-D-07 (economy/milestone rules), D-08 (recovery/goal/display rules), D-09 (history import), and
-D-31/D-32 (897-catalog source/license and E4 exception). D-13–D-30 were confirmed on 2026-12-29:
+The authoritative decision table is in [PLAN.md §6](PLAN.md#6-open-decisions). D-05, D-06, D-07,
+D-08, D-09, and D-31/D-32 are resolved (D-06/D-08 confirmation is in
+[SCORING.md](SCORING.md)). D-13–D-30 were confirmed on 2026-12-29:
 in-app analytics, Data Analyst engine/tests, deterministic provenance-only comparisons,
 prior-window + personal-target baselines, all listed metrics, inline + weekly-recap surfaces,
 opt-in local navigation/screen events, Data Analyst profile ownership, schema additions, all 897
