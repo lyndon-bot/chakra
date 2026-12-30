@@ -17,7 +17,7 @@
 
 - [ ] The change is based on the correct branch (`develop` unless a phase task says otherwise).
 - [ ] Phase 2 branches are **not** merged to `develop` before the Phase 3.6 sign-off (R-019).
-- [ ] No Phase 2 work is included before the Phase 1 checkpoint.
+- [ ] The Phase 1 checkpoint was signed off on 2026-12-30; Phase 2 work is authorized but its branches remain unmerged until the Phase 3 checkpoint.
 - [ ] Tool versions remain pinned (Flutter 3.41.9, Dart 3.11.5, JDK 17) unless an approved decision
       changed them.
 - [ ] The release app remains local-only: no `android.permission.INTERNET`, no runtime network

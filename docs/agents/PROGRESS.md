@@ -1,5 +1,29 @@
 # Progress Log
 
+## 2026-12-30 — Phase 1 Checkpoint Signed; Phase 2 Authorized
+
+- [Phase 1 checkpoint] Approver accepted the P1.9 schema v2 migration and the full P1.12 wiki
+  dataset by instructing "merge and continue": P1.9 merged as `3f3fce4`, P1.12 merged as
+  `9d3a18d`, acceptance UI as `ec72f17`, and dataset acceptance states as `f6f2c89`. The
+  **Phase 1 Approver checkpoint is signed off on 2026-12-30** and **Phase 2 is authorized**
+  — Approver/Planner — ✅
+- [P1.9/P1.12] Schema v2 is current with a real v1 -> v2 migration test; P1.12 review states are
+  approved (174 muscle claims, 2,691 exercise claims, 120 term claims), citations remain
+  `reviewed`, and evidence grades/caveats are unchanged (muscle 96 E2/54 E3/24 E4; all
+  exercise/term claims E4; 104 muscle / 106 exercise / 0 term citations)
+  — Infra/Exercise Scientist — ✅
+- [Phase 2] Initial Wave A dispatch recorded as **P2.0** (`feature/profile-onboarding`) and
+  **P2.10** (`feature/analytics-engine`); **P2.1–P2.3** are Wave A follow-ups after the shell
+  baseline. All Phase 2 branches remain unmerged until the Phase 3 checkpoint — Planner — 🚀
+- [Outstanding gates] P1.6 remote `main`/`develop` branch protection still needs a GitHub admin;
+  P1.8 quote legal/credit and Spanish localization remain before F-006/commercial use; P2.12
+  runtime search/hotlink UI and production seeding remain pending; no production data is seeded
+  and no stable production release exists — Planner — ⏳
+- [Review build] Latest signed review build remains `review-0104c92` (prior review candidate);
+  the next signed review build is pending publication — Planner/Infra — ⏳
+
+---
+
 ## 2026-12-30 — P1.12 Wiki Dataset Review Candidate
 
 - [P1.12 muscle/regions] Added `muscle_wiki.json`: 24 groups, 63 regions, 174 claims, 104

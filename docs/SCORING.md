@@ -2,9 +2,10 @@
 
 **Status:** Accepted 2026-12-30; P1.9 merged as `cc4f519` (release `review-97a4d6d`). **D-06 and
 D-08 are confirmed.** D-07 is confirmed and was not reopened. The two accepted schema migrations
-are now implemented at schema v2 (`sleep_logs.recovery_feeling` and goal
-`metric_key`/`recurrence`/`status`/`completed_at`; see [SCHEMA.md](SCHEMA.md) §4); the decision
-content below is unchanged.
+were accepted and merged as `3f3fce4` and are applied at schema v2
+(`sleep_logs.recovery_feeling` and goal `metric_key`/`recurrence`/`status`/`completed_at`; see
+[SCHEMA.md](SCHEMA.md) §4); schema v2 is current and the decision content below is unchanged. The
+Phase 1 Approver checkpoint was signed off on 2026-12-30; Phase 2 is authorized.
 **Date:** 2026-12-30 (America/Mexico_City)
 **Owners:** Design + Infra; Data Analyst consult; Approver decision.
 **Related:** [PLAN.md](PLAN.md) (D-06/D-08, P1.9), [ANALYTICS.md](ANALYTICS.md) §§2.1, 4.2, 4.5, 4.6,
@@ -606,7 +607,7 @@ weight display must each recompute from remaining valid manual rows; missing cov
 ## 8. Suggested deterministic test cases
 
 Use synthetic fixtures only; no personal profile rows or weight values. All expected states below
-are proposals pending acceptance.
+are accepted P1.9 expectations (D-06/D-08 confirmed 2026-12-30).
 
 ### D-06 / avatar
 
@@ -700,7 +701,10 @@ are proposals pending acceptance.
 
 ---
 
-## 9. Open questions for the Approver
+## 9. Questions resolved by the Approver (2026-12-30)
+
+All five were resolved as recommended by the Approver when P1.9 was accepted and merged as
+`cc4f519`; the answers are confirmed decisions.
 
 1. **Stage feel:** accept the 20/40/60/80 bands, ±2 hysteresis, initial band assignment, and
    one-step-per-day cadence? Alternatively prefer faster transitions or two-consecutive-day
@@ -721,8 +725,8 @@ are proposals pending acceptance.
 
 - Confirm P1.10 M-NUT-01/M-NUT-02 can expose the color-tagged-meal count/share needed for Coat
   Luster without treating empty-color meals as zero.
-- Confirm the `sleep_logs.recovery_feeling` migration and the `goals` lifecycle/metric-key migration
-  are scheduled before P2.3/P2.8; this proposal does not edit schema.
+- Confirmed: the `sleep_logs.recovery_feeling` migration and the `goals` lifecycle/metric-key
+  migration are accepted and applied at schema v2 (merged as `3f3fce4`) before P2.3/P2.8.
 - Confirm that D-06/P2.4 can read current P1.10 metric values at an as-of local date for goal
   rollover evaluation.
 
@@ -740,4 +744,6 @@ are proposals pending acceptance.
 - No diagnosis, treatment, population comparison, causal claim, or medical inference from any
   score, goal, recovery value, or weight trend.
 
-**Next step:** Approver accepts or amends §7 and §9; P1.9 status remains pending until then.
+**Status:** §7–§9 were accepted on 2026-12-30; P1.9 merged as `cc4f519`, and the two accepted
+schema migrations are applied at schema v2 (merged as `3f3fce4`). Production recovery/goals
+services remain P2 work.

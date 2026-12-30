@@ -18,20 +18,44 @@
 
 ## Current Focus
 
-- **Phase 1 is underway.** P1.11 contract v1.0 is accepted. The P1.12 wiki dataset is a review
-  candidate on `review/p1.12-wiki`: 897 exercises, 24 groups, 63 regions, 120 terms, EN/ES
-  prose/claim records/citations, and a hotlink registry. All exercise/term claims are E4 drafts;
-  human/Exercise Scientist/Design/native-Spanish review and seeding remain pending.
+- **Phase 1 is signed off; Phase 2 is authorized (2026-12-30).** P1.11 contract v1.0 is accepted.
+  The **P1.12 wiki dataset is accepted** (merged as `9d3a18d`; acceptance states `f6f2c89`):
+  897 exercises, 24 groups, 63 regions, 120 terms, EN/ES prose/claim records/citations, and a
+  hotlink registry. Review states are approved for 174 muscle claims, 2,691 exercise claims, and
+  120 term claims; citations remain `reviewed`; evidence grades/caveats are unchanged (muscle
+  96 E2/54 E3/24 E4; all exercise/term claims E4; 104 muscle/106 exercise/0 term citations).
+  P2.12 runtime search/hotlink UI and production seeding remain pending; the dataset is not
+  seeded. Spanish prose/aliases are machine-assisted and remain a localization caveat.
 - Confirmed scope: all **897 reference exercises**, 24 groups, 63 canonical muscle/region entries;
   English + Spanish; claim-level E1–E4; 1 journal + 1 institutional source per supported claim;
   equipment families/subtypes; straight/superset/circuit + sets/reps/load/RPE.
 - Normative docs: [EXERCISE_WIKI.md](../../EXERCISE_WIKI.md) v1.0,
   [MUSCLE_TAXONOMY.md](../../MUSCLE_TAXONOMY.md), and [MUSCLE_EVIDENCE.md](../../MUSCLE_EVIDENCE.md).
 - Feeds canonical taxonomy to **P1.10/P2.10** analytics, **P2.1** workout module, **P2.12** wiki
-  UI, and **P2.13** block/log structure. P1.12 must resolve 137 null source-equipment rows and
-  preserve the 3 regions with no source exercise mapping without fabricating links.
+  UI, and **P2.13** block/log structure. P1.12 resolved all 137 null source-equipment rows and
+  preserved the 3 regions with no source exercise mapping without fabricating links. Phase 2
+  initial Wave A dispatch is P2.0 (`feature/profile-onboarding`) and P2.10
+  (`feature/analytics-engine`); P2.1–P2.3 are follow-ups after the shell baseline. All Phase 2
+  branches remain unmerged until the Phase 3 checkpoint.
+- Latest signed review build remains `review-0104c92`; the next signed review build is pending
+  publication. Outstanding gates: P1.6 remote protection, P1.8 legal/credit/Spanish review, and
+  P2.12 runtime/seeding.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 3
+
+- **Task:** Record P1.12 dataset acceptance and Phase 1 checkpoint status.
+- **What I did:** Updated memory/source-status docs to the accepted dataset (merged as `9d3a18d`;
+  acceptance states `f6f2c89`). Recorded approved review states for 174 muscle claims, 2,691
+  exercise claims, and 120 term claims; citations remain reviewed; evidence grades/caveats remain
+  unchanged (muscle 96 E2/54 E3/24 E4; exercise/term claims all E4; 104/106/0 citations). Noted
+  P2.12 runtime/search/hotlinks and production seeding remain pending.
+- **What I learned:** Acceptance of the complete dataset does not upgrade E4 claims or remove the
+  Spanish machine-assisted localization caveat.
+- **Mistake made:** None.
+- **Lesson:** Keep review-state approval, evidence grades, localization caveats, and production
+  seeding/release status as separate statements.
 
 ### 2026-12-30 — Session 2
 

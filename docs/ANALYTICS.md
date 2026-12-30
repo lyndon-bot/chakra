@@ -7,7 +7,7 @@ contract.
 **Owner:** Data Analyst (user analytics) with Planner/Router. Canonical exercise, muscle,
 equipment, and evidence taxonomy comes from the **Exercise Scientist**
 ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)).
-**Authority:** P1.10 finalizes this into the analytics contract; the Phase 1 checkpoint approves it.
+**Authority:** P1.10 finalizes this into the analytics contract; the Phase 1 checkpoint approved it on 2026-12-30.
 **Related:** [PLAN.md](PLAN.md), [SPEC.md](SPEC.md), [ECONOMY.md](ECONOMY.md),
 [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [DESIGN.md](DESIGN.md), [RISK.md](RISK.md),
 [agents/analyst/SKILLS.md](agents/analyst/SKILLS.md)
@@ -669,8 +669,10 @@ Open dependencies (not analytics open questions):
   services remain P2 work.
 - **D-08 goals:** active goal progress/rollover is owned by the goals domain; M-GOAL-01 consumes
   it. D-08 also owns display bands for body weight; body weight is not an analytics metric here.
-- **P1.12:** the 897-exercise wiki/evidence dataset and localized summaries remain pending;
-  canonical IDs and source mapping are already available for analytics queries.
+- **P1.12:** the 897-exercise wiki/evidence dataset, localized summaries, and terms are accepted
+  (merged as `9d3a18d`; review states approved, citations reviewed, evidence grades/caveats
+  unchanged) but not seeded; P2.12 runtime search/hotlink UI and production seeding remain
+  pending. Canonical IDs and source mapping are available for analytics queries.
 - **F-014/D-09:** runtime history import remains inactive; imported rows may exist in a future
   schema with origin labels but never produce retroactive rewards.
 

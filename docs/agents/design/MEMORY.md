@@ -11,18 +11,42 @@
 
 ## Current Focus
 
-- **Phase 1 foundation draft on `feature/design-foundation`:** P1.1 avatar mockups + mapping,
-  P1.2 muscle-map layering plan, and P1.3 color/Zen system are in [DESIGN.md](../../DESIGN.md) and
-  `docs/design/`. Pending design review. D-33 is resolved: all **63 source regions** (61 muscle +
-  2 tendon) are canonical.
-- P1.8 quote library was accepted on 2026-12-30 (D-49 confirmed; merged `70959af`): 62 verified
+- **Phase 1 is signed off; Phase 2 is authorized (2026-12-30).** P1.1 avatar mockups + mapping,
+  P1.2 muscle-map layering plan, and P1.3 color/Zen system are accepted in
+  [DESIGN.md](../../DESIGN.md) and `docs/design/`. P1.13 visual system is accepted (merged
+  `5fe0063`). D-33 is resolved: all **63 source regions** (61 muscle + 2 tendon) are canonical.
+- **P1.12 dataset accepted** on 2026-12-30 (merged `9d3a18d`; acceptance states `f6f2c89`):
+  897 exercises, 24 groups, 63 regions, 120 terms; review states approved (174 muscle, 2,691
+  exercise, 120 term claims), citations remain reviewed, evidence grades/caveats unchanged
+  (muscle 96 E2/54 E3/24 E4; all exercise/term claims E4; 104/106/0 citations). P2.12 runtime
+  search/hotlink UI and production seeding remain pending; the dataset is not seeded.
+- **P1.8 quote library** was accepted on 2026-12-30 (D-49 confirmed; merged `70959af`): 62 verified
   quotes plus an EN/ES library page. It is not wired into F-006/P2.6; legal/credit and Spanish
-  review remain release gates. **D-06/D-08 are confirmed** (P1.9; accepted in `SCORING.md`);
-  remaining design deliverables: P1.11/P1.12 visual-ID mapping; support for P1.12/P2.12 and
-  P2.4/P2.8 surfaces.
-  D-22–D-35, D-05, D-09 are resolved.
+  localization review remain release gates. **D-06/D-08 are confirmed** (P1.9; accepted in
+  `SCORING.md`); the two P1.9 schema migrations are accepted and applied at schema v2 (merged
+  `3f3fce4`).
+- Remaining design deliverables: exact 63-region visual-ID mapping; support for P1.12/P2.12 and
+  P2.4/P2.8 surfaces. Phase 2 initial Wave A dispatch is P2.0 (`feature/profile-onboarding`) and
+  P2.10 (`feature/analytics-engine`); P2.1–P2.3 are follow-ups after the shell baseline. All
+  Phase 2 branches remain unmerged until the Phase 3 checkpoint.
+- Latest signed review build remains `review-0104c92`; the next signed review build is pending
+  publication. D-22–D-35, D-05, D-09 are resolved. Outstanding gates: P1.6 remote branch
+  protection, P1.8 legal/credit/Spanish review, and P2.12 runtime/seeding.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 7
+
+- **Task:** Record Phase 1 acceptance/checkpoint and design status in memory.
+- **What I did:** Updated design current focus to the signed Phase 1 checkpoint, accepted P1.9
+  schema v2 and P1.12 dataset, accepted P1.13/P1.8 lines, and Phase 2 authorization. Recorded
+  initial Wave A dispatch P2.0/P2.10; P2.1–P2.3 are follow-ups after the shell baseline. Kept the
+  exact 63-region visual-ID mapping, P1.8 legal/credit/Spanish gates, and P2.12 runtime/seeding
+  as pending; latest signed review build remains `review-0104c92`, next pending publication.
+- **What I learned:** Dataset acceptance (review states approved) does not close design's
+  visual-ID mapping, legal/credit, localization, runtime, or production-seeding work.
+- **Mistake made:** None.
+- **Lesson:** Separate content acceptance from production readiness and remaining design gates.
 
 ### 2026-12-30 — Session 6
 

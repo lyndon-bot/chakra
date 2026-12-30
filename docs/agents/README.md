@@ -152,10 +152,12 @@ authoritative gate record win; correct the other file with a note.
 
 The current gates are:
 
-- **Phase 0 checkpoint:** after P0.7 + P0.8. No feature work before sign-off.
+- **Phase 0 checkpoint:** after P0.7 + P0.8. No feature work before sign-off; signed off
+  2026-12-29.
 - **Phase 1 checkpoint:** design/schema/quotes/rules, the analytics contract, local UI-event policy,
-  exercise wiki/taxonomy/evidence dataset, exercise visual system, and feature approvals. No
-  Phase 2 work before it.
+  exercise wiki/taxonomy/evidence dataset, exercise visual system, and feature approvals. Signed
+  off 2026-12-30 (P1.9 schema v2 and P1.12 dataset accepted); Phase 2 is authorized. P1.6 remote
+  protection, P1.8 legal/credit/Spanish, and P2.12 runtime/seeding remain outstanding gates.
 - **Phase 3 checkpoint:** test report, analytics reconciliation, citation/veracity completeness,
   wiki/hotlink, exercise color/label, workout-block, local UI-event privacy checks, and defect
   status before any Phase 2 PR merges to `develop`.

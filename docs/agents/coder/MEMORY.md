@@ -10,18 +10,38 @@
 
 ## Current Focus
 
-- **Awaiting Phase 1 checkpoint.** No production code is authorized yet.
-- When dispatched, work from the branch/task in PLAN.md. Expected early Phase 2 tasks include
-  profile/onboarding, workout, nutrition, and sleep/water once PF IDs are approved.
-- Planned analytics/wiki UI work: **P2.11** (insight cards/weekly recap), **P2.12** (exercise
-  wiki/hotlinks/classification UI), and **P2.13** (workout blocks/load logging), only after
-  PF-006/PF-008/PF-009 approval.
+- **Phase 2 is authorized (2026-12-30); awaiting dispatch.** The Phase 1 Approver checkpoint was
+  signed off after the Approver accepted the P1.9 schema v2 migration and full P1.12 wiki dataset
+  by instructing "merge and continue" (merged as `3f3fce4` and `9d3a18d`). No production code is
+  authorized until a Phase 2 dispatch packet assigns a branch and F-ID.
+- **Initial Wave A dispatch:** **P2.0** (`feature/profile-onboarding`, F-012) and **P2.10**
+  (`feature/analytics-engine`, F-015, Data Analyst owner); **P2.1–P2.3** are Wave A follow-ups
+  after the shell baseline. All Phase 2 branches remain unmerged until the Phase 3 checkpoint.
+  P2.9/F-014 remains deferred by D-09.
+- When dispatched, work from the branch/task in PLAN.md. Planned later UI work: **P2.11** (insight
+  cards/weekly recap), **P2.12** (exercise wiki/hotlinks/classification UI; dataset accepted but
+  runtime/search/seeding pending), and **P2.13** (workout blocks/load logging). F-IDs are approved;
+  production code uses F-IDs, never PF-###.
 - Always read DESIGN/SCHEMA/ANALYTICS/[EXERCISE_WIKI.md](../../EXERCISE_WIKI.md),
   [MUSCLE_EVIDENCE.md](../../MUSCLE_EVIDENCE.md), and the relevant D-## before implementing rules.
+  P1.12 evidence grades/caveats are unchanged by acceptance; do not present E4 exercise/term
+  claims as higher evidence.
+- Outstanding gates: P1.6 remote branch protection, P1.8 legal/credit/Spanish review, and P2.12
+  runtime search/hotlink UI and production seeding. The latest signed review build is
+  `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
 
-No sessions yet. Append the first entry when dispatched.
+### 2026-12-30 — Session 1
+
+- **Task:** Record Phase 2 authorization/awaiting dispatch in agent memory.
+- **What I did:** Updated current focus to the signed Phase 1 checkpoint, accepted P1.9 schema v2
+  and P1.12 dataset, and Phase 2 initial Wave A dispatch (P2.0/P2.10); no code was written.
+- **What I learned:** Phase 2 is authorized but still dispatch-gated; Phase 2 branches stay
+  unmerged until the Phase 3 checkpoint, and P1.8/P2.12 gates remain separate from acceptance.
+- **Mistake made:** None.
+- **Lesson:** Wait for a dispatch packet with branch, F-ID, dependencies, and gate state before
+  implementing; keep acceptance status distinct from production seeding/release.
 
 ## Key Learnings (persistent, never rolled over)
 

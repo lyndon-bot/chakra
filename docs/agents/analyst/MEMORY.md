@@ -20,18 +20,36 @@
 
 ## Current Focus
 
-- **Awaiting Phase 0/Phase 1 gates; D-24 is confirmed** (local UI events off by default, opt-in,
-  screen ID/time only, purge on disable). Exercise/citation scope D-22/D-23/D-25–D-30 belongs to
-  the Exercise Scientist; D-31/D-32 are confirmed for the 897-exercise dataset.
-- Owns **P1.7** (first workout-history normalization + baseline trend report, Design review),
-  **P1.10** (`docs/ANALYTICS.md` contract), and **P2.10** (local analytics engine, PF-005).
-- Consumes canonical exercise/muscle/equipment taxonomy from the Exercise Scientist (P1.11/P1.12);
-  D-14 confirmed implementation authority. Coder owns insight UI and wiki UI.
+- **Phase 1 is signed off (2026-12-30); Phase 2 is authorized.** P1.7 (aggregate baseline report)
+  and P1.10 (`docs/ANALYTICS.md` contract) are accepted. **P2.10** (`feature/analytics-engine`) is
+  part of the initial Wave A dispatch alongside P2.0; P2.1–P2.3 are Wave A follow-ups after the
+  shell baseline. Awaiting the P2.10 dispatch packet/branch. All Phase 2 branches remain unmerged
+  until the Phase 3 checkpoint.
+- P1.12 dataset is accepted (merged `9d3a18d`) with review states approved (174 muscle, 2,691
+  exercise, 120 term claims), citations reviewed, evidence grades/caveats unchanged; not seeded.
+  P2.12 runtime search/hotlink UI and production seeding remain pending.
+- D-24 is confirmed (local UI events off by default, opt-in, screen ID/time only, purge on
+  disable). Exercise/citation scope D-22/D-23/D-25–D-30 belongs to the Exercise Scientist;
+  D-31/D-32 are confirmed for the 897-exercise dataset.
+- Owns **P1.10** (accepted contract) and **P2.10** (local analytics engine, F-015); P1.7 is
+  accepted. Consumes canonical exercise/muscle/equipment taxonomy from the Exercise Scientist
+  (P1.11/P1.12); D-14 confirmed implementation authority. Coder owns insight UI and wiki UI.
+- Outstanding gates: P1.6 remote branch protection, P1.8 legal/credit/Spanish review, and P2.12
+  runtime/seeding. Latest signed review build remains `review-0104c92`; the next signed review
+  build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
 
-No Data Analyst sessions yet. The role was initialized by the Planner; append the first session
-when dispatched after the Phase 0 gate.
+### 2026-12-30 — Session 1
+
+- **Task:** Record Phase 1 checkpoint/Phase 2 status in Data Analyst memory.
+- **What I did:** Updated current focus to the signed Phase 1 checkpoint, accepted P1.7/P1.10 and
+  P1.12 dataset, and initial Wave A P2.10 analytics-engine dispatch. No analytics code was written.
+- **What I learned:** P2.10 is authorized but still awaits a dispatch packet; P1.12 acceptance does
+  not seed production tables or complete P2.12 runtime.
+- **Mistake made:** None.
+- **Lesson:** Start analytics work only from a dispatch with branch/F-ID/preconditions; consume
+  accepted canonical taxonomy and confirmed D-06/D-08 outputs rather than recomputing them.
 
 ## Key Learnings (persistent, never rolled over)
 

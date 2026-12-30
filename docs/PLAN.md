@@ -1,40 +1,43 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.0 (consolidated from Planner Handoff v2.0; D-22–D-49 and D-06/D-08 confirmed; P1.10, P1.4, P1.8, P1.5, P1.7, P1.9 accepted; P1.9 migrations and P1.12 wiki dataset review candidates; P1.11 contract +
-MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
-and the final economy/how-to review recorded)
-**Plan date:** 2026-12-29 (America/Mexico_City)  
+**Plan version:** 3.1 (2026-12-30; Phase 1 Approver checkpoint signed off; P1.9 schema v2 and full
+P1.12 wiki dataset accepted; Phase 2 authorized; Phase 0 checkpoint signed off 2026-12-29)
+**Plan date:** 2026-12-30 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-05, D-06, D-07, D-08, D-09, and D-22–D-49 are resolved. Feature proposals are approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
-`develop` as `725938e`; its production F-ID scope is still pending. The follow-up how-to/monkey/
-economy extension was accepted by the Approver on 2026-12-30 and merged to `develop` as `cc1ae30`.
-P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
-`review/phase1-ci-wiki` line (P1.6 CI/PR template, P1.11 contract, review tooling) was accepted and
-merged to `develop` on 2026-12-29. Remote `main`/`develop` branch protection is still pending. The
-`review/phase1-ci-wiki` review build also carries the
-D-35 review-only local account/profile preview; production F-014 remains inactive. D-36/D-37 define
-unstable review pre-releases and stable production releases separately. D-38 adds review-gate local
-profile JSON import via the system file picker. D-39 approves the mapped journal JSON as the public
-bundled starter profile; the raw PDF and imported profiles remain local-only. P1.13 visual system was
-accepted by the Approver on 2026-12-29 and merged to `develop` as `5fe0063`. The P1.12 wiki
-dataset is a review candidate on `review/p1.12-wiki`: 897 exercises, 24 groups, 63 regions, 120
-terms, prose/claims/citations, and a terms/hotlink registry; it is not yet approved or seeded.
-The extension covers all 897 muscle maps, inferred early dates, training-load progress, saved
-effort tiers, and hot swap, using reference data only; P1.12 final review remains pending. The accepted follow-up adds technique step-flow guides for every exercise, licensed RepDB
-illustrations where matched, all-five Fivefold Garden previews, and the final D-07 Zen Coin rules
-with exercise/workout completion as the live trigger. The P1.10 analytics contract was accepted on
-2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. P1.4 Drift schema/migrations
-was accepted on 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is confirmed.
-P1.8 quote curation was accepted on 2026-12-30 and merged as `70959af` (release
-`review-c8a1305`); D-49 is confirmed. P1.5 repository interfaces, the P1.7 aggregate baseline
-report, and the P1.9 D-06/D-08 proposal were accepted on 2026-12-30 and merged as `cc4f519`
-(release `review-97a4d6d`). D-06/D-08 are confirmed. The two accepted P1.9 schema migrations
-(`sleep_logs.recovery_feeling` and goal metric/lifecycle fields) are implemented as schema v2 on
-`review/p1.9-migrations` with a v1 -> v2 migration test; that implementation is pending review.
-The P1.12 wiki dataset is a review candidate on `review/p1.12-wiki`, including the schema v2
-migration context; it is not final content until human/Approver review and seeding gates are
-closed. P1.6 remote branch protection remains pending.
+complete. D-05–D-09 and D-22–D-49 are resolved; feature proposals are approved as F-011–F-019.
+**The Phase 1 Approver checkpoint was signed off on 2026-12-30.** On that date the Approver
+accepted the P1.9 schema v2 migration and the full P1.12 wiki dataset by instructing "merge and
+continue": the P1.9 migration merge is `3f3fce4`, the P1.12 dataset merge is `9d3a18d`, the
+acceptance UI merge is `ec72f17`, and the dataset acceptance states merge is `f6f2c89`. Schema v2
+is current. P1.12 review states are approved for 174 muscle claims, 2,691 exercise claims, and
+120 term claims; citations remain `reviewed` (104 muscle, 106 exercise, 0 term); evidence grades
+and caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all exercise/term claims E4; no E1
+exercise/term claims and no fabricated citations). Phase 2 is authorized. Initial Wave A dispatch
+is recorded as **P2.0** (`feature/profile-onboarding`) and **P2.10**
+(`feature/analytics-engine`); **P2.1–P2.3** are Wave A follow-ups after the shell baseline. All
+Phase 2 branches remain unmerged until the Phase 3 checkpoint. The latest signed review build is
+`review-0104c92` (prior review candidate); the next signed review build is pending publication.
+Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
+GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
+F-006/commercial use; P2.12 runtime search/hotlink UI and production seeding remain pending. No
+production data is seeded and no stable production release exists.
+
+**Accepted Phase 1 deliverables (through 2026-12-30):** P1.0 scaffold and P1.1–P1.3 design
+foundation merged to `develop`; P1.6 CI/PR template and P1.11 contract merged to `develop`; P1.13
+visual system merged as `5fe0063`; the exercise-detail extension merged as `725938e`; its
+how-to/monkey/economy follow-up merged as `cc1ae30`; P1.10 analytics contract merged as
+`ed980e7`; P1.4 schema merged as `cd47a5d` (release `review-5a69780`); P1.8 quote library merged
+as `70959af` (release `review-c8a1305`); P1.5 repository interfaces, P1.7 aggregate baseline
+report, and P1.9 D-06/D-08 decisions merged as `cc4f519` (release `review-97a4d6d`); P1.9 schema
+v2 and P1.12 dataset as recorded above. D-06/D-08/D-47/D-48/D-49 are confirmed. See
+[PHASE1_CHECKPOINT.md](PHASE1_CHECKPOINT.md) for the acceptance record and outstanding gates.
+
+**Review-only / release boundary:** the `review/phase1-ci-wiki` line carries the D-35 review-only
+local account/profile preview with local JSON import (D-38); D-39 approves the mapped JSON as the
+public bundled starter. D-36/D-37 define unstable review pre-releases and stable production
+releases separately. The review build shows its branch and commit; production F-014 remains
+inactive, and the raw PDF and imported profiles remain local-only.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
@@ -95,13 +98,28 @@ The Approver approved the plan with the following necessary corrections to the h
 - The repository uses the existing `chakra` remote, not a new `zen-monkey-health` repository.
 - The raw personal `Workout.pdf` is not committed.
 
+### 1.2 Phase 1 checkpoint and Phase 2 authorization (2026-12-30)
+
+The Approver reviewed the Phase 1 line on 2026-12-30 and accepted the P1.9 schema v2 migration
+and the full P1.12 wiki dataset by instructing "merge and continue". The P1.9 migration merged as
+`3f3fce4` and the P1.12 dataset merged as `9d3a18d`; the accepted review-UI labels merged as
+`ec72f17` and the P1.12 dataset acceptance states merged as `f6f2c89`. The **Phase 1 Approver
+checkpoint is signed off on 2026-12-30**, and **Phase 2 is authorized**. This does not close the
+outstanding P1.6 remote branch-protection gate, the P1.8 legal/credit and Spanish localization
+gates, or the P2.12 runtime search/hotlink UI and production-seeding work. The latest signed review
+build remains `review-0104c92` (prior review candidate); the next signed review build is pending
+publication. Initial Wave A dispatch is P2.0 (`feature/profile-onboarding`) and P2.10
+(`feature/analytics-engine`); P2.1–P2.3 are Wave A follow-ups after the shell baseline. All Phase 2
+branches remain unmerged until the Phase 3 checkpoint. See
+[PHASE1_CHECKPOINT.md](PHASE1_CHECKPOINT.md).
+
 ---
 
 ## 2. Operating rules
 
 1. **No feature work before the Phase 0 checkpoint is signed off.** P0.1–P0.7 only.
-2. **No Phase 2 work before the Phase 1 checkpoint.** Design, schema, scoring rules, and feature
-   proposals must be approved first.
+2. **No Phase 2 work before the Phase 1 checkpoint** (signed off 2026-12-30; Phase 2 is now
+   authorized). Design, schema, scoring rules, and feature proposals must be approved first.
 3. **No Phase 2 feature PR merges to `develop` before the Phase 3 test checkpoint.** Tests may run
    on an integration/test branch; see §7.
 4. **No release/tag before P4.2 and P4.3.** `main` is release-only and Approver-controlled.
@@ -192,8 +210,9 @@ fails, stop and escalate. Activate the fallback in ENV.md §5 only with Approver
 
 ### Phase 1 — Design, Data, and Scaffold
 
-Phase 1 branches may merge to `develop` incrementally once reviewed and approved. Phase 2 cannot
-start until the Phase 1 checkpoint below is signed.
+Phase 1 branches may merge to `develop` incrementally once reviewed and approved. The Phase 1
+checkpoint below was signed off on 2026-12-30; Phase 2 is authorized under §5, with all Phase 2
+branches still unmerged until the Phase 3 checkpoint.
 
 | ID | Owner | Depends on | Reference | Deliverable |
 |---|---|---|---|---|
@@ -215,7 +234,10 @@ start until the Phase 1 checkpoint below is signed.
 > P1.11 is listed before P1.10 because analytics must consume the Exercise Scientist's canonical
 > taxonomy. P1.4 consumes both P1.10 and P1.11. The ID order is not the execution order.
 
-**Formal Approver checkpoint after P1.1–P1.13.** Required before Phase 2:
+**Formal Approver checkpoint after P1.1–P1.13 — signed off 2026-12-30.** The requirements below
+were reviewed and accepted; outstanding gates are tracked in
+[PHASE1_CHECKPOINT.md](PHASE1_CHECKPOINT.md) and do not authorize production seeding or a stable
+release. Required before Phase 2:
 - Design mockups, layer IDs, color system, exercise taxonomy visual system, and insight-card
   anatomy approved.
 - Schema DDL, migration plan, and repository interfaces approved, including analytics fields,
@@ -233,9 +255,11 @@ start until the Phase 1 checkpoint below is signed.
 
 ### Phase 2 — Core Implementation
 
-All Phase 2 branches start from `develop` after the Phase 1 checkpoint. They are not merged to
-`develop` until the Phase 3 checkpoint; Tester may build a separate integration branch to run the
-combined suites.
+Phase 2 was authorized on 2026-12-30. All Phase 2 branches start from `develop`. They are not
+merged to `develop` until the Phase 3 checkpoint; Tester may build a separate integration branch
+to run the combined suites. Initial Wave A dispatch is recorded as **P2.0**
+(`feature/profile-onboarding`) and **P2.10** (`feature/analytics-engine`); **P2.1–P2.3** are Wave A
+follow-ups after the shell baseline. Every Phase 2 branch remains unmerged until Phase 3.
 
 | ID | Owner | Depends on | Feature | Branch | Deliverable |
 |---|---|---|---|---|---|
@@ -322,7 +346,7 @@ before Phase 2 are explicitly gated.
 | **D-05** | Feature proposals PF-001..PF-009 | **Approved 2026-12-29; numbered F-011–F-019:** F-011 hydration, F-012 profile/onboarding/settings, F-013 goals/progress, F-014 initial history bootstrap (inactive per D-09), F-015 analytics/trend engine, F-016 insight cards, F-017 exercise wiki/taxonomy/veracity, F-018 exercise wiki/hotlink/classification UI, F-019 workout blocks/load. PF labels remain proposal aliases; production code uses F IDs | Phase 2 | Approver |
 | **D-06** | Avatar, Zen Stability, Zen Aura formulas and 5-stage thresholds; handling of unlogged dimensions | **Confirmed 2026-12-30; P1.9 accepted and merged as `cc4f519`:** 0–100 dimensions from rolling-7 manual-origin P1.10 values; Aura = GM of four visual dimensions; Stability = GM(Exercise=GM(Muscle, Posture), Coat, Mental, Hydration); stage bands 20/40/60/80 with ±2 hysteresis and one step per local day; unknown is null, never zero; weight is excluded from every avatar input; stage retained on ordinary gaps and cleared when supporting evidence is deleted. Recorded in [SCORING.md](SCORING.md). | P1.9; P2.4 | Design + Approver |
 | **D-07** | Economy, scoreboard, and milestone details | **Confirmed 2026-12-29 (Approver):** final rules are in [ECONOMY.md](ECONOMY.md). Workout/exercise completion earns **Light 10 / Steady 20 / Hard 30**; meal with 3+ colors +5, sleep target +10, hydration target +5, weekly full attendance +50 (3+ distinct local workout days in a Mon–Sun week), blind-spot-free week +30 (all 24 groups covered in the week); one reward per source event; append-only local ledger with no negative balance; local-day/week boundaries; no retroactive coins/streaks/milestones from imported or starter history; retroactive logs cost 10, max 2 per week; streak is consecutive local days with a completed workout. Exercise/workout completion is live in the review build; meal/sleep/hydration/weekly/blind-spot triggers and spending controls are recorded for later features. | P1.9/P2.5; review economy prototype | Design + Infra + Approver |
-| **D-08** | Recovery/score normalization, goal periods and rollover, weight display bands/trend-arrow rules | **Confirmed 2026-12-30; P1.9 accepted and merged as `cc4f519`:** recovery `D = 100 × min(1, duration/target_min, target_max/duration)`, quality/feeling ×20, weighted 0.4/0.35/0.25, all three inputs required, 1-decimal half-up; goals support natural day/week/month periods, one active goal overall, periodic auto-advance without replay, once goals complete/archive; weight trend arrow uses 28-day medians with ±1% guard, range band uses personal 90-day Q1–Q3, no weight goal/rate/avatar/coin reward. Accepted follow-up migrations for `sleep_logs.recovery_feeling` and goal metric/lifecycle fields are not yet applied. Recorded in [SCORING.md](SCORING.md). | P1.9; P2.3/P2.8 | Design + Approver |
+| **D-08** | Recovery/score normalization, goal periods and rollover, weight display bands/trend-arrow rules | **Confirmed 2026-12-30; P1.9 accepted and merged as `cc4f519`:** recovery `D = 100 × min(1, duration/target_min, target_max/duration)`, quality/feeling ×20, weighted 0.4/0.35/0.25, all three inputs required, 1-decimal half-up; goals support natural day/week/month periods, one active goal overall, periodic auto-advance without replay, once goals complete/archive; weight trend arrow uses 28-day medians with ±1% guard, range band uses personal 90-day Q1–Q3, no weight goal/rate/avatar/coin reward. The accepted follow-up migrations for `sleep_logs.recovery_feeling` and goal metric/lifecycle fields are accepted and applied as schema v2 (merged as `3f3fce4`, with a v1 -> v2 migration test); schema v2 is current. Recorded in [SCORING.md](SCORING.md). | P1.9; P2.3/P2.8 | Design + Approver |
 | **D-09** | Workout-history import policy | **Resolved 2026-12-29:** keep runtime import/F-014 inactive; raw PDF stays local; P1.7 may use aggregate-only findings, no runtime history import and no retroactive coins/milestones until the PDF year/date range is confirmed | P1.7 | Approver |
 | **D-10** | Health Connect / optional device health import | Defer from v1.0; if added later, separate scope/permission review | P1.9 | Approver |
 | **D-11** | UI language/localization | **Confirmed 2026-12-29 via D-28:** English + Spanish for app UI, wiki, labels, aliases, and hotlinks now; localization-ready for more; citations remain in source language | P1.0/P1.9 | Approver |
@@ -358,7 +382,7 @@ before Phase 2 are explicitly gated.
 | **D-41** | Growth means training-load progress | **Confirmed 2026-12-29 (Approver selection):** compare the latest and previous comparable group exposures using parsed `sets × reps × load` from the journal. It is not muscle size, recovery, or medical status; missing comparable load is shown as unspecified. | Exercise-detail prototype; P1.10/P2.10 analytics alignment | Approver + Data Analyst |
 | **D-42** | Early mapping-date inference | **Confirmed 2026-12-29 (Approver direction):** infer year 2026 from weekday alignment (78 of 80 labelled headings; two inconsistent labels) and group the 239 undated early lines into 18 inferred sessions dated May 12–Jun 20, 2026 on a 3-session/week cadence. Mark every guessed date as low-confidence, retain the original undated lines, and do not present the dates as recorded. | Starter mapping; P1.7 reconciliation | Approver + Data Analyst |
 | **D-43** | Saved effort tiers and hot swap | **Confirmed 2026-12-29 (Approver selection):** saved-exercise tiers Light/Steady/Hard are user effort preferences, not automatic exercise difficulty. Hot swap prefers exercises that keep all current target groups (exact target sets first); if none exist, the closest overlap is labelled; a saved exercise keeps its tier when swapped. Saves are device-local. | Exercise-detail prototype; future F-018/F-019 extension | Approver + Planner/Coder |
-| **D-44** | Exercise how-to diagrams and step flow | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** use licensed **RepDB free-tier** flat illustrations where exact or base-safe matches exist, label base-movement illustrations, and add a written step-flow guide for every exercise from the public-domain **free-exercise-db** JSON. Never ship the free-exercise-db image files (copyright unresolved). 304/897 exercises have a licensed RepDB illustration; 897/897 have written steps (2 source gaps filled by labelled review-authored paraphrase). The review is English-only and P1.12 citations/localization/content review remain pending. | Review how-to guide; F-017/F-018 extension | Approver + Planner/Coder |
+| **D-44** | Exercise how-to diagrams and step flow | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** use licensed **RepDB free-tier** flat illustrations where exact or base-safe matches exist, label base-movement illustrations, and add a written step-flow guide for every exercise from the public-domain **free-exercise-db** JSON. Never ship the free-exercise-db image files (copyright unresolved). 304/897 exercises have a licensed RepDB illustration; 897/897 have written steps (2 source gaps filled by labelled review-authored paraphrase). The review how-to guide is English-only; P1.12 is accepted separately (2026-12-30), and production how-to localization/F-ID scope remains pending. | Review how-to guide; F-017/F-018 extension | Approver + Planner/Coder |
 | **D-45** | Fivefold Garden monkey preview | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** restore the monkey in the exercise library/detail and let the reviewer preview **all five** stages. The selected stage is a preview, not a history-derived avatar state; D-06 is confirmed (see SCORING.md). | Review monkey HUD; future F-001/F-010 | Approver + Design |
 | **D-46** | Review exercise completion as a workout event | **Confirmed 2026-12-29 (Approver selection); review accepted and merged 2026-12-30 (`cc1ae30`):** "Complete practice" on an exercise records a new local workout event and awards Zen Coins under D-07; imported/starter history starts with zero coins and never earns retroactive rewards. Only this exercise/workout trigger is live in the review; other D-07 triggers and spending are recorded but not wired. | Review economy; F-005/F-019 extension | Approver + Planner/Coder |
 | **D-47** | P1.10 analytics contract details | **Confirmed 2026-12-30; P1.10 review accepted and merged as `ed980e7`:** 18 metric IDs across 15 confirmed families; local-day/rolling-7/Monday–Sunday-week/calendar-month windows with partial-prefix baselines; coverage modes and gates (calendar 0.5, records 0.8 plus minimum evidence, authoritative, meta); final insight object v1; local usage events off by default, opt-in, screen ID/time only, 30-day retention, purge on disable; P1.4 schema delta for workout sessions/sets, nutrition-quality enums, captured local dates/origin, usage_events, indexes, and invalidation. D-06/D-08 outputs are consumed, not recomputed. Recorded in [ANALYTICS.md](ANALYTICS.md). | P1.10; P1.4/P1.5 | Data Analyst + Infra + Approver |
@@ -399,11 +423,13 @@ evidence/veracity, hotlinks, color-coded labels, and structured workouts.
 
 - `main`: protected. Release-only. Only the Approver merges; tag only after P4.3.
 - `develop`: integration branch. Created from `main` at Phase 1 start.
-- Phase 1: reviewed branches may merge to `develop` incrementally, but **Phase 2 dispatch waits for
-  the Phase 1 checkpoint**.
+- Phase 1: reviewed branches may merge to `develop` incrementally. Its Approver checkpoint was
+  **signed off on 2026-12-30**; Phase 2 is authorized.
 - Phase 2: each task works on its listed branch off `develop`. Branches stay unmerged until P3
-  sign-off. The Tester may create a throwaway `test/integration-phase-2` branch that merges the
-  Phase 2 branches for combined test runs; this branch is not `develop`.
+  sign-off. Initial Wave A dispatch is P2.0 (`feature/profile-onboarding`) and P2.10
+  (`feature/analytics-engine`); P2.1–P2.3 are Wave A follow-ups after the shell baseline. The
+  Tester may create a throwaway `test/integration-phase-2` branch that merges the Phase 2 branches
+  for combined test runs; this branch is not `develop`.
 - Phase 3: CI must pass; coverage report and defect status recorded. Any blocking bug reverts the
   affected feature to `in_progress`.
 - Phase 4: Approver merges Phase 2 branches into `develop`, reruns CI, builds release, verifies the
@@ -425,22 +451,25 @@ evidence/veracity, hotlinks, color-coded labels, and structured workouts.
 |---|---|---|
 | **P0.2 fail-fast** | `kvm` group active, `/dev/kvm` r/w after HOST-1 | Infra; stop/escalate if failed |
 | **Phase 0 sign-off** | P0.1–P0.7 verified; P0.8 files complete; ENV resolved versions recorded; no feature code | Approver |
-| **Phase 1 sign-off** | Design (avatar/colors/muscle layers/quotes/exercise taxonomy visual system), schema, interfaces, CI, analytics contract, exercise wiki/veracity dataset, profile spike, scoring decisions, resolved D-13–D-30 (where applicable), and PF approvals | Approver |
+| **Phase 1 sign-off** | **Signed off 2026-12-30** (P1.9 schema v2 + full P1.12 dataset accepted; Phase 2 authorized). Design (avatar/colors/muscle layers/quotes/exercise taxonomy visual system), schema, interfaces, CI, analytics contract, exercise wiki/veracity dataset, profile spike, scoring decisions, resolved D-13–D-30 (where applicable), and PF approvals. Outstanding: P1.6 remote protection, P1.8 legal/credit/Spanish, P2.12 runtime/seeding; no production seed or stable release | Approver |
 | **Phase 3 sign-off** | Tests pass; ≥70% core logic coverage; analytics totals reconciled; citations/veracity/wiki/hotlinks/color+label/workout-block checks pass; local UI-event privacy checks pass; no blocking bugs; test report reviewed | Approver |
 | **Release** | P4.1 develop green; release APK builds; manifest has zero INTERNET permission; P4.4 complete | Approver |
 
 ---
 
-## 9. First actions after a separate execution go-ahead
+## 9. Current queue after the Phase 1 checkpoint
 
-1. Confirm D-01 and D-02 are acceptable (ENV has defaults applied).
-2. Dispatch **P0.1** to Infra/Approver; stage `.wslconfig` and stop before restart.
-3. Dispatch **P0.2** pre-restart package/KVM-group work, then execute **HOST-1** from Windows and
-   reconnect.
-4. Verify KVM fail-fast. Only then continue P0.3 → P0.7.
-5. Checkpoint. Do not begin P1 tasks early.
-6. D-13–D-32, D-05, and D-09 are resolved. Phase 0 execution was authorized; P0.1 is staged and
-   P0.2a awaits an interactive sudo shell. F-011–F-019 are approved and P2.9/F-014 is deferred.
-   P1.11 delivers the exercise contract before P1.10 and P1.4.
+1. Phase 0 and Phase 1 checkpoints are signed off (2026-12-29 and 2026-12-30); Phase 2 is
+   authorized.
+2. Initial Wave A dispatch is **P2.0** (`feature/profile-onboarding`) and **P2.10**
+   (`feature/analytics-engine`); **P2.1–P2.3** are Wave A follow-ups after the shell baseline.
+3. All Phase 2 branches start from `develop` and remain unmerged until the Phase 3 checkpoint;
+   P2.9/F-014 remains deferred by D-09.
+4. Keep outstanding gates explicit: P1.6 remote branch protection, P1.8 legal/credit and Spanish
+   localization, and P2.12 runtime search/hotlink UI and production seeding. No production data
+   seeding or stable production release is authorized.
+5. The latest signed review build is `review-0104c92`; the next signed review build is pending
+   publication. Follow P-017/P-018 for any review handoff.
 
-The Router should follow [EXECUTION_ORDER.md](EXECUTION_ORDER.md) for the numbered queue.
+The Router should follow [EXECUTION_ORDER.md](EXECUTION_ORDER.md) for the numbered queue and
+[PHASE1_CHECKPOINT.md](PHASE1_CHECKPOINT.md) for the accepted checkpoint record.

@@ -1,10 +1,11 @@
-# Local Data Schema — P1.4 Accepted; P1.9 Migrations Applied (v2)
+# Local Data Schema — P1.4 Accepted; P1.9 Schema v2 Accepted
 
 **Status:** P1.4 accepted 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is
 confirmed. The accepted P1.9 schema migrations (`sleep_logs.recovery_feeling` and goal
-metric/lifecycle fields) are applied at **schema version 2** on `review/p1.9-migrations`; the
-matching P1.5 repository contracts are aligned (see [REPOSITORIES.md](REPOSITORIES.md)). D-06/D-08
-are confirmed in [SCORING.md](SCORING.md).
+metric/lifecycle fields) are applied at **schema version 2** and were accepted and merged as
+`3f3fce4`; schema v2 is current. The matching P1.5 repository contracts are aligned (see
+[REPOSITORIES.md](REPOSITORIES.md)). D-06/D-08 are confirmed in [SCORING.md](SCORING.md). The
+Phase 1 Approver checkpoint was signed off on 2026-12-30; Phase 2 is authorized.
 **Owner:** Infra (schema/migrations). Contracts consumed: [ANALYTICS.md](ANALYTICS.md) (P1.10,
 v1.0), [EXERCISE_WIKI.md](EXERCISE_WIKI.md) (P1.11), [ECONOMY.md](ECONOMY.md) (D-07) and
 [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md).  
@@ -14,7 +15,8 @@ v1.0), [EXERCISE_WIKI.md](EXERCISE_WIKI.md) (P1.11), [ECONOMY.md](ECONOMY.md) (D
 `test/drift_schemas/zen_monkey_v2.json` (current v2). Both contain 34 tables, 27 indexes, and 2
 triggers.
 **Next dependent work:** P2 production repository/domain implementations (recovery and goals
-services); P1.12 wiki content remains separate.
+services). P1.12 wiki content is accepted (merged as `9d3a18d`); P2.12 runtime UI and production
+seeding remain pending and do not alter schema v2.
 
 ## 1. Database setup
 
@@ -224,14 +226,17 @@ domain/repository invariant, not a partial unique index in v2.
   cache, not user evidence. `workout_logs.rpe` remains stored for later rules and is not used in
   the P1.10 training-volume formula. Production recovery, goals, and avatar domain services
   remain P2 work; no production repository implementations exist.
-- **P1.8:** the quote-library candidate is at `review/p1.8-quote-preview` (62 quotes with
-  source/license/commentary and EN/ES), and the review build exposes it as an asset-backed page.
-  The `quotes` table is not seeded by this review build. The JSON carries additional provenance
-  fields (author/work/locator/source edition/tone note) beyond the current table; F-006/P2.6 must
-  map them or add a migration before seeding.
-- **P1.12:** the 897-exercise wiki/evidence dataset is not seeded by this review build. Schema
-  constraints and review-state checks are ready for it; final content, citations, EN/ES text, and
-  equipment-null resolution remain with the Exercise Scientist.
+- **P1.8:** the quote library is accepted (merged as `70959af`) and has 62 quotes with
+  source/license/commentary and EN/ES; the review build exposes it as an asset-backed page. The
+  `quotes` table is not seeded by this review build. The JSON carries additional provenance fields
+  (author/work/locator/source edition/tone note) beyond the current table; F-006/P2.6 must map
+  them or add a migration before seeding. Legal/credit and Spanish localization review remain
+  release gates.
+- **P1.12:** the 897-exercise wiki/evidence dataset and term registry are accepted (merged as
+  `9d3a18d`; acceptance states `f6f2c89`) but are not seeded by this review build. Review states
+  are approved for 174 muscle claims, 2,691 exercise claims, and 120 term claims; citations remain
+  `reviewed`; evidence grades/caveats are unchanged. Schema constraints and review-state checks are
+  ready; P2.12 runtime UI/search/hotlinks and production seeding remain pending.
 - **P1.9 migrations (applied at v2):** [SCORING.md](SCORING.md) is accepted (D-06/D-08 confirmed).
   The schema changes (`sleep_logs.recovery_feeling` 1–5; goal `metric_key`, `recurrence`,
   `status`, `completed_at`) are now implemented in schema v2 with the v1 -> v2 migration. The P1.5
@@ -253,7 +258,9 @@ domain/repository invariant, not a partial unique index in v2.
 ## 6. Acceptance and follow-on
 
 P1.4 and D-48 were accepted on 2026-12-30. P1.5 repository interfaces followed, and the accepted
-P1.9 migrations are now applied at schema v2 with matching sleep/goal contract updates (no
-production repositories yet). P1.8 remains accepted separately; its JSON is not seeded into the
-`quotes` table. Remaining Phase 1/P2 dependencies are P1.12 content and the P2 domain/repository
-implementations.
+P1.9 migrations are applied at schema v2 and merged as `3f3fce4` with matching sleep/goal contract
+updates (no production repositories yet). P1.8 is accepted separately; its JSON is not seeded into
+the `quotes` table. P1.12 content is accepted and merged as `9d3a18d` but is not seeded; P2.12
+runtime UI/search/hotlinks and production seeding remain pending. The Phase 1 Approver checkpoint
+was signed off on 2026-12-30; P2 domain/repository implementations and the outstanding P1.6/P1.8/
+P2.12 gates remain.

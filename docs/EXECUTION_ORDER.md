@@ -1,10 +1,10 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 3.6 (2026-12-30; P1.4/P1.5/P1.7/P1.8/P1.9 accepted; D-06/D-08 confirmed; P1.9 migrations and P1.12 wiki dataset review candidates)
+**Queue version:** 3.7 (2026-12-30; Phase 1 Approver checkpoint signed off; P1.9 schema v2 and P1.12 wiki dataset accepted; Phase 2 authorized; initial Wave A dispatch P2.0/P2.10)
 
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
-**Current state:** P0.8 complete. Phase 0 execution is **authorized** and P0.1–P0.7 are complete; the Phase 0 Approver checkpoint (step 10) was **signed off on 2026-12-29**. Phase 1 is authorized. D-05, D-06, D-07, D-08, D-09, and D-13–D-49 are resolved. P1.0 scaffold and P1.1–P1.3 design foundation were accepted on 2026-12-29 and merged to `develop`; the Fivefold Garden review build is included. P1.6 CI/PR template and P1.11 contract are merged to `develop`; remote `main`/`develop` protection still needs a GitHub administrator. The P1.11 Exercise Wiki/taxonomy v1.0 contract is accepted and merged to `develop`; the P1.12 wiki dataset is a review candidate on `review/p1.12-wiki`. P1.13 visual-system tokens and preview were accepted on 2026-12-29 and merged to `develop` as `5fe0063`. The exercise-detail extension (D-40–D-43: 897 group maps, inferred early dates, training-load progress, saved effort tiers, hot swap) was accepted on 2026-12-29 and merged to `develop` as `725938e`. Production scope for that extension still needs F-ID reconciliation. The follow-up how-to/monkey/economy extension was accepted on 2026-12-30 and merged to `develop` as `cc1ae30` (review-66aa35d). It adds technique step-flow guides plus licensed RepDB illustrations, all-five monkey stage previews, and the final D-07 Zen Coin ledger with exercise-completion rewards. The P1.10 analytics contract was accepted on 2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. The P1.12 wiki dataset is a review candidate (not approved/seeded); P1.4 Drift schema/migrations was accepted on 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is confirmed. P1.8 quote curation was accepted on 2026-12-30 and merged as `70959af` (release `review-c8a1305`); D-49 is confirmed. P1.5 repository interfaces, the P1.7 aggregate baseline report, and the P1.9 D-06/D-08 decisions were accepted on 2026-12-30 and merged as `cc4f519` (release `review-97a4d6d`); D-06/D-08 are confirmed. The accepted P1.9 migrations (`sleep_logs.recovery_feeling`, goal lifecycle fields) are implemented at schema v2 on `review/p1.9-migrations` with a real v1 -> v2 migration test, pending review. P1.12 review and the P1.9 migration review remain open; P1.6 remote protection is pending. The `review/phase1-ci-wiki` line carries the D-35 review-only local account/profile preview with local JSON import (D-38); D-39 approves the mapped JSON as the public bundled starter. D-36/D-37 publish each `review/**` revision as an unstable GitHub pre-release (review APK + checksums) and reserve stable production releases for `v*` tags on `main` signed with a separate production key. No stable production release is cut from the current scaffold. D-38 adds review-gate local JSON import; D-39 adds the approved public starter JSON. F-014 remains inactive in production; the raw PDF and imported profiles stay local-only.
+**Current state:** P0.8 complete; Phase 0 execution is **authorized** and P0.1–P0.7 are complete, with the Phase 0 Approver checkpoint (step 10) **signed off on 2026-12-29**. D-05–D-09 and D-13–D-49 are resolved; F-011–F-019 are approved. **The Phase 1 Approver checkpoint (step 23) was signed off on 2026-12-30.** On that date the Approver accepted the P1.9 schema v2 migration and the full P1.12 wiki dataset by instructing "merge and continue": P1.9 migration merged as `3f3fce4`, P1.12 dataset as `9d3a18d`, acceptance UI as `ec72f17`, and dataset acceptance states as `f6f2c89`. Schema v2 is current. P1.12 review states are approved (174 muscle claims, 2,691 exercise claims, 120 term claims); citations remain `reviewed`; evidence grades/caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all exercise/term claims E4; 104 muscle / 106 exercise / 0 term citations). Accepted Phase 1 lines: P1.0 scaffold, P1.1–P1.3 design, P1.4 schema (`cd47a5d`, release `review-5a69780`), P1.5 interfaces/P1.7 report/P1.9 decisions (`cc4f519`, release `review-97a4d6d`), P1.6 CI/PR template, P1.11 contract, P1.8 quotes (`70959af`, release `review-c8a1305`), P1.10 contract (`ed980e7`), P1.13 visual system (`5fe0063`), exercise-detail extension (`725938e`), and how-to/monkey/economy follow-up (`cc1ae30`, `review-66aa35d`). **Phase 2 is authorized.** Initial Wave A dispatch is **P2.0** (`feature/profile-onboarding`) and **P2.10** (`feature/analytics-engine`); **P2.1–P2.3** are Wave A follow-ups after the shell baseline. All Phase 2 branches start from `develop` and remain unmerged until the Phase 3 checkpoint. The latest signed review build is `review-0104c92` (prior review candidate); the next signed review build is pending publication. Outstanding gates: P1.6 remote `main`/`develop` branch protection still needs a GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before F-006/commercial use; P2.12 runtime search/hotlink UI and production seeding remain pending. No production data is seeded and no stable production release exists. The `review/phase1-ci-wiki` line carries the D-35 review-only local account/profile preview with local JSON import (D-38); D-39 approves the mapped JSON as the public bundled starter. D-36/D-37 keep review pre-releases unstable and stable production releases on `v*` tags from `main`. F-014 remains inactive; the raw PDF and imported profiles stay local-only.
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the
@@ -43,10 +43,10 @@ commands, and return format.
 
 ## B. Phase 1 — Design, Data, and Scaffold
 
-> Phase 1 reviewed branches may merge to `develop` incrementally. Phase 2 still waits for the
-> Phase 1 checkpoint. The Approver resolves D-02/D-03 before P1.0; D-24 and D-31–D-34 are
-> confirmed. The exercise scope is all 897 exercises + 24 groups/63 source-derived regions
-> (61 muscle regions + 2 tendon regions), EN/ES.
+> Phase 1 reviewed branches may merge to `develop` incrementally. **The Phase 1 Approver
+> checkpoint (step 23) was signed off on 2026-12-30; Phase 2 is authorized.** The Approver resolved
+> D-02/D-03 before P1.0; D-24 and D-31–D-34 are confirmed. The exercise scope is all 897 exercises
+> + 24 groups/63 source-derived regions (61 muscle regions + 2 tendon regions), EN/ES.
 
 | Step | Dispatch | Owner | Precondition | Exit evidence |
 |---:|---|---|---|---|
@@ -62,21 +62,24 @@ commands, and return format.
 | **20** | **P1.8** — 50–80 quote library + commentary | Design | P1.3 | `QUOTES` deliverable with source/license/commentary; tone review ready |
 | **21** | **P1.9** — scoring/avatar/economy/goal decision closure | Design + Infra + Data Analyst consult + Approver | P1.1, P1.3, P1.7, P1.10, P1.11 | D-06–D-08 closed in PLAN decision log; formulas and invariants recorded |
 | **22** | Record F-011–F-019 feature approval and F-014 deferral (D-09); update task IDs | Planner | Steps 12–21 | FEATURES/task IDs aligned to F IDs; F-014 inactive |
-| **23** | **Phase 1 Approver checkpoint** | Approver | Steps 12–22 complete | Design/schema/quotes/rules/analytics/wiki/citations/visual system/CI approved; no open blocker bug |
+| **23** | **Phase 1 Approver checkpoint** | Approver | Steps 12–22 complete | **Signed off 2026-12-30**; Phase 2 authorized. P1.9 schema v2 + P1.12 dataset accepted; P1.6 remote protection, P1.8 legal/credit/Spanish, and P2.12 runtime/seeding remain outstanding gates |
 
-**Stop after step 23.** Phase 2 tasks without a valid F-ID or closed D-decision must not be dispatched.
+**Step 23 signed 2026-12-30.** Phase 2 is authorized and proceeds under section C. Phase 2 tasks
+without a valid F-ID or closed D-decision must not be dispatched.
 
 ---
 
 ## C. Phase 2 — Core Implementation
 
-> Every Phase 2 branch starts from `develop` and remains unmerged until the Phase 3 checkpoint.
+> Every Phase 2 branch starts from `develop` and remains unmerged until the Phase 3 checkpoint —
+> including the initial Wave A dispatch **P2.0** (`feature/profile-onboarding`) and **P2.10**
+> (`feature/analytics-engine`). **P2.1–P2.3** are Wave A follow-ups after the shell baseline.
 > If a feature proposal is rejected, remove its task from the queue rather than leaving placeholder
 > code. No production code may reference `PF-###`.
 
 | Step | Wave | Dispatch | Owner | Precondition |
 |---:|---|---|---|---|
-| **24** | A | **P2.0** profile/onboarding/settings; **P2.1** workout; **P2.2** nutrition; **P2.3** sleep + water; **P2.10** analytics engine | Coder + Data Analyst | Step 23 signed; F-IDs approved; P1.10/P1.11 contracts available |
+| **24** | A | **P2.0** profile/onboarding/settings (`feature/profile-onboarding`) and **P2.10** analytics engine (`feature/analytics-engine`) as the initial Wave A dispatch; **P2.1–P2.3** (workout, nutrition, sleep + water) are Wave A follow-ups after the shell baseline | Coder + Data Analyst | Step 23 signed 2026-12-30; F-IDs approved; P1.5/P1.9/P1.10/P1.11 contracts available |
 | **25** | B | **P2.4** avatar; **P2.5** economy/scoreboard; **P2.6** milestones/quotes; **P2.7** charts | Coder | Step 23 signed; Wave A contracts stable (interface-level, not merge-dependent) |
 | **26** | C | **P2.8** goals/progress; **P2.11** insight cards; **P2.12** exercise wiki/hotlinks/classification UI; **P2.13** workout blocks/load logging | Coder | Step 23 signed; F-IDs approved; P2.11 needs P2.7/P2.10; P2.12 needs P1.12/P1.13/P2.1; P2.13 needs P1.4/P1.11/P2.1; P2.9/F-014 is deferred |
 | **27** | — | Confirm every Phase 2 branch is in `review`, CI green, and no branch has merged to `develop` early | Planner | Steps 24–26; branch list, CI evidence, gate rule intact |

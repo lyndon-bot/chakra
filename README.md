@@ -45,18 +45,32 @@ the final Zen Coin HUD/ledger, training-load growth, saved Light/Steady/Hard tie
 hot swap. Inferred early dates are marked in the Account profile. The Contract tab also opens the
 P1.10 analytics contract (accepted): 18 metric IDs, windows/baselines, coverage gates, the
 insight object, local usage context, and the P1.4 schema delta; the preview is synthetic and the
-analytics engine is not in this build. The accepted P1.4 local schema adds 34 Drift tables, 27
-indexes, schema v1 migration, append-only ledger triggers, the schema snapshot, and 4 database
-tests; no production data is migrated. The accepted P1.8 quote library adds 62 verified quotes
-with EN/ES renderings and commentary, original-language provenance, license/source records, tone
-notes, and an EN/ES toggle. It is not wired into F-006/P2.6; source attribution and commercial-use
-legal review remain release gates. The next review branch, `review/phase1-p15-p17-p19`, adds
-P1.5 repository interfaces, the P1.7 aggregate-only baseline report, and the P1.9 D-06/D-08
-decisions, each inspectable from the Contract tab; all are accepted in `develop`. The accepted
-P1.9 schema migrations are implemented as schema v2 on `review/p1.9-migrations` pending review;
-the P1.12 wiki dataset is a review candidate on `review/p1.12-wiki` (897 exercises, 24 groups,
-63 regions, 120 terms, prose/claims/citations and a terms/hotlink registry; not approved or
-seeded). P1.6 remote protection remains.
+analytics engine is not in this build. The accepted P1.4 local schema is at **schema v2** (v1 is
+frozen): 34 Drift tables, 27 indexes, the accepted P1.9 `v1 -> v2` migration
+(`sleep_logs.recovery_feeling` and goal metric/lifecycle fields), append-only ledger triggers,
+v1/v2 snapshots, and database/migration tests; no production data is migrated. The accepted P1.8
+quote library adds 62 verified quotes with EN/ES renderings and commentary, original-language
+provenance, license/source records, tone notes, and an EN/ES toggle. It is not wired into
+F-006/P2.6; source attribution, commercial-use legal review, and Spanish localization review
+remain release gates. The `review/phase1-p15-p17-p19` line added P1.5 repository interfaces, the
+P1.7 aggregate-only baseline report, and the P1.9 D-06/D-08 decisions, each inspectable from the
+Contract tab; all are accepted in `develop`.
+
+The **Phase 1 Approver checkpoint was signed off on 2026-12-30**. On that date the Approver
+accepted the P1.9 schema v2 migration and the full P1.12 wiki dataset by instructing "merge and
+continue": the P1.9 migration merged as `3f3fce4`, the P1.12 dataset as `9d3a18d`, the acceptance
+UI as `ec72f17`, and the dataset acceptance states as `f6f2c89`. The P1.12 dataset (897 exercises,
+24 groups, 63 regions, 120 terms, prose/claims/citations and a terms/hotlink registry) has
+approved review states for 174 muscle claims, 2,691 exercise claims, and 120 term claims; citations
+remain `reviewed`; evidence grades/caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all
+exercise/term claims E4; 104 muscle, 106 exercise, 0 term citations). P2.12 runtime
+search/hotlink UI and production seeding remain pending. **Phase 2 is authorized**; initial Wave A
+dispatch is P2.0 (`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`), with
+P2.1–P2.3 as Wave A follow-ups after the shell baseline. All Phase 2 branches remain unmerged
+until the Phase 3 checkpoint. The latest signed review build is `review-0104c92` (prior review
+candidate); the next signed review build is pending publication. P1.6 remote branch protection
+remains outstanding. The full record is in [docs/PHASE1_CHECKPOINT.md](docs/PHASE1_CHECKPOINT.md);
+no production data is seeded and no stable production release exists.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554

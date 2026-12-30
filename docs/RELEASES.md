@@ -99,17 +99,29 @@ F-006/P2.6 and the quotes table is not seeded; source/legal/credit review is tra
 
 The accepted `review-97a4d6d` line adds the P1.5 repository interface contract, the P1.7
 aggregate baseline report, and the P1.9 D-06/D-08 decisions (merged as `cc4f519`). It adds no
-personal profile data, runtime import seed, or production SQL repositories. The follow-up
-`review/p1.9-migrations` line implements the accepted P1.9 schema migrations at schema v2 (with a
-v1 -> v2 migration test) and aligned P1.5 contracts; it is pending review and adds no production
+personal profile data, runtime import seed, or production SQL repositories. The follow-up P1.9
+schema v2 migration was accepted and merged as `3f3fce4`; it adds the explicit `v1 -> v2`
+migration (`sleep_logs.recovery_feeling`, goal metric/lifecycle fields), v2 snapshot/migration
+tests, and aligned P1.5 contracts. Schema v2 is current, and the line adds no production
 repository implementations or P1.12 content.
 
-The `review/p1.12-wiki` line adds the P1.12 wiki dataset review candidate:
-`assets/data/muscle_wiki.json`, `exercise_catalog.json`, `exercise_wiki.json`, and
-`wiki_terms.json`, with deterministic validation tests and completeness reports. It is not
-approved for production seeding; all exercise claims are E4 drafts and term claims are project
-definitions pending human/Approver review. The assets are public reference content, not raw
-personal data.
+The P1.12 wiki dataset was accepted and merged as `9d3a18d`, with acceptance UI labels as
+`ec72f17` and dataset acceptance states as `f6f2c89`. It adds `assets/data/muscle_wiki.json`,
+`exercise_catalog.json`, `exercise_wiki.json`, and `wiki_terms.json`, with deterministic
+validation tests and completeness reports. Review states are approved for 174 muscle claims,
+2,691 exercise claims, and 120 term claims; citations remain `reviewed` (104 muscle, 106
+exercise, 0 term); evidence grades/caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all
+exercise/term claims E4; no E1 exercise/term claims). The assets are public reference content,
+not raw personal data. They are **not seeded** into production tables; P2.12 runtime
+search/hotlink UI and production seeding remain pending. Spanish prose/aliases are
+machine-assisted and remain a localization caveat.
+
+The Phase 1 Approver checkpoint was signed off on 2026-12-30 and Phase 2 is authorized; all Phase
+2 branches remain unmerged until the Phase 3 checkpoint. Initial Wave A dispatch is P2.0
+(`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`), with P2.1–P2.3 as
+follow-ups after the shell baseline. The latest signed review build is `review-0104c92` (prior
+review candidate); the next signed review build is pending publication. No production data is
+seeded and no stable production release exists.
 
 ## Download and verify
 
