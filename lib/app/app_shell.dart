@@ -2,20 +2,32 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/repositories/exercise_library_repository.dart';
+import '../data/repositories/exercise_taxonomy_repository.dart';
+import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/local_profile_reset.dart';
+import '../data/repositories/meal_repository.dart';
 import '../data/repositories/profile_repository.dart';
+import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/usage_event_repository.dart';
+import '../data/repositories/workout_plan_repository.dart';
+import '../data/repositories/workout_session_repository.dart';
+import '../features/nutrition/nutrition_module_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/profile/profile_settings_page.dart';
+import '../features/sleep_water/sleep_water_module_page.dart';
+import '../features/workout/workout_module_page.dart';
+import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 import 'app_screens.dart';
 
 /// Production app shell with five top-level destinations.
 ///
-/// P2.0 establishes Home/Training/Nutrition/Wellbeing placeholders and the
-/// working Profile/settings flow. Module features arrive in later tasks.
+/// P2.0 establishes the Home placeholder and the Profile/settings flow; the
+/// Training, Nutrition, and Wellbeing tabs host the merged P2.1–P2.3 module
+/// pages. All content stays local to the device.
 class AppShell extends StatefulWidget {
   /// Creates the shell for the current local [profile].
   const AppShell({
@@ -25,6 +37,15 @@ class AppShell extends StatefulWidget {
     required this.usageEventRepository,
     required this.profileReset,
     required this.localDayService,
+    required this.exerciseLibrary,
+    required this.exerciseTaxonomy,
+    required this.workoutPlanRepository,
+    required this.workoutSessionRepository,
+    required this.mealRepository,
+    required this.sleepRepository,
+    required this.hydrationRepository,
+    this.workoutVocabulary,
+    this.workoutCatalog,
   });
 
   /// Current local profile (drives the Profile tab).
@@ -41,6 +62,33 @@ class AppShell extends StatefulWidget {
 
   /// Shared D-07 local-day service.
   final LocalDayService localDayService;
+
+  /// Approved exercise library read repository (P2.1).
+  final ExerciseLibraryRepository exerciseLibrary;
+
+  /// Approved exercise taxonomy read repository (P2.1).
+  final ExerciseTaxonomyRepository exerciseTaxonomy;
+
+  /// Workout plan repository (P2.1).
+  final WorkoutPlanRepository workoutPlanRepository;
+
+  /// Workout session repository (P2.1).
+  final WorkoutSessionRepository workoutSessionRepository;
+
+  /// Meal repository (P2.2).
+  final MealRepository mealRepository;
+
+  /// Sleep log repository (P2.3).
+  final SleepRepository sleepRepository;
+
+  /// Hydration log repository (P2.3).
+  final HydrationRepository hydrationRepository;
+
+  /// Optional preloaded workout vocabulary (tests/embedding).
+  final WorkoutVocabulary? workoutVocabulary;
+
+  /// Optional preloaded workout taxonomy catalog (tests/embedding).
+  final TaxonomyCatalog? workoutCatalog;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -142,25 +190,24 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             'A calm home for your daily practice. Overview cards and insights '
             'will appear here as modules arrive.',
       ),
-      const _ModulePlaceholderPage(
-        title: 'Training',
-        icon: Icons.fitness_center_outlined,
-        message:
-            'Workout plans and session logging will appear here in a later '
-            'update.',
+      WorkoutModulePage(
+        exerciseLibrary: widget.exerciseLibrary,
+        exerciseTaxonomy: widget.exerciseTaxonomy,
+        planRepository: widget.workoutPlanRepository,
+        sessionRepository: widget.workoutSessionRepository,
+        localDayService: widget.localDayService,
+        vocabulary: widget.workoutVocabulary,
+        catalog: widget.workoutCatalog,
       ),
-      const _ModulePlaceholderPage(
-        title: 'Nutrition',
-        icon: Icons.restaurant_outlined,
-        message:
-            'Meal color logging and food-color reflection will appear here in '
-            'a later update.',
+      NutritionModulePage(
+        mealRepository: widget.mealRepository,
+        localDayService: widget.localDayService,
       ),
-      const _ModulePlaceholderPage(
-        title: 'Wellbeing',
-        icon: Icons.self_improvement_outlined,
-        message:
-            'Sleep, recovery, and hydration will appear here in a later update.',
+      SleepWaterModuleView(
+        sleepRepository: widget.sleepRepository,
+        hydrationRepository: widget.hydrationRepository,
+        profileRepository: widget.profileRepository,
+        localDayService: widget.localDayService,
       ),
       ProfilePage(profile: widget.profile, onEdit: _openSettings),
     ];

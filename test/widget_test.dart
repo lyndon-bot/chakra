@@ -3,21 +3,47 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/app/app_screens.dart';
 import 'package:zen_monkey/app/zen_monkey_app.dart';
 import 'package:zen_monkey/data/app_database.dart';
+import 'package:zen_monkey/data/repositories/asset_exercise_data_source.dart';
+import 'package:zen_monkey/data/repositories/drift_hydration_repository.dart';
+import 'package:zen_monkey/data/repositories/drift_meal_repository.dart';
 import 'package:zen_monkey/data/repositories/drift_profile_repository.dart';
+import 'package:zen_monkey/data/repositories/drift_sleep_repository.dart';
 import 'package:zen_monkey/data/repositories/drift_usage_event_repository.dart';
+import 'package:zen_monkey/data/repositories/drift_workout_plan_repository.dart';
+import 'package:zen_monkey/data/repositories/drift_workout_session_repository.dart';
+import 'package:zen_monkey/data/repositories/exercise_reference_catalog.dart';
+import 'package:zen_monkey/data/repositories/exercise_taxonomy_repository.dart';
 import 'package:zen_monkey/data/repositories/local_day.dart';
+import 'package:zen_monkey/data/repositories/localization_repository.dart';
 import 'package:zen_monkey/data/repositories/repository_types.dart';
 import 'package:zen_monkey/data/repositories/usage_event_repository.dart';
+import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/test_database.dart';
 
 void main() {
-  setUpAll(configureTestSqlite);
+  late ApprovedExerciseCatalogData catalogData;
+  late WorkoutVocabulary workoutVocabulary;
+  late TaxonomyCatalog workoutCatalog;
+
+  setUpAll(() async {
+    configureTestSqlite();
+    final loader = AssetExerciseDataSource();
+    catalogData = await loader.load();
+    workoutVocabulary = await WorkoutVocabulary.load();
+    workoutCatalog = await loader.readCatalog(locale: kDefaultLocale);
+  });
 
   late AppDatabase database;
   late FixedLocalDayService localDay;
   late DriftProfileRepository profileRepository;
   late DriftUsageEventRepository usageRepository;
+  late AssetExerciseDataSource exerciseData;
+  late DriftWorkoutPlanRepository workoutPlanRepository;
+  late DriftWorkoutSessionRepository workoutSessionRepository;
+  late DriftMealRepository mealRepository;
+  late DriftSleepRepository sleepRepository;
+  late DriftHydrationRepository hydrationRepository;
 
   setUp(() {
     database = memoryDatabase();
@@ -31,6 +57,20 @@ void main() {
       localDay,
       allowedScreenIds: AppScreens.allowed,
     );
+    exerciseData = AssetExerciseDataSource(preloadedData: catalogData);
+    workoutPlanRepository = DriftWorkoutPlanRepository(
+      database,
+      localDayService: localDay,
+      exerciseReferences: exerciseData,
+    );
+    workoutSessionRepository = DriftWorkoutSessionRepository(
+      database,
+      localDayService: localDay,
+      exerciseReferences: exerciseData,
+    );
+    mealRepository = DriftMealRepository(database, localDay);
+    sleepRepository = DriftSleepRepository(database, localDay);
+    hydrationRepository = DriftHydrationRepository(database, localDay);
   });
 
   Future<void> disposeApp(WidgetTester tester) async {
@@ -45,6 +85,15 @@ void main() {
       profileReset: profileRepository,
       localDayService: localDay,
       onTimeZoneChanged: onTimeZoneChanged,
+      exerciseLibrary: exerciseData,
+      exerciseTaxonomy: exerciseData,
+      workoutPlanRepository: workoutPlanRepository,
+      workoutSessionRepository: workoutSessionRepository,
+      mealRepository: mealRepository,
+      sleepRepository: sleepRepository,
+      hydrationRepository: hydrationRepository,
+      workoutVocabulary: workoutVocabulary,
+      workoutCatalog: workoutCatalog,
     );
   }
 
@@ -132,12 +181,10 @@ void main() {
 
     await tester.tap(find.text('Training'));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Workout plans and session logging will appear here in a later update.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Plans'), findsOneWidget);
+    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Log'), findsOneWidget);
+    expect(find.text('New plan'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();

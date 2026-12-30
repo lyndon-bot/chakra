@@ -8,13 +8,13 @@ final class AppScreens {
   /// Home tab.
   static const String home = 'home';
 
-  /// Training tab placeholder.
+  /// Training tab (P2.1 workout module).
   static const String training = 'training';
 
-  /// Nutrition tab placeholder.
+  /// Nutrition tab (P2.2 meal module).
   static const String nutrition = 'nutrition';
 
-  /// Wellbeing tab placeholder.
+  /// Wellbeing tab (P2.3 sleep and hydration module).
   static const String wellbeing = 'wellbeing';
 
   /// Profile tab.

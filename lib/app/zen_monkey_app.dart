@@ -2,11 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/repositories/exercise_library_repository.dart';
+import '../data/repositories/exercise_taxonomy_repository.dart';
+import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/local_profile_reset.dart';
+import '../data/repositories/meal_repository.dart';
 import '../data/repositories/profile_repository.dart';
+import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/usage_event_repository.dart';
+import '../data/repositories/workout_plan_repository.dart';
+import '../data/repositories/workout_session_repository.dart';
 import '../features/onboarding/onboarding_page.dart';
+import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 import 'app_shell.dart';
@@ -24,7 +32,16 @@ class ZenMonkeyApp extends StatelessWidget {
     required this.usageEventRepository,
     required this.profileReset,
     required this.localDayService,
+    required this.exerciseLibrary,
+    required this.exerciseTaxonomy,
+    required this.workoutPlanRepository,
+    required this.workoutSessionRepository,
+    required this.mealRepository,
+    required this.sleepRepository,
+    required this.hydrationRepository,
     this.onTimeZoneChanged,
+    this.workoutVocabulary,
+    this.workoutCatalog,
   });
 
   /// Local profile repository (source of truth for onboarding vs shell).
@@ -39,8 +56,37 @@ class ZenMonkeyApp extends StatelessWidget {
   /// Shared local-day service used by the shell.
   final LocalDayService localDayService;
 
+  /// Approved exercise library read repository (P2.1).
+  final ExerciseLibraryRepository exerciseLibrary;
+
+  /// Approved exercise taxonomy read repository (P2.1).
+  final ExerciseTaxonomyRepository exerciseTaxonomy;
+
+  /// Workout plan repository (P2.1).
+  final WorkoutPlanRepository workoutPlanRepository;
+
+  /// Workout session repository (P2.1).
+  final WorkoutSessionRepository workoutSessionRepository;
+
+  /// Meal repository (P2.2).
+  final MealRepository mealRepository;
+
+  /// Sleep log repository (P2.3).
+  final SleepRepository sleepRepository;
+
+  /// Hydration log repository (P2.3).
+  final HydrationRepository hydrationRepository;
+
   /// Keeps a mutable local-day service in sync with the saved timezone.
   final ValueChanged<String>? onTimeZoneChanged;
+
+  /// Optional preloaded workout vocabulary (tests/embedding). When null the
+  /// workout module loads the approved local asset as usual.
+  final WorkoutVocabulary? workoutVocabulary;
+
+  /// Optional preloaded workout taxonomy catalog (tests/embedding). When null
+  /// the workout module loads it through [exerciseTaxonomy].
+  final TaxonomyCatalog? workoutCatalog;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +99,16 @@ class ZenMonkeyApp extends StatelessWidget {
         usageEventRepository: usageEventRepository,
         profileReset: profileReset,
         localDayService: localDayService,
+        exerciseLibrary: exerciseLibrary,
+        exerciseTaxonomy: exerciseTaxonomy,
+        workoutPlanRepository: workoutPlanRepository,
+        workoutSessionRepository: workoutSessionRepository,
+        mealRepository: mealRepository,
+        sleepRepository: sleepRepository,
+        hydrationRepository: hydrationRepository,
         onTimeZoneChanged: onTimeZoneChanged,
+        workoutVocabulary: workoutVocabulary,
+        workoutCatalog: workoutCatalog,
       ),
     );
   }
@@ -101,14 +156,32 @@ class _ProfileGate extends StatefulWidget {
     required this.usageEventRepository,
     required this.profileReset,
     required this.localDayService,
+    required this.exerciseLibrary,
+    required this.exerciseTaxonomy,
+    required this.workoutPlanRepository,
+    required this.workoutSessionRepository,
+    required this.mealRepository,
+    required this.sleepRepository,
+    required this.hydrationRepository,
     required this.onTimeZoneChanged,
+    required this.workoutVocabulary,
+    required this.workoutCatalog,
   });
 
   final ProfileRepository profileRepository;
   final UsageEventRepository usageEventRepository;
   final LocalProfileReset profileReset;
   final LocalDayService localDayService;
+  final ExerciseLibraryRepository exerciseLibrary;
+  final ExerciseTaxonomyRepository exerciseTaxonomy;
+  final WorkoutPlanRepository workoutPlanRepository;
+  final WorkoutSessionRepository workoutSessionRepository;
+  final MealRepository mealRepository;
+  final SleepRepository sleepRepository;
+  final HydrationRepository hydrationRepository;
   final ValueChanged<String>? onTimeZoneChanged;
+  final WorkoutVocabulary? workoutVocabulary;
+  final TaxonomyCatalog? workoutCatalog;
 
   @override
   State<_ProfileGate> createState() => _ProfileGateState();
@@ -239,6 +312,15 @@ class _ProfileGateState extends State<_ProfileGate> {
       usageEventRepository: widget.usageEventRepository,
       profileReset: widget.profileReset,
       localDayService: widget.localDayService,
+      exerciseLibrary: widget.exerciseLibrary,
+      exerciseTaxonomy: widget.exerciseTaxonomy,
+      workoutPlanRepository: widget.workoutPlanRepository,
+      workoutSessionRepository: widget.workoutSessionRepository,
+      mealRepository: widget.mealRepository,
+      sleepRepository: widget.sleepRepository,
+      hydrationRepository: widget.hydrationRepository,
+      workoutVocabulary: widget.workoutVocabulary,
+      workoutCatalog: widget.workoutCatalog,
     );
   }
 }

@@ -37,6 +37,37 @@
 
 ## Session Log (most recent first, max 50 entries)
 
+### 2026-12-30 — Session 3 (P2 Wave A integration)
+
+- **Task:** Phase 2 Wave A integration on `test/integration-phase-2` (P2.0 + P2.1 + P2.2 + P2.3 +
+  P2.10; throwaway integration branch, not a Phase 3 sign-off).
+- **What I did:** Merged all five feature branches in dependency order (`bec511d`, `3fec94f`,
+  `d44951a`, `2768da8`, `0df6cab`); only `MEMORY.md` conflicts occurred, resolved by preserving all
+  session entries/learnings (`2a`–`2d`; sleep/water stream-test guidance became `L-014`), with no
+  code conflicts and no files dropped. Wired `lib/main.dart`/`ZenMonkeyApp`/`AppShell` to construct
+  and inject the Drift profile, usage-event, workout plan/session, meal, sleep, and hydration
+  repositories plus one shared `AssetExerciseDataSource` and the shared `DeviceLocalDayService`/
+  profile; replaced the Training/Nutrition/Wellbeing placeholders with `WorkoutModulePage`/
+  `NutritionModulePage`/`SleepWaterModuleView`. Kept Home placeholder, profile/settings, consent,
+  five-tab allowlist, schema, dependencies, and review imports unchanged; P2.10 engine remains a
+  pure available service (no insight cards). Added optional preloaded workout vocabulary/catalog
+  forwarding for test embedding and `test/p2_integration_test.dart`. Wrote
+  `docs/P2_WAVE_A_INTEGRATION.md`; `flutter analyze` clean; full `flutter test` 293 passed (290
+  merged baseline + 3 integration). Branch/features remain unmerged to `develop`; nothing pushed.
+- **What I learned:** Drift-backed module streams resolve in fake-async widget tests after a short
+  pump, but `WorkoutModulePage`'s `rootBundle` vocabulary load can stay pending forever under fake
+  async; inject P2.1's preloaded vocabulary/catalog seam through the shell in tests while production
+  loads the approved local assets lazily. Sharing one `AssetExerciseDataSource` across the library/
+  taxonomy and plan/session repositories avoids duplicate approved-catalog parsing.
+- **Mistake made:** First shell widget-test run left the offstage Training tab spinning on asset
+  loading under fake async and every test timed out; fixed by preloading catalog/vocabulary in
+  `setUpAll` and forwarding them, not by weakening tests. Also briefly imported `TaxonomyCatalog`/
+  `kDefaultLocale` from the wrong libraries and used `const` with non-const `LocalDate` in the new
+  integration test; fixed at compile time.
+- **Lesson:** Integration tests should inject the same repository instances and preload asset-backed
+  content outside fake async; keep test-only seams optional and documented, and check hidden
+  offstage module spinners when the shell uses `IndexedStack`.
+
 ### 2026-12-30 — Session 2a (P2.0)
 
 - **Task:** P2.0 / F-012 — local profile, onboarding, settings, and production app shell on
