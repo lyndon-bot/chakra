@@ -1,0 +1,458 @@
+/// Drift-backed workout session and completed-set repository.
+///
+/// Sessions and sets are explicit local actions over schema v2
+/// `workout_logs` / `workout_set_logs`. Actuals are stored as entered and are
+/// never reconstructed from targets. Imported rows keep their origin and are
+/// not excluded or rewarded here; the economy domain owns that decision. No
+/// coin/milestone/streak or analytics calculation runs in this repository.
+library;
+
+import 'package:drift/drift.dart';
+
+import '../../domain/workout/workout_validation.dart';
+import '../app_database.dart' as db;
+import 'drift_exercise_reference_seeder.dart';
+import 'exercise_reference_catalog.dart';
+import 'local_day.dart';
+import 'repository_types.dart';
+import 'workout_mapping.dart';
+import 'workout_session_repository.dart';
+import 'workout_types.dart';
+
+/// Production [WorkoutSessionRepository] over `workout_logs` + sets.
+final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
+  /// Creates the repository with the shared local-day service and approved
+  /// canonical exercise catalog.
+  DriftWorkoutSessionRepository(
+    this._database, {
+    required LocalDayService localDayService,
+    required ExerciseReferenceCatalog exerciseReferences,
+  }) : _localDay = localDayService,
+       _exerciseReferences = exerciseReferences;
+
+  final db.AppDatabase _database;
+  final LocalDayService _localDay;
+  final ExerciseReferenceCatalog _exerciseReferences;
+  late final DriftExerciseReferenceSeeder _seeder =
+      DriftExerciseReferenceSeeder(_database, _exerciseReferences);
+
+  @override
+  Stream<List<WorkoutSession>> watchSessions({
+    required LocalDateRange dateRange,
+    WorkoutKind? kind,
+  }) {
+    final query = _database.select(_database.workoutLogs);
+    final start = dateRange.start.iso8601;
+    final end = dateRange.end.iso8601;
+    query.where((table) {
+      var expression =
+          table.localDate.isBiggerOrEqualValue(start) &
+          table.localDate.isSmallerOrEqualValue(end);
+      if (kind != null) {
+        expression = expression & table.kind.equals(workoutKindToken(kind));
+      }
+      return expression;
+    });
+    query.orderBy([
+      (table) => OrderingTerm.asc(table.localDate),
+      (table) => OrderingTerm.asc(table.id),
+    ]);
+    return query.watch().map(
+      (rows) => rows.map(_sessionFromRow).toList(growable: false),
+    );
+  }
+
+  @override
+  Stream<WorkoutSessionDetail?> watchSession(int sessionId) {
+    return _sessionJoin(sessionId).watch().map(_detailFromRows);
+  }
+
+  @override
+  Future<WorkoutSessionDetail?> readSession(int sessionId) async {
+    final rows = await _sessionJoin(sessionId).get();
+    return _detailFromRows(rows);
+  }
+
+  @override
+  Future<int> recordSession(WorkoutSessionDraft draft) async {
+    validateWorkoutSessionDraft(draft);
+    if (draft.planId != null) await _requirePlan(draft.planId!);
+    final now = _localDay.nowUtc().toUtc();
+    return _database
+        .into(_database.workoutLogs)
+        .insert(
+          db.WorkoutLogsCompanion.insert(
+            planId: Value(draft.planId),
+            kind: workoutKindToken(draft.kind),
+            localDate: draft.localDate.iso8601,
+            startedAtUtc: Value(draft.startedAtUtc?.toUtc()),
+            durationMin: Value(draft.durationMin),
+            effortTier: Value(
+              draft.effortTier == null
+                  ? null
+                  : effortTierToken(draft.effortTier!),
+            ),
+            rpe: Value(draft.rpe),
+            notes: Value(_normalizeOptionalText(draft.notes)),
+            origin: Value(recordOriginToken(draft.origin)),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+  }
+
+  @override
+  Future<void> updateSession(int sessionId, WorkoutSessionDraft draft) async {
+    validateWorkoutSessionDraft(draft);
+    final existing = await _requireSessionRow(sessionId);
+    if (draft.planId != null) await _requirePlan(draft.planId!);
+    final now = _localDay.nowUtc().toUtc();
+    await (_database.update(
+      _database.workoutLogs,
+    )..where((table) => table.id.equals(sessionId))).write(
+      db.WorkoutLogsCompanion(
+        planId: Value(draft.planId),
+        kind: Value(workoutKindToken(draft.kind)),
+        localDate: Value(draft.localDate.iso8601),
+        startedAtUtc: Value(draft.startedAtUtc?.toUtc()),
+        durationMin: Value(draft.durationMin),
+        effortTier: Value(
+          draft.effortTier == null ? null : effortTierToken(draft.effortTier!),
+        ),
+        rpe: Value(draft.rpe),
+        notes: Value(_normalizeOptionalText(draft.notes)),
+        origin: Value(recordOriginToken(draft.origin)),
+        updatedAt: Value(now),
+      ),
+    );
+    // `existing` is read to enforce the not-found invariant; createdAt is
+    // intentionally preserved by not writing it.
+    assert(existing.id == sessionId);
+  }
+
+  @override
+  Future<void> deleteSession(int sessionId) async {
+    await (_database.delete(
+      _database.workoutLogs,
+    )..where((table) => table.id.equals(sessionId))).go();
+  }
+
+  @override
+  Future<int> logSet(WorkoutSetDraft draft) async {
+    validateWorkoutSetDraft(draft);
+    final session = await _requireSessionRow(draft.workoutLogId);
+    await _ensureApprovedExercise(draft.exerciseId);
+    await _validateSetPlacement(
+      session: session,
+      exerciseId: draft.exerciseId,
+      blockItemId: draft.blockItemId,
+      roundIndex: draft.roundIndex,
+    );
+    final load = loadToColumns(draft.load);
+    final now = _localDay.nowUtc().toUtc();
+    return _database
+        .into(_database.workoutSetLogs)
+        .insert(
+          db.WorkoutSetLogsCompanion.insert(
+            workoutLogId: draft.workoutLogId,
+            blockItemId: Value(draft.blockItemId),
+            roundIndex: Value(draft.roundIndex),
+            exerciseId: draft.exerciseId,
+            setIndex: draft.setIndex,
+            localDate: draft.localDate.iso8601,
+            reps: Value(draft.reps),
+            durationSeconds: Value(draft.durationSeconds),
+            loadMode: Value(load.mode),
+            loadValue: Value(load.value),
+            loadUnit: Value(load.unit),
+            rpe: Value(draft.rpe),
+            completedAt: Value(draft.completedAtUtc?.toUtc()),
+            origin: Value(recordOriginToken(draft.origin)),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+  }
+
+  @override
+  Future<void> updateSet(int setId, WorkoutSetDraft draft) async {
+    validateWorkoutSetDraft(draft);
+    final existing = await (_database.select(
+      _database.workoutSetLogs,
+    )..where((table) => table.id.equals(setId))).getSingleOrNull();
+    if (existing == null) {
+      throw RepositoryInvariantException(
+        'set_not_found',
+        'Workout set $setId does not exist.',
+      );
+    }
+    final session = await _requireSessionRow(draft.workoutLogId);
+    await _ensureApprovedExercise(draft.exerciseId);
+    await _validateSetPlacement(
+      session: session,
+      exerciseId: draft.exerciseId,
+      blockItemId: draft.blockItemId,
+      roundIndex: draft.roundIndex,
+    );
+    final load = loadToColumns(draft.load);
+    final now = _localDay.nowUtc().toUtc();
+    await (_database.update(
+      _database.workoutSetLogs,
+    )..where((table) => table.id.equals(setId))).write(
+      db.WorkoutSetLogsCompanion(
+        workoutLogId: Value(draft.workoutLogId),
+        blockItemId: Value(draft.blockItemId),
+        roundIndex: Value(draft.roundIndex),
+        exerciseId: Value(draft.exerciseId),
+        setIndex: Value(draft.setIndex),
+        localDate: Value(draft.localDate.iso8601),
+        reps: Value(draft.reps),
+        durationSeconds: Value(draft.durationSeconds),
+        loadMode: Value(load.mode),
+        loadValue: Value(load.value),
+        loadUnit: Value(load.unit),
+        rpe: Value(draft.rpe),
+        completedAt: Value(draft.completedAtUtc?.toUtc()),
+        origin: Value(recordOriginToken(draft.origin)),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  @override
+  Future<void> markSetCompleted(
+    int setId, {
+    required DateTime completedAtUtc,
+  }) async {
+    final existing = await (_database.select(
+      _database.workoutSetLogs,
+    )..where((table) => table.id.equals(setId))).getSingleOrNull();
+    if (existing == null) {
+      throw RepositoryInvariantException(
+        'set_not_found',
+        'Workout set $setId does not exist.',
+      );
+    }
+    final now = _localDay.nowUtc().toUtc();
+    await (_database.update(
+      _database.workoutSetLogs,
+    )..where((table) => table.id.equals(setId))).write(
+      db.WorkoutSetLogsCompanion(
+        completedAt: Value(completedAtUtc.toUtc()),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteSet(int setId) async {
+    await (_database.delete(
+      _database.workoutSetLogs,
+    )..where((table) => table.id.equals(setId))).go();
+  }
+
+  Selectable<TypedResult> _sessionJoin(int sessionId) {
+    return _database.select(_database.workoutLogs).join([
+      leftOuterJoin(
+        _database.workoutSetLogs,
+        _database.workoutSetLogs.workoutLogId.equalsExp(
+          _database.workoutLogs.id,
+        ),
+      ),
+    ])..where(_database.workoutLogs.id.equals(sessionId));
+  }
+
+  WorkoutSessionDetail? _detailFromRows(List<TypedResult> rows) {
+    if (rows.isEmpty) return null;
+    final sessionRow = rows.first.readTable(_database.workoutLogs);
+    final sets = <WorkoutSet>[];
+    for (final row in rows) {
+      final setRow = row.readTableOrNull(_database.workoutSetLogs);
+      if (setRow != null) sets.add(_setFromRow(setRow));
+    }
+    sets.sort(_compareSets);
+    return WorkoutSessionDetail(
+      session: _sessionFromRow(sessionRow),
+      sets: List.unmodifiable(sets),
+    );
+  }
+
+  WorkoutSession _sessionFromRow(db.WorkoutLog row) {
+    return WorkoutSession(
+      id: row.id,
+      planId: row.planId,
+      kind: parseWorkoutKind(row.kind),
+      localDate: _readLocalDate(row.localDate),
+      startedAtUtc: row.startedAtUtc?.toUtc(),
+      durationMin: row.durationMin,
+      effortTier: row.effortTier == null
+          ? null
+          : parseEffortTier(row.effortTier!),
+      rpe: row.rpe,
+      notes: row.notes,
+      origin: parseRecordOrigin(row.origin),
+      createdAtUtc: row.createdAt.toUtc(),
+      updatedAtUtc: row.updatedAt.toUtc(),
+    );
+  }
+
+  WorkoutSet _setFromRow(db.WorkoutSetLog row) {
+    return WorkoutSet(
+      id: row.id,
+      workoutLogId: row.workoutLogId,
+      blockItemId: row.blockItemId,
+      roundIndex: row.roundIndex,
+      exerciseId: row.exerciseId,
+      setIndex: row.setIndex,
+      localDate: _readLocalDate(row.localDate),
+      reps: row.reps,
+      durationSeconds: row.durationSeconds,
+      load: loadFromColumns(
+        mode: row.loadMode,
+        value: row.loadValue,
+        unit: row.loadUnit,
+      ),
+      rpe: row.rpe,
+      completedAtUtc: row.completedAt?.toUtc(),
+      origin: parseRecordOrigin(row.origin),
+      createdAtUtc: row.createdAt.toUtc(),
+      updatedAtUtc: row.updatedAt.toUtc(),
+    );
+  }
+
+  int _compareSets(WorkoutSet a, WorkoutSet b) {
+    final aBlock = a.blockItemId;
+    final bBlock = b.blockItemId;
+    if (aBlock != null && bBlock == null) return -1;
+    if (aBlock == null && bBlock != null) return 1;
+    if (aBlock != null && bBlock != null) {
+      final byBlock = aBlock.compareTo(bBlock);
+      if (byBlock != 0) return byBlock;
+    }
+    final byRound = (a.roundIndex ?? -1).compareTo(b.roundIndex ?? -1);
+    if (byRound != 0) return byRound;
+    final bySetIndex = a.setIndex.compareTo(b.setIndex);
+    if (bySetIndex != 0) return bySetIndex;
+    return a.id.compareTo(b.id);
+  }
+
+  Future<db.WorkoutLog> _requireSessionRow(int sessionId) async {
+    final row = await (_database.select(
+      _database.workoutLogs,
+    )..where((table) => table.id.equals(sessionId))).getSingleOrNull();
+    if (row == null) {
+      throw RepositoryInvariantException(
+        'session_not_found',
+        'Workout session $sessionId does not exist.',
+      );
+    }
+    return row;
+  }
+
+  Future<void> _requirePlan(int planId) async {
+    final row = await (_database.select(
+      _database.workoutPlans,
+    )..where((table) => table.id.equals(planId))).getSingleOrNull();
+    if (row == null) {
+      throw RepositoryInvariantException(
+        'plan_not_found',
+        'Workout plan $planId does not exist.',
+      );
+    }
+  }
+
+  Future<void> _ensureApprovedExercise(String exerciseId) async {
+    final data = await _exerciseReferences.load();
+    if (!data.exercisesById.containsKey(exerciseId)) {
+      throw RepositoryInvariantException(
+        'exercise_unknown',
+        'Exercise $exerciseId is not an approved canonical exercise.',
+      );
+    }
+    await _seeder.ensureExercise(exerciseId);
+  }
+
+  Future<void> _validateSetPlacement({
+    required db.WorkoutLog session,
+    required String exerciseId,
+    required int? blockItemId,
+    required int? roundIndex,
+  }) async {
+    if (blockItemId == null) {
+      if (roundIndex != null) {
+        throw const RepositoryInvariantException(
+          'set_round_requires_block_item',
+          'Round index requires a planned block item.',
+        );
+      }
+      return;
+    }
+    final row =
+        await (_database.select(_database.workoutBlockItems).join([
+              innerJoin(
+                _database.workoutBlocks,
+                _database.workoutBlocks.id.equalsExp(
+                  _database.workoutBlockItems.blockId,
+                ),
+              ),
+            ])..where(_database.workoutBlockItems.id.equals(blockItemId)))
+            .getSingleOrNull();
+    if (row == null) {
+      throw RepositoryInvariantException(
+        'set_block_item_not_found',
+        'Block item $blockItemId does not exist.',
+      );
+    }
+    final item = row.readTable(_database.workoutBlockItems);
+    final block = row.readTable(_database.workoutBlocks);
+    if (session.planId == null || block.planId != session.planId) {
+      throw const RepositoryInvariantException(
+        'set_block_item_plan_mismatch',
+        'Block item does not belong to this session plan.',
+      );
+    }
+    if (item.exerciseId != exerciseId) {
+      throw RepositoryInvariantException(
+        'set_exercise_mismatch',
+        'Set exercise $exerciseId does not match its block item '
+            '${item.exerciseId}.',
+      );
+    }
+    final blockType = parseWorkoutBlockType(block.blockType);
+    if (blockType == WorkoutBlockType.straight) {
+      if (roundIndex != null) {
+        throw const RepositoryInvariantException(
+          'set_round_index_not_allowed',
+          'A straight block set must not carry a round index.',
+        );
+      }
+      return;
+    }
+    if (roundIndex != null) {
+      final rounds = block.rounds;
+      if (rounds == null || roundIndex < 0 || roundIndex >= rounds) {
+        throw const RepositoryInvariantException(
+          'set_round_index_invalid',
+          'Round index must be within the block rounds.',
+        );
+      }
+    }
+  }
+
+  LocalDate _readLocalDate(String value) {
+    final parsed = LocalDate.tryParse(value);
+    if (parsed == null) {
+      throw RepositoryInvariantException(
+        'invalid_stored_value',
+        'Invalid stored local date "$value".',
+      );
+    }
+    return parsed;
+  }
+
+  static String? _normalizeOptionalText(String? value) {
+    if (value == null) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+}

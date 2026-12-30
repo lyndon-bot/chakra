@@ -10,6 +10,11 @@
 
 ## Current Focus
 
+- **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
+  review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
+  library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
+  [P2.1_WORKOUT.md](../../P2.1_WORKOUT.md). Shell embedding, P2.5 rewards, P2.10 metrics, P2.12
+  wiki UI/seeding, and P2.13 blocks remain follow-ups.
 - **Phase 2 is authorized (2026-12-30); awaiting dispatch.** The Phase 1 Approver checkpoint was
   signed off after the Approver accepted the P1.9 schema v2 migration and full P1.12 wiki dataset
   by instructing "merge and continue" (merged as `3f3fce4` and `9d3a18d`). No production code is
@@ -32,7 +37,7 @@
 
 ## Session Log (most recent first, max 50 entries)
 
-### 2026-12-30 — Session 2
+### 2026-12-30 — Session 2a (P2.0)
 
 - **Task:** P2.0 / F-012 — local profile, onboarding, settings, and production app shell on
   `feature/profile-onboarding` (based on current `develop` after the Phase 1 checkpoint).
@@ -55,6 +60,30 @@
   with `GlobalKey` validation shared by onboarding and settings to avoid divergent rules. Remember
   the usage-event allowlist is intentionally limited to the five shell tabs until later modules
   extend it.
+### 2026-12-30 — Session 2b (P2.1)
+
+- **Task:** P2.1 (F-002) workout module on `feature/workout-module`.
+- **What I did:** Completed and verified the exercise library/read data layer, on-demand approved
+  reference seeder, Drift plan/session repositories, pure workout validation, and the
+  self-contained Exercise library + custom straight-set plans + workout session/set logging +
+  canonical muscle-mapping UI. Fixed analyzer import issues, two widget-test expectations/harness
+  issues, unknown-exercise detail loading, and localized exercise-name display in the set editor.
+  Added `docs/P2.1_WORKOUT.md`; `fvm flutter analyze` clean and full `fvm flutter test` passed
+  (97 tests). No schema, migration, `pubspec`, `lib/main.dart`, app shell, or review changes; not
+  merged or pushed.
+- **What I learned:** P1.12's approved region short label is `Biceps, long head` (the colloquial
+  alias `Biceps long head` is not the display value); raw source tokens stay structural data, not
+  wiki evidence. Asset-backed reads are cached futures, so widget tests must keep repository setup
+  in the test zone and wrap direct Drift queries in `tester.runAsync`; otherwise `FutureBuilder`
+  names and Drift streams can stay pending under fake async.
+- **Mistake made:** First assumed a failing widget-test expectation was a UI naming bug and
+  changed the test to the colloquial alias before checking the approved P1.12 asset value; the UI
+  was already using the correct approved short name. Also initially set up a plan via
+  `runAsync` before pumping, which put the cached asset future in the real zone and left the set
+  editor showing a raw canonical ID; moved that flow to UI creation.
+- **Lesson:** Check the accepted dataset/short-name values before changing tests or UI copy;
+  keep asset-loading futures and widget interactions in the same async test zone, and reserve
+  `tester.runAsync` for direct Drift reads/writes.
 
 ### 2026-12-30 — Session 1
 
