@@ -47,10 +47,27 @@ This note records the provenance and license handling for the citation families 
 - `founden-bot/muscle-map` (tag 1.2.2, commit
   `e88b959104a10209901834404c7e6160af413a3b`): MIT for code and name/group data, © 2026
   Humanome; artwork CC BY-SA 4.0 is not used.
-- `free-exercise-db`: Unlicense/public domain; the 897-exercise dataset is not included in this
-  slice.
+- `free-exercise-db`: Unlicense/public domain; the 897-exercise dataset is in the separate
+  exercise-wiki review candidate (see the last section).
 - `flutter_body_atlas` 0.2.3: artwork CC BY 4.0, Ryan Graves; package code BSD 3-Clause. No
   artwork is embedded in the muscle-wiki JSON; the 63-region visual-ID mapping remains pending.
 
 Reference data establishes IDs, names, and mappings only and does not satisfy the D-23 evidence
 standard. See [../ATTRIBUTIONS.md](../ATTRIBUTIONS.md) for the consolidated ledger.
+
+## Exercise-wiki reference works (separate review candidate)
+
+The 897-exercise review candidate [`assets/data/exercise_wiki.json`](../../assets/data/exercise_wiki.json)
+reuses the 104 muscle/region citations above unchanged as optional indirect context and adds two
+`reference_work` citations:
+
+- `founden-bot/muscle-map` tag 1.2.2, commit
+  `e88b959104a10209901834404c7e6160af413a3b`: MIT for code and name/group data, © 2026 Humanome;
+  artwork CC BY-SA 4.0 is not used.
+- `free-exercise-db` commit `a304abf2afcf2d2e89db658431f2a1ae52b5ebf1`: Unlicense for the exercise
+  data JSON; exercise images are not used.
+
+Four muscle citations remain muscle-wiki-only because their regions have no source exercise
+association (`intercostals`, `iliotibial-band`, `achilles-tendon`); no exercise association was
+fabricated. See [../EXERCISE_WIKI_COMPLETENESS.md](../EXERCISE_WIKI_COMPLETENESS.md) and
+[../ATTRIBUTIONS.md](../ATTRIBUTIONS.md).

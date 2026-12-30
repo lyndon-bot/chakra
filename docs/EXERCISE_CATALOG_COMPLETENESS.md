@@ -14,6 +14,14 @@ contributions, derived group/body-area rollups, equipment variants, and stable s
 keys. It does **not** contain wiki summaries, technique prose, evidence claims, citations, curated
 glossary terms/hotlinks, Approver review, or production table seeding. Those remain pending.
 
+> **Update 2026-12-30:** The exercise-wiki prose, technique summaries, claims, and citations for
+> all 897 IDs are now delivered in a separate review candidate:
+> [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md) and
+> [`assets/data/exercise_wiki.json`](../assets/data/exercise_wiki.json). This catalog remains the
+> unchanged structural base; its `wiki_status` and `content_status` pending flags are scoped to
+> this file. Terms/hotlinks, human review, UI, and production seeding remain separate; no final
+> P1.12 completion is claimed.
+
 ## 1. Deliverables in this slice
 
 | File | Purpose |
@@ -313,6 +321,11 @@ The top primary subtypes are `bodyweight` (220), `barbell` (170), `dumbbell` (12
   citation was added.
 
 ## 8. Still pending (not part of this structural base)
+
+> **Update 2026-12-30:** The summary/technique prose, claims, and citations listed below are now
+> in the separate review candidate [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md).
+> They remain pending final human review, terms/hotlinks, UI, and seeding; the structural catalog
+> itself is unchanged.
 
 - Wiki summary prose and technique prose for all 897 exercises (the `summary_key` and
   `technique_summary_key` placeholders identify future localization keys only).

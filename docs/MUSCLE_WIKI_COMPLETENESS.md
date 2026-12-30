@@ -12,6 +12,12 @@ This slice covers the **24 muscle groups and 63 canonical muscle/region entities
 does **not** include the 897-exercise dataset, equipment enrichment, the curated term/hotlink
 registry, or production table seeding. Those remain P1.12/P2.12 work.
 
+> **Update 2026-12-30:** The separate 897-exercise prose/claim/citation review candidate now
+> exists: [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md) and
+> [`assets/data/exercise_wiki.json`](../assets/data/exercise_wiki.json). This report remains
+> scoped to the 24-group/63-region muscle slice; its 104 citations are reused unchanged in the
+> exercise dataset. Terms/hotlinks, human review, UI, and seeding remain separate.
+
 ## 1. Deliverables in this slice
 
 | File | Purpose |

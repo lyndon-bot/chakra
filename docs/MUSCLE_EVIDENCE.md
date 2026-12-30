@@ -2,8 +2,10 @@
 
 **Status:** The **24-group / 63-region muscle slice** is populated in
 [`assets/data/muscle_wiki.json`](../assets/data/muscle_wiki.json) as a **review candidate**. This
-is not approver-reviewed or design-reviewed. The 897-exercise dataset, equipment enrichment, and
-term/hotlink registry remain P1.12/P2.12 work.  
+is not approver-reviewed or design-reviewed. The separate 897-exercise prose/claim/citation
+review candidate is recorded below; equipment enrichment and the term/hotlink registry remain
+P1.12/P2.12 work.
+
 **Date:** 2026-12-30 (America/Mexico_City)  
 **Owner:** Exercise Scientist (evidence/citation verification) + Design (anatomical/colloquial
 naming and readable summaries).  
@@ -12,6 +14,13 @@ naming and readable summaries).
 [MUSCLE_WIKI_COMPLETENESS.md](MUSCLE_WIKI_COMPLETENESS.md),
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [licenses/MUSCLE_WIKI_CITATIONS.md](licenses/MUSCLE_WIKI_CITATIONS.md),
 [test/muscle_wiki_test.dart](../test/muscle_wiki_test.dart).
+
+> **Update 2026-12-30:** The 897-exercise wiki prose, technique summaries, claims, and citations
+> are now in a separate review candidate: [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md)
+> and [`assets/data/exercise_wiki.json`](../assets/data/exercise_wiki.json). This appendix's 104
+> citations are reused unchanged in that dataset; the muscle slice itself is unchanged.
+> Terms/hotlinks, human review, UI, and seeding remain separate; final P1.12 completion is not
+> claimed.
 
 The Approver requires that every displayed muscle entity include all of the following:
 
@@ -47,8 +56,10 @@ Confirmed by the Approver on 2026-12-29:
   requirement; E1–E3 claims still require 1 journal + 1 institutional source. Omission is allowed
   when safer.
 - **Remaining content work (P1.12):** the muscle slice is populated (see §2); the 897-exercise
-  dataset, equipment subtype enrichment (137 source rows with null equipment), curated
-  term/hotlink registry, and UI/localization integration remain.
+  prose/claim/citation layer is now a separate review candidate
+  ([EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md)). Equipment subtype enrichment
+  (137 source rows with null equipment), the curated term/hotlink registry, human review,
+  UI/localization integration, and seeding remain.
 
 ## 2. Populated P1.12 review-candidate muscle slice
 
@@ -163,7 +174,9 @@ seed those tables in this review candidate.
       this slice; P2.12).
 - [ ] Approver/Design readability review complete.
 - [ ] Tester confirms coverage on every displayed entity and the absence of missing citations
-      for the full 897-exercise dataset (the new muscle-wiki test passes for the 24/63 slice).
+      for the full 897-exercise dataset (the muscle-wiki test covers the 24/63 slice; the
+      exercise-wiki test covers prose/claim coverage for the 897 exercises; runtime/UI testing
+      remains pending).
 - [ ] Full 897-exercise dataset, equipment enrichment, and term/hotlink registry complete.
 
 ## 6. Ownership and delivery
@@ -171,12 +184,15 @@ seed those tables in this review candidate.
 - **P1.11 (Exercise Scientist + Design):** finalized the broader exercise wiki/taxonomy/veracity
   contract in [EXERCISE_WIKI.md](EXERCISE_WIKI.md), including this appendix.
 - **P1.12 (Exercise Scientist + Design):** populated the 24-group/63-region muscle slice in
-  this review candidate; the 897-exercise content remains to be populated.
+  this review candidate; the 897-exercise prose/claim/citation layer is now a separate review
+  candidate ([EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md)), while terms/hotlinks,
+  human review, UI, and seeding remain pending.
 - **P2.12 (Coder; PF-008):** render the wiki/hotlink/exercise classification UI (surface per
   D-22) after the dataset is approved.
 - **Tester:** validate completeness, links/provenance, no medical advice, and offline behavior.
 - **Approver:** approve the final source standard and content set.
 
 This appendix now records a populated, source-verified **review candidate** for the 24 muscle
-groups and 63 regions. No citation in this file should be treated as approver-certified, and the
-897-exercise dataset is not yet populated.
+groups and 63 regions. No citation in this file should be treated as approver-certified; the
+897-exercise prose/claim/citation layer is a separate review candidate
+([EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md)), not a completed P1.12 release.
