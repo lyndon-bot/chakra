@@ -32,6 +32,26 @@
 
 ## Session Log (most recent first, max 50 entries)
 
+### 2026-12-30 — Session 2
+
+- **Task:** P2.3 — F-004 sleep/recovery + F-011 one-tap hydration on `feature/sleep-water`.
+- **What I did:** Implemented production Drift `SleepRepository`/`HydrationRepository` over schema
+  v2; D-08 recovery score domain/service with exact 1-decimal half-up formula, current profile
+  sleep targets, shared local-day wake-date validation, imported exclusion, and range
+  reconciliation; F-011 hydration service/progress; self-contained `SleepWaterModulePage`/
+  `SleepWaterModuleView` UI with sleep editor and one-tap cup logging; in-memory repository,
+  domain, and widget tests; `docs/P2.3_SLEEP_WATER.md`. No schema, `main.dart`, or `app_shell.dart`
+  changes.
+- **What I learned:** Recovery score is a domain cache owned by the D-08 service; repositories only
+  persist it and must reject a captured wake date that disagrees with the shared local-day
+  projection. Target changes require re-evaluating the visible range rather than trusting cached
+  scores, while widgets consume domain output (never the formula). Drift stream queries inside
+  widget tests need `tester.runAsync`/pumped disposal so fake-async timers do not hang the test.
+- **Mistake made:** Ran a repo-wide `dart format` that touched unrelated review/Phase 2 files;
+  reverted all unrelated files before continuing and formatted only the P2.3 files.
+- **Lesson:** Format only files changed for the task; keep each Phase 2 branch scoped and verify
+  `git status` before committing.
+
 ### 2026-12-30 — Session 1
 
 - **Task:** Record Phase 2 authorization/awaiting dispatch in agent memory.
@@ -66,6 +86,9 @@
   (P1.11/P1.12) and Design (P1.13); widgets must not invent classifications, colors, or citations.
 - [L-011] Supersets/circuits are workout blocks; compound/isolation are exercise classes. Keep
   set/rep/load fields distinct from body-weight trend display.
+- [L-012] Drift stream reads in widget tests can hang fake-async if awaited directly; await them
+  through `tester.runAsync` and pump an empty widget before test end to flush subscription-close
+  timers.
 
 ## Entry template (required fields)
 
