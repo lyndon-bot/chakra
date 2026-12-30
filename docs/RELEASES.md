@@ -104,6 +104,13 @@ personal profile data, runtime import seed, or production SQL repositories. The 
 v1 -> v2 migration test) and aligned P1.5 contracts; it is pending review and adds no production
 repository implementations or P1.12 content.
 
+The `review/p1.12-wiki` line adds the P1.12 wiki dataset review candidate:
+`assets/data/muscle_wiki.json`, `exercise_catalog.json`, `exercise_wiki.json`, and
+`wiki_terms.json`, with deterministic validation tests and completeness reports. It is not
+approved for production seeding; all exercise claims are E4 drafts and term claims are project
+definitions pending human/Approver review. The assets are public reference content, not raw
+personal data.
+
 ## Download and verify
 
 Open <https://github.com/lyndon-bot/chakra/releases>:

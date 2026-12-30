@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The P1.9 schema migrations are now applied at schema v2 on this review branch as the current review candidate (pending approval, not yet merged); P1.12 content/citations remain pending.',
+        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). Two review candidates are in this build: the P1.9 schema v2 migration (implemented on this review branch, pending approval) and the full P1.12 wiki content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved). P1.12 final review, P2.12 runtime UI/search/hotlinks, and production seeding remain pending.',
       ),
       findsOneWidget,
     );
@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The P1.9 schema migrations are now applied at schema v2 on this review branch as the current review candidate (pending approval, not yet merged); P1.12 content/citations remain pending.',
+        'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). Two review candidates are in this build: the P1.9 schema v2 migration (implemented on this review branch, pending approval) and the full P1.12 wiki content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved). P1.12 final review, P2.12 runtime UI/search/hotlinks, and production seeding remain pending.',
       ),
       findsOneWidget,
     );
@@ -84,14 +84,17 @@ void main() {
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
-      find.text('P1.12 dataset not started'),
+      find.text('P1.12 wiki dataset review candidate'),
       300,
     );
-    expect(find.text('P1.12 dataset not started'), findsOneWidget);
-
+    expect(find.text('P1.12 wiki dataset review candidate'), findsOneWidget);
+    expect(
+      find.textContaining('Review candidate, not approved: 897 exercises'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.textContaining(
-        'Current review candidate: the P1.9 schema v2 migration',
+        'Current review candidates: the P1.9 schema v2 migration',
       ),
       600,
     );
@@ -102,11 +105,19 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Pending approval; not yet merged.'),
+      find.textContaining('pending approval, not yet merged'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('Pending deliverables: P1.12 content/citations'),
+      find.textContaining(
+        'P1.12 wiki dataset content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved)',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'Pending deliverables: P1.12 Approver/Exercise Scientist/Design/native-Spanish review',
+      ),
       findsOneWidget,
     );
     expect(
@@ -124,7 +135,7 @@ void main() {
     );
     expect(
       find.textContaining(
-        'P1.9 schema v2 migration review candidate (pending approval) · P1.12 pending',
+        'P1.9 schema v2 migration + P1.12 wiki dataset review candidates (pending approval)',
       ),
       findsOneWidget,
     );
@@ -490,6 +501,141 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Open P1.5 repository interfaces'), findsOneWidget);
+  });
+
+  testWidgets('Review gate opens the P1.12 wiki dataset review page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 16000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.12 wiki dataset'), findsOneWidget);
+    await tester.tap(find.text('Open P1.12 wiki dataset'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('P1.12 wiki dataset'), findsOneWidget);
+    expect(
+      find.text('PHASE 1 · P1.12 WIKI DATASET · REVIEW CANDIDATE'),
+      findsOneWidget,
+    );
+    expect(find.text('A cited wiki layer, still under review'), findsOneWidget);
+    expect(
+      find.text('897 exercises · 24 groups · 63 regions · 120 terms'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        '2,691 exercise claims · 174 muscle claims · 120 term claims · 106 citations',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        '7/7 equipment families and 66/66 subtypes · 359 hotlink-enabled aliases of 938',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Review candidate, not approved.'),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(find.text('COVERAGE & REVIEW FLAGS'), 400);
+    expect(find.text('COVERAGE & REVIEW FLAGS'), findsOneWidget);
+    expect(find.text('897/897 EN/ES names + prose'), findsOneWidget);
+    expect(
+      find.text('137/137 null equipment resolved with provenance'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('3 unassociated regions / 2 groups preserved'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        '28 other movement patterns · 37 medium-confidence calls flagged',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(find.text('EVIDENCE HONESTY'), 400);
+    expect(find.text('EVIDENCE HONESTY'), findsOneWidget);
+    expect(find.text('Muscle claims: 96 E2 · 54 E3 · 24 E4'), findsOneWidget);
+    expect(
+      find.textContaining('150 E1–E3 claims are reviewed'),
+      findsOneWidget,
+    );
+    expect(find.text('Exercise claims: 2,691 E4 draft'), findsOneWidget);
+    expect(
+      find.textContaining(
+        '106 citations = 64 journal + 40 institutional + 2 reference-work',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Term claims: 120 E4 draft · 0 citations'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no term citations were added'), findsOneWidget);
+    expect(
+      find.text('No fabricated E1–E3 exercise/term claims'),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('REVIEW STATE & REMAINING GATES'),
+      400,
+    );
+    expect(find.text('REVIEW STATE & REMAINING GATES'), findsOneWidget);
+    expect(
+      find.textContaining('All content is a review candidate.'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'P2.12 UI/search/hotlink runtime and production seeding',
+      ),
+      findsWidgets,
+    );
+    expect(
+      find.textContaining('do not seed production tables'),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(find.text('GENERATORS & VALIDATION'), 400);
+    expect(find.text('GENERATORS & VALIDATION'), findsOneWidget);
+    expect(find.text('tool/build_exercise_wiki.py'), findsOneWidget);
+    expect(find.text('tool/build_wiki_terms.py'), findsOneWidget);
+    expect(find.textContaining('test/wiki_terms_test.dart'), findsOneWidget);
+    expect(find.text('docs/EXERCISE_WIKI_COMPLETENESS.md'), findsOneWidget);
+    expect(find.text('docs/MUSCLE_WIKI_COMPLETENESS.md'), findsOneWidget);
+    expect(find.text('docs/EXERCISE_CATALOG_COMPLETENESS.md'), findsOneWidget);
+    expect(find.text('docs/WIKI_TERMS_COMPLETENESS.md'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.textContaining(
+        'P1.12 wiki dataset review candidate · 897 exercises',
+      ),
+      400,
+    );
+    expect(
+      find.textContaining(
+        'P1.12 wiki dataset review candidate · 897 exercises · 120 terms',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no production seeding'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.12 wiki dataset'), findsOneWidget);
   });
 
   testWidgets('Review gate opens the P1.7 baseline report page', (

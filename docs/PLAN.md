@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.9 (consolidated from Planner Handoff v2.0; D-22–D-49 and D-06/D-08 confirmed; P1.10, P1.4, P1.8, P1.5, P1.7, P1.9 accepted; P1.9 migrations review candidate; P1.11 contract +
+**Plan version:** 3.0 (consolidated from Planner Handoff v2.0; D-22–D-49 and D-06/D-08 confirmed; P1.10, P1.4, P1.8, P1.5, P1.7, P1.9 accepted; P1.9 migrations and P1.12 wiki dataset review candidates; P1.11 contract +
 MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
 and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
@@ -17,10 +17,11 @@ D-35 review-only local account/profile preview; production F-014 remains inactiv
 unstable review pre-releases and stable production releases separately. D-38 adds review-gate local
 profile JSON import via the system file picker. D-39 approves the mapped journal JSON as the public
 bundled starter profile; the raw PDF and imported profiles remain local-only. P1.13 visual system was
-accepted by the Approver on 2026-12-29 and merged to `develop` as `5fe0063`. P1.12 is not started.
+accepted by the Approver on 2026-12-29 and merged to `develop` as `5fe0063`. The P1.12 wiki
+dataset is a review candidate on `review/p1.12-wiki`: 897 exercises, 24 groups, 63 regions, 120
+terms, prose/claims/citations, and a terms/hotlink registry; it is not yet approved or seeded.
 The extension covers all 897 muscle maps, inferred early dates, training-load progress, saved
-effort tiers, and hot swap, using reference data only; P1.12 wiki content/citations remain
-unstarted. The accepted follow-up adds technique step-flow guides for every exercise, licensed RepDB
+effort tiers, and hot swap, using reference data only; P1.12 final review remains pending. The accepted follow-up adds technique step-flow guides for every exercise, licensed RepDB
 illustrations where matched, all-five Fivefold Garden previews, and the final D-07 Zen Coin rules
 with exercise/workout completion as the live trigger. The P1.10 analytics contract was accepted on
 2026-12-30 and merged to `develop` as `ed980e7`; D-47 is confirmed. P1.4 Drift schema/migrations
@@ -31,8 +32,9 @@ report, and the P1.9 D-06/D-08 proposal were accepted on 2026-12-30 and merged a
 (release `review-97a4d6d`). D-06/D-08 are confirmed. The two accepted P1.9 schema migrations
 (`sleep_logs.recovery_feeling` and goal metric/lifecycle fields) are implemented as schema v2 on
 `review/p1.9-migrations` with a v1 -> v2 migration test; that implementation is pending review.
-P1.12 dataset content/citations remain the largest outstanding deliverable; P1.6 remote branch
-protection remains pending.
+The P1.12 wiki dataset is a review candidate on `review/p1.12-wiki`, including the schema v2
+migration context; it is not final content until human/Approver review and seeding gates are
+closed. P1.6 remote branch protection remains pending.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  

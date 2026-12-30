@@ -13,6 +13,7 @@ import 'repository_contract_page.dart';
 import 'schema_review_page.dart';
 import 'scoring_proposal_page.dart';
 import 'taxonomy_data.dart';
+import 'wiki_dataset_page.dart';
 
 const _reviewBranch = String.fromEnvironment(
   'REVIEW_BRANCH',
@@ -130,7 +131,7 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The P1.9 schema migrations are now applied at schema v2 on this review branch as the current review candidate (pending approval, not yet merged); P1.12 content/citations remain pending.',
+          'P1.4, P1.5, P1.7, P1.8, P1.9, and P1.10 are accepted: the local Drift schema, repository interfaces, aggregate-only baseline report, 62-quote library, D-06/D-08 scoring decisions, and analytics contract are merged to develop. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). Two review candidates are in this build: the P1.9 schema v2 migration (implemented on this review branch, pending approval) and the full P1.12 wiki content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved). P1.12 final review, P2.12 runtime UI/search/hotlinks, and production seeding remain pending.',
           style: _body,
         ),
         const SizedBox(height: 8),
@@ -192,6 +193,16 @@ class _OverviewPage extends StatelessWidget {
             MaterialPageRoute<void>(
               builder: (_) => const ScoringProposalPage(),
             ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _InspectCard(
+          icon: Icons.menu_book_outlined,
+          title: 'Open P1.12 wiki dataset',
+          detail:
+              'Review candidate: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Not approved; P2.12 UI/search/hotlink runtime and production seeding remain pending.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const WikiDatasetPage()),
           ),
         ),
         const SizedBox(height: 4),
@@ -324,11 +335,11 @@ class _OverviewPage extends StatelessWidget {
               'Review candidate, not yet merged: explicit v1 → v2 migration adds sleep_logs.recovery_feeling and recovery_score checks plus goal metric/lifecycle fields; 34 tables, 27 indexes, 2 triggers, snapshots v1/v2, and a v1 → v2 migration test. Pending approval.',
         ),
         const _StatusCard(
-          icon: Icons.hourglass_empty_rounded,
-          tone: _StatusTone.muted,
-          title: 'P1.12 dataset not started',
+          icon: Icons.menu_book_outlined,
+          tone: _StatusTone.normal,
+          title: 'P1.12 wiki dataset review candidate',
           detail:
-              '897 exercises × EN/ES content and citations; no placeholders.',
+              'Review candidate, not approved: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. All E4 exercise/term claims are draft; Approver/Exercise Scientist/Design/native-Spanish review, P2.12 UI/search/hotlinks, and production seeding remain pending.',
         ),
         const SizedBox(height: 24),
         const _SectionTitle('Contract at a glance'),
@@ -391,6 +402,15 @@ class _OverviewPage extends StatelessWidget {
           ),
         ),
         _InspectCard(
+          icon: Icons.menu_book_outlined,
+          title: 'P1.12 wiki dataset',
+          detail:
+              'The review-candidate content slice: 897 exercises, 24 groups, 63 regions, 120 terms; claims, citations, aliases, completeness reports, deterministic generators, and validation tests.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const WikiDatasetPage()),
+          ),
+        ),
+        _InspectCard(
           icon: Icons.description_outlined,
           title: 'Contract',
           detail:
@@ -449,7 +469,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, and P1.10 analytics contract. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The current review candidate is the P1.9 schema v2 migration: an explicit v1 → v2 upgrade adds sleep_logs.recovery_feeling, the recovery_score 0–100 check, and goals metric_key/recurrence/status/completed_at, with snapshots v1/v2 and a v1 → v2 migration test; 34 tables, 27 indexes, and 2 ledger triggers remain. It is applied on this review branch pending approval and not yet merged. P1.5 remains an interface-only contract: no production Drift/SQL implementations and no seed changes, while its sleep/goal/analytics contracts align with the schema v2 fields. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, and all five Approver questions are resolved as recommended. P1.12 content/citations remain pending, P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema and schema v2 migration candidate, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not migrated and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48), P1.5 repository interfaces, P1.7 aggregate-only baseline report, P1.8 quote library (D-49), P1.9 D-06/D-08 accepted decisions, and P1.10 analytics contract. P1.5, P1.7, and P1.9 were accepted on 2026-12-30 and merged as cc4f519 (release review-97a4d6d). The current review candidates are the P1.9 schema v2 migration and the P1.12 wiki dataset content slice. The P1.9 schema v2 migration is implemented on this review branch pending approval and not yet merged: an explicit v1 → v2 upgrade adds sleep_logs.recovery_feeling, the recovery_score 0–100 check, and goals metric_key/recurrence/status/completed_at, with snapshots v1/v2 and a v1 → v2 migration test; 34 tables, 27 indexes, and 2 ledger triggers remain. The P1.12 wiki dataset is a review candidate, not approved: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359 hotlink-enabled aliases of 938. Exercise and term claims are E4 draft, and no E1–E3 exercise/term claims were fabricated. Approver, Exercise Scientist, Design, and native-Spanish review, P2.12 UI/search/hotlink runtime, and production seeding remain pending. P1.5 remains an interface-only contract: no production Drift/SQL implementations and no seed changes, while its sleep/goal/analytics contracts align with the schema v2 fields. P1.7 is aggregate-only public starter evidence: no raw entries, no exact body weight, no runtime seed, F-014 inactive, and it is not an ANALYTICS report or insight. P1.9 is the accepted decision record (docs/SCORING.md): D-06/D-08 are confirmed, D-07 is untouched, and all five Approver questions are resolved as recommended. P1.6 remote branch protection for main/develop is still pending, and P1.8 legal/credit and Spanish review remain release gates (docs/QUOTES.md). The accepted P1.4 schema and schema v2 migration candidate, P1.5 contracts, P1.7 report, P1.8 quote library (not yet wired into F-006/P2.6), P1.9 decisions, P1.10 analytics contract, P1.12 wiki dataset candidate, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain inspectable; production data is not seeded or migrated, and the analytics engine/insight cards remain later work. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -840,7 +860,7 @@ class _FindingsCard extends StatelessWidget {
           ),
           _Finding(
             text:
-                '137 source exercises have null equipment; P1.12 must resolve them with provenance.',
+                '137 formerly null-equipment source exercises are resolved with provenance; 37 medium-confidence calls remain flagged for review.',
             warn: true,
           ),
           _Finding(
@@ -918,12 +938,12 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '02',
             text:
-                'Current review candidate: the P1.9 schema v2 migration (sleep_logs.recovery_feeling and recovery_score checks; goals metric_key/recurrence/status/completed_at) is applied on this review branch with an explicit v1 → v2 migration, snapshots v1/v2, and a migration test. Pending approval; not yet merged.',
+                'Current review candidates: the P1.9 schema v2 migration (implemented at schema v2 on this review branch, with explicit v1 → v2 migration, snapshots v1/v2, and a migration test; pending approval, not yet merged) and the P1.12 wiki dataset content slice (897 exercises, 24 groups, 63 regions, 120 terms; review candidate, not approved).',
           ),
           _NextRow(
             number: '03',
             text:
-                'Pending deliverables: P1.12 content/citations, P1.8 F-006/P2.6 wiring / quote-table seeding, and P1.8 legal/credit plus Spanish review for the quote library.',
+                'Pending deliverables: P1.12 Approver/Exercise Scientist/Design/native-Spanish review, P2.12 UI/search/hotlink runtime, and production seeding; P1.8 F-006/P2.6 wiring / quote-table seeding; and P1.8 legal/credit plus Spanish review for the quote library.',
           ),
           _NextRow(
             number: '04',
@@ -2973,7 +2993,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 schema v2 migration review candidate (pending approval) · P1.12 pending',
+          'Review line: P1.5 + P1.7 + P1.9 accepted (cc4f519) · D-06/D-08 confirmed · P1.9 schema v2 migration + P1.12 wiki dataset review candidates (pending approval)',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),
