@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.7 (P1.13 + exercise-detail extension accepted; follow-up how-to/monkey/economy review)
+**Version:** 0.8 (P1.13, exercise-detail extension, and how-to/monkey/economy follow-up accepted)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
@@ -516,10 +516,11 @@ the current map is group-level. The exact map percentages are reference contribu
 (100/60/30), not measured activation; P1.12 claims/citations are not included.
 
 
-### 5.9 Exercise follow-up — how-to, monkey, and Zen Coins (review, 2026-12-29)
+### 5.9 Exercise follow-up — how-to, monkey, and Zen Coins (accepted, 2026-12-30)
 
-The accepted §5.8 screen is extended for review with three product-defining elements that had
-been missing from the exercise feature pass. Production F-ID scope remains pending.
+The accepted §5.8 screen was extended with three product-defining elements that had been missing
+from the exercise feature pass. The Approver accepted and merged this follow-up on 2026-12-30
+(`cc1ae30`). Production F-ID scope remains pending.
 
 - **How-to card:** a paper card headed *How to complete*. It carries a **Start / Peak** pair of
   RepDB flat illustrations when a licensed match exists, or a **written step flow** for every

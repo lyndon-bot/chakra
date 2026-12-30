@@ -54,14 +54,26 @@
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- Verification pending: P1.6 remote protection; follow-up how-to/monkey/economy review;
-  P1.12/P1.10/P1.4+; Phase 1 checkpoint; all later gates. P1.13 and the exercise-detail extension
-  are accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
+- Next: finalize the P1.10 analytics contract, then P1.4/P1.5 and the remaining Phase 1 items.
+  Verification pending: P1.6 remote protection; P1.12/P1.10/P1.4+; Phase 1 checkpoint; all later
+  gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
+  accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
   (D-38/P-020) via the system file picker and a bundled public starter fallback (D-39/P-021);
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 22
+
+- **Task:** Merge the accepted how-to/monkey/economy follow-up and continue with the next Phase 1
+  deliverable.
+- **What I did:** Merged `review/exercise-howto-economy` into `develop` as `cc1ae30`; recorded
+  acceptance and scoped P1.10 analytics contract next.
+- **Next:** Finalize analytics metrics/windows/baselines/coverage/insight shape, the local
+  UI-event model, and the D-21 schema delta.
+- **Lesson:** Keep the review delivery and the contract work separate: acceptance is not a
+  substitute for closing the next dependency (P1.10 before schema).
 
 ### 2026-12-29 — Session 21
 

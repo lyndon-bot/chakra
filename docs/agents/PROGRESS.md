@@ -551,6 +551,19 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   `review/exercise-howto-economy` is not merged — Planner — ⏳
 
 ---
+## 2026-12-30 — How-To/Monkey/Economy Review Accepted; P1.10 Next
+
+- [Acceptance] Approver accepted review-66aa35d and merged `review/exercise-howto-economy` into
+  `develop` as `cc1ae30` on 2026-12-30. The accepted scope is 897 written step flows (2 labelled
+  review-authored gap fills), 304 licensed RepDB illustrations, all-five Garden monkey preview, and
+  the final D-07 Zen Coin ledger/workout rewards with imported-history exclusion — Approver — ✅
+- [Next] P1.10 analytics contract (metrics, windows/baselines/coverage, insight object, local
+  UI-event model, D-21 schema delta) — Planner/Data Analyst — 🔄
+- [State] Production F-ID scope for the review extensions remains pending; P1.12 full EN/ES
+  evidence/wiki content and P1.9 D-06/D-08 remain open. P1.6 remote branch protection still
+  outstanding — Planner — ⏳
+
+---
 
 ## Standing rules
 
