@@ -394,6 +394,30 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-29 — Stable Review Signing, Production Channel, First Profile Reservation
+
+- [D-37 / P-019] Approver confirmed separate signing keys, review releases as unstable GitHub
+  pre-releases, and stable production releases from semver tags. The supplied journal is reserved as
+  the first production profile source but stays local-only; public release assets stay data-free —
+  Approver + Planner — ✅
+- [Signing] Generated separate review and production keystores outside the repo at
+  `private/signing/`, stored four repository Actions secrets, and added certificate-fingerprint
+  checks. Review cert `1bdd…cf48`; production cert `3446…eef0` — Infra/Planner — ✅
+- [Review channel] Review workflow now publishes **pre-releases** signed with the stable review key
+  and only the review APK plus checksums. `review-cb7527a` verified; legacy review releases were
+  marked pre-release, and a review-key APK update installed in place successfully — Infra/Planner —
+  ✅
+- [Production channel] Added [`.github/workflows/production-release.yml`](../../.github/workflows/production-release.yml)
+  for semver tags on `main` signed with the separate production key; local production APK cert
+  verified. No stable production release is cut while `main`/`lib/main.dart` remains the Phase 1
+  scaffold and the workflow is not yet merged to `main` — Planner/Infra — 🔄 staged
+- [Data] The journal remains the intended first production profile, local-only and gitignored; it
+  is not embedded in any release. F-014 production import remains a separate task — Planner — ✅
+- [Verification] `flutter analyze` clean; 5 tests pass; review/production local builds signed with
+  expected certs; review pre-release downloadable and checksum-verified — Planner — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

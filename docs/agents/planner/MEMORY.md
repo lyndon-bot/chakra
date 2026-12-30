@@ -15,7 +15,7 @@
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
   review build. P1.6 CI is locally prepared on `feature/ci`; remote branch protection is still
   pending. P1.11 contract v1.0 is ready for review on `feature/exercise-wiki-contract`.
-- D-22–D-35, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
+- D-22–D-37, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
   (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
@@ -30,14 +30,38 @@
   session-level journal preview; raw profile data stays on-device/gitignored. Debug/profile INTERNET
   is allowed for this review build only; production release remains zero-INTERNET and F-014 remains
   inactive. The preview found 85 dated headings (preliminary note: 84) and 10 weight readings.
-- **D-36/P-018 release rule:** every review revision pushed to `review/**` must publish a GitHub
-  Release from the same commit, with the review APK, production-release audit APK, and checksums.
-  Emulator handoff (P-017) and release URL are both required; raw profile/seed/screenshot data is
-  never in release assets.
+- **D-36/D-37/P-018/P-019 release rule:** every review revision pushed to `review/**` is an
+  unstable GitHub pre-release signed with the stable review key and carrying the review APK +
+  checksums. Stable production releases are `vMAJOR.MINOR.PATCH` tags on `main`, signed with the
+  separate production key. Keys live in GitHub Actions secrets with local gitignored backups at
+  `private/signing/`; emulator handoff (P-017) and release URL are both required. The supplied
+  journal is reserved as the local-only first production profile; no public release assets carry
+  personal data.
 - Verification pending: P1.6 remote protection; P1.11 review; P1.12/P1.13/P1.10/P1.4+; Phase 1
-  checkpoint; all later gates.
+  checkpoint; all later gates. Production release workflow is staged but not active on main; no
+  stable production Release has been cut.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 14
+
+- **Task:** Wire stable signing via GitHub Actions secrets; mark reviews unstable and define
+  stable production releases; reserve the supplied journal for the first production profile.
+- **What I did:** Generated separate review/production keystores locally (gitignored), set the four
+  Actions secrets with `gh`, added Gradle signing config for profile/release, switched the review
+  workflow to pre-releases signed with the review key and review-APK-only assets, and added a
+  tag-gated production workflow signed with the production key. Marked legacy review releases as
+  pre-releases, verified local and GitHub-signed review APKs and in-place installation, and recorded
+  D-37/P-019: the journal is reserved for the local-only first production profile.
+- **What I learned:** Per-run GitHub-hosted debug keys block in-place updates; a stable review key
+  makes each revision installable over the last. A version tag on `main` is a clean separation for
+  stable production releases, but the production workflow only activates after merge to `main`.
+  Keeping signing keys in Actions secrets satisfies the no-keystore-in-repo rule.
+- **Mistake made:** None in the final implementation; the earlier per-run debug-signed releases
+  caused the one-time uninstall transition.
+- **Lesson:** Treat review and production as separate channels with separate signing identities and
+  asset sets. Reserve private data for the first production profile without ever embedding it in
+  public release assets.
 
 ### 2026-12-29 — Session 13
 
