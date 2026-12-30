@@ -17,11 +17,21 @@
   environment/CI work.
 - P1.6 adds `.github/workflows/ci.yml` (Flutter 3.41.9 / JDK 17, analyze + test + release manifest
   audit), `.github/pull_request_template.md`, and `.github/BRANCH_PROTECTION.md`.
-- In Phase 1, P1.4 schema must consume P1.10 analytics, D-21 fields (B-003), P1.11 exercise wiki/
-  equipment/evidence taxonomy, workout blocks/sets/load, the D-24 usage-event store with
-  opt-in/disable/purge, and the P1.11 hotlink term structure.
+- P1.4 schema is accepted and merged (`cd47a5d`; D-48 confirmed): Drift v1 with P1.10/P1.11,
+  D-21 fields, workout blocks/sets/load, usage-event structure, 27 indexes, declared ledger
+  triggers, and 4 schema tests. P1.5 repository interfaces are next.
+- P1.8 quote library is accepted (`70959af`; D-49 confirmed) but not wired; P1.5 interface design
+  must expose quote/milestone repositories without seeding production content.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 2
+
+- **Task:** Accept P1.4 schema review candidate.
+- **What I did:** Merged the 34-table Drift schema, audit hardening (REPLACE protection, review
+  metadata, indexes, snapshot), and 4 schema tests as `cd47a5d`; D-48 confirmed. P1.5 repository
+  interfaces are next.
+- **Lesson:** Keep generated schema, snapshot, sqlite_master assertions, and docs counts in sync.
 
 ### 2026-12-29 — Session 1
 

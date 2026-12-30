@@ -127,12 +127,12 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.4 local schema: one Drift database for daily logs, economy, exercise science, workout blocks, and opt-in usage context. The schema and migrations are real; production data is not migrated and the analytics/insight features remain later work.',
+          'P1.4 and P1.8 are accepted: the local Drift schema and the 62-quote library are merged to develop. The next Phase 1 work is P1.5 repository interfaces and the P1.7 aggregate-only report; this build remains the latest accepted review artifact.',
           style: _body,
         ),
         const SizedBox(height: 8),
         const Text(
-          'P1.8 quote library: 62 candidate quotes across Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism, with English and Spanish renderings and commentary, original-language provenance, and tone review. The library is a review candidate only and is not wired into F-006/P2.6 yet.',
+          'P1.8 quote library: 62 quotes across Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism, with English and Spanish renderings and commentary, original-language provenance, and tone review. Accepted (D-49) but not wired into F-006/P2.6 yet.',
           style: _body,
         ),
         const SizedBox(height: 14),
@@ -150,7 +150,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.format_quote_rounded,
           title: 'Open P1.8 quote library',
           detail:
-              '62 candidate quotes with EN/ES renderings and commentary, original-language provenance, source editions, licenses, and tone review. Review-only; not wired into F-006/P2.6 yet.',
+              '62 quotes with EN/ES renderings and commentary, original-language provenance, source editions, licenses, and tone review. Accepted; not wired into F-006/P2.6 yet.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const QuotesReviewPage()),
           ),
@@ -245,16 +245,16 @@ class _OverviewPage extends StatelessWidget {
         const _StatusCard(
           icon: Icons.storage_outlined,
           tone: _StatusTone.normal,
-          title: 'P1.4 local schema ready for this review',
+          title: 'P1.4 local schema accepted',
           detail:
-              'Review candidate (D-48): 34 Drift tables, 27 indexes, initial migration, schema snapshot, append-only ledger triggers, and 4 database tests.',
+              'Accepted (D-48; cd47a5d): 34 Drift tables, 27 indexes, initial migration, schema snapshot, append-only ledger triggers, and 4 database tests.',
         ),
         const _StatusCard(
           icon: Icons.format_quote_rounded,
-          tone: _StatusTone.normal,
-          title: 'P1.8 quote library ready for this review',
+          tone: _StatusTone.good,
+          title: 'P1.8 quote library accepted',
           detail:
-              'Review candidate (F-006): 62 quotes across 4 traditions with EN/ES renderings and commentary, original-language texts, source editions, licenses, and tone notes. Not wired into F-006/P2.6 yet.',
+              'Accepted (D-49; 70959af): 62 quotes across 4 traditions with EN/ES renderings and commentary, original-language texts, source editions, licenses, and tone notes. Not wired into F-006/P2.6 yet.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -274,7 +274,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.storage_outlined,
           title: 'P1.4 local schema',
           detail:
-              'The schema review candidate: table inventory, constraints, migrations, snapshot, and tests; no production data migration.',
+              'The accepted schema: table inventory, constraints, migrations, snapshot, and tests; no production data migration.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SchemaReviewPage()),
           ),
@@ -349,7 +349,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for two unapproved candidates: the P1.4 local schema (D-48) and the P1.8 quote library (F-006, 62 candidate quotes). The 34-table Drift schema, initial migration, snapshot, and tests are real; production data is not migrated and the analytics engine/insight cards remain later work. The quote library is EN/ES review content only and is not wired into F-006/P2.6; original-language texts and source/license records are shown for provenance, and SuttaCentral, Chinese Wikisource, Perseus, and The Latin Library attribution plus a commercial-use legal review remain open points (docs/QUOTES.md). The accepted P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger remain available for inspection. Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the accepted P1.4 schema (D-48) and P1.8 quote library (D-49), plus the accepted P1.10 analytics contract, exercise library, how-to guides, monkey preview, and local Zen Coin ledger. The 34-table Drift schema, initial migration, snapshot, and tests are real; production data is not migrated and the analytics engine/insight cards remain later work. The quote library is EN/ES content and is not wired into F-006/P2.6; original-language texts and source/license records are shown for provenance, and SuttaCentral, Chinese Wikisource, Perseus, and The Latin Library attribution plus a commercial-use legal review remain open points (docs/QUOTES.md). Local review data stays on this device; this review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -813,17 +813,17 @@ class _NextCard extends StatelessWidget {
           _NextRow(
             number: '01',
             text:
-                'Review the P1.4 schema (D-48): 34 tables, 27 indexes, initial migration, schema snapshot, ledger triggers, and database tests.',
+                'P1.4 schema (D-48) and P1.8 quote library (D-49) are accepted and merged.',
           ),
           _NextRow(
             number: '02',
             text:
-                'Review the P1.8 quote library (F-006): 62 candidate quotes, EN/ES renderings and commentary, source editions, licenses, and tone notes. Neither candidate is approved by this build.',
+                'P1.5 repository interfaces are next, followed by the P1.7 aggregate-only report, P1.9 D-06/D-08, and P1.12 content/citations.',
           ),
           _NextRow(
             number: '03',
             text:
-                'After P1.4 approval, P1.5 repository interfaces follow. Then P1.7 aggregate-only report, P1.9 D-06/D-08, and P1.12 content/citations remain; P1.8 wiring into F-006/P2.6 and its milestone-copy follow-ups are still separate work.',
+                'P1.8 wiring into F-006/P2.6, quote-table seeding, and legal/credit/Spanish review remain separate work.',
           ),
           _NextRow(
             number: '04',
@@ -2873,7 +2873,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: P1.4 schema + P1.8 quote library review candidates · P1.12 dataset pending',
+          'Review line: P1.4 schema + P1.8 quote library accepted · P1.5/P1.7 next',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

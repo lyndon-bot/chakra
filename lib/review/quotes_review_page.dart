@@ -254,17 +254,17 @@ class _QuoteLibraryView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'PHASE 1 · P1.8 QUOTE LIBRARY REVIEW CANDIDATE',
+                  'PHASE 1 · P1.8 QUOTE LIBRARY · ACCEPTED',
                   style: _eyebrow,
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'A quiet library, opened for review',
+                  'A quiet library, kept with its sources',
                   style: _display,
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Candidate quotes for Zen Awakening cards, shown with their source editions, licenses, original-language provenance, commentary, and tone notes. Nothing on this page is shipped content or an approval.',
+                  'Approved quotes for Zen Awakening cards, shown with their source editions, licenses, original-language provenance, commentary, and tone notes. Accepted as P1.8/D-49; the library is not yet wired into F-006/P2.6.',
                   style: _body,
                 ),
                 const SizedBox(height: 14),
@@ -280,14 +280,14 @@ class _QuoteLibraryView extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Showing ${quotes.length} of ${quotes.length} candidate quotes in $languageName.',
+                  'Showing ${quotes.length} of ${quotes.length} quotes in $languageName.',
                   style: _bodySmall,
                 ),
                 const SizedBox(height: 22),
-                const _SectionTitle('Candidate quotes'),
+                const _SectionTitle('Quotes'),
                 const SizedBox(height: 4),
                 Text(
-                  'All ${quotes.length} entries are in the review candidate state. Each card keeps the original-language text and tone review next to the selected EN/ES rendering.',
+                  'All ${quotes.length} entries are approved as part of P1.8. Each card keeps the original-language text and tone review next to the selected EN/ES rendering.',
                   style: _bodySmall,
                 ),
               ],
@@ -336,7 +336,7 @@ class _SummaryCard extends StatelessWidget {
           const Text('LIBRARY SCOPE', style: _eyebrow),
           const SizedBox(height: 6),
           Text(
-            '${library.quotes.length} candidate quotes · ${library.traditionCounts.length} traditions · English + Spanish renderings/comments',
+            '${library.quotes.length} quotes · ${library.traditionCounts.length} traditions · English + Spanish renderings/comments',
             style: const TextStyle(
               fontFamily: _serif,
               fontSize: 19,
@@ -379,7 +379,7 @@ class _ReviewNote extends StatelessWidget {
           SizedBox(width: 9),
           Expanded(
             child: Text(
-              'Review candidate only: this library is not wired into F-006/P2.6 yet, and it is EN/ES on this page (original-language texts are shown for provenance). SuttaCentral, Chinese Wikisource, Perseus Digital Library, and The Latin Library attribution plus a commercial-use legal review remain open points; see docs/QUOTES.md for the recorded source and license caveats. No legal conclusion is drawn here.',
+              'Accepted 2026-12-30 as P1.8/D-49. This library is not wired into F-006/P2.6 yet, and it is EN/ES on this page (original-language texts are shown for provenance). SuttaCentral, Chinese Wikisource, Perseus Digital Library, and The Latin Library attribution plus a commercial-use legal review remain open points; see docs/QUOTES.md for the recorded source and license caveats. No legal conclusion is drawn here.',
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.4,
@@ -681,7 +681,7 @@ class _LibraryFooter extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       child: Text(
-        'P1.8 quote library review candidate · F-006 · not wired into P2.6 · $quoteCount quotes',
+        'P1.8 quote library accepted · F-006 · not wired into P2.6 · $quoteCount quotes',
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 10.5, color: ZenColors.muted),
       ),
@@ -700,7 +700,7 @@ class _LoadingState extends StatelessWidget {
         children: [
           CircularProgressIndicator(),
           SizedBox(height: 12),
-          Text('Loading 62 candidate quotes…', style: _bodySmall),
+          Text('Loading 62 quotes…', style: _bodySmall),
         ],
       ),
     );
@@ -718,11 +718,11 @@ class _ErrorState extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
       children: [
         const Text(
-          'PHASE 1 · P1.8 QUOTE LIBRARY REVIEW CANDIDATE',
+          'PHASE 1 · P1.8 QUOTE LIBRARY · ACCEPTED',
           style: _eyebrow,
         ),
         const SizedBox(height: 6),
-        const Text('A quiet library, opened for review', style: _display),
+        const Text('A quiet library, kept with its sources', style: _display),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(16),

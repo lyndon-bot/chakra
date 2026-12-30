@@ -1,8 +1,8 @@
-# Zen Monkey Quote Library — P1.8 review candidate
+# Zen Monkey Quote Library — P1.8 Accepted
 
-**Feature:** F-006 (P1.8 quote library) · **Branch:** `review/p1.8-quote-preview` · **Prepared:** 2026-12-30 · **Status:** review candidate; not wired into the app and not approved. The review build adds a Contract-tab library page and includes the P1.4 schema review candidate.
+**Feature:** F-006 (P1.8 quote library) · **Prepared:** 2026-12-30 · **Status:** accepted 2026-12-30 and merged as `70959af` (D-49 confirmed); not wired into F-006/P2.6 yet. The review build adds a Contract-tab library page. Legal/credit review and Spanish localization review remain release gates.
 
-This catalogue accompanies `assets/data/quotes.json`. It holds **62 candidate quotes** from the required traditions: Eastern Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism. Greek philosophy includes one genuine Hippocratic passage (Q-032) because SPEC §9 names Hippocrates for the color-diversity milestone; it is not one of the four required traditions. The popular “let food be thy medicine” quote is apocryphal and is deliberately excluded.
+This catalogue accompanies `assets/data/quotes.json`. It holds **62 quotes** from the required traditions: Eastern Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism. Greek philosophy includes one genuine Hippocratic passage (Q-032) because SPEC §9 names Hippocrates for the color-diversity milestone; it is not one of the four required traditions. The popular “let food be thy medicine” quote is apocryphal and is deliberately excluded.
 
 The library is designed for Zen Awakening cards: wisdom traditions plus 1–2 sentences of modern commentary. It is not motivational copy, not medical advice, and not an app feature yet. Wiring into P2.6 remains separate work.
 
@@ -202,7 +202,7 @@ Themes are a controlled vocabulary for milestone matching. They are descriptive 
 
 ## Quote entries
 
-Each entry is a review candidate. When a source page is public domain but the hosting site adds terms, both are recorded.
+Each entry is approved as part of P1.8. When a source page is public domain but the hosting site adds terms, both are recorded.
 
 ### Zen / Buddhism
 

@@ -109,7 +109,7 @@ class SchemaReviewPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
         children: [
-          const Text('PHASE 1 · P1.4 REVIEW CANDIDATE', style: _eyebrow),
+          const Text('PHASE 1 · P1.4 ACCEPTED', style: _eyebrow),
           const SizedBox(height: 6),
           const Text(
             'A local structure for the whole practice',
@@ -126,7 +126,7 @@ class SchemaReviewPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Review candidate. The schema consumes accepted P1.10/P1.11, final D-07 rules, and D-21 fields. Approval is requested for the initial schema, migration strategy, snapshot, and tests (D-48). P1.5 repository interfaces follow.',
+                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, and D-21 fields. P1.5 repository interfaces follow.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Table inventory'),
@@ -172,7 +172,7 @@ class SchemaReviewPage extends StatelessWidget {
                   icon: Icons.hub_outlined,
                   title: 'Foreign keys on',
                   text:
-                      'PRAGMA foreign_keys = ON is set in beforeOpen. Review candidate tests confirm foreign-key, enum, review-metadata, variant, and ledger-trigger rejection.',
+                      'PRAGMA foreign_keys = ON is set in beforeOpen. The schema tests confirm foreign-key, enum, review-metadata, variant, and ledger-trigger rejection.',
                 ),
                 SizedBox(height: 12),
                 _RuleRow(
@@ -431,7 +431,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.4 review candidate · schema v1 · no production data migration',
+      'P1.4 accepted · schema v1 · no production data migration',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );

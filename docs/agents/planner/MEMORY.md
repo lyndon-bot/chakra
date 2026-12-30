@@ -54,13 +54,13 @@
   usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
   The review library is opened from the Contract tab; account-loaded journals can open it from the
   profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- **P1.4 schema review candidate (D-48 proposed):** implemented on `review/p1.4-schema`
-  (release `review-5a69780`): 34 Drift tables, 27 indexes, schema v1, included ledger triggers,
-  SCHEMA.md, snapshot, 4 DB tests, schema review page. P1.5 interfaces follow acceptance.
-- **P1.8 quote-library review candidate (D-49 proposed):** on `review/p1.8-quote-preview`
-  (includes P1.4; release pending): 62 quotes, EN/ES renderings/commentary, original-language
-  provenance, license/tone notes, and a Contract-tab library page. Not wired into F-006/P2.6;
-  legal/credit and SPEC §9 copy points remain open.
+- **P1.4 accepted (D-48 confirmed):** merged as `cd47a5d` (release `review-5a69780`): 34 Drift
+  tables, 27 indexes, schema v1, included ledger triggers, SCHEMA.md, snapshot, 4 DB tests, schema
+  review page. P1.5 repository interfaces are next.
+- **P1.8 accepted (D-49 confirmed):** merged as `70959af` (release `review-c8a1305`): 62 quotes,
+  EN/ES renderings/commentary, original-language provenance, license/tone notes, and a Contract-tab
+  library page. Not wired into F-006/P2.6; legal/credit and Spanish localization review remain
+  release gates. The SPEC §9 Hippocrates copy is aligned.
   Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
   gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
   accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
@@ -69,6 +69,17 @@
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 27
+
+- **Task:** Merge all approved Phase 1 candidates and proceed.
+- **What I did:** Merged `review/p1.4-schema` as `cd47a5d` and `review/p1.8-quote-preview` as
+  `70959af`; recorded D-48/D-49 resolved, updated plan/progress/design/queue docs, aligned SPEC,
+  and marked the schema and quote review surfaces/data as accepted. Tests still pass (28).
+- **Next:** P1.5 repository interfaces and the P1.7 aggregate-only profile report; likely dispatch
+  P1.7 in parallel.
+- **Lesson:** When a review candidate is accepted, update both the docs and the in-app review labels
+  so the next build does not keep asking for an approval already granted.
 
 ### 2026-12-30 — Session 26
 

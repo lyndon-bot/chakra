@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "library_id": "zen-monkey-quote-library",
-  "title": "Zen Monkey Quote Library — P1.8 review candidate",
+  "title": "Zen Monkey Quote Library — P1.8 accepted",
   "feature": "F-006",
   "task": "P1.8",
-  "review_state": "candidate",
+  "review_state": "approved",
   "prepared": "2026-12-30",
   "count": 62,
   "tradition_counts": {
@@ -19,12 +19,12 @@
     "perseus": 26,
     "latin-library": 5
   },
-  "summary": "Review-ready candidate quote library for Zen Monkey Zen Awakening cards. 62 quotes from Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism, with original-language texts, fresh EN/ES renderings, EN/ES commentary, themes, tone notes, and provenance/license records.",
+  "summary": "Accepted quote library for Zen Monkey Zen Awakening cards. 62 quotes from Zen/Buddhism, Greek philosophy, Stoicism, and pre-Qin Daoism, with original-language texts, fresh EN/ES renderings, EN/ES commentary, themes, tone notes, and provenance/license records.",
   "translation_method": "All English and Spanish quote renderings and all commentary were written fresh for this review. No modern copyrighted translation was copied. Public-domain or openly licensed original-language texts were used; see source_families.",
   "license_method": "Original-language texts are public domain or openly licensed as recorded in source_families. Short excerpts only. Original renderings and commentary are project content under the repository MIT license. Attribution to SuttaCentral, Chinese Wikisource, Perseus, and The Latin Library is required or requested for release credits.",
   "tone_method": "Philosophical companionship, not motivational slogans. No medical advice, diagnoses, treatment claims, causal health claims, or productivity hustle. Commentaries do not claim historical endorsement of the app. Per-quote tone_review flags sensitive entries.",
   "review_notes": [
-    "62 candidate quotes: 16 Zen/Buddhism, 16 Greek philosophy, 15 Stoicism, 15 Pre-Qin Daoism. The Greek count includes one genuine Hippocratic passage because SPEC §9 names Hippocrates for the color-diversity milestone; it is not one of the four required traditions.",
+    "62 quotes: 16 Zen/Buddhism, 16 Greek philosophy, 15 Stoicism, 15 Pre-Qin Daoism. The Greek count includes one genuine Hippocratic passage because SPEC §9 names Hippocrates for the color-diversity milestone; it is not one of the four required traditions.",
     "Every entry has an original-language text where reliably available, a fresh English rendering, a fresh Spanish rendering, commentary in both languages, a tone review, a source edition, and a license/provenance URL.",
     "No modern copyrighted translation is quoted. The popular apocryphal or misattributed sayings listed below were omitted or replaced.",
     "Commentary is philosophical companionship: 1–2 sentences, non-prescriptive, without medical/causal claims or productivity hustle. It does not claim that a historical author endorsed the app or wellness advice.",
@@ -287,7 +287,7 @@
       "commentary_en": "Before a session is logged or a meal is chosen, there is already an attitude toward it. The verse places that quiet beginning—the direction of the mind—at the center of the day, without turning it into a test.",
       "commentary_es": "Antes de registrar una sesión o de elegir una comida, ya existe una actitud hacia ello. El verso sitúa ese comienzo silencioso —la dirección de la mente— en el centro del día, sin convertirlo en una prueba.",
       "tone_review": "Contemplative and non-prescriptive; the 'suffering follows' clause is religious language, not a medical claim. Fine for a practice milestone card.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-002",
@@ -315,7 +315,7 @@
       "commentary_en": "This is a teaching about response, not about suppressing anger. In a day of small frictions, it points to the space between a provocation and what we do with it.",
       "commentary_es": "Esta enseñanza trata de la respuesta, no de reprimir la ira. En un día de pequeñas fricciones, señala el espacio que hay entre una provocación y lo que hacemos con ella.",
       "tone_review": "Firm and calm; does not demand passivity or excuse harm, and makes no medical claim.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-003",
@@ -343,7 +343,7 @@
       "commentary_en": "This is devotional language, not a promise about the body. Its practical edge is smaller: what is done with care tends to be done differently from what is done on autopilot.",
       "commentary_es": "Este es un lenguaje devocional, no una promesa sobre el cuerpo. Su alcance práctico es más modesto: lo que se hace con cuidado suele hacerse de manera distinta a lo que se hace en piloto automático.",
       "tone_review": "Mention of death and the deathless is religious; the commentary frames it as care rather than a health promise.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-004",
@@ -371,7 +371,7 @@
       "commentary_en": "Repetition is how a value becomes a habit, and how a habit becomes a place to rest. The verse treats the repetition itself—not a tally—as the source of ease.",
       "commentary_es": "La repetición es la forma en que un valor se vuelve hábito, y en que un hábito se vuelve un lugar de descanso. El verso considera la repetición misma —no una cuenta— como fuente de sosiego.",
       "tone_review": "Warm and steady; keep the 'accumulation' metaphor away from productivity scoring.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-005",
@@ -399,7 +399,7 @@
       "commentary_en": "It is a compact map: conduct, cultivation, and inner clarity are held together rather than ranked. The order is less a checklist than a reminder that outer action and inner attention lean on each other.",
       "commentary_es": "Es un mapa compacto: la conducta, el cultivo y la claridad interior se sostienen juntos en lugar de ordenarse. El orden es menos una lista que un recordatorio de que la acción exterior y la atención interior se apoyan mutuamente.",
       "tone_review": "Ethical and clarifying; avoid a 'purification' reading that implies shame.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-006",
@@ -427,7 +427,7 @@
       "commentary_en": "Impermanence is not a reason to dismiss what is happening; it is a description of how things pass. A changing mood, a missed day, a good session—none of them is the whole story.",
       "commentary_es": "La impermanencia no es una razón para descartar lo que está ocurriendo; es una descripción de cómo pasan las cosas. Un ánimo cambiante, un día perdido, una buena sesión: ninguno de ellos es toda la historia.",
       "tone_review": "Touches on suffering; keep it observational, not therapeutic, and avoid implying a cure.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-007",
@@ -456,7 +456,7 @@
       "commentary_en": "The verse begins with friends and ends with letting go, which is a generous pairing. Companionship and enoughness are presented as ordinary comforts, not rewards for a perfect record.",
       "commentary_es": "El verso comienza con los amigos y termina con el desprendimiento, una combinación generosa. La compañía y la suficiencia se presentan como consuelos ordinarios, no como premios por un registro perfecto.",
       "tone_review": "Mentions merit and the end of life; keep the commentary on friendship and enoughness, not on earning.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-008",
@@ -485,7 +485,7 @@
       "commentary_en": "This is less a command to forget history than an invitation to stop living on credit against tomorrow. The breath, the next rep, the next glass of water: the present is where attention can actually meet them.",
       "commentary_es": "Más que una orden de olvidar la historia, es una invitación a dejar de vivir a crédito contra el mañana. La respiración, la siguiente repetición, el siguiente vaso de agua: el presente es donde la atención puede encontrarse con ellos.",
       "tone_review": "Calm and present-focused; the original continues into urgency about death, so the excerpt stops before that.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-009",
@@ -515,7 +515,7 @@
       "commentary_en": "Yunmen offered this as a substitute reply to a question about the day after the fifteenth—a way of meeting time without waiting for a better occasion. It does not say every day is easy; it says the day is not disqualified before it begins.",
       "commentary_es": "Yunmen lo ofreció como respuesta sustituta a una pregunta sobre el día después del quince: una forma de recibir el tiempo sin esperar una ocasión mejor. No dice que cada día sea fácil; dice que el día no queda descalificado antes de empezar.",
       "tone_review": "The reference-quality line; keep it plain and resist an uplifting poster tone. The provenance note preserves that it was a 'substitute reply' (代云).",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-010",
@@ -543,7 +543,7 @@
       "commentary_en": "The monk had just finished breakfast; Zhaozhou's instruction was the next ordinary thing. Attention is not always a special exercise—sometimes it is simply the task already in your hands.",
       "commentary_es": "El monje acababa de terminar el desayuno; la instrucción de Zhaozhou era la siguiente cosa ordinaria. La atención no siempre es un ejercicio especial: a veces es simplemente la tarea que ya tienes entre manos.",
       "tone_review": "Very short and ordinary; needs the context in commentary so it does not read as a riddle or a joke.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-011",
@@ -573,7 +573,7 @@
       "commentary_en": "The record adds a sharp turn: most people do not actually eat when eating or sleep when sleeping—they are busy with a hundred demands. The line is not a license to ignore the day, but a call to let one thing be one thing.",
       "commentary_es": "El registro añade un giro agudo: la mayoría de la gente no come cuando come ni duerme cuando duerme; está ocupada con cien exigencias. La frase no es permiso para ignorar el día, sino una invitación a dejar que cada cosa sea una sola cosa.",
       "tone_review": "Good for the rest/sleep milestone; do not turn 'eat when hungry' into dietary advice, and do not present 'sleep when tired' as a sleep-hygiene prescription.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-012",
@@ -603,7 +603,7 @@
       "commentary_en": "Nanquan's answer arrives in a conversation about the Way, and it points back to the mind that is already here—not a special state added on top of the day. The ordinary mind is not an empty or passive mind; it is the mind that meets what is in front of it.",
       "commentary_es": "La respuesta de Nanquan llega en una conversación sobre el camino y señala de vuelta a la mente que ya está aquí, no a un estado especial que se añade al día. La mente ordinaria no es una mente vacía ni pasiva; es la mente que se encuentra con lo que tiene delante.",
       "tone_review": "Could be misread as 'just relax' or as quietism; the commentary clarifies that ordinary mind is attentive, not passive.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-013",
@@ -631,7 +631,7 @@
       "commentary_en": "Zhaozhou answers a question about the ancestors' deepest meaning with a tree that anyone could see. It is not a riddle to solve so much as a turn toward the ordinary world, where attention can land.",
       "commentary_es": "Zhaozhou responde a una pregunta sobre el sentido más profundo de los antepasados con un árbol que cualquiera podía ver. Más que un acertijo que resolver, es un giro hacia el mundo ordinario, donde la atención puede posarse.",
       "tone_review": "Cryptic if shown alone; commentary should not over-explain it into a slogan. The Chinese is 'cypress' (柏), not the later 'oak' rendering.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-014",
@@ -661,7 +661,7 @@
       "commentary_en": "The verse answers a poem about polishing a mirror, and it can sound like a denial of practice. Read as a loosening of self-image, it leaves room for the ordinary care of keeping things clean.",
       "commentary_es": "El verso responde a un poema sobre pulir un espejo y puede sonar como una negación de la práctica. Leído como un aflojar la imagen de sí mismo, deja espacio para el cuidado ordinario de mantener las cosas limpias.",
       "tone_review": "Textual history matters: the received Platform Sutra differs from earlier Dunhuang manuscripts. Keep the provenance note visible and avoid presenting the verse as a simple slogan.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-015",
@@ -690,7 +690,7 @@
       "commentary_en": "Mazu does not say effort is useless; he says the Way is not a project to be manufactured. The instruction is mostly negative: stop adding what obscures it.",
       "commentary_es": "Mazu no dice que el esfuerzo sea inútil; dice que el camino no es un proyecto que deba fabricarse. La instrucción es sobre todo negativa: dejar de añadir lo que lo oscurece.",
       "tone_review": "Could be heard as anti-practice; the commentary keeps it about not adding extra striving, not about skipping effort.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-016",
@@ -718,7 +718,7 @@
       "commentary_en": "The surrounding passage is fierce—it speaks of meeting Buddha and ancestors with a kind of radical freedom—but this sentence itself is quieter. Understanding begins with noticing what one has absorbed secondhand.",
       "commentary_es": "El pasaje que lo rodea es feroz: habla de encontrarse con el Buda y los antepasados con una libertad radical. Esta frase, sin embargo, es más serena: comprender empieza por advertir lo que se ha absorbido de segunda mano.",
       "tone_review": "Chosen excerpt is calm, but the surrounding passage contains 'if you meet the Buddha, kill the Buddha' imagery; only this line should be shown on a card.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-017",
@@ -747,7 +747,7 @@
       "commentary_en": "Heraclitus does not choose between sameness and change; he lets both stand. A practice can be the same practice each day and still be a different day's practice.",
       "commentary_es": "Heráclito no elige entre la identidad y el cambio; deja que ambos se sostengan. Una práctica puede ser la misma práctica cada día y seguir siendo la práctica de otro día.",
       "tone_review": "Paradoxical but calm; avoid turning it into a wellness slogan about 'going with the flow.'",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-018",
@@ -774,7 +774,7 @@
       "commentary_en": "The sentence is an image of cycles: ascent and descent belong to a single road. A week of good sessions and a week of missed ones can be read as one movement rather than a verdict.",
       "commentary_es": "La frase es una imagen de los ciclos: la subida y la bajada pertenecen a un mismo camino. Una semana de buenas sesiones y una de sesiones perdidas pueden leerse como un solo movimiento, no como un veredicto.",
       "tone_review": "Could be misread as saying effort does not matter; pair with balance and naturalness commentary.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-019",
@@ -802,7 +802,7 @@
       "commentary_en": "The line asks for attention to a pattern larger than the speaker's opinion. It is a useful companion for whole-and-parts moments: the separate logs and days belong to one life.",
       "commentary_es": "La frase pide atención a un patrón más amplio que la opinión del que habla. Es una buena compañía para los momentos del todo y las partes: los registros y los días separados pertenecen a una sola vida.",
       "tone_review": "The word Logos is philosophical; keep it untranslated and unexplained beyond a phrase.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-020",
@@ -829,7 +829,7 @@
       "commentary_en": "Socrates says this in a trial where his life is at stake, which gives the sentence its weight. It is not a demand for constant self-analysis, but a regard for the question of how one is living.",
       "commentary_es": "Sócrates lo dice en un juicio donde está en juego su vida, y eso da peso a la frase. No es una exigencia de autoanálisis constante, sino una atención a la pregunta de cómo se está viviendo.",
       "tone_review": "Famous and severe; preserve the trial context and avoid using it to shame a missed day.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-021",
@@ -857,7 +857,7 @@
       "commentary_en": "This is the modesty that makes inquiry possible. In a practice of tracking, it is a reminder that the numbers are records, not total knowledge of oneself.",
       "commentary_es": "Esta es la modestia que hace posible la indagación. En una práctica de registro, recuerda que los números son registros, no conocimiento total de uno mismo.",
       "tone_review": "Humble and light; good for reflection, with no medical claim.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-022",
@@ -885,7 +885,7 @@
       "commentary_en": "The setting is a soldier's station and a philosopher's trial; the sentence is about steadiness in a chosen place. It can be read as fidelity to a practice, not as a demand to endure harm.",
       "commentary_es": "El contexto es el puesto de un soldado y el juicio de un filósofo; la frase trata de la firmeza en un lugar elegido. Puede leerse como fidelidad a una práctica, no como una exigencia de soportar el daño.",
       "tone_review": "Context includes war and death; make clear the app does not ask anyone to ignore danger or stay in harmful situations.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-023",
@@ -913,7 +913,7 @@
       "commentary_en": "The image treats time as something measured and moving, yet held by something still. It sits gently beside impermanence: the day moves, and the observing mind can find a still point within the movement.",
       "commentary_es": "La imagen presenta el tiempo como algo medido y en movimiento, sostenido a la vez por algo inmóvil. Se sitúa con suavidad junto a la impermanencia: el día se mueve, y la mente que observa puede encontrar un punto quieto dentro del movimiento.",
       "tone_review": "Cosmological, not a physics claim; keep it as an image.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-024",
@@ -941,7 +941,7 @@
       "commentary_en": "Socrates looks for a large version of something before inspecting the small one. It is the same instinct behind seeing a whole week's pattern before judging a single day—not to lose the detail, but to understand it in context.",
       "commentary_es": "Sócrates busca una versión grande de algo antes de examinar la pequeña. Es el mismo instinto que hay detrás de mirar el patrón de una semana entera antes de juzgar un solo día: no para perder el detalle, sino para entenderlo en contexto.",
       "tone_review": "Methodological, not political advocacy; use the larger/smaller image, not the Republic's political program.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-025",
@@ -969,7 +969,7 @@
       "commentary_en": "Aristotle is thinking about the shared good, not just private comfort. The line gives the whole-and-parts theme a civic shape: what is good for one person is also part of a larger common life.",
       "commentary_es": "Aristóteles piensa en el bien compartido, no solo en la comodidad privada. La frase da al tema del todo y las partes una forma cívica: lo que es bueno para una persona también forma parte de una vida común más amplia.",
       "tone_review": "Civic language; avoid sounding collectivist or dismissive of individual needs.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-026",
@@ -997,7 +997,7 @@
       "commentary_en": "The sentence is a caution against drawing a large conclusion from a single appearance. One good day is a good day, not yet a season; the same holds for one difficult one.",
       "commentary_es": "La frase es una advertencia contra sacar una conclusión grande de una sola aparición. Un buen día es un buen día, todavía no una estación; lo mismo vale para un día difícil.",
       "tone_review": "Folk-wisdom feel; good for the 100-workout milestone, not a reason to discount small beginnings.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-027",
@@ -1025,7 +1025,7 @@
       "commentary_en": "Character is described as something made in action, not something waited for. The day's small, repeated choices are where a way of being takes shape.",
       "commentary_es": "El carácter se describe como algo que se hace en la acción, no como algo que se espera. Las pequeñas decisiones repetidas de cada día son el lugar donde toma forma una manera de ser.",
       "tone_review": "Closely aligned with the app's practice theme; avoid making it a performance or self-optimization slogan.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-028",
@@ -1053,7 +1053,7 @@
       "commentary_en": "The mean is not an average or a rule for everyone; it is what fits this person in this situation. That makes balance a matter of attention rather than a fixed formula.",
       "commentary_es": "El término medio no es un promedio ni una regla para todos; es lo que le corresponde a esta persona en esta situación. Eso convierte el equilibrio en una cuestión de atención más que en una fórmula fija.",
       "tone_review": "Avoid suggesting there is a single correct amount of anything; the 'relative to us' clause is the point.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-029",
@@ -1081,7 +1081,7 @@
       "commentary_en": "Aristotle uses the example of a hand: apart from the whole body, it is no longer functionally a hand. The image suits a body map, where a muscle group is understood through the body that holds it.",
       "commentary_es": "Aristóteles usa el ejemplo de la mano: separada del cuerpo entero, ya no es funcionalmente una mano. La imagen conviene a un mapa del cuerpo, donde un grupo muscular se entiende a través del cuerpo que lo contiene.",
       "tone_review": "This is the key Aristotle quote for the full-muscle-coverage milestone; keep the hand example in commentary and avoid a purely political reading.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-030",
@@ -1110,7 +1110,7 @@
       "commentary_en": "Epicurus sets a finite, obtainable good against a desire that never finds its end. The contrast is useful whenever enough is hard to feel: the question is not how much more, but which desire is speaking.",
       "commentary_es": "Epicuro opone una riqueza finita y alcanzable a un deseo que nunca encuentra su fin. El contraste es útil cuando cuesta sentir que ya basta: la pregunta no es cuánto más, sino qué deseo está hablando.",
       "tone_review": "No medical or wealth advice; 'wealth of nature' is philosophical, not a diet claim.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-031",
@@ -1138,7 +1138,7 @@
       "commentary_en": "Friendship is named as the largest thing wisdom can secure, not as a pleasant extra. It gives friendship a high place alongside the private work of attention.",
       "commentary_es": "La amistad es nombrada como lo más grande que la sabiduría puede asegurar, no como un extra agradable. Le da un lugar alto, junto al trabajo privado de la atención.",
       "tone_review": "Warm and clear; avoids romanticizing friendship or implying it replaces other care.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-032",
@@ -1168,7 +1168,7 @@
       "commentary_en": "Hippocrates is describing how food practices accumulate slowly, not delivering a rule about what to eat. It is a grounded companion for the color-diversity milestone: nourishment has a history, and attention to it is learned.",
       "commentary_es": "Hipócrates describe cómo las prácticas alimentarias se acumulan lentamente; no ofrece una regla sobre qué comer. Es un compañero sereno para el hito de la diversidad de colores: la alimentación tiene historia, y la atención a ella se aprende.",
       "tone_review": "A genuine Hippocratic passage replaces the popular but apocryphal 'let food be thy medicine' line; the commentary must not turn it into dietary advice.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-033",
@@ -1196,7 +1196,7 @@
       "commentary_en": "Seneca's target is not busyness as such, but the unnoticed leakage of hours. The line is less a scolding than a change of accounting: time is not so much lacking as unclaimed.",
       "commentary_es": "El blanco de Séneca no es la ocupación en sí, sino la fuga inadvertida de las horas. La frase es menos un reproche que un cambio de contabilidad: no es que falte tanto tiempo, sino que mucho queda sin reclamar.",
       "tone_review": "Could sound like a productivity scold; keep it about noticing time, not about maximizing output.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-034",
@@ -1224,7 +1224,7 @@
       "commentary_en": "This is one of Seneca's strongest claims about what is actually ours, and it is double-edged: time is ours, but only while it is being spent. It can make a single day feel less like a resource to hoard and more like something to inhabit.",
       "commentary_es": "Esta es una de las afirmaciones más fuertes de Séneca sobre lo que realmente nos pertenece, y tiene doble filo: el tiempo es nuestro, pero solo mientras se está gastando. Puede hacer que un solo día se sienta menos como un recurso que atesorar y más como algo que habitar.",
       "tone_review": "Avoid framing time as a productivity asset; 'ours' is a Stoic exercise, not a hustle slogan.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-035",
@@ -1253,7 +1253,7 @@
       "commentary_en": "The sentence is mutual: company is not just for receiving improvement but for offering it. It makes friendship a practice rather than a mirror.",
       "commentary_es": "La frase es mutua: la compañía no sirve solo para recibir mejora, sino para ofrecerla. Convierte la amistad en una práctica más que en un espejo.",
       "tone_review": "The phrase 'make better' can sound paternalistic; the commentary frames it as mutual, not as fixing others.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-036",
@@ -1281,7 +1281,7 @@
       "commentary_en": "Seneca is careful: he does not say fear is imaginary, only that imagination often runs ahead of events. It is a gentle invitation to check the story before the story writes the day.",
       "commentary_es": "Séneca es cuidadoso: no dice que el miedo sea imaginario, sino que la imaginación suele adelantarse a los acontecimientos. Es una invitación serena a revisar la historia antes de que la historia escriba el día.",
       "tone_review": "Not a dismissal of real fear or a mental-health claim; keeps the distinction between fear and event.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-037",
@@ -1309,7 +1309,7 @@
       "commentary_en": "The clause is conditional, and the condition is not productivity but knowing how to use time well. It pairs naturally with the 100-workout theme only if 'use' means attention rather than accumulation.",
       "commentary_es": "La cláusula es condicional, y la condición no es la productividad sino saber usar bien el tiempo. Se une naturalmente al tema de las 100 sesiones solo si 'usar' significa atención y no acumulación.",
       "tone_review": "Can sound like a productivity slogan; the commentary shifts the emphasis from output to attention.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-038",
@@ -1338,7 +1338,7 @@
       "commentary_en": "The list is not a map for controlling outcomes, though it is often read that way. It is a way of locating where effort can actually be spent—and where it becomes worry.",
       "commentary_es": "La lista no es un mapa para controlar los resultados, aunque a menudo se lea así. Es una forma de localizar dónde se puede gastar realmente el esfuerzo, y dónde este se convierte en preocupación.",
       "tone_review": "Could be misread as telling people to ignore bodily needs; the commentary keeps it about agency, not neglect.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-039",
@@ -1366,7 +1366,7 @@
       "commentary_en": "This is not a denial that events hurt; it points to the layer of interpretation that can either tighten or loosen the hurt. A missed target is a datum before it becomes a verdict.",
       "commentary_es": "Esto no niega que los acontecimientos duelan; señala la capa de interpretación que puede apretar o aflojar ese dolor. Un objetivo no alcanzado es un dato antes de convertirse en un veredicto.",
       "tone_review": "Mentions death in the original; the excerpt omits it. Avoid using this to dismiss pain or imply symptoms are 'just thoughts.'",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-040",
@@ -1394,7 +1394,7 @@
       "commentary_en": "The instruction is not resignation; it is a shift from demanding a particular outcome to meeting the one that is here. Some days that is the only steady place to stand.",
       "commentary_es": "La instrucción no es resignación; es un giro que va de exigir un resultado concreto a encontrarse con el que está aquí. Algunos días, ese es el único lugar firme donde estar.",
       "tone_review": "Could sound like passivity; clarify that it does not mean not acting.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-041",
@@ -1423,7 +1423,7 @@
       "commentary_en": "The dinner-party image is about receiving and releasing with grace, not about restricting food. It gives attention to food a social, embodied setting: pleasure and measure can share a table.",
       "commentary_es": "La imagen del banquete trata de recibir y soltar con gracia, no de restringir la comida. Da a la atención a la comida un marco social y corporal: el placer y la medida pueden compartir la mesa.",
       "tone_review": "Strong food/attention fit, but avoid disordered-eating or restriction framing; the point is non-grasping, not intake control.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-042",
@@ -1451,7 +1451,7 @@
       "commentary_en": "The image can sound fatalistic, but its emphasis is on the quality of the performance, not on the casting. It pairs well with the idea of balance: some conditions are given, and the response is still yours.",
       "commentary_es": "La imagen puede sonar fatalista, pero su acento está en la calidad de la interpretación, no en el reparto. Se une bien al tema del equilibrio: algunas condiciones están dadas, y la respuesta sigue siendo tuya.",
       "tone_review": "The 'actor' metaphor may feel like 'just play your role'; the commentary emphasizes agency in response, not compliance.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-043",
@@ -1479,7 +1479,7 @@
       "commentary_en": "The passage is about belonging to a living world, not about rising early to optimize. On a sluggish morning, it may be enough to remember that the day has a place for you in it.",
       "commentary_es": "El pasaje trata de pertenecer a un mundo vivo, no de madrugar para optimizar. En una mañana pesada, puede bastar recordar que el día tiene un lugar para ti.",
       "tone_review": "Can be read as a morning-productivity push; keep it on participation and belonging, and do not turn it into a sleep/wake prescription.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-044",
@@ -1509,7 +1509,7 @@
       "commentary_en": "The sentence is not a claim that obstacles are secretly good; it describes a shift in how the mind can hold them. A missed session or a cramped schedule can become the material of the next attempt rather than the end of the story.",
       "commentary_es": "La frase no afirma que los obstáculos sean secretamente buenos; describe un cambio en la forma en que la mente puede sostenerlos. Una sesión perdida o una agenda apretada pueden convertirse en el material del siguiente intento en lugar del final de la historia.",
       "tone_review": "Frequently paraphrased as 'the obstacle is the way'; the rendering stays close to the Greek and avoids hustle-culture appropriation.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-045",
@@ -1537,7 +1537,7 @@
       "commentary_en": "Marcus breaks a large worry into a smaller question about what is actually in front of him. It is a useful companion when a month's worth of goals tries to arrive all at once.",
       "commentary_es": "Marco Aurelio divide una preocupación grande en una pregunta más pequeña sobre lo que realmente tiene delante. Es una buena compañía cuando los objetivos de un mes entero intentan llegar de golpe.",
       "tone_review": "Good for the rest/sleep milestone; not therapy and no promise of relief. Keeps the present-focused move.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-046",
@@ -1565,7 +1565,7 @@
       "commentary_en": "This is a strong claim, and it is not a warrant for telling anyone that pain is unreal. Its practical kernel is that the meaning we add to an event can be examined, even when the event itself cannot be changed.",
       "commentary_es": "Es una afirmación fuerte, y no autoriza a decirle a nadie que el dolor no es real. Su núcleo práctico es que el significado que añadimos a un acontecimiento puede examinarse, incluso cuando el acontecimiento mismo no puede cambiar.",
       "tone_review": "Contains pain; avoid stoic-solution shaming or denial. The 'erase judgment now' phrase can sound too easy, so the commentary softens it.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-047",
@@ -1593,7 +1593,7 @@
       "commentary_en": "The instruction is blunt, but it is not a demand for instant perfection. It turns attention from description to the next actual choice.",
       "commentary_es": "La instrucción es directa, pero no exige una perfección instantánea. Desvía la atención de la descripción hacia la siguiente elección concreta.",
       "tone_review": "Short and a bit sharp; keep it invitational, not a scold.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-048",
@@ -1621,7 +1621,7 @@
       "commentary_en": "The pairs are not opposites to choose between; each makes the other legible. A day's effort and rest, a full meal and an empty plate, can be seen as parts of one rhythm.",
       "commentary_es": "Los pares no son opuestos entre los que haya que elegir; cada uno hace legible al otro. El esfuerzo y el descanso de un día, una mesa llena y un plato vacío, pueden verse como partes de un mismo ritmo.",
       "tone_review": "Relational, not dualistic; avoid using it to say 'everything is relative' or to dismiss distinctions.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-049",
@@ -1650,7 +1650,7 @@
       "commentary_en": "Water is not passive; it yields, finds low ground, and keeps giving itself to what grows. The image suits a practice of daily, unglamorous care more than any idea of winning.",
       "commentary_es": "El agua no es pasiva: cede, encuentra el terreno bajo y sigue dándose a lo que crece. La imagen conviene más a una práctica de cuidado diario y poco llamativo que a cualquier idea de ganar.",
       "tone_review": "Could be read as self-erasure; keep it about flexible strength and quiet benefit, not self-neglect.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-050",
@@ -1678,7 +1678,7 @@
       "commentary_en": "The quote honors the empty center, not just the visible spokes. In a life of visible effort, the unfilled spaces—sleep, pause, the gap between sets—are part of what makes the movement useful.",
       "commentary_es": "La frase honra el centro vacío, no solo los radios visibles. En una vida de esfuerzo visible, los espacios sin llenar —el sueño, la pausa, el descanso entre series— son parte de lo que vuelve útil el movimiento.",
       "tone_review": "Good for rest and whole/parts; avoid reading it as anti-technology or anti-effort.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-051",
@@ -1707,7 +1707,7 @@
       "commentary_en": "The movement is circular, not regressive: growth and rest belong to the same process. It gives rest a cosmological tone without asking anyone to withdraw from the world.",
       "commentary_es": "El movimiento es circular, no regresivo: el crecimiento y el descanso pertenecen al mismo proceso. Da al descanso un tono cosmológico, sin pedirle a nadie que se retire del mundo.",
       "tone_review": "Quietist risk; frame as rhythm and return, not retirement from life.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-052",
@@ -1735,7 +1735,7 @@
       "commentary_en": "The chain ends not in a ruler but in naturalness, which makes the whole sequence a lesson in scale. A practice that follows one's actual conditions is more sustainable than one copied from someone else's blueprint.",
       "commentary_es": "La cadena no termina en un gobernante sino en lo natural, lo que convierte toda la secuencia en una lección de escala. Una práctica que sigue las condiciones reales de cada quien es más sostenible que una copiada del modelo de otra persona.",
       "tone_review": "Good for the balance milestone; avoid using 'natural' to mean 'whatever I already do' or to make health claims.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-053",
@@ -1763,7 +1763,7 @@
       "commentary_en": "The line ranks self-knowledge above social intelligence, but it does not discard the latter. In a practice of tracking, the data can become a mirror only when it is read with honesty rather than judgment.",
       "commentary_es": "La frase sitúa el conocimiento de sí por encima de la inteligencia social, pero no descarta esta última. En una práctica de registro, los datos pueden convertirse en espejo solo cuando se leen con honestidad y no con juicio.",
       "tone_review": "Reflective; avoid turning it into a demand for introspective certainty.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-054",
@@ -1792,7 +1792,7 @@
       "commentary_en": "The paradox is not an excuse to do nothing; it describes an action so aligned with the situation that it does not feel like forcing. It is a useful image for practice that is steady rather than strained.",
       "commentary_es": "La paradoja no es una excusa para no hacer nada; describe una acción tan alineada con la situación que no se siente como forzar. Es una buena imagen para una práctica sostenida más que forzada.",
       "tone_review": "Could be misread as passivity; keep the emphasis on non-forcing, not on inaction.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-055",
@@ -1821,7 +1821,7 @@
       "commentary_en": "This is not a counsel to stop caring, but a recognition that more is not always the next step. The color-diversity milestone is a good place to remember that abundance and enough are different questions.",
       "commentary_es": "No es un consejo de dejar de interesarse, sino el reconocimiento de que más no siempre es el siguiente paso. El hito de la diversidad de colores es un buen lugar para recordar que la abundancia y la suficiencia son preguntas distintas.",
       "tone_review": "Great fit for food/attention; avoid framing 'stop' as quitting practice or as restrictive eating.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-056",
@@ -1848,7 +1848,7 @@
       "commentary_en": "The line is often used as a commencement slogan, but its context is patient attention to small beginnings. The first step matters because it is the only one that is actually here.",
       "commentary_es": "La frase se usa a menudo como lema de inicio, pero su contexto es la atención paciente a los pequeños comienzos. El primer paso importa porque es el único que está realmente aquí.",
       "tone_review": "Extremely familiar; keep the commentary fresh and avoid pure motivational-poster phrasing.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-057",
@@ -1876,7 +1876,7 @@
       "commentary_en": "The sentence dissolves the hard boundary between self and world without making the self disappear. It is a spacious companion for the whole-and-parts theme: the body, the day, and the many lives around it share one field.",
       "commentary_es": "La frase disuelve el límite duro entre el yo y el mundo sin hacer desaparecer al yo. Es una buena compañía para el tema del todo y las partes: el cuerpo, el día y las muchas vidas que lo rodean comparten un mismo campo.",
       "tone_review": "Metaphysical; keep it as an image of connection, not a claim about literal identity or a medical statement.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-058",
@@ -1904,7 +1904,7 @@
       "commentary_en": "The dream does not resolve into a lesson about which side is real; it keeps the question open. It sits lightly with impermanence: the self that wakes is not quite the self that slept.",
       "commentary_es": "El sueño no se resuelve en una lección sobre cuál lado es real; mantiene la pregunta abierta. Se acomoda con ligereza a la impermanencia: el yo que despierta no es exactamente el yo que durmió.",
       "tone_review": "Light and speculative; avoid turning it into dissociation or anti-identity claims.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-059",
@@ -1933,7 +1933,7 @@
       "commentary_en": "Cook Ding's skill is not force but a long conversation with the material. It offers a different ideal for practice: ease that comes from paying attention, not from pushing harder.",
       "commentary_es": "La habilidad del cocinero Ding no es fuerza, sino una larga conversación con el material. Ofrece otro ideal para la práctica: la soltura que nace de prestar atención, no de empujar más fuerte.",
       "tone_review": "Butcher imagery; the card should focus on the grain and the patience, not the knife. No medical or manual-therapy claim.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-060",
@@ -1961,7 +1961,7 @@
       "commentary_en": "The sentence is a defense of what does not immediately pay off, not a command to be idle. It leaves room for rest, play, and the unmeasured parts of a day that make the measured ones possible.",
       "commentary_es": "La frase defiende lo que no rinde de inmediato; no ordena permanecer ocioso. Deja lugar para el descanso, el juego y las partes no medidas de un día que hacen posibles las medidas.",
       "tone_review": "Fits the app's anti-hustle stance; avoid using it to justify neglecting commitments or health.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-061",
@@ -1989,7 +1989,7 @@
       "commentary_en": "The image does not praise neglect; it contrasts a cramped, clinging care with the ease of creatures who can simply live. Friendship can include letting each other return to the wider waters.",
       "commentary_es": "La imagen no elogia el abandono; contrasta un cuidado estrecho y aferrado con la soltura de criaturas que pueden simplemente vivir. La amistad puede incluir dejar que cada uno vuelva a las aguas más amplias.",
       "tone_review": "Could be misread as arguing against mutual aid; keep the contrast between clinging and spacious care.",
-      "review_state": "candidate"
+      "review_state": "approved"
     },
     {
       "id": "Q-062",
@@ -2018,7 +2018,7 @@
       "commentary_en": "The mirror is not indifferent; it reflects accurately and then releases the image. It offers a quiet image of presence without possession, for attention and rest alike.",
       "commentary_es": "El espejo no es indiferente: refleja con precisión y luego suelta la imagen. Ofrece una imagen serena de presencia sin posesión, tanto para la atención como para el descanso.",
       "tone_review": "Could sound detached or dissociative; clarify responsiveness, not numbness. Good for the rest/sleep milestone.",
-      "review_state": "candidate"
+      "review_state": "approved"
     }
   ]
 }

@@ -1,7 +1,7 @@
-# Local Data Schema — P1.4 Review Candidate
+# Local Data Schema — P1.4 Accepted
 
-**Status:** P1.4 review candidate, 2026-12-30. Initial Drift schema/migrations implemented on
-`review/p1.4-schema`; approval is requested with this review.  
+**Status:** P1.4 accepted 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is
+confirmed.
 **Owner:** Infra (schema/migrations). Contracts consumed: [ANALYTICS.md](ANALYTICS.md) (P1.10,
 v1.0), [EXERCISE_WIKI.md](EXERCISE_WIKI.md) (P1.11), [ECONOMY.md](ECONOMY.md) (D-07) and
 [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md).  
@@ -183,8 +183,9 @@ change is a schema migration.
 - **Body weight:** `weight_logs` stores values for local trend/range bands only; no decimal
   display or weight-bearing training-load use is permitted. D-08 owns the display bands.
 
-## 6. Review ask
+## 6. Acceptance and follow-on
 
-Accept the P1.4 Drift schema, initial migration, schema snapshot, and data-layer tests, and the
-schema implementation details recorded as D-48. After acceptance, P1.5 repository interfaces are
-the next Phase 1 deliverable.
+P1.4 and D-48 were accepted on 2026-12-30. P1.5 repository interfaces are the next Phase 1
+deliverable; P1.7 cannot finalize against source tables until those interfaces exist. The schema
+remains v1; the P1.8 quote library is accepted separately and its JSON is not seeded into the
+`quotes` table yet.

@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.4 local schema: one Drift database for daily logs, economy, exercise science, workout blocks, and opt-in usage context. The schema and migrations are real; production data is not migrated and the analytics/insight features remain later work.',
+        'P1.4 and P1.8 are accepted: the local Drift schema and the 62-quote library are merged to develop. The next Phase 1 work is P1.5 repository interfaces and the P1.7 aggregate-only report; this build remains the latest accepted review artifact.',
       ),
       findsOneWidget,
     );
@@ -163,11 +163,11 @@ void main() {
 
     expect(find.text('P1.8 quote library'), findsOneWidget);
     expect(
-      find.text('PHASE 1 · P1.8 QUOTE LIBRARY REVIEW CANDIDATE'),
+      find.text('PHASE 1 · P1.8 QUOTE LIBRARY · ACCEPTED'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('62 candidate quotes · 4 traditions'),
+      find.textContaining('62 quotes · 4 traditions'),
       findsOneWidget,
     );
     expect(find.textContaining('not wired into F-006/P2.6'), findsOneWidget);

@@ -1,5 +1,19 @@
 # Progress Log
 
+## 2026-12-30 — P1.4 and P1.8 Accepted
+
+- [Acceptance] Approver accepted P1.4 schema (review-5a69780) and P1.8 quote library
+  (review-c8a1305). Merged `review/p1.4-schema` as `cd47a5d` and then
+  `review/p1.8-quote-preview` as `70959af`; D-48 and D-49 are confirmed. P1.4 and P1.8 review
+  labels/page copy now read accepted; the quote asset is approved as part of P1.8 — Approver — ✅
+- [P1.8 follow-ups] F-006/P2.6 wiring, quote-table seeding/mapping, Perseus/Wikisource/Latin
+  Library legal/credit review, and Spanish license review remain separate release work. The
+  SPEC §9 Hippocrates row is aligned to *On Ancient Medicine* 3 — Planner/Design — ⏳
+- [Next] P1.5 repository interfaces, then P1.7 aggregate-only report, P1.9 D-06/D-08, and P1.12
+  content/citations. P1.6 remote branch protection remains pending — Planner — 🔄
+
+---
+
 ## 2026-12-30 — P1.4 Pre-Release + P1.8 Quote Library Review Candidate
 
 - [P1.4 release] Signed review pre-release `review-5a69780` published for

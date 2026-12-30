@@ -240,10 +240,12 @@ Trigger: an achievement displays a **Zen Awakening Moment** card. The monkey app
 | First full muscle coverage | Aristotle | Whole and parts |
 | 100 cumulative workouts | Seneca | Persistence, time |
 | 14 consecutive sleep targets | Buddha / Zen | Rest, awakening |
-| 30 consecutive days with ≥4 colors | Hippocrates | Food as medicine |
+| 30 consecutive days with ≥4 colors | Hippocrates | Food, regimen, and attention |
 
 Quote provenance/licensing and tone are reviewed at P1.8. Do not copy a modern translation without
-its license; use public-domain translations or original renderings, with source attribution.
+its license; use public-domain translations or original renderings, with source attribution. The
+apocryphal "let food be thy medicine" line is not used; the accepted library anchors this row to
+Hippocrates, *On Ancient Medicine* 3 (Q-032) and treats food as regimen and attention, not treatment.
 
 ---
 
@@ -315,7 +317,7 @@ permission or network at runtime. Commit `pubspec.lock` for the app. Any package
 
 ## 12. Data model draft
 
-The following schema is the handoff draft. The P1.4 review candidate turns it into the Drift schema in
+The following schema is the handoff draft. The accepted P1.4 schema turns it into the Drift schema in
 [SCHEMA.md](SCHEMA.md) with migration versioning; that document and the generated Drift code are
 normative where this draft is superseded. The P1.10 analytics contract and the
 P1.11 exercise wiki/taxonomy contract must be reviewed before P1.4 finalization. The P1.11 schema

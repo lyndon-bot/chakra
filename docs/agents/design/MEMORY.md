@@ -15,12 +15,23 @@
   P1.2 muscle-map layering plan, and P1.3 color/Zen system are in [DESIGN.md](../../DESIGN.md) and
   `docs/design/`. Pending design review. D-33 is resolved: all **63 source regions** (61 muscle +
   2 tendon) are canonical.
-- P1.8 quote library is a review candidate on `review/p1.8-quote-preview` (D-49 proposed):
-  62 verified quotes plus an EN/ES library page. Remaining design deliverables: P1.11/P1.12
-  visual-ID mapping; P1.13 exercise-taxonomy/wiki visual system; support for P1.12/P2.12.
+- P1.8 quote library was accepted on 2026-12-30 (D-49 confirmed; merged `70959af`): 62 verified
+  quotes plus an EN/ES library page. It is not wired into F-006/P2.6; legal/credit and Spanish
+  review remain release gates. Remaining design deliverables: P1.11/P1.12 visual-ID mapping;
+  support for P1.12/P2.12.
   D-22–D-35, D-05, D-09 are resolved.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 6
+
+- **Task:** Accept the P1.8 quote library and align the review surfaces.
+- **What I did:** Updated the quote data review state to approved and the library page/gate copy to
+  accepted; the new SPEC §9 direction uses Hippocrates, *On Ancient Medicine* 3 rather than the
+  apocryphal "food as medicine" line. P1.8 merged as `70959af`.
+- **What I learned:** Acceptance state must be reflected in both documentation and asset/UI labels.
+- **Mistake made:** None.
+- **Lesson:** Treat legal/credit and localization gates as separate from content acceptance.
 
 ### 2026-12-30 — Session 5
 
