@@ -32,6 +32,30 @@
 
 ## Session Log (most recent first, max 50 entries)
 
+### 2026-12-30 — Session 2
+
+- **Task:** P2.0 / F-012 — local profile, onboarding, settings, and production app shell on
+  `feature/profile-onboarding` (based on current `develop` after the Phase 1 checkpoint).
+- **What I did:** Replaced the production scaffold with a Drift-backed profile gate, onboarding,
+  five-tab app shell, profile/settings UI, confirmed local reset, and a shared Zen form/card system.
+  Implemented `DriftProfileRepository` (validation, consent preserved, UTC timestamps, narrow
+  reset capability) and the full `DriftUsageEventRepository` consent/capture/purge/retention path
+  over schema v2 `user_profiles` and `usage_events` without schema/migration changes. Wrote
+  `docs/P2.0_PROFILE.md` and added repository/widget tests (in-memory Drift). `flutter analyze`
+  clean; full `flutter test` passed (89 tests).
+- **What I learned:** The accepted P1.5 `ProfileRepository` contract has no delete operation, so
+  the settings reset uses a narrow production `LocalProfileReset` capability paired with
+  `UsageEventRepository.disableAndPurge()` (consent single writer); reset clears profile + usage
+  events but keeps health logs. Drift `watch*` streams schedule a zero-duration timer on
+  cancellation, so widget tests must dispose the widget tree and pump inside the test body before
+  Flutter's pending-timer invariant runs; `addTearDown` runs too late for that check.
+- **Mistake made:** None.
+- **Lesson:** For P2.0 shell integration, use `SingleChildScrollView` + `Column` for form pages so
+  bottom actions are in the tree for tests/accessibility, and keep a small `ProfileFields` state
+  with `GlobalKey` validation shared by onboarding and settings to avoid divergent rules. Remember
+  the usage-event allowlist is intentionally limited to the five shell tabs until later modules
+  extend it.
+
 ### 2026-12-30 — Session 1
 
 - **Task:** Record Phase 2 authorization/awaiting dispatch in agent memory.
