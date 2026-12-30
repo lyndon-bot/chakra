@@ -2165,7 +2165,7 @@ Future<void> showMonkeyStagePicker(
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Preview all five stages. This is not derived from your history; the D-06 avatar rule remains pending.',
+                  'Preview all five stages. This is not derived from your history; the D-06 avatar rule is confirmed (see docs/SCORING.md).',
                   style: _bodySmall,
                 ),
                 const SizedBox(height: 10),

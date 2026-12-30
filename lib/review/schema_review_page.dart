@@ -126,7 +126,7 @@ class SchemaReviewPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, and D-21 fields. P1.5 repository interfaces follow.',
+                'Accepted 2026-12-30 and merged as cd47a5d; D-48 is confirmed. The schema consumes accepted P1.10/P1.11, final D-07 rules, and D-21 fields. P1.5 repository interfaces and P1.7/P1.9 decisions were accepted on 2026-12-30 (cc4f519).',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Table inventory'),
@@ -223,12 +223,12 @@ class SchemaReviewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'D-06/D-08 avatar-stage, recovery-score and goal-period rules remain P1.9 decisions; the schema stores domain outputs and does not compute them. P1.12 must populate the wiki/claims/citations and resolve the source equipment gaps. P1.8 quote content is being curated in parallel; the quotes table is not seeded here.',
+                  'D-06/D-08 avatar-stage, recovery-score, and goal-period rules are confirmed P1.9 decisions (see docs/SCORING.md); the schema stores domain outputs and does not compute them. The two accepted P1.9 schema migrations (sleep_logs.recovery_feeling; goals metric_key/recurrence/status/completed_at) are not yet applied. P1.12 must populate the wiki/claims/citations and resolve the source equipment gaps. The P1.8 quote library is accepted; the quotes table is not seeded here.',
                   style: _body,
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'P1.4 acceptance enables P1.5 repository interfaces. P1.7 cannot finalize against source tables before P1.4 acceptance.',
+                  'P1.4 acceptance enabled the P1.5 repository interfaces; P1.5 and the P1.7 aggregate-only baseline report are now accepted (cc4f519).',
                   style: _bodySmall,
                 ),
               ],

@@ -90,7 +90,7 @@ class ProfileAnalysisPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
         children: [
-          const Text('PHASE 1 · P1.7 REVIEW CANDIDATE', style: _eyebrow),
+          const Text('PHASE 1 · P1.7 ACCEPTED', style: _eyebrow),
           const SizedBox(height: 6),
           const Text('A baseline with its limits attached', style: _display),
           const SizedBox(height: 8),
@@ -104,7 +104,7 @@ class ProfileAnalysisPage extends StatelessWidget {
           const _InfoCard(
             icon: Icons.info_outline_rounded,
             text:
-                'Review candidate, not approved. This is aggregate-only planning evidence from the public starter asset — not a new PDF extraction, runtime seed, or medical assessment. The report produces no ANALYTICS insight and no runtime import.',
+                'Accepted 2026-12-30 and merged as cc4f519. This is aggregate-only planning evidence from the public starter asset — not a new PDF extraction, runtime seed, or medical assessment. The report produces no ANALYTICS insight and no runtime import.',
           ),
           const SizedBox(height: 22),
           const _SectionTitle('Privacy & method'),
@@ -224,7 +224,7 @@ class ProfileAnalysisPage extends StatelessWidget {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'No exact or decimal body-weight values, no rate of change, no goal, and no medical or causal conclusion is reported. Body weight stays trend/range-only; D-08 band and arrow rules remain pending, and the mixed-unit normalization issue is still open.',
+                  'No exact or decimal body-weight values, no rate of change, no goal, and no medical or causal conclusion is reported. Body weight stays trend/range-only; D-08 band and arrow rules were confirmed after this report (see docs/SCORING.md), and the starter unit inconsistency remains an open normalization issue.',
                   style: _bodySmall,
                 ),
               ],
@@ -646,7 +646,7 @@ class _BuildLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Text(
-      'P1.7 review candidate · aggregate-only public starter · no runtime seed · F-014 inactive',
+      'P1.7 accepted · aggregate-only public starter · no runtime seed · F-014 inactive',
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
     );
