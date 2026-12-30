@@ -17,8 +17,8 @@
   2 tendon) are canonical.
 - P1.8 quote library was accepted on 2026-12-30 (D-49 confirmed; merged `70959af`): 62 verified
   quotes plus an EN/ES library page. It is not wired into F-006/P2.6; legal/credit and Spanish
-  review remain release gates. Remaining design deliverables: P1.11/P1.12 visual-ID mapping;
-  support for P1.12/P2.12.
+  review remain release gates. **D-06/D-08 proposals** are in `SCORING.md` pending approval;
+  remaining design deliverables: P1.11/P1.12 visual-ID mapping; support for P1.12/P2.12.
   D-22–D-35, D-05, D-09 are resolved.
 
 ## Session Log (most recent first, max 50 entries)
