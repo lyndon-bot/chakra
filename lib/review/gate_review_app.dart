@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/zen_tokens.dart';
+import 'exercise_library_page.dart';
 import 'profile_store.dart';
 import 'taxonomy_data.dart';
 
@@ -123,15 +124,27 @@ class _OverviewPage extends StatelessWidget {
         const Text('The next approval', style: _display),
         const SizedBox(height: 8),
         const Text(
-          'P1.13 exercise visual system: equipment families, class and body-area glyphs, block connectors, and claim-level evidence badges.',
+          'Exercise-detail review: body maps for all 897 reference exercises, target and supporting groups, training-load growth, saved effort tiers, and hot swap.',
           style: _body,
         ),
         const SizedBox(height: 14),
         _InspectCard(
+          icon: Icons.accessibility_new_rounded,
+          title: 'Open exercise library',
+          detail:
+              'Browse 897 exercise maps, source contribution percentages, group growth, saved Light/Steady/Hard tiers, and same-target hot swaps.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ExerciseLibraryPage(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        _InspectCard(
           icon: Icons.palette_outlined,
           title: 'Open P1.13 visual system',
           detail:
-              'Seven equipment colors, five class shapes, body areas, block formats, evidence badges, wiki card, and hotlink treatment.',
+              'The accepted seven-family palette, class shapes, body-area/block cues, evidence badges, wiki card, and hotlink treatment.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const _VisualSystemPage()),
           ),
@@ -163,10 +176,17 @@ class _OverviewPage extends StatelessWidget {
         ),
         const _StatusCard(
           icon: Icons.palette_outlined,
-          tone: _StatusTone.normal,
-          title: 'P1.13 visual system ready for this review',
+          tone: _StatusTone.good,
+          title: 'P1.13 visual system accepted',
           detail:
-              'Equipment family colors + icons; class/body-area/block cues; claim-level evidence badges.',
+              'Merged to develop; equipment family colors + icons, class/body-area/block cues, and evidence badges are baseline.',
+        ),
+        const _StatusCard(
+          icon: Icons.accessibility_new_rounded,
+          tone: _StatusTone.normal,
+          title: 'Exercise-detail prototype ready for this review',
+          detail:
+              'All 897 maps, inferred early dates, group training progress, saved effort tiers, and hot swap.',
         ),
         const _StatusCard(
           icon: Icons.hourglass_empty_rounded,
@@ -195,6 +215,17 @@ class _OverviewPage extends StatelessWidget {
           detail:
               'Browse all 63 regions and 24 groups; search includes the 89 retained aliases.',
           onTap: () => onOpenTab(1),
+        ),
+        _InspectCard(
+          icon: Icons.accessibility_new_rounded,
+          title: 'Exercise maps',
+          detail:
+              'Reference maps for all 897 exercises, target/supporting groups, growth, saved effort tiers, and hot swap.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ExerciseLibraryPage(),
+            ),
+          ),
         ),
         _InspectCard(
           icon: Icons.palette_outlined,
@@ -230,7 +261,7 @@ class _OverviewPage extends StatelessWidget {
         const SizedBox(height: 22),
         const _ReviewNote(
           text:
-              'This build is the P-017 review artifact for P1.13. The visual-system page is synthetic layout content, not P1.12 exercise data; the starter profile JSON is the approved public asset and local imports stay on this device. This review build has INTERNET permission for the review scope, while the production release remains offline.',
+              'This build is the P-017 review artifact for the exercise-detail prototype. Exercise maps use the approved reference source mapping, not P1.12 wiki/evidence content; training growth is parsed from the approved starter journal and is not a medical measurement. Local imports and saved tiers stay on this device. This review build has INTERNET permission for the review scope, while the production release remains offline.',
         ),
         const SizedBox(height: 14),
         const Center(child: _BuildLine()),
@@ -693,17 +724,18 @@ class _NextCard extends StatelessWidget {
         children: [
           _NextRow(
             number: '01',
-            text: 'Approve or revise the P1.13 visual system.',
+            text:
+                'Review the exercise-detail prototype: maps, growth, date guessing, saved tiers, and hot swap.',
           ),
           _NextRow(
             number: '02',
             text:
-                'Then finalize the P1.10 analytics contract and merge P1.13 into develop.',
+                'Finalize the P1.10 analytics contract next; P1.12 remains a separate content/evidence pass.',
           ),
           _NextRow(
             number: '03',
             text:
-                'P1.12 remains a separate content/evidence pass; apply GitHub branch protection when admin access is available.',
+                'Apply GitHub branch protection for main and develop when admin access is available.',
           ),
         ],
       ),
@@ -1902,12 +1934,48 @@ class _ProfileView extends StatelessWidget {
       ],
       const SizedBox(height: 16),
       _ProfileSummary(data: data),
+      const SizedBox(height: 12),
+      _InspectCard(
+        icon: Icons.accessibility_new_rounded,
+        title: 'Open exercise maps',
+        detail:
+            'Body maps, targeted/supporting groups, training-load growth, saved tiers, and hot swap for all 897 exercises.',
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ExerciseLibraryPage(
+              profile: data,
+              profileLabel: usingStarter
+                  ? 'Approved starter journal'
+                  : 'Your local review journal',
+            ),
+          ),
+        ),
+      ),
       const SizedBox(height: 16),
       if (data.topGroups.isNotEmpty) ...[
         const _SectionTitle('Most-mapped groups'),
         const SizedBox(height: 8),
         _TopGroups(groups: data.topGroups),
         const SizedBox(height: 18),
+      ],
+      if (data.inferredSessions.isNotEmpty) ...[
+        const _SectionTitle('Inferred early sessions'),
+        const SizedBox(height: 4),
+        Text(
+          meta.inferredEarlyDateRange.isEmpty
+              ? 'Best-guess dates for the early pages.'
+              : '${data.inferredSessions.length} sessions · best-guess dates ${meta.inferredEarlyDateRange} · ${meta.inferredEarlyConfidence.isEmpty ? 'low' : meta.inferredEarlyConfidence} confidence.',
+          style: const TextStyle(fontSize: 12, color: ZenColors.muted),
+        ),
+        if (meta.inferredEarlyNote.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _ReviewNote(text: meta.inferredEarlyNote),
+        ],
+        const SizedBox(height: 10),
+        for (final session in data.inferredSessions) ...[
+          _SessionCard(session: session, inferred: true),
+          const SizedBox(height: 9),
+        ],
       ],
       const _SectionTitle('Dated sessions'),
       const SizedBox(height: 4),
@@ -1920,7 +1988,7 @@ class _ProfileView extends StatelessWidget {
         _SessionCard(session: session),
         const SizedBox(height: 9),
       ],
-      if (data.undatedEntries.isNotEmpty) ...[
+      if (data.undatedEntries.isNotEmpty && data.inferredSessions.isEmpty) ...[
         const SizedBox(height: 8),
         const _SectionTitle('Undated early pages'),
         const SizedBox(height: 4),
@@ -1970,6 +2038,11 @@ class _ProfileSummary extends StatelessWidget {
                 value: '${meta.datedSessions}',
                 label: 'dated sessions',
               ),
+              if (data.inferredSessions.isNotEmpty)
+                _ProfileStat(
+                  value: '${data.inferredSessions.length}',
+                  label: 'inferred early',
+                ),
               _ProfileStat(
                 value: '${meta.mappedExerciseEntries}',
                 label: 'mapped exercise lines',
@@ -1993,7 +2066,19 @@ class _ProfileSummary extends StatelessWidget {
               color: ZenColors.muted,
             ),
           ),
-          if (!meta.yearRecorded) ...[
+          if (meta.yearInferred) ...[
+            const SizedBox(height: 4),
+            Text(
+              meta.yearNote.isEmpty
+                  ? 'The journal does not record a year; the displayed year is inferred.'
+                  : meta.yearNote,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.35,
+                color: ZenColors.muted,
+              ),
+            ),
+          ] else if (!meta.yearRecorded) ...[
             const SizedBox(height: 4),
             const Text(
               'The journal does not record a year; dates are month/day labels only.',
@@ -2058,11 +2143,41 @@ class _TopGroups extends StatelessWidget {
   }
 }
 
+class _InferredBadge extends StatelessWidget {
+  const _InferredBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: ZenColors.surfaceWarm,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: const Text(
+        'INFERRED',
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+          color: ZenColors.ink,
+        ),
+      ),
+    );
+  }
+}
+
 class _SessionCard extends StatefulWidget {
-  const _SessionCard({required this.session, this.undated = false});
+  const _SessionCard({
+    required this.session,
+    this.undated = false,
+    this.inferred = false,
+  });
 
   final ReviewSession session;
   final bool undated;
+  final bool inferred;
 
   @override
   State<_SessionCard> createState() => _SessionCardState();
@@ -2098,16 +2213,24 @@ class _SessionCardState extends State<_SessionCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.undated
-                              ? session.dateLabel
-                              : session.dateLabel,
-                          style: const TextStyle(
-                            fontFamily: _serif,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: ZenColors.ink,
-                          ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                session.dateLabel,
+                                style: const TextStyle(
+                                  fontFamily: _serif,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                  color: ZenColors.ink,
+                                ),
+                              ),
+                            ),
+                            if (widget.inferred) ...[
+                              const SizedBox(width: 8),
+                              const _InferredBadge(),
+                            ],
+                          ],
                         ),
                         if (session.focus.isNotEmpty) ...[
                           const SizedBox(height: 2),
@@ -2657,7 +2780,7 @@ class _BuildLine extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         const Text(
-          'Review line: review/p1.13-visual-system · P1.12 dataset pending',
+          'Review line: exercise-detail prototype · P1.12 dataset pending',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
         ),

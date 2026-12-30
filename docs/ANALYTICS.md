@@ -1,7 +1,8 @@
 # Analytics and Insights — Working Draft v0.2
 
 **Status:** Approver confirmed the core analytics scope on 2026-12-29 (D-13–D-21) and the Exercise
-Scientist/workout decisions D-22–D-30. D-31/D-32, D-05, and D-09 were resolved later on 2026-12-29; D-33 and D-34 are confirmed.  
+Scientist/workout decisions D-22–D-30. D-31/D-32, D-05, and D-09 were resolved later on 2026-12-29; D-33, D-34, and the exercise-detail prototype decisions D-40–D-43 are confirmed.
+
 **Owner:** Data Analyst (user analytics) with Planner/Router. Canonical exercise, muscle,
 equipment, and evidence taxonomy comes from the **Exercise Scientist** ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)).  
 **Authority:** P1.10 finalizes this into the analytics contract; the Phase 1 checkpoint approves it.
@@ -175,6 +176,30 @@ D-31/D-32 are confirmed; D-33 is confirmed: all 63 source regions are canonical.
   `insufficient_data`, not a trend. The exact threshold is D-16/P1.10.
 - Mixed imported and manually logged history must be labeled; it cannot inflate streaks or coins.
 - Unit normalization must be explicit; no calorie conversion, no decimal weight display.
+
+
+### 5.1 Training-load progress (exercise-detail prototype, D-41)
+
+This is a review-prototype definition and does not replace the final P1.10 metric contract.
+
+- For a session and a group, sum `sets × reps × load_kg` over parsed exercise entries whose
+  source-mapped groups include that group. Normalize lb to kg for training load only; never convert
+  to calories.
+- Compare the latest session with a parsed group load to the previous such session. That is the
+  "growth since the last exposure" shown on exercise details. The source journal is parsed from
+  raw lines, so missing sets/reps/load, unit typos, and combined-machine entries make values
+  approximate; the UI labels this as training-load progress.
+- States:
+  - `ready` — two comparable parsed group exposures; show direction and percent change vs the
+    previous date.
+  - `firstComparable` — one parsed exposure; show the date, no percent.
+  - `exposedNoLoad` — group appears in history but no session has parseable sets/reps/load; show
+    no comparable load.
+  - `noExposure` — no logged group exposure.
+- This is **not** muscle size, hypertrophy, recovery, readiness, a medical measure, or a diagnosis.
+  It does not use body-weight values and never appears in the production app until the feature is
+  approved as a production F-ID. Do not sum overlapping group totals for analytics; P1.10 still
+  defines the final deduplicated metric.
 
 ---
 

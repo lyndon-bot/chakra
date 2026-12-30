@@ -472,6 +472,14 @@ food, avatar, or action/status lanes; a color-blind simulation shows some family
 so labels and icons are mandatory and color is never the sole identifier. P1.13 finalizes these
 tokens; Coder never invents category colors or alternate hues.
 
+**Review prototype (2026-12-29, D-40):** an exercise-detail prototype maps all 897 reference
+exercises at group level with source contribution percentages (100/60/30), separates targeted from
+supporting groups, and lists contributing canonical regions. It uses the approved body-atlas group
+layers (front/back) and must not be read as P1.12 content or evidence. The exact 63-region
+visual-ID mapping, localized summaries, claim-level grades, and verified citations remain P1.12
+deliverables. The prototype's training-progress growth is defined in D-41 and is independent of
+muscle size.
+
 ---
 
 ## 8. Local wiki, search, hotlinks, and localization

@@ -5,6 +5,11 @@
 **Source copy:** `private/profile/Workout.pdf` — local, read-only source retained at mode 600 and gitignored.  
 **Date assessed:** 2026-12-29
 
+> **Update (2026-12-29):** the Approver requested best-guess dates for the early undated section.
+> The source still has no recorded year or early dates; §9 records the review-prototype inference
+> (year 2026, 18 early sessions). Treat that section as a labelled estimate for review, not as
+> source-recorded history.
+
 This document contains **aggregate findings only**. It deliberately does not reproduce the raw
 workout log, the cover image, or the complete sequence of personal measurements.
 
@@ -145,3 +150,38 @@ volume until those fields are approved.
 - **D-06:** Confirm that missing dimensions remain “unknown” rather than being scored as zero.
 - If the pelvic-floor reference image was intended as a feature request, submit it separately; it is
   not in the current spec.
+
+
+---
+
+## 9. 2026-12-29 best-guess date and training-load update (review prototype)
+
+The Approver directed the early undated data to receive best-guess dates from the patterns in the
+dated section. This does not change the source facts: the source has no year and pages 2–10 have
+no date headings.
+
+- **Year inference:** 78 of the 80 dated headings that include a weekday name align with 2026;
+  two weekday labels are inconsistent. The source year is therefore inferred as **2026**, not
+  recorded. This is reflected in `meta.year_inferred`/`inferred_year` and the review UI.
+- **Early-session guess:** the 239 undated entries are grouped in source order into **18 inferred
+  sessions** dated **May 12–Jun 20, 2026**, using a 3-session/week Tue/Thu/Sat cadence ending before
+  the first dated session (Jun 23). Confidence is **low**; there is no source date or explicit
+  session marker for these pages, and the grouping/cadence assumptions are best guesses. The
+  original `undated_entries` array remains in the starter JSON for provenance, and inferred sessions
+  are marked `inferred_date: true` with `date_confidence: low`.
+- **Parsed training load:** for the progress display, raw lines were parsed conservatively for
+  `sets`, `reps`, and `load_kg` (lb normalized to kg). The current prototype parses **428 of 957**
+  group-mapped entries with usable sets/reps/load. Missing sets, unit ambiguity, typos, combined
+  machines, and superset headers make the result approximate. Headers may supply sets when an entry
+  has none. The review UI labels this as training-load progress, not muscle size.
+- **Mapping data:** all 897 source exercises have reference maps with relative contribution levels
+  100/60/30 (group roll-up is the maximum of member regions). The source charts are reference
+  muscle data, not P1.12 evidence claims; the exact 63-region visual-ID mapping, summaries, EN/ES
+  content, and citations remain pending.
+- **Body-weight privacy:** no raw body-weight values were added to the starter; body weight remains
+  trend/range only. The raw PDF, local mapping/import files, and private account data remain local.
+
+**Reconciliation still required (P1.7):** verify the year/date inference with the Approver, validate
+session boundaries and parsed loads, reconcile the 85 dated headings against the earlier 84 count,
+and replace guesses with source-confirmed values if the Approver supplies them. The inference is not
+final production import data.

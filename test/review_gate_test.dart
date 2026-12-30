@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'P1.13 exercise visual system: equipment families, class and body-area glyphs, block connectors, and claim-level evidence badges.',
+        'Exercise-detail review: body maps for all 897 reference exercises, target and supporting groups, training-load growth, saved effort tiers, and hot swap.',
       ),
       findsOneWidget,
     );

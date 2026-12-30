@@ -1,9 +1,10 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.4 (P1.13 exercise visual system accepted; Fivefold Garden art)
+**Version:** 0.5 (P1.13 accepted + exercise-detail extension prototype; Fivefold Garden art)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
-display rules, insight-card anatomy, and the P1.13 exercise taxonomy/wiki visual system.
+display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, and the
+2026-12-29 exercise-detail extension prototype.
 
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
 **Status:** Draft for review; D-06 thresholds are still pending P1.9.
@@ -471,6 +472,47 @@ P1.12 remains the owner of all exercise content and citations.
 evidence badges, card/hotlink anatomy, and accessibility checks in this section. No P1.12 content
 or citation is implied by this review.
 
+
+### 5.8 Exercise-detail extension (review prototype, 2026-12-29)
+
+The Approver approved the P1.13 visual tokens and requested an exercise-detail extension. The
+review prototype is on `review/exercise-detail-prototype`; it is **not merged** and uses reference
+mapping data only, not P1.12 wiki/evidence content. Production F-ID scope is still pending (D-40).
+
+- **Affected-area map:** every reference exercise has a front/back body map made from the approved
+  `flutter_body_atlas` group art, with a warm paper base (`body_front.svg` / `body_back.svg`) and
+  per-group highlight layers. Groups are tinted by relative source contribution: **100% target**,
+  **60% supporting**, **30% light supporting**. The map is group-level; the list beneath names the
+  contributing canonical sub-regions. Three groups still have no direct body layer
+  (`lower-back`, `serratus`, `ribs`) and are labelled in the detail.
+- **Target and supporting taxonomy:** each exercise shows *Targeted muscles* (100%) and
+  *Supporting muscles* (60%/30%), including the member regions and their levels. This is the
+  taxonomy-accuracy requirement from D-40; a group is not silently promoted to a target.
+- **Growth (training-load progress):** each group row carries a growth chip. Per D-41, "growth"
+  compares the latest and previous comparable group exposures by parsed `sets × reps × load`. It
+  is not muscle size or medical status. Missing/unparseable history is shown as "no comparable
+  load" or "first comparable exposure", never zero or failure.
+- **Saved effort tiers:** an exercise can be saved under Light, Steady, or Hard (user tags, not
+  automatic difficulty), using the existing leaf/steady/bolt icon set and Zen accents. The saved
+  list filters by tier. Tiers are device-local and survive restarts in the review prototype.
+- **Hot swap:** saved and detail views offer deterministic alternatives. Exercises that keep all
+  current target groups rank first (exact target sets before supersets); if none exist, the closest
+  target overlap is labelled. A saved exercise keeps its tier when swapped. This is a review
+  interaction for "when an exercise can't be done", not a production exercise-prescription rule.
+- **Zen Monkey integration:** warm paper body-map art, serif headings, the brand sprout/leaf, the
+  program's sage/gold/clay accents, calm "Garden map"/"Saved practice" wording, and no new
+  category hues outside the accepted token set. The "Garden map" tag is a Fivefold Garden cue, not
+  a separate data category.
+
+Data provenance: `assets/data/exercise_muscles.json` carries the 897 reference maps and the
+front/back layer metadata. Body base/layer assets are derived from the approved atlas group art;
+attribution and change notes are in [ATTRIBUTIONS.md](ATTRIBUTIONS.md) and
+[licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
+
+Remaining boundary: the exact 63-region visual-ID mapping is still a P1.12/P1.13 deliverable, and
+the current map is group-level. The exact map percentages are reference contribution levels
+(100/60/30), not measured activation; P1.12 claims/citations are not included.
+
 ---
 
 ## 6. Open items
@@ -484,7 +526,10 @@ or citation is implied by this review.
   and `ribs` are explicitly `Atlas pending`. The exact 63-region visual-ID mapping remains required
   before body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
   [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
-- **P1.13:** final tokens and badges are defined in §5 and accepted. Extensions from the
-  2026-12-29 exercise-detail/muscle-map request must preserve these tokens; P1.12 still owns the
-  exercise dataset content.
+- **P1.13:** final tokens and badges are defined in §5 and accepted. The 2026-12-29
+  exercise-detail extension prototype is defined in §5.8 and remains review-only; P1.12 still owns
+  the exercise dataset content, and the exact 63-region visual-ID mapping remains pending.
+- **Exercise-detail production:** D-40–D-43 must be converted into production F-IDs and merged with
+  the P1.10/P1.12/P2.12 work before shipping; the prototype does not activate saved tiers/hot swap
+  in the production app.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

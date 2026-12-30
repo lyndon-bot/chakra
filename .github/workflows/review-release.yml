@@ -112,6 +112,10 @@ jobs:
             echo "::error::The approved D-39 starter profile JSON is missing from the review APK."
             exit 1
           fi
+          if ! unzip -l "$REVIEW_SRC" | grep -q 'assets/data/exercise_muscles.json'; then
+            echo "::error::The 897-exercise reference muscle map is missing from the review APK."
+            exit 1
+          fi
           CERT="$("$APKSIGNER" verify --print-certs "$REVIEW_SRC" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
           echo "Review signing certificate SHA-256: $CERT"
           if [ "$CERT" != "$REVIEW_CERT_SHA256" ]; then
@@ -153,13 +157,14 @@ jobs:
 
           ## Data boundary
 
-          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. The review APK falls back to the starter until a local file is imported.
+          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39); it includes labelled best-guess early dates and parsed training-load estimates (D-40–D-43). The 897 reference muscle maps are bundled at assets/data/exercise_muscles.json. The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. The review APK falls back to the starter until a local file is imported. Saved effort tiers and hot-swap choices stay device-local.
 
           ## Known review limits
 
-          - Exact 63-region visual-ID mapping and P1.12 content are not complete.
+          - Exact 63-region visual-ID mapping and P1.12 wiki/evidence content are not complete; the maps are reference group-level visuals.
           - The lower-back, serratus, and ribs group art is marked Atlas pending.
-          - The profile mapping is provisional; it is not the final P1.7/P1.12 import and only appears when a private data file is provisioned on-device.
+          - Training progress is parsed from raw journal lines (428 of 957 group-mapped entries) and is not a muscle-size or medical measure.
+          - The profile mapping and early dates are provisional/best-guess; 2026 is inferred from weekdays, not recorded, and the 18 early inferred sessions have low confidence.
           EOF
 
       - name: Publish GitHub pre-release

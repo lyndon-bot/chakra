@@ -63,6 +63,13 @@ class ReviewProfileMeta {
     required this.groupCount,
     required this.privacyNote,
     required this.attribution,
+    required this.yearInferred,
+    required this.inferredYear,
+    required this.yearNote,
+    required this.inferredEarlyDateRange,
+    required this.inferredEarlyNote,
+    required this.inferredEarlyConfidence,
+    required this.trainingProgressNote,
   });
 
   final String title;
@@ -79,6 +86,13 @@ class ReviewProfileMeta {
   final int groupCount;
   final String privacyNote;
   final String attribution;
+  final bool yearInferred;
+  final int? inferredYear;
+  final String yearNote;
+  final String inferredEarlyDateRange;
+  final String inferredEarlyNote;
+  final String inferredEarlyConfidence;
+  final String trainingProgressNote;
 
   static ReviewProfileMeta fromJson(Map<String, dynamic> json) {
     final weight = json['body_weight'] is Map
@@ -99,6 +113,18 @@ class ReviewProfileMeta {
       groupCount: _int(json['groups']),
       privacyNote: _str(json['privacy'], ''),
       attribution: _str(json['attribution'], ''),
+      yearInferred: json['year_inferred'] == true,
+      inferredYear: _intOrNull(json['inferred_year']),
+      yearNote: _str(json['year_note'], ''),
+      inferredEarlyDateRange: _str(json['inferred_early_date_range'], ''),
+      inferredEarlyNote: _str(json['inferred_early_note'], ''),
+      inferredEarlyConfidence: _str(json['inferred_early_confidence'], ''),
+      trainingProgressNote: _str(
+        (json['training_progress'] is Map
+            ? json['training_progress'] as Map
+            : const <String, dynamic>{})['note'],
+        '',
+      ),
     );
   }
 }
@@ -112,6 +138,9 @@ class ReviewEntry {
     required this.tags,
     required this.canonicalId,
     required this.canonicalName,
+    required this.sets,
+    required this.reps,
+    required this.loadKg,
   });
 
   final String raw;
@@ -121,8 +150,21 @@ class ReviewEntry {
   final List<String> tags;
   final String? canonicalId;
   final String? canonicalName;
+  final int? sets;
+  final int? reps;
+  final double? loadKg;
 
   bool get hasMapping => groups.isNotEmpty;
+
+  double? get parsedVolume {
+    final s = sets;
+    final r = reps;
+    final l = loadKg;
+    if (s == null || r == null || l == null || s <= 0 || r <= 0 || l <= 0) {
+      return null;
+    }
+    return s * r * l;
+  }
 
   static ReviewEntry fromJson(Map<String, dynamic> json) {
     return ReviewEntry(
@@ -137,6 +179,11 @@ class ReviewEntry {
       canonicalName: json['canonical_name'] is String
           ? json['canonical_name'] as String
           : null,
+      sets: _intOrNull(json['sets']),
+      reps: _intOrNull(json['reps']),
+      loadKg: json['load_kg'] is num
+          ? (json['load_kg'] as num).toDouble()
+          : null,
     );
   }
 }
@@ -146,19 +193,33 @@ class ReviewSession {
     required this.dateLabel,
     required this.focus,
     required this.entries,
+    this.dateIso,
+    this.inferredDate = false,
+    this.dateConfidence,
   });
 
   final String dateLabel;
   final String focus;
   final List<ReviewEntry> entries;
+  final String? dateIso;
+  final bool inferredDate;
+  final String? dateConfidence;
 
   int get mappedCount => entries.where((entry) => entry.hasMapping).length;
+
+  DateTime? get parsedDate =>
+      dateIso == null ? null : DateTime.tryParse(dateIso!);
 
   static ReviewSession fromJson(Map<String, dynamic> json) {
     final rawEntries = json['entries'];
     return ReviewSession(
       dateLabel: _str(json['date_label'], '—'),
       focus: _str(json['focus'], ''),
+      dateIso: json['date_iso'] is String ? json['date_iso'] as String : null,
+      inferredDate: json['inferred_date'] == true,
+      dateConfidence: json['date_confidence'] is String
+          ? json['date_confidence'] as String
+          : null,
       entries: rawEntries is List
           ? rawEntries
                 .whereType<Map>()
@@ -185,17 +246,25 @@ class ReviewProfileData {
     required this.topGroups,
     required this.sessions,
     required this.undatedEntries,
+    required this.inferredSessions,
   });
 
   final ReviewProfileMeta meta;
   final List<ReviewTopGroup> topGroups;
   final List<ReviewSession> sessions;
   final List<ReviewEntry> undatedEntries;
+  final List<ReviewSession> inferredSessions;
+
+  Iterable<ReviewSession> get allSessions sync* {
+    yield* inferredSessions;
+    yield* sessions;
+  }
 
   static ReviewProfileData fromJson(Map<String, dynamic> json) {
     final rawSessions = json['sessions'];
     final rawGroups = json['top_groups'];
     final rawUndated = json['undated_entries'];
+    final rawInferred = json['inferred_sessions'];
     return ReviewProfileData(
       meta: ReviewProfileMeta.fromJson(
         json['meta'] is Map
@@ -231,6 +300,16 @@ class ReviewProfileData {
                 .map(
                   (entry) =>
                       ReviewEntry.fromJson(Map<String, dynamic>.from(entry)),
+                )
+                .toList(growable: false)
+          : const [],
+      inferredSessions: rawInferred is List
+          ? rawInferred
+                .whereType<Map>()
+                .map(
+                  (session) => ReviewSession.fromJson(
+                    Map<String, dynamic>.from(session),
+                  ),
                 )
                 .toList(growable: false)
           : const [],
@@ -407,6 +486,12 @@ int _int(Object? value) {
   if (value is int) return value;
   if (value is num) return value.toInt();
   return 0;
+}
+
+int? _intOrNull(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return null;
 }
 
 List<String> _stringList(Object? value) {

@@ -166,5 +166,60 @@ void main() {
     expect(starter, isNotNull);
     expect(starter!.meta.title, 'Starter workout journal');
     expect(starter.sessions, isNotEmpty);
+    expect(starter.meta.yearInferred, isTrue);
+    expect(starter.meta.inferredYear, 2026);
+    expect(starter.inferredSessions.length, 18);
+    expect(starter.inferredSessions.first.dateIso, '2026-05-12');
+    expect(starter.inferredSessions.first.inferredDate, isTrue);
   });
+
+  test(
+    'local review profile parses inferred sessions and parsed load fields',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'zen-review-inferred-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final store = ReviewLocalStore(directoryProvider: () async => directory);
+      final synthetic = _syntheticProfile();
+      (synthetic['sessions'] as List).first['date_iso'] = '2026-01-01';
+      (synthetic['sessions'] as List).first['entries'][0] = {
+        'raw': 'Leg press 10 kg 5 x 2',
+        'name': 'Leg press',
+        'kind': 'exercise',
+        'groups': ['quadriceps'],
+        'tags': [],
+        'sets': 2,
+        'reps': 5,
+        'load_kg': 10,
+      };
+      synthetic['inferred_sessions'] = [
+        {
+          'date_label': 'May 12',
+          'date_iso': '2026-05-12',
+          'inferred_date': true,
+          'date_confidence': 'low',
+          'focus': 'Inferred early session',
+          'entries': [
+            {
+              'raw': 'Synthetic',
+              'name': '',
+              'kind': 'note',
+              'groups': [],
+              'tags': [],
+            },
+          ],
+        },
+      ];
+      await File(
+        '${directory.path}/review_profile.json',
+      ).writeAsString(jsonEncode(synthetic));
+      final profile = await store.loadProfile();
+      expect(profile, isNotNull);
+      expect(profile!.allSessions.length, 2);
+      expect(profile.inferredSessions.single.inferredDate, isTrue);
+      expect(profile.sessions.single.dateIso, '2026-01-01');
+      expect(profile.sessions.single.entries.first.parsedVolume, 100);
+    },
+  );
 }
