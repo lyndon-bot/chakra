@@ -1,11 +1,294 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zen_monkey/main.dart';
+import 'package:zen_monkey/app/app_screens.dart';
+import 'package:zen_monkey/app/zen_monkey_app.dart';
+import 'package:zen_monkey/data/app_database.dart';
+import 'package:zen_monkey/data/repositories/drift_profile_repository.dart';
+import 'package:zen_monkey/data/repositories/drift_usage_event_repository.dart';
+import 'package:zen_monkey/data/repositories/local_day.dart';
+import 'package:zen_monkey/data/repositories/repository_types.dart';
+import 'package:zen_monkey/data/repositories/usage_event_repository.dart';
+
+import 'support/test_database.dart';
 
 void main() {
-  testWidgets('Zen Monkey scaffold renders', (tester) async {
-    await tester.pumpWidget(const ZenMonkeyApp());
+  setUpAll(configureTestSqlite);
 
-    expect(find.text('Zen Monkey'), findsOneWidget);
-    expect(find.text('Zen Monkey Wellness Simulator'), findsOneWidget);
+  late AppDatabase database;
+  late FixedLocalDayService localDay;
+  late DriftProfileRepository profileRepository;
+  late DriftUsageEventRepository usageRepository;
+
+  setUp(() {
+    database = memoryDatabase();
+    localDay = FixedLocalDayService(
+      instantUtc: DateTime.utc(2026, 12, 30, 12),
+      localDate: LocalDate(2026, 12, 30),
+    );
+    profileRepository = DriftProfileRepository(database, localDay);
+    usageRepository = DriftUsageEventRepository(
+      database,
+      localDay,
+      allowedScreenIds: AppScreens.allowed,
+    );
   });
+
+  Future<void> disposeApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+
+  Widget buildApp({ValueChanged<String>? onTimeZoneChanged}) {
+    return ZenMonkeyApp(
+      profileRepository: profileRepository,
+      usageEventRepository: usageRepository,
+      profileReset: profileRepository,
+      localDayService: localDay,
+      onTimeZoneChanged: onTimeZoneChanged,
+    );
+  }
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> enterField(WidgetTester tester, Key key, String value) async {
+    final finder = find.byKey(key);
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.enterText(finder, value);
+    await tester.pump();
+  }
+
+  Future<void> openProfileSettings(WidgetTester tester) async {
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('open-profile-settings')));
+    expect(find.text('Profile & settings'), findsOneWidget);
+  }
+
+  testWidgets(
+    'first run shows onboarding with defaults, validates, and saves a profile',
+    (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('A calm place to begin'), findsOneWidget);
+      expect(find.textContaining('no password recovery'), findsOneWidget);
+      expect(find.text('Create local profile'), findsOneWidget);
+      final consentTile = tester.widget<SwitchListTile>(
+        find.byKey(const Key('profile-usage-opt-in')),
+      );
+      expect(consentTile.value, isFalse);
+
+      await tapVisible(tester, find.byKey(const Key('onboarding-submit')));
+      expect(find.text('Enter a display name.'), findsOneWidget);
+      expect(await profileRepository.readProfile(), isNull);
+
+      await enterField(tester, const Key('profile-name'), 'River');
+      await enterField(tester, const Key('profile-height'), '170');
+      await enterField(tester, const Key('profile-sleep-min'), '7');
+      await enterField(tester, const Key('profile-sleep-max'), '9');
+      await enterField(tester, const Key('profile-water-target'), '8');
+      await enterField(tester, const Key('profile-cup-ml'), '250');
+
+      await tapVisible(tester, find.text('lb'));
+      await tapVisible(tester, find.byKey(const Key('profile-usage-opt-in')));
+      await tapVisible(tester, find.byKey(const Key('onboarding-submit')));
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('Home'), findsWidgets);
+      expect(find.text('A calm place to begin'), findsNothing);
+
+      final profile = await profileRepository.readProfile();
+      expect(profile, isNotNull);
+      expect(profile!.name, 'River');
+      expect(profile.weightUnit, WeightUnit.lb);
+      expect(profile.heightCm, 170);
+      expect(profile.sleepTargetMin, 420);
+      expect(profile.sleepTargetMax, 540);
+      expect(profile.waterTargetCups, 8);
+      expect(profile.cupMl, 250);
+      expect(profile.timeZone, 'local');
+      expect(profile.usageEventsOptIn, isTrue);
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets('saved profile opens the shell and profile summary', (
+    tester,
+  ) async {
+    await profileRepository.saveProfile(testSettings(timeZone: 'UTC'));
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('A calm place to begin'), findsNothing);
+    expect(find.text('Nothing logged here yet'), findsOneWidget);
+
+    await tester.tap(find.text('Training'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Workout plans and session logging will appear here in a later update.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your profile'), findsOneWidget);
+    expect(find.text('River'), findsOneWidget);
+    expect(find.text('170 cm'), findsOneWidget);
+    expect(find.text('7 h – 9 h'), findsOneWidget);
+    expect(find.text('8 cups'), findsOneWidget);
+    expect(find.text('240 ml'), findsOneWidget);
+    expect(find.text('UTC'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('settings edits fields and syncs the saved timezone', (
+    tester,
+  ) async {
+    await profileRepository.saveProfile(testSettings());
+    String? syncedTimeZone;
+
+    await tester.pumpWidget(
+      buildApp(onTimeZoneChanged: (timeZone) => syncedTimeZone = timeZone),
+    );
+    await tester.pumpAndSettle();
+    await openProfileSettings(tester);
+
+    await enterField(tester, const Key('profile-name'), 'Sky');
+    await enterField(tester, const Key('profile-height'), '180');
+    await enterField(tester, const Key('profile-sleep-min'), '8');
+    await enterField(tester, const Key('profile-sleep-max'), '9');
+    await enterField(tester, const Key('profile-water-target'), '10');
+    await enterField(tester, const Key('profile-cup-ml'), '300');
+    await tapVisible(tester, find.text('lb'));
+
+    await tapVisible(tester, find.byKey(const Key('profile-timezone')));
+    await tester.tap(find.text('UTC (fixed)').last);
+    await tester.pumpAndSettle();
+
+    await tapVisible(tester, find.byKey(const Key('profile-save-button')));
+
+    expect(find.text('Profile & settings'), findsNothing);
+    expect(find.text('Your profile'), findsOneWidget);
+    expect(find.text('Sky'), findsOneWidget);
+    expect(find.text('180 cm'), findsOneWidget);
+    expect(find.text('8 h – 9 h'), findsOneWidget);
+    expect(find.text('10 cups'), findsOneWidget);
+    expect(find.text('300 ml'), findsOneWidget);
+    expect(find.text('UTC'), findsOneWidget);
+    expect(syncedTimeZone, 'UTC');
+
+    final profile = await profileRepository.readProfile();
+    expect(profile, isNotNull);
+    expect(profile!.name, 'Sky');
+    expect(profile.weightUnit, WeightUnit.lb);
+    expect(profile.heightCm, 180);
+    expect(profile.sleepTargetMin, 480);
+    expect(profile.sleepTargetMax, 540);
+    expect(profile.waterTargetCups, 10);
+    expect(profile.cupMl, 300);
+    expect(profile.timeZone, 'UTC');
+    await disposeApp(tester);
+  });
+
+  testWidgets('settings validation blocks invalid fields', (tester) async {
+    await profileRepository.saveProfile(testSettings());
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await openProfileSettings(tester);
+
+    await enterField(tester, const Key('profile-name'), '');
+    await enterField(tester, const Key('profile-water-target'), '-1');
+    await enterField(tester, const Key('profile-cup-ml'), '0');
+    await enterField(tester, const Key('profile-sleep-min'), '10');
+    await enterField(tester, const Key('profile-sleep-max'), '8');
+    await tapVisible(tester, find.byKey(const Key('profile-save-button')));
+
+    expect(find.text('Enter a display name.'), findsOneWidget);
+    expect(find.text('Enter 0 or more cups.'), findsOneWidget);
+    expect(find.text('Cup volume must be above 0 ml.'), findsOneWidget);
+    expect(find.text('Maximum must be at least the minimum.'), findsOneWidget);
+    expect(find.text('Profile & settings'), findsOneWidget);
+
+    final profile = await profileRepository.readProfile();
+    expect(profile, isNotNull);
+    expect(profile!.name, 'River');
+    expect(profile.cupMl, 240);
+    await disposeApp(tester);
+  });
+
+  testWidgets(
+    'settings consent toggle writes through and purges local events',
+    (tester) async {
+      await profileRepository.saveProfile(testSettings());
+
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await openProfileSettings(tester);
+
+      await tapVisible(tester, find.byKey(const Key('profile-usage-opt-in')));
+      await tapVisible(tester, find.byKey(const Key('profile-save-button')));
+      expect(await usageRepository.isOptInEnabled(), isTrue);
+      expect(find.text('Your profile'), findsOneWidget);
+
+      await tester.tap(find.text('Training'));
+      await tester.pumpAndSettle();
+      expect(await database.select(database.usageEvents).get(), isNotEmpty);
+
+      await openProfileSettings(tester);
+      await tapVisible(tester, find.byKey(const Key('profile-usage-opt-in')));
+      await tapVisible(tester, find.byKey(const Key('profile-save-button')));
+      expect(find.text('Your profile'), findsOneWidget);
+      expect(await usageRepository.isOptInEnabled(), isFalse);
+      expect(await database.select(database.usageEvents).get(), isEmpty);
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'reset requires confirmation and clears profile and usage context',
+    (tester) async {
+      await profileRepository.saveProfile(testSettings());
+      await usageRepository.enableOptIn();
+      final recorded = await usageRepository.recordScreenView(
+        ScreenViewDraft(
+          screenId: AppScreens.home,
+          occurredAtUtc: DateTime.utc(2026, 12, 30, 10),
+          localDate: LocalDate(2026, 12, 30),
+        ),
+      );
+      expect(recorded.status, UsageEventRecordStatus.recorded);
+
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await openProfileSettings(tester);
+
+      await tapVisible(tester, find.byKey(const Key('profile-reset-button')));
+      expect(find.text('Clear local profile?'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('cancel-reset-button')));
+      expect(find.text('Profile & settings'), findsOneWidget);
+      expect(await profileRepository.readProfile(), isNotNull);
+
+      await tapVisible(tester, find.byKey(const Key('profile-reset-button')));
+      await tapVisible(tester, find.byKey(const Key('confirm-reset-button')));
+
+      expect(find.text('A calm place to begin'), findsOneWidget);
+      expect(find.text('Profile & settings'), findsNothing);
+      expect(await profileRepository.readProfile(), isNull);
+      expect(await usageRepository.isOptInEnabled(), isFalse);
+      expect(await database.select(database.usageEvents).get(), isEmpty);
+      await disposeApp(tester);
+    },
+  );
 }
