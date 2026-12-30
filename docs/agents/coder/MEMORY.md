@@ -84,6 +84,32 @@
 - **Lesson:** Check the accepted dataset/short-name values before changing tests or UI copy;
   keep asset-loading futures and widget interactions in the same async test zone, and reserve
   `tester.runAsync` for direct Drift reads/writes.
+### 2026-12-30 — Session 2c (P2.2)
+
+- **Task:** P2.2 / F-003 — meal color logging + diversity/processing score on
+  `feature/nutrition-module`.
+- **What I did:** Added production `DriftMealRepository` over schema v2 `meal_logs` (color token
+  validation, nullable enums/ratings, whole-food ratio bounds, UTC/local date, origin),
+  local-day color/processing domain measures with documented formulas, and the self-contained
+  `NutritionModulePage`/`MealEditorPage` UI (day navigation, summary, add/edit/delete, approved
+  colors with label+shape, optional ratings, notes, neutral empty/unknown/imported states). Added
+  22 repository/domain/widget tests and `docs/P2.2_NUTRITION.md`. No schema, migration,
+  dependency, manifest, main.dart, app_shell, coin/analytics/avatar code changes.
+- **What I learned:** `meal_logs.color_tags_json` uses snake_case tokens
+  (`red`, `orange_yellow`, `green`, `blue_purple`, `white_brown`); empty colors are unknown, not
+  zero. `MealRepository`/P2.2 domain exclude imported rows from primary display measures (D-09)
+  while still serving them labelled. There is no approved numeric “processing score” — display
+  the M-NUT-03 processing mix with unknown separate and do not invent one. In Drift widget tests,
+  don’t await a separate cached query stream (`.first`) inside the fake-async test zone; its
+  stream-cache close timer can hang later pumps. Use plain reads (e.g. `readMeal`) and pump a
+  short duration after disposing the widget tree to flush Drift’s zero-duration close timer.
+- **Mistake made:** First widget-test draft awaited `watchMeals(...).first` and closed the
+  in-memory database inside the fake-async test zone, leaving Drift’s cache-close timer pending
+  and hanging the test; fixed by using plain reads and pumping after widget disposal (matching
+  the existing P2.0 widget-test cleanup pattern).
+- **Lesson:** Prefer plain repository reads for assertions in Flutter widget tests and let the
+  Drift timer flush with a post-disposal pump; keep reward/analytics/avatar formulas out of P2.2
+  and document the approved-measure boundary when a “score” is undefined.
 
 ### 2026-12-30 — Session 1
 
@@ -119,6 +145,14 @@
   (P1.11/P1.12) and Design (P1.13); widgets must not invent classifications, colors, or citations.
 - [L-011] Supersets/circuits are workout blocks; compound/isolation are exercise classes. Keep
   set/rep/load fields distinct from body-weight trend display.
+- [L-012] Meal color storage tokens are snake_case (`red`, `orange_yellow`, `green`,
+  `blue_purple`, `white_brown`). Empty color tags are unknown (never zero), unknown
+  processing/quality stays null, and imported meals are labelled but excluded from primary
+  nutrition summaries (D-09).
+- [L-013] No numeric processing score is approved; show the M-NUT-03 processing mix with unknown
+  separate. In Drift Flutter widget tests, avoid awaiting a separate cached query stream inside
+  the fake-async zone and pump after disposing the widget tree so Drift’s zero-duration
+  stream-cache close timer fires.
 
 ## Entry template (required fields)
 
