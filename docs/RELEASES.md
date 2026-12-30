@@ -77,9 +77,19 @@ exception. The starter profile now carries best-guess early dates (`inferred_ses
 confidence) and parsed training-load estimates; both are labelled estimates, and the raw undated
 source remains in the file for provenance. No raw body-weight values were added.
 
-The exercise-detail prototype is review-only. Saved effort tiers (`Light`/`Steady`/`Hard`) and
-hot-swap choices are stored in on-device app-support storage and are not uploaded or inserted in
-release assets. Production scope requires the pending F-ID reconciliation described in PLAN D-40.
+The exercise-detail prototype is review-only. Saved effort tiers (`Light`/`Steady`/`Hard`),
+hot-swap choices, and the append-only Zen Coin ledger are stored in on-device app-support storage
+and are not uploaded or inserted in release assets. Production scope requires the pending F-ID
+reconciliation described in PLAN D-40.
+
+The follow-up review build bundles `assets/data/exercise_howto.json` (English step-flow text from
+the pinned public-domain free-exercise-db JSON plus two review-authored gap fill-ins), `assets/exercises/repdb/` (411 RepDB free-tier
+flat illustrations for 304 exercises, with the required visible credit "Exercise data by RepDB
+(repdb.co)"), and the accepted source/license notices under `docs/licenses/`. These are public
+reference assets, not profile data. Free-exercise-db image files are intentionally not bundled
+because their copyright is unresolved. The five monkey stage SVGs are original project artwork.
+The review ledger starts empty; imported/starter history never earns retroactive coins, and the
+economy UI only has exercise/workout completion as a live trigger (D-07/D-46).
 
 ## Download and verify
 

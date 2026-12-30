@@ -116,6 +116,14 @@ jobs:
             echo "::error::The 897-exercise reference muscle map is missing from the review APK."
             exit 1
           fi
+          if ! unzip -l "$REVIEW_SRC" | grep -q 'assets/data/exercise_howto.json'; then
+            echo "::error::The exercise how-to guide data is missing from the review APK."
+            exit 1
+          fi
+          if ! unzip -l "$REVIEW_SRC" | grep -q 'assets/exercises/repdb/sit-ups-start.webp'; then
+            echo "::error::The licensed RepDB how-to illustrations are missing from the review APK."
+            exit 1
+          fi
           CERT="$("$APKSIGNER" verify --print-certs "$REVIEW_SRC" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
           echo "Review signing certificate SHA-256: $CERT"
           if [ "$CERT" != "$REVIEW_CERT_SHA256" ]; then
@@ -157,7 +165,7 @@ jobs:
 
           ## Data boundary
 
-          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39); it includes labelled best-guess early dates and parsed training-load estimates (D-40–D-43). The 897 reference muscle maps are bundled at assets/data/exercise_muscles.json. The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. The review APK falls back to the starter until a local file is imported. Saved effort tiers and hot-swap choices stay device-local.
+          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39); it includes labelled best-guess early dates and parsed training-load estimates (D-40–D-43). The 897 reference muscle maps are bundled at assets/data/exercise_muscles.json. The how-to guide data uses free-exercise-db step text (Unlicense), two review-authored gap fill-ins, and RepDB free-tier illustrations for 304 exercises; required visible credit: "Exercise data by RepDB (repdb.co)". Free-exercise-db image files are intentionally not bundled because their copyright is unresolved. The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. The review APK falls back to the starter until a local file is imported. Saved effort tiers, hot-swap choices, and the local Zen Coin ledger stay device-local; imported history earns no retroactive coins.
 
           ## Known review limits
 
@@ -165,6 +173,9 @@ jobs:
           - The lower-back, serratus, and ribs group art is marked Atlas pending.
           - Training progress is parsed from raw journal lines (428 of 957 group-mapped entries) and is not a muscle-size or medical measure.
           - The profile mapping and early dates are provisional/best-guess; 2026 is inferred from weekdays, not recorded, and the 18 early inferred sessions have low confidence.
+          - Technique guides are English source text; 304 exercises have a licensed RepDB illustration, 897 have written steps, and two source gaps are filled by labelled review-authored paraphrase. Base-movement illustrations are explicitly labelled.
+          - The Fivefold Garden monkey previews all five stages; the stage is not derived from history. D-06 remains pending.
+          - The final Zen Coin rules are in docs/ECONOMY.md; only exercise/workout completion is live in the review build, spending and other triggers are recorded but not wired, and imported history earns no retroactive coins.
           EOF
 
       - name: Publish GitHub pre-release

@@ -84,6 +84,38 @@ void main() {
   });
 
   test(
+    'how-to guides cover every exercise and label licensed diagrams',
+    () async {
+      final library = await ExerciseMuscleLibrary.load();
+      expect(library.howTos.length, 897);
+      expect(
+        library.howTos.values.where((guide) => guide.diagram != null).length,
+        304,
+      );
+      expect(
+        library.howTos.values.where((guide) => guide.steps.isNotEmpty).length,
+        897,
+      );
+      final sitUp = library.howToFor('3_4_Sit-Up')!;
+      expect(sitUp.steps, hasLength(5));
+      expect(sitUp.diagram, isNotNull);
+      expect(sitUp.diagram!.isBaseMovement, isTrue);
+      expect(sitUp.diagram!.name, 'Sit-Ups');
+      expect(sitUp.diagram!.images, hasLength(2));
+      final legPress = library.howToFor('Leg_Press')!;
+      expect(legPress.diagram!.isBaseMovement, isFalse);
+      expect(legPress.diagram!.name, 'Leg Press');
+      final ironCross = library.howToFor('Iron_Cross')!;
+      expect(ironCross.steps, hasLength(6));
+      expect(ironCross.hasReviewAuthoredSteps, isTrue);
+      expect(
+        library.howToFor('Ab_Crunch_Machine')!.diagram!.isBaseMovement,
+        isTrue,
+      );
+    },
+  );
+
+  test(
     'hot swap keeps target groups and does not return the current exercise',
     () async {
       final library = await ExerciseMuscleLibrary.load();

@@ -1,14 +1,15 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 2.0 (consolidated from Planner Handoff v2.0; D-22–D-39 confirmed; P1.11 contract +
-MUSCLE_TAXONOMY added; release channels/signing/local import and the approved public starter
-profile recorded)  
+**Plan version:** 2.1 (consolidated from Planner Handoff v2.0; D-22–D-46 confirmed; P1.11 contract +
+MUSCLE_TAXONOMY added; release channels/signing/local import, the approved public starter profile,
+and the final economy/how-to review recorded)
 **Plan date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
-complete. Phase 1 is authorized. D-22–D-43, D-05, and D-09 are resolved; feature proposals are
+complete. Phase 1 is authorized. D-05, D-07, D-09, and D-22–D-46 are resolved; feature proposals are
 approved as F-011–F-019. The 2026-12-29 exercise-detail extension was accepted and merged to
-`develop` as `725938e`; its production F-ID scope is still pending. P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
+`develop` as `725938e`; its production F-ID scope is still pending. The follow-up how-to/monkey/
+economy extension is a review prototype on `review/exercise-howto-economy` (not merged). P1.0 and P1.1–P1.3 are accepted and merged to `develop`; the reviewed
 `review/phase1-ci-wiki` line (P1.6 CI/PR template, P1.11 contract, review tooling) was accepted and
 merged to `develop` on 2026-12-29. Remote `main`/`develop` branch protection is still pending. The
 `review/phase1-ci-wiki` review build also carries the
@@ -19,11 +20,13 @@ bundled starter profile; the raw PDF and imported profiles remain local-only. P1
 accepted by the Approver on 2026-12-29 and merged to `develop` as `5fe0063`. P1.12 is not started.
 The extension covers all 897 muscle maps, inferred early dates, training-load progress, saved
 effort tiers, and hot swap, using reference data only; P1.12 wiki content/citations remain
-unstarted.
+unstarted. The follow-up review adds technique step-flow guides for every exercise, licensed RepDB
+illustrations where matched, all-five Fivefold Garden previews, and the final D-07 Zen Coin rules
+with exercise/workout completion as the live trigger.
 
 **Repository:** `lyndon-bot/chakra`  
 **Product:** Zen Monkey Wellness Simulator  
-**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
+**Canonical inputs:** [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md), [ECONOMY.md](ECONOMY.md), [EXERCISE_WIKI.md](EXERCISE_WIKI.md), [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md), [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md), [ENV.md](ENV.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md)
 
 ---
 
@@ -306,7 +309,7 @@ before Phase 2 are explicitly gated.
 | **D-04** | Release signing | Local debug-signed release APK for this personal build, or a keystore outside the repo. Never commit keys | P4.2 | Approver |
 | **D-05** | Feature proposals PF-001..PF-009 | **Approved 2026-12-29; numbered F-011–F-019:** F-011 hydration, F-012 profile/onboarding/settings, F-013 goals/progress, F-014 initial history bootstrap (inactive per D-09), F-015 analytics/trend engine, F-016 insight cards, F-017 exercise wiki/taxonomy/veracity, F-018 exercise wiki/hotlink/classification UI, F-019 workout blocks/load. PF labels remain proposal aliases; production code uses F IDs | Phase 2 | Approver |
 | **D-06** | Avatar, Zen Stability, Zen Aura formulas and 5-stage thresholds; handling of unlogged dimensions | Define in P1.9; do not score unknown dimensions as zero by default | P1.9 | Design + Approver |
-| **D-07** | Economy/milestone details: intensity→coins map, streak and weekly-attendance rules, blind-spot-free week, milestone dedupe, timezone/day boundary, retroactive cap, historical import award policy | Define and record in P1.9; no automatic retroactive awards | P1.9 | Design + Infra + Approver |
+| **D-07** | Economy, scoreboard, and milestone details | **Confirmed 2026-12-29 (Approver):** final rules are in [ECONOMY.md](ECONOMY.md). Workout/exercise completion earns **Light 10 / Steady 20 / Hard 30**; meal with 3+ colors +5, sleep target +10, hydration target +5, weekly full attendance +50 (3+ distinct local workout days in a Mon–Sun week), blind-spot-free week +30 (all 24 groups covered in the week); one reward per source event; append-only local ledger with no negative balance; local-day/week boundaries; no retroactive coins/streaks/milestones from imported or starter history; retroactive logs cost 10, max 2 per week; streak is consecutive local days with a completed workout. Exercise/workout completion is live in the review build; meal/sleep/hydration/weekly/blind-spot triggers and spending controls are recorded for later features. | P1.9/P2.5; review economy prototype | Design + Infra + Approver |
 | **D-08** | Recovery/score normalization, goal periods and rollover, weight display bands/trend-arrow rules | Define in P1.9; weight remains trend arrows/band color only | P1.9 | Design + Approver |
 | **D-09** | Workout-history import policy | **Resolved 2026-12-29:** keep runtime import/F-014 inactive; raw PDF stays local; P1.7 may use aggregate-only findings, no runtime history import and no retroactive coins/milestones until the PDF year/date range is confirmed | P1.7 | Approver |
 | **D-10** | Health Connect / optional device health import | Defer from v1.0; if added later, separate scope/permission review | P1.9 | Approver |
@@ -343,6 +346,9 @@ before Phase 2 are explicitly gated.
 | **D-41** | Growth means training-load progress | **Confirmed 2026-12-29 (Approver selection):** compare the latest and previous comparable group exposures using parsed `sets × reps × load` from the journal. It is not muscle size, recovery, or medical status; missing comparable load is shown as unspecified. | Exercise-detail prototype; P1.10/P2.10 analytics alignment | Approver + Data Analyst |
 | **D-42** | Early mapping-date inference | **Confirmed 2026-12-29 (Approver direction):** infer year 2026 from weekday alignment (78 of 80 labelled headings; two inconsistent labels) and group the 239 undated early lines into 18 inferred sessions dated May 12–Jun 20, 2026 on a 3-session/week cadence. Mark every guessed date as low-confidence, retain the original undated lines, and do not present the dates as recorded. | Starter mapping; P1.7 reconciliation | Approver + Data Analyst |
 | **D-43** | Saved effort tiers and hot swap | **Confirmed 2026-12-29 (Approver selection):** saved-exercise tiers Light/Steady/Hard are user effort preferences, not automatic exercise difficulty. Hot swap prefers exercises that keep all current target groups (exact target sets first); if none exist, the closest overlap is labelled; a saved exercise keeps its tier when swapped. Saves are device-local. | Exercise-detail prototype; future F-018/F-019 extension | Approver + Planner/Coder |
+| **D-44** | Exercise how-to diagrams and step flow | **Confirmed 2026-12-29 (Approver selection):** use licensed **RepDB free-tier** flat illustrations where exact or base-safe matches exist, label base-movement illustrations, and add a written step-flow guide for every exercise from the public-domain **free-exercise-db** JSON. Never ship the free-exercise-db image files (copyright unresolved). 304/897 exercises have a licensed RepDB illustration; 897/897 have written steps (2 source gaps filled by labelled review-authored paraphrase). The review is English-only and P1.12 citations/localization/content review remain pending. | Review how-to guide; F-017/F-018 extension | Approver + Planner/Coder |
+| **D-45** | Fivefold Garden monkey preview | **Confirmed 2026-12-29 (Approver selection):** restore the monkey in the exercise library/detail and let the reviewer preview **all five** stages. The selected stage is a preview, not a history-derived avatar state; D-06 remains pending. | Review monkey HUD; future F-001/F-010 | Approver + Design |
+| **D-46** | Review exercise completion as a workout event | **Confirmed 2026-12-29 (Approver selection):** "Complete practice" on an exercise records a new local workout event and awards Zen Coins under D-07; imported/starter history starts with zero coins and never earns retroactive rewards. Only this exercise/workout trigger is live in the review; other D-07 triggers and spending are recorded but not wired. | Review economy; F-005/F-019 extension | Approver + Planner/Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

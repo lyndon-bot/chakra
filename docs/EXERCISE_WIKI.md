@@ -480,6 +480,12 @@ visual-ID mapping, localized summaries, claim-level grades, and verified citatio
 deliverables. The prototype's training-progress growth is defined in D-41 and is independent of
 muscle size.
 
+**Review how-to guides (D-44):** each exercise gains an English step-flow guide sourced from the
+public-domain free-exercise-db JSON, plus a RepDB free-tier flat illustration where an exact or
+safe base movement matches. Base-movement images are labelled; free-exercise-db image files are
+not used because their copyright is unresolved. These are review aids, not P1.12 wiki summaries,
+claim-level evidence, EN/ES content, or verified citations. The two source exercises with no original steps use review-authored paraphrase; P1.12 must verify and replace them.
+
 ---
 
 ## 8. Local wiki, search, hotlinks, and localization

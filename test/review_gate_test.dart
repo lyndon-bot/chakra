@@ -20,7 +20,7 @@ void main() {
     expect(find.text('The next approval'), findsOneWidget);
     expect(
       find.text(
-        'Exercise-detail review: body maps for all 897 reference exercises, target and supporting groups, training-load growth, saved effort tiers, and hot swap.',
+        'Exercise-detail review: affected-area maps and how-to guides, the Fivefold Garden monkey preview, and the final Zen Coin ledger.',
       ),
       findsOneWidget,
     );

@@ -216,6 +216,11 @@ Ledger rules:
 - Imported historical workouts must not award retroactive coins or milestones unless expressly
   approved (D-07/D-09).
 
+**D-07 final rules (2026-12-29):** the detailed ledger fields, workout/exercise completion rewards
+(Light 10 / Steady 20 / Hard 30), weekly/blind-spot definitions, dedupe, spending guard, and no-
+retroactive-history rule are recorded in [ECONOMY.md](ECONOMY.md). The review build implements the
+local ledger and workout reward path only; production F-005 activation remains Phase 2.
+
 ---
 
 ## 9. Milestones and philosophy system

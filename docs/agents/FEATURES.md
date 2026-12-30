@@ -76,6 +76,11 @@ Additional known gaps/decisions:
   Production F-ID scope (likely an extension of F-018/F-019 and analytics) is still to be proposed
   and approved before shipping. Saved tiers are user tags, not automatic difficulty; growth is
   training-load progress, not muscle size.
+- D-07 is resolved for the final Zen Coin rules in `docs/ECONOMY.md` (2026-12-29). The review build
+  implements the append-only local ledger and workout/exercise completion as the only live reward
+  trigger; F-005 production screens, spending, meal/sleep/hydration/weekly/blind-spot triggers, and
+  the Drift-native ledger remain Phase 2 work. D-44–D-46 cover the how-to, monkey-preview, and
+  review-economy scope.
 
 ## Feature/Bug reference rule
 

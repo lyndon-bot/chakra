@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -6,7 +7,9 @@ import 'exercise_library_data.dart';
 import 'exercise_saves.dart';
 import 'muscle_progress.dart';
 import 'profile_store.dart';
+import 'stage_data.dart';
 import 'taxonomy_data.dart';
+import 'zen_economy.dart';
 
 const _serif = 'serif';
 const _months = [
@@ -124,11 +127,13 @@ class ExerciseLibraryPage extends StatefulWidget {
     this.profile,
     this.profileLabel,
     this.saveStore,
+    this.ledgerStore,
   });
 
   final ReviewProfileData? profile;
   final String? profileLabel;
   final ExerciseSaveStore? saveStore;
+  final ZenLedgerStore? ledgerStore;
 
   @override
   State<ExerciseLibraryPage> createState() => _ExerciseLibraryPageState();
@@ -137,6 +142,9 @@ class ExerciseLibraryPage extends StatefulWidget {
 class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   final _searchController = TextEditingController();
   late final ExerciseSaveStore _saveStore;
+  late final ZenLedgerStore _ledgerStore;
+  late final ValueNotifier<ZenWallet> _wallet;
+  late final ValueNotifier<int> _monkeyStage;
   ExerciseMuscleLibrary? _library;
   ReviewProfileData? _profile;
   List<SavedExercise> _saves = const [];
@@ -149,12 +157,17 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   void initState() {
     super.initState();
     _saveStore = widget.saveStore ?? ExerciseSaveStore();
+    _ledgerStore = widget.ledgerStore ?? ZenLedgerStore();
+    _wallet = ValueNotifier(const ZenWallet([]));
+    _monkeyStage = ValueNotifier(2);
     _load();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _wallet.dispose();
+    _monkeyStage.dispose();
     super.dispose();
   }
 
@@ -164,6 +177,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
       final profile =
           widget.profile ?? await ReviewLocalStore().loadStarterProfile();
       final saves = await _saveStore.load();
+      final wallet = await _ledgerStore.loadWallet();
       if (!mounted) return;
       setState(() {
         _library = library;
@@ -171,6 +185,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
         _saves = saves;
         _loading = false;
       });
+      _wallet.value = wallet;
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -204,6 +219,9 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
           profileLabel: _profileLabel,
           saveStore: _saveStore,
           initialSaves: _saves,
+          ledgerStore: _ledgerStore,
+          wallet: _wallet,
+          monkeyStage: _monkeyStage,
         ),
       ),
     );
@@ -292,6 +310,20 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                       'Growth source: $_profileLabel. Training progress compares the latest and previous comparable exposures using sets × reps × load parsed from the journal.',
                 ),
                 const SizedBox(height: 14),
+                _GardenHud(
+                  wallet: _wallet,
+                  stageIndex: _monkeyStage,
+                  onOpenStages: () =>
+                      showMonkeyStagePicker(context, _monkeyStage),
+                  onOpenLedger: () => showZenLedgerSheet(context, _wallet),
+                ),
+                const SizedBox(height: 14),
+                _InfoCard(
+                  icon: Icons.menu_book_outlined,
+                  text:
+                      'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a licensed RepDB illustration. Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.',
+                ),
+                const SizedBox(height: 14),
                 _SearchField(
                   controller: _searchController,
                   onChanged: (value) => setState(() => _query = value),
@@ -368,6 +400,12 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                   }, childCount: exercises.length),
                 ),
         ),
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 28),
+            child: _AttributionNote(),
+          ),
+        ),
       ],
     );
   }
@@ -382,6 +420,9 @@ class ExerciseDetailPage extends StatefulWidget {
     required this.profileLabel,
     required this.saveStore,
     required this.initialSaves,
+    required this.ledgerStore,
+    required this.wallet,
+    required this.monkeyStage,
   });
 
   final ExerciseMuscle exercise;
@@ -390,6 +431,9 @@ class ExerciseDetailPage extends StatefulWidget {
   final String profileLabel;
   final ExerciseSaveStore saveStore;
   final List<SavedExercise> initialSaves;
+  final ZenLedgerStore ledgerStore;
+  final ValueNotifier<ZenWallet> wallet;
+  final ValueNotifier<int> monkeyStage;
 
   @override
   State<ExerciseDetailPage> createState() => _ExerciseDetailPageState();
@@ -400,6 +444,8 @@ class _ExerciseDetailPageState extends State<ExerciseDetailPage> {
   late Map<String, GroupTrainingProgress> _progress;
   ExerciseIntensity? _savedIntensity;
   ExerciseIntensity? _pendingIntensity;
+  bool _completed = false;
+  int? _completedReward;
 
   @override
   void initState() {
@@ -448,6 +494,40 @@ class _ExerciseDetailPageState extends State<ExerciseDetailPage> {
       );
   }
 
+  Future<void> _completePractice() async {
+    final tier = _pendingIntensity;
+    if (tier == null || _completed) return;
+    try {
+      final wallet = await widget.ledgerStore.recordWorkout(
+        exerciseId: _exercise.id,
+        exerciseName: _exercise.name,
+        intensity: tier,
+      );
+      if (!mounted) return;
+      widget.wallet.value = wallet;
+      setState(() {
+        _completed = true;
+        _completedReward = ZenCoinRules.workoutReward(tier);
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Practice complete · +${ZenCoinRules.workoutReward(tier)} Zen Coins.',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Could not record the practice: $error')),
+        );
+    }
+  }
+
   Future<void> _hotSwap() async {
     final replacement = await pickHotSwap(
       context,
@@ -475,6 +555,8 @@ class _ExerciseDetailPageState extends State<ExerciseDetailPage> {
       _exercise = replacement;
       _savedIntensity = savedIntensity;
       _pendingIntensity = savedIntensity ?? _pendingIntensity;
+      _completed = false;
+      _completedReward = null;
     });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -512,12 +594,26 @@ class _ExerciseDetailPageState extends State<ExerciseDetailPage> {
           family: family,
           profileLabel: widget.profileLabel,
         ),
+        const SizedBox(height: 12),
+        _GardenHud(
+          wallet: widget.wallet,
+          stageIndex: widget.monkeyStage,
+          compact: true,
+          onOpenStages: () =>
+              showMonkeyStagePicker(context, widget.monkeyStage),
+          onOpenLedger: () => showZenLedgerSheet(context, widget.wallet),
+        ),
         const SizedBox(height: 16),
         _BodyMapCard(
           exercise: _exercise,
           library: widget.library,
           family: family,
           pendingLayers: pendingLayers,
+        ),
+        const SizedBox(height: 18),
+        _HowToCard(
+          exercise: _exercise,
+          howTo: widget.library.howToFor(_exercise.id),
         ),
         const SizedBox(height: 18),
         _MuscleGroupSection(
@@ -555,6 +651,14 @@ class _ExerciseDetailPageState extends State<ExerciseDetailPage> {
               setState(() => _pendingIntensity = intensity),
           onSave: _save,
           onRemove: _remove,
+        ),
+        const SizedBox(height: 16),
+        _PracticeCard(
+          exercise: _exercise,
+          pendingIntensity: _pendingIntensity,
+          completed: _completed,
+          completedReward: _completedReward,
+          onComplete: _completePractice,
         ),
         const SizedBox(height: 16),
         _HotSwapCard(
@@ -1846,6 +1950,912 @@ class _LibraryError extends StatelessWidget {
   }
 }
 
+AvatarStage _stageAt(int index) {
+  if (index < 0) return avatarStages.first;
+  if (index >= avatarStages.length) return avatarStages.last;
+  return avatarStages[index];
+}
+
+class _GardenHud extends StatelessWidget {
+  const _GardenHud({
+    required this.wallet,
+    required this.stageIndex,
+    required this.onOpenStages,
+    required this.onOpenLedger,
+    this.compact = false,
+  });
+
+  final ValueListenable<ZenWallet> wallet;
+  final ValueListenable<int> stageIndex;
+  final VoidCallback onOpenStages;
+  final VoidCallback onOpenLedger;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(compact ? 10 : 12),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ValueListenableBuilder<int>(
+                valueListenable: stageIndex,
+                builder: (context, index, _) {
+                  final stage = _stageAt(index);
+                  return Semantics(
+                    button: true,
+                    label:
+                        'Preview monkey stage ${stage.number}, ${stage.name}. Open all stages.',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(15),
+                      onTap: onOpenStages,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: SizedBox(
+                          width: compact ? 52 : 68,
+                          height: compact ? 52 : 68,
+                          child: SvgPicture.asset(stage.asset),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ValueListenableBuilder<int>(
+                  valueListenable: stageIndex,
+                  builder: (context, index, _) {
+                    final stage = _stageAt(index);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('GARDEN PREVIEW', style: _eyebrow),
+                        const SizedBox(height: 2),
+                        Text(
+                          stage.name,
+                          style: const TextStyle(
+                            fontFamily: _serif,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: ZenColors.ink,
+                          ),
+                        ),
+                        if (!compact) ...[
+                          const SizedBox(height: 2),
+                          Text(stage.tagline, style: _bodySmall),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              ValueListenableBuilder<ZenWallet>(
+                valueListenable: wallet,
+                builder: (context, current, _) =>
+                    _CoinPill(balance: current.balance, onTap: onOpenLedger),
+              ),
+            ],
+          ),
+          if (!compact) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: onOpenStages,
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                  label: const Text('Preview all five'),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: onOpenLedger,
+                  icon: const Icon(Icons.receipt_long_outlined, size: 16),
+                  label: const Text('Zen ledger'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CoinPill extends StatelessWidget {
+  const _CoinPill({required this.balance, required this.onTap});
+
+  final int balance;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Zen Coins: $balance. Open ledger.',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          decoration: BoxDecoration(
+            color: ZenColors.surfaceWarm,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ZenColors.gold.withValues(alpha: 0.55)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.monetization_on_outlined,
+                size: 20,
+                color: ZenColors.gold,
+              ),
+              const SizedBox(width: 5),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$balance',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: ZenColors.ink,
+                    ),
+                  ),
+                  const Text(
+                    'Zen Coins',
+                    style: TextStyle(fontSize: 9.5, color: ZenColors.muted),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showMonkeyStagePicker(
+  BuildContext context,
+  ValueNotifier<int> stageIndex,
+) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: ZenColors.paper,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetContext) {
+      return SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * 0.78,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.auto_awesome_outlined,
+                      color: ZenColors.brand,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text('Fivefold Garden preview', style: _cardTitle),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Preview all five stages. This is not derived from your history; the D-06 avatar rule remains pending.',
+                  style: _bodySmall,
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: stageIndex,
+                    builder: (context, selected, _) {
+                      return ListView.separated(
+                        itemCount: avatarStages.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final stage = avatarStages[index];
+                          final isSelected = selected == index;
+                          return _MonkeyStageTile(
+                            stage: stage,
+                            selected: isSelected,
+                            onTap: () {
+                              stageIndex.value = index;
+                              Navigator.of(sheetContext).pop();
+                            },
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _MonkeyStageTile extends StatelessWidget {
+  const _MonkeyStageTile({
+    required this.stage,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AvatarStage stage;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Stage ${stage.number}, ${stage.name}. ${stage.tagline}',
+      child: Material(
+        color: selected ? ZenColors.surfaceWarm : ZenColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? ZenColors.brand : ZenColors.line,
+                width: selected ? 1.6 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: SizedBox(
+                    width: 58,
+                    height: 58,
+                    child: SvgPicture.asset(stage.asset),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'STAGE ${stage.number}',
+                        style: _eyebrow.copyWith(
+                          fontSize: 9.5,
+                          color: ZenColors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        stage.name,
+                        style: const TextStyle(
+                          fontFamily: _serif,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: ZenColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(stage.tagline, style: _bodySmall),
+                    ],
+                  ),
+                ),
+                if (selected)
+                  const Icon(Icons.check_circle_rounded, color: ZenColors.brand)
+                else
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: ZenColors.muted,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showZenLedgerSheet(
+  BuildContext context,
+  ValueListenable<ZenWallet> wallet,
+) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: ZenColors.paper,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetContext) {
+      return SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * 0.85,
+        child: SafeArea(child: _ZenLedgerSheet(wallet: wallet)),
+      );
+    },
+  );
+}
+
+class _ZenLedgerSheet extends StatelessWidget {
+  const _ZenLedgerSheet({required this.wallet});
+
+  final ValueListenable<ZenWallet> wallet;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ZenWallet>(
+      valueListenable: wallet,
+      builder: (context, current, _) {
+        final entries = current.recentEntries;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.receipt_long_outlined,
+                    color: ZenColors.brand,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('Zen Coin ledger', style: _cardTitle),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                decoration: BoxDecoration(
+                  color: ZenColors.surfaceWarm,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: ZenColors.line),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.monetization_on_outlined,
+                      size: 38,
+                      color: ZenColors.gold,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('ZEN COINS', style: _eyebrow),
+                          Text(
+                            '${current.balance}',
+                            style: const TextStyle(
+                              fontFamily: _serif,
+                              fontSize: 34,
+                              height: 1.05,
+                              fontWeight: FontWeight.w600,
+                              color: ZenColors.ink,
+                            ),
+                          ),
+                          const Text(
+                            'Balance is the sum of the local ledger.',
+                            style: _bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _LedgerStat(
+                      label: 'Lifetime earned',
+                      value: '${current.totalEarned}',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _LedgerStat(
+                      label: 'Practices',
+                      value: '${current.completedPracticeCount}',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _LedgerStat(
+                      label: 'Day streak',
+                      value: '${current.currentWorkoutStreak()}',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: _SectionTitle('Recent entries'),
+              ),
+              const SizedBox(height: 8),
+              Flexible(
+                fit: FlexFit.loose,
+                child: entries.isEmpty
+                    ? const _InfoCard(
+                        icon: Icons.lock_clock_outlined,
+                        text:
+                            'No Zen Coins yet. Imported history never earns retroactive coins. Complete a practice in the exercise detail to add the first local entry.',
+                      )
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: entries.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 7),
+                        itemBuilder: (context, index) {
+                          return _LedgerEntryTile(entry: entries[index]);
+                        },
+                      ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Exercise/workout completion is the only live trigger in this build. Meal, sleep, hydration, weekly, and blind-spot rules are recorded in D-07; imported history earns no retroactive coins, and spending is not enabled yet.',
+                style: _bodySmall,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _LedgerStat extends StatelessWidget {
+  const _LedgerStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: ZenColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 10.5, color: ZenColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LedgerEntryTile extends StatelessWidget {
+  const _LedgerEntryTile({required this.entry});
+
+  final ZenCoinEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final isWorkout = entry.kind == 'workout';
+    final effort = entry.effort == null
+        ? null
+        : ExerciseIntensity.fromId(entry.effort);
+    final title = isWorkout && entry.exerciseName != null
+        ? entry.exerciseName!
+        : zenKindLabel(entry.kind);
+    final detail = [
+      if (isWorkout && effort != null) effort.label,
+      entry.localDate,
+    ].join(' · ');
+    final positive = entry.amount >= 0;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isWorkout ? Icons.fitness_center : Icons.paid_outlined,
+            size: 20,
+            color: positive ? ZenColors.brand : ZenColors.clay,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: ZenColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail.isEmpty ? zenKindLabel(entry.kind) : detail,
+                  style: _bodySmall,
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${positive ? '+' : '−'}${entry.amount.abs()}',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: positive ? ZenColors.success : ZenColors.clay,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HowToCard extends StatelessWidget {
+  const _HowToCard({required this.exercise, required this.howTo});
+
+  final ExerciseMuscle exercise;
+  final ExerciseHowTo? howTo;
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = howTo?.steps ?? const <String>[];
+    final diagram = howTo?.diagram;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.menu_book_outlined, color: ZenColors.brand),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('How to complete', style: _sectionHeading),
+              ),
+              _Tag(
+                icon: diagram == null
+                    ? Icons.format_list_numbered_rounded
+                    : Icons.photo_library_outlined,
+                label: diagram == null
+                    ? 'Step flow'
+                    : diagram.isBaseMovement
+                    ? 'Base movement'
+                    : 'Technique',
+                color: diagram == null
+                    ? ZenColors.brand
+                    : diagram.isBaseMovement
+                    ? ZenColors.warning
+                    : ZenColors.brand,
+                background: diagram == null
+                    ? ZenColors.surfaceWarm
+                    : diagram.isBaseMovement
+                    ? ZenColors.surfaceWarm
+                    : ZenColors.surface,
+              ),
+            ],
+          ),
+          if (diagram != null) ...[
+            const SizedBox(height: 10),
+            _DiagramRow(diagram: diagram),
+            const SizedBox(height: 8),
+            Text(
+              diagram.isBaseMovement
+                  ? 'Base movement illustration: ${diagram.name}. Follow the steps below for this exact exercise, ${exercise.name}.'
+                  : 'Technique illustration: ${diagram.name}.',
+              style: _bodySmall,
+            ),
+            const SizedBox(height: 2),
+            const Text(
+              'Illustration: Exercise data by RepDB (repdb.co).',
+              style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (steps.isEmpty)
+            const _InfoCard(
+              icon: Icons.info_outline_rounded,
+              text:
+                  'The reference source has no written steps for this exercise. Use the muscle map and the licensed illustration where one exists.',
+            )
+          else ...[
+            const Text('STEP FLOW', style: _eyebrow),
+            const SizedBox(height: 8),
+            _StepFlow(steps: steps),
+            const SizedBox(height: 8),
+            Text(
+              'Technique steps: ${howTo?.hasReviewAuthoredSteps == true ? 'review-authored for this source gap' : 'free-exercise-db (Unlicense)'}, English review text. Step-flow layout is a review aid; P1.12 localization, evidence review, and citations remain pending. Technique reference only, not medical advice; stop if you feel pain.',
+              style: _bodySmall,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DiagramRow extends StatelessWidget {
+  const _DiagramRow({required this.diagram});
+
+  final ExerciseDiagram diagram;
+
+  @override
+  Widget build(BuildContext context) {
+    final images = diagram.images;
+    if (images.length == 1) {
+      return Center(
+        child: SizedBox(width: 190, child: _DiagramFrame(image: images.single)),
+      );
+    }
+    return Row(
+      children: [
+        for (var i = 0; i < images.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: _DiagramFrame(image: images[i])),
+        ],
+      ],
+    );
+  }
+}
+
+class _DiagramFrame extends StatelessWidget {
+  const _DiagramFrame({required this.image});
+
+  final ExerciseDiagramImage image;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      image: true,
+      label: '${image.label} position technique illustration',
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              color: ZenColors.surfaceWarm,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Image.asset(
+                  image.asset,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.medium,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            image.label.toUpperCase(),
+            style: _eyebrow.copyWith(fontSize: 9.5, color: ZenColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepFlow extends StatelessWidget {
+  const _StepFlow({required this.steps});
+
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 30,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: ZenColors.brand,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (i < steps.length - 1)
+                        Expanded(
+                          child: Container(
+                            width: 2,
+                            margin: const EdgeInsets.symmetric(vertical: 3),
+                            color: ZenColors.line,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i == steps.length - 1 ? 0 : 14,
+                    ),
+                    child: Text(steps[i], style: _body),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _PracticeCard extends StatelessWidget {
+  const _PracticeCard({
+    required this.exercise,
+    required this.pendingIntensity,
+    required this.completed,
+    required this.completedReward,
+    required this.onComplete,
+  });
+
+  final ExerciseMuscle exercise;
+  final ExerciseIntensity? pendingIntensity;
+  final bool completed;
+  final int? completedReward;
+  final VoidCallback onComplete;
+
+  @override
+  Widget build(BuildContext context) {
+    final tier = pendingIntensity;
+    final reward = tier == null ? null : ZenCoinRules.workoutReward(tier);
+    final canComplete = tier != null && !completed;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: ZenColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: ZenColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.monetization_on_outlined, color: ZenColors.gold),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('Complete practice', style: _sectionHeading),
+              ),
+              if (completed)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: ZenColors.success,
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Records a new local workout and adds Zen Coins. Imported history never earns retroactive coins.',
+            style: _bodySmall,
+          ),
+          const SizedBox(height: 10),
+          if (tier == null)
+            const Text(
+              'Choose Light, Steady, or Hard above to set the effort and reward.',
+              style: _bodySmall,
+            )
+          else
+            Text(
+              '${exercise.name} as ${tier.label} → +$reward Zen Coins.',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: ZenColors.ink,
+              ),
+            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              FilledButton.icon(
+                onPressed: canComplete ? onComplete : null,
+                icon: Icon(
+                  completed
+                      ? Icons.check_rounded
+                      : Icons.monetization_on_outlined,
+                ),
+                label: Text(
+                  completed
+                      ? 'Practice complete'
+                      : tier == null
+                      ? 'Choose a tier'
+                      : 'Complete · +$reward Zen Coins',
+                ),
+              ),
+              if (completed && completedReward != null) ...[
+                const SizedBox(width: 10),
+                Text(
+                  '+$completedReward',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: ZenColors.success,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _AttributionNote extends StatelessWidget {
   const _AttributionNote();
 
@@ -1853,7 +2863,7 @@ class _AttributionNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Center(
       child: Text(
-        'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Reference mapping: founden-bot/muscle-map 1.2.2 · Exercise names: free-exercise-db',
+        'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 10, height: 1.35, color: ZenColors.muted),
       ),
