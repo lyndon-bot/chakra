@@ -434,8 +434,7 @@ void main() {
     expect(aliases.where((a) => a['search_only'] == true).length, 17);
   });
 
-  // These counts cover the P1.12 24-group/63-region review candidate. Update them
-  // when the 897-exercise dataset is populated.
+  // These counts cover the accepted P1.12 24-group/63-region slice.
   test('summary counts match the dataset and review states are honest', () {
     final data = _loadDataset();
     final groups = _records(data, 'groups');
@@ -466,18 +465,32 @@ void main() {
       grades[grade] = (grades[grade] ?? 0) + 1;
     }
     expect(grades, {'E2': 96, 'E3': 54, 'E4': 24});
-    expect(data['review_state'], 'candidate');
+    expect(data['status'], 'accepted');
+    expect(data['review_state'], 'approved');
+    expect(data['last_reviewed'], '2026-12-30');
     expect(
-      claims.where((c) => c['evidence_grade'] == 'E4').every(
-            (c) => c['review_state'] == 'draft',
-          ),
+      groups.every((g) => g['review_state'] == 'approved'),
       isTrue,
+      reason: 'accepted group entities must be approved',
     );
     expect(
-      claims.where((c) => c['evidence_grade'] != 'E4').every(
-            (c) => c['review_state'] == 'reviewed',
-          ),
+      regions.every((r) => r['review_state'] == 'approved'),
       isTrue,
+      reason: 'accepted region entities must be approved',
     );
+    expect(
+      claims.every((c) => c['review_state'] == 'approved'),
+      isTrue,
+      reason: 'all accepted claims must be approved',
+    );
+    expect(
+      citations.every((c) => c['review_state'] == 'reviewed'),
+      isTrue,
+      reason: 'citation verification state stays reviewed',
+    );
+    final review = data['review'] as Map<String, dynamic>;
+    expect(review['status'], 'approved');
+    expect(review['claim_review_states'], {'approved': claims.length});
+    expect(review['citation_review_states'], {'reviewed': citations.length});
   });
 }

@@ -1,6 +1,6 @@
-# P1.12 Wiki Terms and Hotlink Registry — Completeness Report (Review Candidate)
+# P1.12 Wiki Terms and Hotlink Registry — Completeness Report (Accepted)
 
-**Status:** P1.12 review candidate; **not Approver-reviewed, not Exercise-Scientist-reviewed, not Design-reviewed, and not final P1.12 completion**.  
+**Status:** P1.12 accepted on 2026-12-30 after the Approver merge instruction; dataset scope and E4/no-medical-advice standard approved, **not a line-by-line Exercise Scientist/Design or native-Spanish review**.  
 **Date:** 2026-12-30 (America/Mexico_City)  
 **Feature/task:** F-017 / P1.12  
 **Owner:** Exercise Scientist (content/evidence) + Design (naming/readability); Coder implements the data layer.  
@@ -12,9 +12,11 @@
 
 This slice adds the **curated glossary/workout-structure terms, canonical equipment terms, and
 locale-aware hotlink/search alias registry** over the existing P1.12 muscle, catalog, and
-exercise-wiki review candidates. It is a review candidate, not final P1.12 approval:
-Approver, Exercise Scientist, Design, and native-Spanish review remain pending, and no production
-UI, schema/migration, or seeding is included. No medical advice, diagnosis, treatment, or
+exercise-wiki assets. It is accepted for P1.12 (approval recorded 2026-12-30 after the Approver
+merge instruction): D-23/E4 honesty and no-medical-advice scope were accepted, while line-by-line
+Exercise Scientist/Design review and native-Spanish review remain quality caveats. No production
+UI, P2.12 search/hotlink runtime, schema/migration, or seeding is included; P2.12 UI/search/hotlink
+runtime and production seeding remain pending. No medical advice, diagnosis, treatment, or
 prescription content is created.
 
 ## 1. Deliverables in this slice
@@ -25,7 +27,7 @@ prescription content is created.
 | `test/wiki_terms_test.dart` | Deterministic Dart/Flutter validation of required term IDs, equipment coverage, ID collisions, EN/ES labels/summaries, claim/citation rules, alias normalization/uniqueness/target resolution, muscle target preservation, Spanish alias coverage, hotlink ambiguity/generic-word rules, counts, and placeholders. |
 | `docs/WIKI_TERMS_COMPLETENESS.md` | This report. |
 | `tool/build_wiki_terms.py` | Deterministic generator reading the pinned catalog and muscle alias registry; writes only `assets/data/wiki_terms.json`. |
-| Cross-links in `docs/MUSCLE_WIKI_COMPLETENESS.md`, `docs/EXERCISE_WIKI_COMPLETENESS.md`, and `docs/EXERCISE_CATALOG_COMPLETENESS.md` | Point the existing P1.12 completeness reports at this terms/hotlink candidate. |
+| Cross-links in `docs/MUSCLE_WIKI_COMPLETENESS.md`, `docs/EXERCISE_WIKI_COMPLETENESS.md`, and `docs/EXERCISE_CATALOG_COMPLETENESS.md` | Point the existing P1.12 completeness reports at this terms/hotlink dataset. |
 
 No production widget/UI, Drift schema/migration, pubspec, `exercise_catalog.json`,
 `exercise_howto.json`, `exercise_wiki.json`, or `muscle_wiki.json` was changed. No image files
@@ -44,9 +46,11 @@ were added. No new external citation or license record was added, so
 | Terms with EN/ES summaries | **120 / 120** |
 | Terms with related-term links | **120 / 120** |
 | Terms with review state and `last_reviewed` | **120 / 120** |
+| Terms with `review_state: approved` | **120 / 120** |
 | Claims (one `definition` claim per term) | **120** |
 | Claims with EN/ES text and EN/ES caveat | **120 / 120** |
 | Claims graded `E4` | **120 / 120** |
+| Claims with `review_state: approved` | **120 / 120** |
 | Claims graded `E1`–`E3` | **0** |
 | Citations added | **0** |
 | Alias rows | **938** (EN 476, ES 462) |
@@ -96,7 +100,7 @@ to their family.
 | **Total** | | | **66** | **66** | **52** |
 
 - **All 7 families currently have at least one catalog variant**, so there is no zero-usage family
-  in this review candidate. Coverage is deliberately **taxonomy-complete, not usage-driven**.
+  in this accepted dataset. Coverage is deliberately **taxonomy-complete, not usage-driven**.
 - **14 subtypes have no current catalog variant usage** and are still fully defined: 
   `selectorized_machine`, `lat_pulldown_machine`, `glute_kickback_machine`, `assisted_machine`,
   `landmine`, `weighted_bodyweight`, `floor`, `parallettes`, `wall`, `resistance_tube`,
@@ -104,7 +108,7 @@ to their family.
   `equipment_coverage.subtypes_without_catalog_variant_usage`.
 - Every exercise variant in the catalog resolves to a covered equipment subtype term.
 - The `other_*` catch-all subtypes are present and searchable but never hotlink-enabled.
-- Labels for used subtypes align with the existing exercise-wiki review candidate, with one
+- Labels for used subtypes align with the existing accepted exercise-wiki dataset, with one
   documented exception: `skierg` uses the generic label **Ski ergometer** / **Ergómetro de esquí**
   here (and **SkiErg** is a search-only alias), while `exercise_wiki.json` still uses the source
   label `SkiErg`. The exercise-wiki file was not modified. The brand/source surface is not
@@ -201,8 +205,9 @@ hotlink-enabled. The source `hotlink_candidate` flag is not carried over.
   (for example `deltoides anterior`, `isquiotibiales`, `banda iliotibial`, `pesa rusa`, `mancuerna`,
   `cinta de correr`, `prensa de piernas`). Regional variants such as `caminadora`/`trotadora` are
   included as search/hotlink candidate aliases.
-- Spanish is authored/machine-assisted review-candidate content. It has **not** completed
-  native-speaker, Design, or Exercise Scientist review.
+- Spanish is authored/machine-assisted content accepted for P1.12; it has **not** completed
+  native-speaker, Design, or Exercise Scientist review, and acceptance is not a translation-quality
+  upgrade.
 
 ### 4.5 Equipment labels and aliases
 
@@ -220,7 +225,7 @@ All 120 claims are:
 
 - `evidence_grade: E4` (project-defined teaching vocabulary; no adequate direct journal/institutional
   evidence was established for these definitions);
-- `review_state: draft`;
+- `review_state: approved`;
 - without citation IDs (`citation_ids: []`), with source references pointing to the relevant
   contract section and/or `exercise_catalog.json` equipment data.
 
@@ -233,7 +238,8 @@ All 120 claims are:
   reference-work citation was invented or copied into this slice.
 - The definitions describe project vocabulary (workout structures, load/rest/RPE/tempo semantics,
   class/category/movement-pattern vocabularies, and equipment labels); they are not presented as
-  peer-reviewed biomechanical evidence.
+  peer-reviewed biomechanical evidence. Acceptance did not change the E4 grades, caveats, or
+  zero-citation coverage.
 - No `training_effect` or `safety_consideration` claim type is used. The test rejects
   medical/diagnostic/treatment/prescription wording in term summaries and claims.
 - If any definition is later upgraded to E1–E3, it needs a verified claim-specific peer-reviewed
@@ -242,8 +248,9 @@ All 120 claims are:
 
 ## 6. Seeding contract and schema notes
 
-This is a review candidate; **do not seed production tables from it** without an approved task.
-The dataset documents its intended mapping:
+The dataset is accepted for P1.12, but **production seeding is not included; do not seed production
+tables from it** without a separate approved seeding task. The dataset documents its intended
+mapping:
 
 - `terms[]` → `wiki_terms` (stable `term.*` ID, `term_type`, label/summary keys, review state,
   last reviewed; inline EN/ES text can populate `localized_text`).
@@ -255,23 +262,28 @@ The dataset documents its intended mapping:
   search/adapter or a schema decision. No schema change is made here.
 - All aliases remain search candidates; only `hotlink_enabled` aliases may auto-link, matching
   whole tokens/phrases longest-first and case/accent-insensitively. No runtime search or UI is
-  included in this slice.
+  included in this dataset; P2.12 runtime remains pending.
 - Proposed localization keys are documented as `wiki.term.<slug>.label`,
   `wiki.term.<slug>.summary`, `wiki.term.<slug>.claim.definition`, and the shared
-  `wiki.term.caveat.project_definition`. The dataset is inline review-candidate text, not seeded
+  `wiki.term.caveat.project_definition`. The dataset is inline accepted text, not seeded
   `localized_text` rows.
 
 ## 7. Review state and verification
 
 ### Review states
 
+**Acceptance:** The Approver accepted P1.12 on 2026-12-30 with the merge instruction, and the
+dataset is merged to `develop` as `9d3a18d`. Acceptance covers dataset scope, E4 honesty, and the
+no-medical-advice review; it is not a claim that every label, definition, alias, or translation
+received line-by-line human review. Evidence grades, caveats, and citation coverage are unchanged.
+
 | Record | State | Meaning |
 |---|---|---|
-| Dataset | `candidate` | Review candidate; not approved, not seeded. |
-| Terms | `draft` | Authored definitions/labels/aliases; human content review pending. |
-| Claims | `draft` | E4 project definitions with caveats; not human-reviewed. |
-| Citations | none | No external citation records in this slice. |
-| Hotlink flags | candidate | Curated allowlist; runtime behavior pending P2.12. |
+| Dataset | `approved` (`status: accepted`) | Accepted for F-017/P1.12 on 2026-12-30 after the Approver merge; not production seeded. |
+| Terms | `approved` | Authored definitions/labels/aliases accepted; Exercise Scientist/Design/native-Spanish quality-review caveats remain. |
+| Claims | `approved` | E4 project definitions with caveats; all 120 remain E4 and uncited; line-by-line human review remains a caveat. |
+| Citations | none | No external citation records in this slice; citation coverage unchanged at zero. |
+| Hotlink flags | accepted | Curated conservative allowlist accepted for the dataset; runtime behavior remains pending P2.12. |
 
 **What was verified:** contract/catalog/muscle-alias alignment; 7/7 families and 66/66 subtypes;
 all required glossary/classification IDs; IDs do not collide with group/region/exercise/equipment
@@ -279,30 +291,35 @@ namespaces; EN/ES labels/summaries and caveats; alias normalization and per-loca
 target resolution to known terms/groups/regions; 89/89 preserved muscle targets and Spanish
 coverage; multi-target aliases are search-only; hotlink-enabled aliases resolve to exactly one
 target and exclude the documented generic/brand/ambiguous surfaces; no placeholder strings; no
-term-level medical claims; top-level counts are internally consistent. Validation results are in
-§9.
+term-level medical claims; top-level counts are internally consistent; deterministic generator
+reproduction of the accepted state; Approver acceptance recorded on 2026-12-30. Validation results
+are in §9.
 
-**What was not verified:** Approver/Exercise Scientist review of definitions and the hotlink
+**What was not verified:** line-by-line Exercise Scientist review of definitions and the hotlink
 allowlist; Design readability/label review; native-Spanish review; full-text or external evidence
 review (none was added); runtime search/hotlink/sheet behavior; production table seeding; UI
 integration; accessibility; browser citation hand-off. The `exercise_wiki.json` label `SkiErg`
-and the generic label used here remain an open consistency item.
+and the generic label used here remain an open consistency caveat. Acceptance is not a
+translation-quality or evidence upgrade.
 
 ## 8. Unresolved gaps and what remains for P1.12
 
-- **Human review:** Approver (scope, E4 honesty, no-medical-advice wording), Exercise Scientist
-  (definitions, classification vocabulary, equipment labels, hotlink allowlist), Design
-  (readability and label/alias wording), and native Spanish review are all pending.
+- **Human review:** Approver acceptance of scope, E4 honesty, and no-medical-advice wording was
+  recorded on 2026-12-30. Exercise Scientist (definitions, classification vocabulary, equipment
+  labels, hotlink allowlist), Design (readability and label/alias wording), and native Spanish
+  review remain quality caveats.
 - **Evidence:** all term claims are E4 project definitions with no citations. No claim was
   upgraded or fabricated. If evidence is desired later, RPE/rest/tempo/range-of-motion and
   equipment definitions would need claim-specific verified sources; do not add journal citations
   merely to appear sourced.
-- **Hotlinks/UI:** the allowlist is a candidate subset, not runtime behavior. P2.12 still needs
+- **Hotlinks/UI:** the allowlist is a curated conservative subset accepted with P1.12, not runtime
+  behavior. P2.12 still needs
   whole-token/phrase matching (longest alias first), locale-aware exact/accent-insensitive matching,
   local term/equipment/region sheets with a back path, search/filter wiring, and offline behavior.
   Muscle-target aliases need an adapter/schema decision before they can be hotlinked in UI.
-- **Language:** Spanish labels, summaries, and aliases are unverified; regional terms and
-  grammar need native-speaker review.
+- **Language:** Spanish labels, summaries, and aliases are authored/machine-assisted and
+  unverified; acceptance does not change that caveat, and regional terms and grammar need
+  native-speaker review.
 - **Label consistency:** `skierg` uses generic `Ski ergometer` here while `exercise_wiki.json`
   retains `SkiErg`; the source/brand label is search-only. Reconcile at review without hotlinking a
   brand.
@@ -310,20 +327,25 @@ and the generic label used here remain an open consistency item.
   `shoulder`, and `calf` keep their original canonical targets but are search-only where the
   surface is generic/broad. Do not treat those mappings as new anatomical claims.
 - **Unused equipment subtypes:** 14 subtypes have no current catalog variant usage; all are
-  defined, but their review status is still candidate and no exercise mapping was fabricated.
-- **Schema/seeding:** no Drift schema/migration, pubspec, production UI, or table seeding is
-  changed. `wiki_term_aliases` can only represent single-term aliases; multi-target and muscle
-  alias rows are documented registry/search inputs.
-- **Final P1.12 acceptance:** not claimed. The terms/hotlinks are a review candidate; Approver,
-  Design, Spanish review, UI integration, runtime wiring, and seeding gates remain.
+  defined and approved as terms, and no exercise mapping was fabricated.
+- **Schema/seeding:** no Drift schema/migration, pubspec, production P2.12 UI, or table seeding is
+  changed. P2.12 runtime/search/hotlink behavior and production seeding remain pending.
+  `wiki_term_aliases` can only represent single-term aliases; multi-target and muscle alias rows
+  are documented registry/search inputs.
+- **Final P1.12 acceptance:** recorded on 2026-12-30 after the Approver merge. The terms/hotlink
+  dataset is approved; Design/native-Spanish quality-review caveats, P2.12 UI/search/hotlink
+  runtime, and production seeding remain pending. E4 grades and zero-citation coverage are
+  unchanged.
 
 ## 9. Validation
 
-Executed on 2026-12-30 in this worktree:
+Executed on 2026-12-30 in this worktree after the acceptance-state update:
 
 - `fvm flutter analyze` → **No issues found.**
 - `fvm flutter test test/wiki_terms_test.dart` → **9 tests passed.**
-- `fvm flutter test` → **66 tests passed** (full suite, including the 9 new wiki-terms tests).
+- `fvm flutter test` → **72 tests passed** (full suite, including the 9 wiki-terms tests).
+- `python3 tool/build_wiki_terms.py` rerun twice with identical SHA-256 output, reproducing the
+  accepted dataset.
 
 The new test parses `assets/data/wiki_terms.json`, `assets/data/exercise_catalog.json`, and
 `assets/data/muscle_wiki.json` and fails on:
@@ -344,6 +366,8 @@ The new test parses `assets/data/wiki_terms.json`, `assets/data/exercise_catalog
 - top-level counts, coverage metadata, review states, or evidence status drifting from the data;
 - placeholder markers, invented citation URLs, or any citation record in this slice.
 
-`python3 tool/build_wiki_terms.py` is the documented reproducible build command. This is a
-**review candidate**, not final P1.12 completion; no Approver/Exercise Scientist/Design sign-off,
-native-Spanish review, runtime UI/hotlink behavior, or production seeding is claimed.
+`python3 tool/build_wiki_terms.py` is the documented reproducible build command. This is the
+**accepted P1.12 terms/hotlink dataset**; acceptance was recorded on 2026-12-30 after the Approver
+merge. All 120 term claims remain E4 with no citations, and machine-assisted Spanish and
+line-by-line human-review caveats remain. P2.12 search/hotlink runtime and production seeding
+remain pending.

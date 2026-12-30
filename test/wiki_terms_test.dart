@@ -466,8 +466,8 @@ void main() {
     expect(wikiData['dataset_id'], 'zen-monkey-wiki-terms');
     expect(wikiData['feature'], 'F-017');
     expect(wikiData['task'], 'P1.12');
-    expect(wikiData['status'], 'review_candidate');
-    expect(wikiData['review_state'], 'candidate');
+    expect(wikiData['status'], 'accepted');
+    expect(wikiData['review_state'], 'approved');
     expect(wikiData['last_reviewed'], matches(_datePattern));
     expect(wikiData['prepared'], matches(_datePattern));
 
@@ -667,7 +667,7 @@ void main() {
           expect(ref.contains('http'), isFalse);
         }
         expect(_validReviewStates.contains(term['review_state']), isTrue);
-        expect(term['review_state'], 'draft');
+        expect(term['review_state'], 'approved');
         expect(term['last_reviewed'], matches(_datePattern));
         expect(term.containsKey('evidence_grade'), isFalse);
       }
@@ -716,7 +716,7 @@ void main() {
       expect(_validClaimTypes.contains(claim['claim_type']), isTrue);
       expect(claim['claim_type'], 'definition', reason: '$id claim type');
       expect(claim['evidence_grade'], 'E4', reason: '$id grade');
-      expect(claim['review_state'], 'draft', reason: '$id review');
+      expect(claim['review_state'], 'approved', reason: '$id review');
       expect(claim['last_reviewed'], matches(_datePattern));
       expect(_list(claim['citation_ids']), isEmpty, reason: '$id citations');
       expect(claim['basis'], isA<String>());
@@ -1104,7 +1104,7 @@ void main() {
     final termReviewCounts = _sortedCounts(
       _tally(terms.map((term) => term['review_state'] as String)),
     );
-    expect(termReviewCounts, {'draft': 120});
+    expect(termReviewCounts, {'approved': 120});
     expect(counts['term_review_state_counts'], termReviewCounts);
     expect(counts['term_labels_with_en_es'], 120);
     expect(counts['term_summaries_with_en_es'], 120);
@@ -1122,7 +1122,7 @@ void main() {
     );
     expect(claimTypeCounts, {'definition': 120});
     expect(claimGradeCounts, {'E4': 120});
-    expect(claimReviewCounts, {'draft': 120});
+    expect(claimReviewCounts, {'approved': 120});
     expect(counts['claim_count'], claims.length);
     expect(counts['claim_type_counts'], claimTypeCounts);
     expect(counts['claim_grade_counts'], claimGradeCounts);
@@ -1179,12 +1179,17 @@ void main() {
     expect(counts['muscle_source_aliases_with_spanish_alias'], 89);
 
     final review = _map(wikiData['review']);
-    expect(review['status'], 'candidate');
+    expect(review['status'], 'approved');
     expect(review['term_review_states'], termReviewCounts);
     expect(review['claim_review_states'], claimReviewCounts);
     expect(review['citation_review_states'], isEmpty);
     expect(review['last_reviewed'], matches(_datePattern));
-    expect(_list(review['pending_reviews']), isNotEmpty);
+    expect(review.containsKey('pending_reviews'), isFalse);
+    final caveats = _list(review['caveats']).cast<String>().join(' ');
+    expect(caveats, contains('Approver acceptance'));
+    expect(caveats, contains('Exercise Scientist'));
+    expect(caveats, contains('Design'));
+    expect(caveats, contains('Spanish'));
 
     final evidence = _map(wikiData['evidence']);
     expect(evidence['claim_count'], claims.length);

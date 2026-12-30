@@ -1,6 +1,6 @@
-# P1.12 Muscle Wiki — Completeness Report (Review Candidate)
+# P1.12 Muscle Wiki — Completeness Report (Accepted)
 
-**Status:** P1.12 review candidate; **not approver-reviewed or design-reviewed**.  
+**Status:** P1.12 accepted on 2026-12-30 after the Approver merge instruction; dataset scope and evidence standard approved, **not a line-by-line human content/medical, Design readability, or native-Spanish review**.  
 **Date:** 2026-12-30 (America/Mexico_City)  
 **Feature/task:** F-017 / P1.12  
 **Owner:** Exercise Scientist (content/evidence) + Design (naming/readability).  
@@ -8,22 +8,26 @@
 **Contract:** [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §§3, 5, 11–13; [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md); [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md).  
 **Validation:** [`test/muscle_wiki_test.dart`](../test/muscle_wiki_test.dart).
 
-This slice covers the **24 muscle groups and 63 canonical muscle/region entities** only. It
-does **not** include the 897-exercise dataset, equipment enrichment, the curated term/hotlink
-registry, or production table seeding. Those remain P1.12/P2.12 work.
+This slice covers the **24 muscle groups and 63 canonical muscle/region entities** only. The
+897-exercise catalog, exercise wiki, and curated term/hotlink registry are delivered in separate
+accepted P1.12 assets; P2.12 UI/search/hotlink runtime and production table seeding remain
+pending.
 
-> **Update 2026-12-30:** The separate 897-exercise prose/claim/citation review candidate now
-> exists: [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md) and
+> **Update 2026-12-30:** The separate 897-exercise prose/claim/citation dataset is accepted:
+> [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md) and
 > [`assets/data/exercise_wiki.json`](../assets/data/exercise_wiki.json). This report remains
 > scoped to the 24-group/63-region muscle slice; its 104 citations are reused unchanged in the
-> exercise dataset. Terms/hotlinks, human review, UI, and seeding remain separate.
+> exercise dataset. Terms/hotlinks are accepted separately; Design/native-Spanish quality-review
+> caveats, P2.12 UI/search/hotlink runtime, and production seeding remain separate.
 
 > **Update 2026-12-30 (terms/hotlinks):** The curated P1.12 glossary/equipment term and hotlink
-> registry is now a separate review candidate:
+> registry is a separate accepted dataset:
 > [WIKI_TERMS_COMPLETENESS.md](WIKI_TERMS_COMPLETENESS.md) and
 > [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json). It preserves all 89 source
 > aliases and their canonical targets, adds curated Spanish aliases, and does not modify
-> `muscle_wiki.json`. Approver/Design/Spanish review, UI, and seeding remain pending.
+> `muscle_wiki.json`. Approver acceptance was recorded 2026-12-30; Design/native-Spanish
+> quality-review caveats, P2.12 UI/search/hotlink runtime, and production seeding remain
+> pending.
 
 ## 1. Deliverables in this slice
 
@@ -86,9 +90,9 @@ By subject kind:
 - **E3 (54):** aggregate/display groupings, position-dependent or debated anatomy, or limited
   biomechanical evidence, with the limitation stated in the claim caveat.
 - **E4 (24):** one `classification` claim per group, stating the project taxonomy roll-up. These
-  are **not biomedical evidence claims**; they are marked `draft`, carry no citations, and are
+  are **not biomedical evidence claims**; they are marked `approved`, carry no citations, and are
   labelled in the claim caveat. Member-muscle evidence is recorded on each group's
-  `anatomy_function` claim.
+  `anatomy_function` claim. Acceptance did not change the E4 grade or caveat.
 - **E1 (0):** no claim was graded E1. The review did not establish a systematic
   review/meta-analysis or authoritative position statement plus additional independent evidence
   that met the E1 threshold. Anatomy-consensus claims were capped at E2 to avoid overclaiming.
@@ -112,37 +116,46 @@ By subject kind:
   editorial provenance; if the Approver prefers to treat StatPearls as `reference_work`, the
   D-23 institutional minimum is still satisfied by OpenStax on every E1–E3 claim.
 - **24 E4 claims** omit citations as permitted by D-32. They are taxonomy/classification claims,
-  not evidence claims, and are marked `draft`.
+  not evidence claims, and are marked `approved`; the E4 grade and caveat are unchanged.
 - No E1–E3 claim lacks a journal source; no E1–E3 claim lacks an institutional source.
 
 ## 5. Review state and verification level
 
-| Record type | `reviewed` | `draft` | Notes |
-|---|---:|---:|---|
-| Entities | 87 | 0 | Names, taxonomy fields, and summaries checked against the taxonomy and cited sources. |
-| Claims | 150 | 24 | E1–E3 claims are `reviewed` at source-metadata/abstract/outline level; the 24 E4 taxonomy claims are `draft`. |
-| Citations | 104 | 0 | Metadata, URLs, and abstracts/outlines checked on 2026-12-30. |
-| Dataset as a whole | — | — | Top-level `review_state: candidate`; approver/design review pending. |
+**Acceptance:** The Approver accepted P1.12 on 2026-12-30 with the merge instruction, and the
+dataset is merged to `develop` as `9d3a18d`. Acceptance covers the dataset scope and evidence
+standard; it does not claim a line-by-line human content/medical review, Design readability
+review, or native-Spanish review.
 
-Entity-level `review_state: reviewed` covers entity names, taxonomy fields, and summaries. Claim-level
-review states are authoritative for individual claims; group entities include one draft E4 taxonomy
-claim as described in §3.
+| Record type | State | Count | Notes |
+|---|---|---:|---|
+| Entities (groups/regions) | `approved` | 87 | Names, taxonomy fields, and summaries checked against the taxonomy and cited sources. |
+| Claims | `approved` | 174 | E1–E3 claims were reviewed at source-metadata/abstract/outline level; the 24 E4 taxonomy claims are approved as taxonomy/classification statements. E2/E3/E4 grades and caveats are unchanged. |
+| Citations | `reviewed` | 104 | Metadata, URLs, and abstracts/outlines checked on 2026-12-30; citation verification state remains `reviewed`. |
+| Dataset as a whole | `approved` | — | Top-level `review_state: approved`, `status: accepted`; accepted 2026-12-30 after the Approver merge. |
+
+Claim-level review states are authoritative for individual claims. Acceptance does not change any
+evidence grade, caveat, citation, or medical wording. The 24 E4 taxonomy/classification claims
+remain E4 and uncited by design (D-32); they are now displayable because their review state is
+`approved`.
 
 **What was verified:** canonical IDs and memberships against `docs/MUSCLE_TAXONOMY.md`; PubMed
 records and available abstracts via NCBI E-utilities; NCBI Bookshelf StatPearls chapter records via NCBI
 E-utilities; OpenStax section URLs and book metadata; EN/ES coverage and citation referential
 integrity by the Dart test.
 
-**What was not verified:** full-text line-by-line review of every article or chapter; human
-Approver/Design readability review; clinical/medical review of wording (the slice avoids
-diagnosis/treatment/prescription); production seeding; the 897-exercise dataset.
+**What was not verified:** full-text line-by-line review of every article or chapter; a
+line-by-line human content/medical-wording review (acceptance covers scope and the evidence
+standard, not every sentence); Design readability review; native-Spanish review; production
+seeding; P2.12 UI/search/hotlink runtime. The 897-exercise, equipment, and term layers were
+verified in their separate accepted P1.12 reports.
 
 ## 6. Evidence gaps and unresolved items
 
 - **No E1 claims.** See §3. This is a conservative choice, not a claim that anatomy evidence is
   weak.
-- **24 E4 taxonomy claims have no citations.** They are the group classification claims and are
-  intentionally marked `draft`; they need taxonomy/approver sign-off before display as reviewed.
+- **24 E4 taxonomy claims have no citations.** They are the group classification claims, remain
+  E4 and uncited, and are marked `approved` as taxonomy/classification statements. Approver
+  acceptance on 2026-12-30 did not upgrade their evidence grade.
 - **No E1–E3 claim lacks sources.** No entity lacks a claim.
 - **Three regions without source exercise associations** (`intercostals`, `iliotibial-band`,
   `achilles-tendon`) have full wiki entries; no exercise association was fabricated.
@@ -160,33 +173,35 @@ diagnosis/treatment/prescription); production seeding; the 897-exercise dataset.
   JSON and remains pending (the attribution ledger notes that three groups have no direct atlas
   layer).
 - **Equipment and terms:** no equipment families/subtypes, exercise records, curated
-  `wiki_terms`, or hotlink aliases are included in this slice.
+  `wiki_terms`, or hotlink aliases are included in this slice; those are delivered in separate
+  accepted P1.12 assets.
 
-## 7. P1.12 remaining work
+## 7. Remaining work after acceptance
 
-1. **897 exercise records** by pinned source ID: EN/ES names, source name/provenance, class,
-   training category, movement pattern, joint action, region-level muscle contributions,
-   primary/secondary display, body areas, equipment variants, setup/technique summaries,
-   claim-level evidence/citations, and review dates.
-2. **Equipment taxonomy and gap resolution:** 7 families/subtypes, primary-variant rules, and
-   provenance-based resolution of the 137 null source-equipment rows; do not silently guess.
-3. **Curated terms and hotlinks:** `wiki_terms`/`wiki_term_aliases`, locale-specific aliases,
-   normalized uniqueness, unambiguous hotlink-enabled aliases only; no broad auto-linking.
-4. **Exercise claims/citations:** 1+ journal + 1+ institutional source for every E1–E3 exercise
-   claim; E4 only where direct evidence is insufficient; no fabricated associations for the three
-   regions without source exercises.
-5. **Localization and UI integration:** EN/ES display, fallback, citation link hand-off without
-   app `INTERNET`, offline behavior, accessibility, and P2.12 sheet/hotlink surfaces.
-6. **Review gates:** Exercise Scientist/Approver wording and evidence review; Design readability
-   review; full-text citation recheck; optional E1 upgrades where justified.
-7. **Schema/seeding:** map the JSON to the approved P1.4 tables in a later approved task; do not
-   seed production tables from this review candidate.
+The original P1.12 data deliveries are now accepted in separate assets (catalog, exercise wiki,
+and terms registry); the muscle slice itself is complete for its scope. Remaining work is outside
+this dataset:
+
+1. **P2.12 UI/search/hotlink runtime:** wiki sheets, curated hotlinks, search/filter wiring,
+   citation-link hand-off without app `INTERNET`, offline behavior, accessibility, and the
+   63-region visual-ID mapping.
+2. **Localization UI integration:** EN/ES display and fallback wiring; the accepted JSON remains
+   data-only.
+3. **Quality-review caveats:** Design readability review, native-Spanish wording review, and
+   optional full-text citation recheck remain caveats. Optional E1 upgrades require new evidence;
+   none were made here. Exercise and term claims remain E4.
+4. **Production seeding:** map the accepted JSON to the approved P1.4 tables in a later approved
+   task; do not seed production tables from this asset without that task. P2.12 runtime, UI
+   search/hotlinks, and production seeding remain pending.
+5. **Unassociated regions:** `intercostals`, `iliotibial-band`, and `achilles-tendon` remain wiki
+   entries with no fabricated exercise association.
 
 ## 8. Validation result
 
-`fvm flutter test test/muscle_wiki_test.dart` passed on 2026-12-30 (7 tests). The full
-`fvm flutter test` suite also passed (43 tests), and `fvm flutter analyze` reported no issues
-for the repository. The new test parses
+Validation was rerun on 2026-12-30 after the acceptance-state update. `fvm flutter test
+test/muscle_wiki_test.dart` passed (7 tests), the full `fvm flutter test` suite passed (72 tests),
+and `fvm flutter analyze` reported no issues. This file has no deterministic generator and is
+maintained by direct edit. The test parses
 `assets/data/muscle_wiki.json` and fails on:
 
 - missing or duplicate canonical group/region IDs, wrong counts, or loss of the documented

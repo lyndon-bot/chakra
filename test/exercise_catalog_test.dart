@@ -254,7 +254,7 @@ void main() {
         expect(pattern, 'balance', reason: '$id balance must use balance');
       }
 
-      expect(record['review_state'], 'candidate');
+      expect(record['review_state'], 'approved');
       expect(record['last_reviewed'], matches(_datePattern));
       expect(record['wiki_status'], 'pending_prose_claims_terms');
       final contentStatus = record['content_status'] as Map<String, dynamic>;
@@ -275,7 +275,8 @@ void main() {
       records.map((r) => r['technique_summary_key'] as String).toSet().length,
       897,
     );
-    expect(catalog['review_state'], 'candidate');
+    expect(catalog['status'], 'structural_base');
+    expect(catalog['review_state'], 'approved');
     expect(catalog['last_reviewed'], matches(_datePattern));
     final wikiStatus = catalog['wiki_status'] as Map<String, dynamic>;
     expect(wikiStatus['state'], 'structural_base_only');
@@ -286,25 +287,28 @@ void main() {
       'citations',
       'glossary_terms',
       'hotlinks',
-      'approver_review',
       'design_review',
       'seeding',
     ]) {
       expect(wikiStatus[field], 'pending');
     }
+    expect(wikiStatus['approver_review'], 'approved');
     final contentStatus = catalog['content_status'] as Map<String, dynamic>;
+    expect(contentStatus['structural_fields'], 'populated_accepted');
+    expect(contentStatus['localized_names'],
+        'populated_accepted_pending_spanish_review');
     for (final field in [
       'summary_prose',
       'technique_claims',
       'evidence_claims',
       'citations',
       'terms',
-      'approver_review',
       'design_readability_review',
       'production_seeding',
     ]) {
       expect(contentStatus[field], 'pending');
     }
+    expect(contentStatus['approver_review'], 'approved');
   });
 
   test('24 groups and 63 regions resolve and taxonomy matches the accepted slice', () {

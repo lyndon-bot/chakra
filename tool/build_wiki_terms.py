@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Build the P1.12 wiki terms and hotlink registry review candidate.
+"""Build the P1.12 accepted wiki terms and hotlink registry dataset.
 
 Reads the canonical equipment list from ``exercise_catalog.json`` and the
 existing muscle alias candidates from ``muscle_wiki.json``.  The glossary,
 equipment definitions, Spanish labels/aliases, and hotlink allowlist are
-project-authored review-candidate content.  Writes ``assets/data/wiki_terms.json``.
+project-authored accepted content.  Writes ``assets/data/wiki_terms.json``.
+
+Reruns reproduce the accepted P1.12 dataset (approved on 2026-12-30 after the
+Approver merge).  Evidence grades, caveats, citations, and medical wording are
+unchanged by acceptance.
 
 No production tables, UI, schema, or other datasets are changed by this script.
 """
@@ -2268,7 +2272,7 @@ def main() -> None:
             "summary": summary,
             "related_term_ids": related,
             "claim_ids": [claim_id],
-            "review_state": "draft",
+            "review_state": "approved",
             "last_reviewed": DATE,
             "definition_source_refs": refs,
         }
@@ -2286,7 +2290,7 @@ def main() -> None:
                 "claim_text": dict(summary),
                 "evidence_grade": "E4",
                 "caveat": dict(CLAIM_CAVEAT),
-                "review_state": "draft",
+                "review_state": "approved",
                 "last_reviewed": DATE,
                 "citation_ids": [],
                 "claim_text_key": f"{label_key.rsplit('.', 1)[0]}.claim.definition",
@@ -2619,11 +2623,11 @@ def main() -> None:
     data = {
         "schema_version": "1.0",
         "dataset_id": "zen-monkey-wiki-terms",
-        "title": "Zen Monkey Wiki Terms & Hotlink Registry — P1.12 review candidate (glossary, workout structures, equipment, muscle aliases)",
+        "title": "Zen Monkey Wiki Terms & Hotlink Registry — P1.12 accepted (glossary, workout structures, equipment, muscle aliases)",
         "feature": "F-017",
         "task": "P1.12",
-        "status": "review_candidate",
-        "review_state": "candidate",
+        "status": "accepted",
+        "review_state": "approved",
         "prepared": DATE,
         "last_reviewed": DATE,
         "scope": {
@@ -2634,14 +2638,14 @@ def main() -> None:
             "alias_count": len(aliases),
             "muscle_source_alias_count": len(muscle_alias_sources),
             "includes": "Curated glossary/workout-structure/classification terms, all 7 equipment families and 66 equipment subtypes from the catalog, EN/ES labels and definitions, related-term links, E4 project-definition claims with EN/ES caveats, a locale-aware alias registry with conservative hotlink flags, and preserved muscle-group/region alias targets with curated Spanish aliases.",
-            "excludes": "Production UI, Drift schema/migrations, pubspec changes, production table seeding, exercise-catalog or exercise-wiki edits, image files, medical advice, and final Approver/Design/Exercise-Scientist/native-Spanish acceptance.",
+            "excludes": "Production UI, P2.12 search/hotlink runtime, Drift schema/migrations, pubspec changes, production table seeding, exercise-catalog or exercise-wiki edits, image files, and medical advice.",
         },
         "localization": {
             "required_locales": ["en", "es"],
             "fallback": "en",
             "translation_method": "Curated EN/ES labels, definitions, and aliases authored for this registry. Spanish translations of the 89 muscle-wiki source aliases were added in this registry; Spanish wording has not completed native-speaker, Design, or Exercise Scientist review.",
             "citation_language": "No external citation records are added in this slice; bibliographic language rules remain governed by docs/EXERCISE_WIKI.md §5.4.",
-            "disclosure": "Spanish is authored/machine-assisted review-candidate content and requires native-speaker and Design review. Hotlink enablement is a conservative candidate policy, not runtime UI behavior.",
+            "disclosure": "Spanish is authored/machine-assisted content; P1.12 acceptance does not record native-speaker, Design, or Exercise Scientist line-by-line review. Hotlink enablement is a curated conservative policy accepted with P1.12, not runtime UI behavior.",
         },
         "source": {
             "contract": "docs/EXERCISE_WIKI.md v1.0 (2026-12-29; updated 2026-12-30), §§3.4, 4, 6, 8, 11-13",
@@ -2690,11 +2694,11 @@ def main() -> None:
             ],
         },
         "seeding_contract": {
-            "wiki_terms": "terms[] -> wiki_terms (id, term_type, label_key, summary_key, review_state, last_reviewed); labels/summaries are inline review-candidate text for localized_text key mapping.",
+            "wiki_terms": "terms[] -> wiki_terms (id, term_type, label_key, summary_key, review_state, last_reviewed); labels/summaries are inline accepted text for localized_text key mapping.",
             "wiki_term_aliases": "aliases[] with targets == exactly one wiki_term -> wiki_term_aliases (term_id, locale, alias, normalized_alias, hotlink_enabled, sort_order). Multi-target and muscle-target aliases are not rows in wiki_term_aliases.",
-            "localized_text": "Keys follow wiki.term.<slug>.label, wiki.term.<slug>.summary, wiki.term.<slug>.claim.definition, and wiki.term.caveat.project_definition; both EN and ES strings are inline in this review candidate.",
+            "localized_text": "Keys follow wiki.term.<slug>.label, wiki.term.<slug>.summary, wiki.term.<slug>.claim.definition, and wiki.term.caveat.project_definition; both EN and ES strings are inline in this accepted dataset.",
             "search_index": "All aliases are search candidates; only hotlink_enabled aliases may auto-link, matching whole tokens/phrases longest-first and case/accent-insensitively.",
-            "not_seedable_as_final": "This dataset is a review candidate with draft terms and claims; do not seed or serve it as final content before human review.",
+            "seeding_status": "This dataset is accepted for F-017/P1.12, but no production seeding task is included; do not seed or serve production tables without a separate approved seeding task.",
         },
         "evidence": {
             "claim_count": len(claims),
@@ -2708,19 +2712,19 @@ def main() -> None:
             "why": "Definitions for workout structures, classes, categories, movement patterns, and equipment are project vocabulary from docs/EXERCISE_WIKI.md and the equipment catalog, not peer-reviewed evidence. Adding journal citations would require a verified, claim-specific source pair; none was fabricated.",
         },
         "review": {
-            "status": "candidate",
-            "note": "Review candidate for F-017/P1.12. Term definitions, labels, aliases, and hotlink flags were checked against the contract, equipment catalog, and muscle alias registry by deterministic tests on 2026-12-30. No human Approver, Exercise Scientist, Design, or native-Spanish review has been completed; no production UI or seeding is included.",
+            "status": "approved",
+            "note": "Accepted for F-017/P1.12 on 2026-12-30 after the Approver merge instruction. Term definitions, labels, aliases, and hotlink flags were checked against the contract, equipment catalog, and muscle alias registry by deterministic tests on 2026-12-30. Acceptance covers scope, E4 honesty, and the no-medical-advice review; Exercise Scientist/Design line-by-line review and native-Spanish review remain quality caveats, and no production UI or seeding is included.",
             "term_review_states": dict(sorted(term_review_counts.items())),
             "claim_review_states": dict(sorted(claim_review_counts.items())),
             "citation_review_states": {},
             "last_reviewed": DATE,
-            "verification_level": "Contract/catalog/muscle-alias alignment and EN/ES presence checked; not human-reviewed and not externally sourced.",
-            "pending_reviews": [
-                "Exercise Scientist: definitions, classification vocabulary, equipment labels, and hotlink allowlist.",
-                "Design: EN/ES readability, label wording, and alias naming.",
-                "Approver: E4 honesty, scope, and no-medical-advice review.",
-                "Native Spanish reviewer: grammar, terminology, and translation quality.",
-                "P2.12/Coder: search, hotlink runtime, longest-match behavior, and UI sheet/back path.",
+            "verification_level": "Contract/catalog/muscle-alias alignment and EN/ES presence checked; not externally sourced. P1.12 was accepted on 2026-12-30 after the Approver merge; acceptance does not claim human line-by-line or native-Spanish review.",
+            "caveats": [
+                "Approver acceptance on 2026-12-30 covers scope, E4 honesty, and the no-medical-advice review; it is not a line-by-line Exercise Scientist, Design, or native-Spanish review.",
+                "Exercise Scientist: definitions, classification vocabulary, equipment labels, and hotlink allowlist remain a quality-review caveat.",
+                "Design: EN/ES readability, label wording, and alias naming remain a quality-review caveat.",
+                "Native Spanish reviewer: Spanish is authored/machine-assisted; grammar, terminology, and translation quality remain unreviewed.",
+                "P2.12/Coder: search, hotlink runtime, longest-match behavior, and UI sheet/back path remain pending.",
             ],
         },
         "counts": {
@@ -2767,30 +2771,31 @@ def main() -> None:
                 "Every alias resolves to a known wiki term, muscle group, or muscle region; normalized aliases are unique per locale.",
                 "All 89 muscle_wiki source aliases are present with preserved canonical targets; 89/89 have at least one curated Spanish alias.",
                 "Hotlink-enabled aliases have exactly one target and exclude denylisted generic/common surfaces and the SkiErg source label.",
+                "P1.12 was accepted by the Approver on 2026-12-30 after the merge instruction; all terms and claims are recorded as approved.",
             ],
             "what_is_not_verified_or_pending": [
-                "No human Approver, Exercise Scientist, Design, or native-Spanish review.",
+                "Acceptance does not record human Exercise Scientist line-by-line review of definitions, Design readability/label review, or native-Spanish review.",
                 "No external evidence citations were added; term definitions remain E4 project statements.",
-                "No production UI, search/hotlink runtime, Drift schema/migration, pubspec, or table seeding.",
+                "No production UI, search/hotlink runtime, Drift schema/migration, pubspec, or table seeding; P2.12 runtime and production seeding remain pending.",
                 "Spanish wording and regional terminology need native-speaker review.",
-                "The exercise-wiki review candidate labels were generated separately; 'skierg' is represented generically as Ski ergometer here while exercise_wiki.json retains the source label SkiErg (left unchanged).",
+                "The exercise-wiki labels were generated separately; 'skierg' is represented generically as Ski ergometer here while exercise_wiki.json retains the source label SkiErg (left unchanged).",
                 "Some source muscle aliases (for example lower-chest to mid-chest, spine to erector-spinae, stomach to abs) are inherited mapping candidates; they are preserved for search and kept search-only where the surface is generic or semantically broad.",
             ],
         },
         "unresolved_gaps": {
-            "human_review": "Approver, Exercise Scientist, Design, and native-Spanish review of all labels, summaries, aliases, and hotlink flags remain pending.",
+            "human_review": "Approver accepted F-017/P1.12 on 2026-12-30 after merge. Exercise Scientist line-by-line review of definitions, Design review of labels, and native-Spanish review of all labels, summaries, aliases, and hotlink flags remain quality caveats.",
             "evidence": "All terms are E4 project definitions with no external citations. If any definition is later upgraded to E1-E3, it needs a verified claim-specific journal + institutional source pair.",
-            "hotlinks": "Hotlink allowlist is a conservative candidate only; runtime longest-match linking, sheet/back paths, locale fallback, and offline behavior belong to P2.12.",
-            "ui_and_seeding": "No production UI, schema/migration, pubspec, or table seeding is changed. The seeding_contract is documentation for a future approved task.",
+            "hotlinks": "Hotlink allowlist is a curated conservative policy accepted with P1.12; runtime longest-match linking, sheet/back paths, locale fallback, and offline behavior belong to P2.12.",
+            "ui_and_seeding": "No production UI, schema/migration, pubspec, or table seeding is changed. The dataset is accepted; production seeding remains pending a separate approved task.",
             "translation": "Spanish labels, summaries, and aliases are unverified by a native speaker; regional terms (for example caminadora versus cinta de correr) need review.",
             "unused_equipment_subtypes": unused_variant_subtypes,
             "label_consistency": "exercise_wiki.json uses the generated label SkiErg for the skierg subtype; this registry uses generic Ski ergometer and keeps SkiErg search-only. The exercise-wiki file was not modified in this slice.",
             "inherited_muscle_aliases": "The 89 muscle aliases keep their source canonical targets even where the colloquial mapping is broad (for example spine, stomach, lower-chest, shoulder); ambiguous or generic surfaces stay search-only.",
-            "medical_advice": "No diagnosis, treatment, rehabilitation prescription, or guaranteed outcome content is included; human medical-adjacent wording review remains pending.",
+            "medical_advice": "No diagnosis, treatment, rehabilitation prescription, or guaranteed outcome content is included; P1.12 acceptance covers the no-medical-advice scope, while human medical-adjacent wording review remains a quality caveat.",
         },
         "attribution": {
             "reference_data": "Equipment family/subtype IDs and source equipment labels come from the pinned exercise_catalog.json; muscle alias candidates and canonical group/region targets come from assets/data/muscle_wiki.json and docs/MUSCLE_TAXONOMY.md.",
-            "original_content": "Glossary definitions, equipment definitions, EN/ES labels, Spanish muscle aliases, related-term links, claims, and hotlink policy are project-authored review-candidate content.",
+            "original_content": "Glossary definitions, equipment definitions, EN/ES labels, Spanish muscle aliases, related-term links, claims, and hotlink policy are project-authored accepted content.",
             "evidence_sources": "No new journal, institutional, or reference-work citation was added or copied into this slice.",
             "not_used": "No exercise images, muscle-map artwork, free-exercise-db images, RepDB images, or brand hotlinks were added.",
         },
