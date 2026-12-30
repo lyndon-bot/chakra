@@ -11,7 +11,14 @@
 
 ## Current Focus
 
-- **Awaiting Phase 0/Phase 1 gates.** No test implementation has started.
+- **Phase 1 is signed off (2026-12-30); Phase 2 is authorized.** No test implementation has
+  started; Phase 3 awaits the Phase 2 branches. Initial Wave A dispatch is P2.0
+  (`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`); P2.1–P2.3 are follow-ups
+  after the shell baseline. All Phase 2 branches remain unmerged until the Phase 3 checkpoint.
+- Outstanding gates: P1.6 remote branch protection, P1.8 legal/credit/Spanish review, and P2.12
+  runtime/seeding. P1.12 dataset acceptance (review states approved; citations reviewed; evidence
+  grades/caveats unchanged) is not production seeding. Latest signed review build remains
+  `review-0104c92`; the next signed review build is pending publication.
 - Planned Phase 3 work: P3.0 test plan, P3.1 unit suite (analytics reconciliation + workout-block
   validation), P3.2 Drift in-memory tests, P3.3 widget tests (insight cards, exercise wiki/hotlinks,
   color+label badges, citations, superset/circuit/set-rep-load UI), P3.4 airplane-mode E2E

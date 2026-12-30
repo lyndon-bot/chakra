@@ -1,6 +1,6 @@
 # Environment Plan — Zen Monkey Wellness Simulator
 
-**Status:** Approved for Router handoff on 2026-12-29. Phase 0 is complete through P0.7 and signed off by the Approver on 2026-12-29. Phase 1 is authorized.  
+**Status:** Approved for Router handoff on 2026-12-29. Phase 0 is complete through P0.7 and signed off by the Approver on 2026-12-29. The Phase 1 Approver checkpoint was signed off on 2026-12-30 (P1.9 schema v2 and P1.12 dataset accepted); Phase 2 is authorized.  
 **Target:** WSL2-native KVM Android emulation under DeepSeek Harness.  
 **Repository:** existing `lyndon-bot/chakra` (product name: Zen Monkey).  
 **Companions:** [PLAN.md](PLAN.md), [ANALYTICS.md](ANALYTICS.md), [RISK.md](RISK.md), [PROFILE_EXTRACT.md](PROFILE_EXTRACT.md), [agents/README.md](agents/README.md).

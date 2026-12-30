@@ -1,13 +1,17 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 1.6 (P1.13, accepted P1.4/P1.8/P1.10/P1.5/P1.7/P1.9, P1.9 migration and P1.12 review pages)
-**Date:** 2026-12-29 (America/Mexico_City)  
+**Version:** 1.7 (2026-12-30; Phase 1 checkpoint signed off; P1.9 schema v2 and P1.12 dataset accepted; P1.13, P1.4/P1.8/P1.10/P1.5/P1.7/P1.9 accepted)
+**Date:** 2026-12-30 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual system, the accepted
 2026-12-29 exercise-detail extension, and its follow-up how-to/monkey/economy review.
 
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
-**Status:** Living design system; D-06/D-08 are confirmed, with accepted formulas in [SCORING.md](SCORING.md).
+**Status:** Living design system. The Phase 1 Approver checkpoint was signed off on 2026-12-30;
+Phase 2 is authorized. D-06/D-08 are confirmed, with accepted formulas in [SCORING.md](SCORING.md).
+P1.12 content and citations are accepted (merged as `9d3a18d`), but P2.12 runtime
+search/hotlink UI and production seeding remain pending; P1.8 legal/credit and Spanish review
+remain release gates.
 
 ---
 
@@ -571,7 +575,8 @@ merged it as `ed980e7`.
   sage, and gold only; no new category hue is introduced.
 - Windows/baseline, coverage gates, display states, local usage context, and the P1.4 schema delta
   are shown as contract cards. The preview states that D-06/D-08 domain outputs are consumed, not
-  recomputed, and that P1.12 content/citations are a review candidate pending approval.
+  recomputed, and that P1.12 content/citations are accepted separately (2026-12-30; merged as
+  `9d3a18d`) and not seeded.
 - D-47 is confirmed and the contract is accepted. The overview copy, next-step list, and review
   note point to the accepted contract; the accepted exercise library, monkey/coin HUD, and how-to
   guide remain available in the same review build.
@@ -582,17 +587,19 @@ The Contract tab exposes a **P1.4 local schema** page. It is an Infra review sur
 existing Zen card tokens, not a new product chart or analytics feature. P1.4 was accepted on
 2026-12-30 and merged as `cd47a5d`; D-48 is confirmed.
 
-- Summary card: 34 tables, 27 indexes, two append-only triggers, schema v1.
+- Summary card: 34 tables, 27 indexes, two append-only triggers, schema v2 current (v1 frozen).
 - Grouped table inventory for profile/safety/daily logs, workout planning/logging, economy/
   milestones/avatar, exercise taxonomy/equipment, and exercise reference/wiki.
 - Guarantee cards: local day + UTC timestamp, normalized blocks/sets with required canonical
   exercise FK, append-only Zen ledger (including REPLACE protection), foreign keys on, conditional
   review metadata, required citation dates, and privacy/display rules (no calories, no decimal
   body weight, minimal usage events).
-- Migration/test card: schema v1 is the initial install; future changes add ordered steps and
-  snapshots; the page names the build/test commands and the snapshot.
-- Review ask: accept the initial schema/migration and D-48. The page states that production data
-  is not migrated, P1.10's contract preview is synthetic, and P1.12 content is not seeded.
+- Migration/test card: schema v1 is the frozen initial install; the accepted P1.9 `v1 -> v2`
+  migration adds `sleep_logs.recovery_feeling` and goal metric/lifecycle fields with snapshots and
+  tests; the page names the build/test commands and the snapshots.
+- Accepted state: P1.4/D-48 and the P1.9 `v1 -> v2` migration (merged as `3f3fce4`) are accepted;
+  production data is not migrated, P1.10's contract preview is synthetic, and P1.12 content is
+  accepted but not seeded.
 
 ### 5.12 P1.8 quote library (accepted, 2026-12-30)
 
@@ -620,20 +627,23 @@ paper/ink/sage/gold tokens; no new palette or product feature is introduced.
 - **P1.5 repository interfaces:** 18 interfaces across 23 Dart libraries grouped by aggregate
   domain, the local-day service, consent ownership, imported-history exclusion, no decimal weight
   API, no formulas in repositories, and the no-production-SQL boundary. The page states the
-  interface-only scope and that schema v1 is unchanged.
+  interface-only scope and that schema v1 remains the frozen baseline while the accepted P1.9
+  migration is applied at schema v2 (merged as `3f3fce4`).
 - **P1.7 baseline report:** aggregate-only public-starter metrics (85 dated sessions, 18 inferred
   early sessions held apart, 19/24 groups, cardio composition, parsed-load caveat, weight
   direction only), with privacy/method limits and no runtime seed/import.
 - **P1.9 scoring decisions:** D-06/D-08 formulas, stage bands/hysteresis, unknown handling, recovery
   normalization, goal periods/rollover, weight-display rules, the five questions resolved by the
-  approval, and the two accepted-but-unapplied schema-migration recommendations. The page must be
-  refreshed to the accepted state in the next review build; D-07 is untouched.
+  approval, and the two accepted schema migrations now applied at schema v2 (merged as `3f3fce4`);
+  D-07 is untouched. The acceptance labels are merged into `develop`; `review-0104c92` remains the
+  latest signed review build and the next signed review build is pending publication.
 
-### 5.14 P1.12 wiki dataset review page (review candidate, 2026-12-30)
+### 5.14 P1.12 wiki dataset page (accepted, 2026-12-30)
 
 The mixed Phase 1 review line exposes a **P1.12 wiki dataset** page from the Contract tab. It
 uses the existing paper/ink/sage/gold tokens and static review copy; it does not load the 15 MB of
-dataset JSON in the UI.
+dataset JSON in the UI. The dataset was accepted and merged as `9d3a18d`; acceptance states were
+merged as `f6f2c89`.
 
 - Summary: 897 exercises, 24 groups, 63 regions, 120 terms; 2,691 exercise claims, 174 muscle
   claims, 120 term claims, 106 citations; 7/7 equipment families and 66/66 subtypes; 359
@@ -641,10 +651,11 @@ dataset JSON in the UI.
 - Coverage/honesty: 897/897 EN/ES names and prose; 137/137 null-equipment rows resolved with
   provenance; 3 unassociated regions and 2 groups preserved without fabricated mappings; 28
   `other` movement patterns and 37 medium-confidence calls flagged. Muscle claims are 96 E2,
-  54 E3, 24 E4; exercise claims are 2,691 E4 drafts with 64 journal + 40 institutional + 2
-  reference-work citations; term claims are 120 E4 drafts with no citations. Nothing is presented
-  as approved content; Approver/Exercise Scientist/Design/native-Spanish review and P2.12
-  UI/search/hotlink runtime remain open.
+  54 E3, 24 E4; exercise claims are 2,691 approved E4 claims with 64 journal + 40 institutional +
+  2 reference-work citations; term claims are 120 approved E4 claims with no citations. Review
+  states are approved (174 muscle, 2,691 exercise, 120 term claims); citations remain `reviewed`;
+  evidence grades and caveats are unchanged. P2.12 UI/search/hotlink runtime and production
+  seeding remain pending; Spanish prose/aliases remain a machine-assisted localization caveat.
 - Generators/reports: `tool/build_exercise_wiki.py`, `tool/build_wiki_terms.py`, validation tests,
   and the four P1.12 completeness reports are named on the page.
 
@@ -663,27 +674,30 @@ dataset JSON in the UI.
   [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
 - **P1.13:** final tokens and badges are defined in §5 and accepted. The 2026-12-29
   exercise-detail extension is defined in §5.8 and accepted; its follow-up how-to/monkey/economy
-  review is §5.9. P1.12 still owns the exercise dataset content, and the exact 63-region visual-ID
-  mapping remains pending.
+  review is §5.9. P1.12 dataset content is accepted (merged as `9d3a18d`); the exact 63-region
+  visual-ID mapping remains pending.
 - **Exercise-detail production:** D-40–D-43 must be converted into production F-IDs and merged with
   the P1.10/P1.12/P2.12 work before shipping; the review does not activate saved tiers/hot swap or
   the economy in the production app. D-44–D-46 add how-to, preview-monkey, and review-economy scope;
   D-06 now owns the confirmed production avatar derivation in [SCORING.md](SCORING.md).
 - **How-to/licensing:** RepDB illustrations are used under the free-tier license and require the
   visible RepDB credit; free-exercise-db image files remain unused because their copyright is
-  unresolved. P1.12 content review and localization remain to be done.
+  unresolved. The review how-to guide is English-only; P1.12 is accepted separately and production
+  how-to localization/F-ID scope remains pending.
 - **P1.10 analytics:** the contract is accepted (D-47 confirmed), but its review preview is
   synthetic. The production analytics engine (P2.10) and insight cards (P2.11) are not part of this
-  build. P1.12 content remains pending; D-06/D-08 are confirmed in [SCORING.md](SCORING.md).
-- **P1.12 wiki:** the full 897-exercise dataset is a review candidate on `review/p1.12-wiki`;
-  exercise/term claims are E4 drafts, terms have no external citations, and 28 movement-pattern
-  classifications/37 equipment-or-classification judgments need Exercise Scientist review. No
-  production seeding/UI is included. P1.8 legal/credit gates also remain.
+  build. P1.12 is accepted but not seeded; D-06/D-08 are confirmed in [SCORING.md](SCORING.md).
+- **P1.12 wiki:** the full 897-exercise dataset is accepted (merged as `9d3a18d`; acceptance
+  states `f6f2c89`). Exercise/term claims are approved at E4, terms have no external citations, and
+  the 28 movement-pattern classifications/37 equipment-or-classification judgments remain flagged
+  caveats. No production seeding or P2.12 UI/search/hotlink runtime is included. P1.8
+  legal/credit gates also remain.
 - **P1.8 quotes:** the 62-quote library and page are accepted (D-49 confirmed) and merged as
   `70959af`. The library is not wired into F-006/P2.6 and the quotes table is not seeded.
   Perseus/Wikisource/Latin Library legal and credit review and Spanish localization review remain
   release gates before commercial/F-006 use. The SPEC §9 Hippocrates copy is aligned.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues. P1.5
   repository interfaces and P1.7 baseline report are accepted; P1.9's accepted
-  `sleep_logs.recovery_feeling` and goal lifecycle migrations are implemented at schema v2 on
-  `review/p1.9-migrations` pending review.
+  `sleep_logs.recovery_feeling` and goal lifecycle migrations are implemented at schema v2 and
+  accepted/merged as `3f3fce4` (schema v2 is current). The latest signed review build is
+  `review-0104c92`; the next signed review build is pending publication.

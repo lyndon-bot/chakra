@@ -11,70 +11,67 @@
 
 ## Current Focus
 
-- **Phase 0 is signed off; Phase 1 is authorized.** P1.0 scaffold and P1.1–P1.3 design foundation
-  were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
-  review build. P1.6 CI/PR template and the P1.11 contract are accepted and merged to `develop`;
-  remote branch protection is still pending. P1.13 visual system was accepted and merged to
-  `develop` as `5fe0063`. The P1.12 wiki content is a review candidate on `review/p1.12-wiki` pending approval.
-- D-22–D-49, D-05, D-06, D-07, D-08, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
-  aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
-- Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
-  (61 muscle + 2 tendon; source README's 50 count superseded), EN/ES, per-claim 1 journal + 1
-  institutional source, E1–E4. D-34 keeps debug/profile INTERNET tooling permission; release APK
-  must be clean. R-039 source/license lowered; R-040 source-gap risk added.
+- **Phase 0 and Phase 1 are signed off; Phase 2 is authorized (2026-12-30).** The Phase 0
+  checkpoint was signed off on 2026-12-29. On 2026-12-30 the Approver accepted the P1.9 schema v2
+  migration and the full P1.12 wiki dataset by instructing "merge and continue": P1.9 merged as
+  `3f3fce4`, P1.12 merged as `9d3a18d`, acceptance UI as `ec72f17`, and dataset acceptance states
+  as `f6f2c89`. **The Phase 1 Approver checkpoint is signed off on 2026-12-30.** Schema v2 is
+  current. See [PHASE1_CHECKPOINT.md](../../PHASE1_CHECKPOINT.md).
+- **Phase 2 initial Wave A dispatch:** **P2.0** (`feature/profile-onboarding`) and **P2.10**
+  (`feature/analytics-engine`); **P2.1–P2.3** are Wave A follow-ups after the shell baseline. All
+  Phase 2 branches remain unmerged until the Phase 3 checkpoint. P2.9/F-014 remains deferred by
+  D-09. No production data seeding or stable production release is authorized.
+- **P1.12 accepted:** 897 exercises, 24 groups, 63 regions, 120 terms; review states are approved
+  for 174 muscle claims, 2,691 exercise claims, and 120 term claims, while citations remain
+  `reviewed`; evidence grades/caveats are unchanged (muscle 96 E2/54 E3/24 E4; all exercise/term
+  claims E4; 104 muscle/106 exercise/0 term citations). Not seeded; P2.12 runtime
+  search/hotlink UI and production seeding remain pending.
+- **Outstanding gates (not waived):** P1.6 remote `main`/`develop` branch protection still needs a
+  GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
+  F-006/commercial use; P2.12 runtime search/hotlink UI and production seeding remain pending.
+- **Review build:** the latest signed review build remains `review-0104c92` (prior review
+  candidate); the next signed review build is **pending publication**. Do not claim a new accepted
+  build until one is built.
+- D-05–D-09, D-22–D-49, and D-06/D-07/D-08 are resolved. F-011–F-019 are approved; F-014 remains
+  inactive and P1.7 is aggregate-only. Confirmed exercise scope: all 897 exercises + 24 groups +
+  63 source-derived regions (61 muscle + 2 tendon), EN/ES, claim-level E1–E4.
 - Keep analytics/Data Analyst and exercise science/Exercise Scientist boundaries firm: analytics
   consumes canonical taxonomy; Exercise Scientist owns content/evidence/rubric.
-- The `review/phase1-ci-wiki` review branch combines P1.6 CI + P1.11 contract and carries the
-  approval-gate app (`lib/main_review_gate.dart`). **P-017:** every approval handoff must have a
-  current review build installed and open on the emulator; docs-only review requests are invalid.
-- **D-35 review-only extension:** the review build carries a local passcode account and a local
-  session-level journal preview; raw profile data stays on-device/gitignored. Debug/profile INTERNET
-  is allowed for this review build only; production release remains zero-INTERNET and F-014 remains
-  inactive. The preview found 85 dated headings (preliminary note: 84) and 10 weight readings.
-- **D-36/D-37/P-018/P-019 release rule:** every review revision pushed to `review/**` is an
-  unstable GitHub pre-release signed with the stable review key and carrying the review APK +
-  checksums. Stable production releases are `vMAJOR.MINOR.PATCH` tags on `main`, signed with the
-  separate production key. Keys live in GitHub Actions secrets with local gitignored backups at
-  `private/signing/`; emulator handoff (P-017) and release URL are both required.
-- **D-39/P-021 starter data:** the mapped journal JSON is approved as public bundled starter data
-  (`assets/data/starter_profile.json`), used only as a fallback when no local profile exists. The
-  raw PDF, imported profiles, private account/device data, and screenshots remain local-only.
-- **Merge status:** reviewed `review/phase1-ci-wiki` line accepted and merged to `develop` (P1.6/P1.11
-  and review tooling), followed by the D-39 starter profile merge. P1.13 visual system is accepted
-  and merged (`5fe0063`). The 2026-12-29 exercise-detail extension was accepted and merged as
-  `725938e`. P1.6 remote branch protection is still outstanding.
-- **P1.13 accepted:** equipment-family base/soft colors + icons, class shapes, body-area chips,
-  block connectors, and claim-level E1–E4 badges are documented in `docs/DESIGN.md` §5 and
-  merged. The review gate exposes a synthetic preview from the Contract tab. Palette tests enforce
-  no food/avatar/status token overlap and measured contrast.
-- **Exercise-detail extension (D-40–D-43, accepted):** implementation includes all 897 reference muscle maps
-  (100/60/30 relative contribution; target/supporting groups and sub-regions), warm front/back body
-  base + group layers from the approved atlas art, best-guess early dates (18 inferred sessions,
-  May 12–Jun 20, 2026, low confidence), training-load progress (parsed sets × reps × load; 428/957
-  usable group entries), Light/Steady/Hard device-local saved tiers, and target-preserving hot swap.
-  The review library is opened from the Contract tab; account-loaded journals can open it from the
-  profile too. No P1.12 wiki/evidence content is included. Production F-ID scope still pending.
-- **P1.4 accepted (D-48 confirmed):** merged as `cd47a5d` (release `review-5a69780`): 34 Drift
-  tables, 27 indexes, schema v1, included ledger triggers, SCHEMA.md, snapshot, 4 DB tests, schema
-  review page. P1.5 repository interfaces are next.
-- **P1.8 accepted (D-49 confirmed):** merged as `70959af` (release `review-c8a1305`): 62 quotes,
-  EN/ES renderings/commentary, original-language provenance, license/tone notes, and a Contract-tab
-  library page. Not wired into F-006/P2.6; legal/credit and Spanish localization review remain
-  release gates. The SPEC §9 Hippocrates copy is aligned.
-- **P1.5/P1.7/P1.9 accepted; D-06/D-08 confirmed:** merged as `cc4f519` (release
-  `review-97a4d6d`). P1.9 schema v2 migrations and matching P1.5 contracts are implemented on
-  `review/p1.9-migrations` pending review. P1.12 wiki content (897 exercises, 24 groups, 63
-  regions, 120 terms, prose/claims/citations) is a review candidate on `review/p1.12-wiki`; all
-  exercise/term claims are E4 drafts pending human review. P1.6 remote protection and P1.8
-  legal/credit gates remain.
-  Verification pending: P1.6 remote protection; P1.4+/P1.12/P1.8; Phase 1 checkpoint; all later
-  gates. P1.13, the exercise-detail extension, and the follow-up how-to/monkey/economy work are
-  accepted; D-07 rules are approved. Production release workflow is staged but not active on main; no
-  stable production Release has been cut. The review Account area now has local JSON import
-  (D-38/P-020) via the system file picker and a bundled public starter fallback (D-39/P-021);
-  production F-014 import remains separate.
+- **P-017:** every approval handoff must have a current review build installed and open on the
+  emulator; docs-only review requests are invalid. The review line carries the D-35 review-only
+  local account/profile preview, D-38 local JSON import, and D-39 public starter mapping. Raw
+  profile data stays on-device/gitignored; production F-014 remains inactive.
+- **D-36/D-37/P-018/P-019:** every revision pushed to `review/**` is an unstable GitHub
+  pre-release signed with the stable review key (review APK + checksums); stable production
+  releases are `vMAJOR.MINOR.PATCH` tags on `main` with the separate production key. Keys live in
+  GitHub Actions secrets with local gitignored backups at `private/signing/`; emulator handoff
+  (P-017) and release URL are both required.
+- Accepted Phase 1 lines include P1.0/P1.1–P1.3, P1.6/P1.11, P1.13 (`5fe0063`), exercise detail
+  (`725938e`), how-to/monkey/economy (`cc1ae30`, `review-66aa35d`), P1.10 (`ed980e7`,
+  `review-78a99fc`), P1.4 (`cd47a5d`, `review-5a69780`), P1.8 (`70959af`, `review-c8a1305`),
+  P1.5/P1.7/P1.9 (`cc4f519`, `review-97a4d6d`), P1.9 schema v2 (`3f3fce4`), and P1.12 (`9d3a18d`).
+  The production release workflow is staged but not active on `main`; no stable production
+  release has been cut.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 32
+
+- **Task:** Record the Phase 1 acceptance/checkpoint and Phase 2 authorization in the tracking docs.
+- **What I did:** Recorded the Approver's 2026-12-30 "merge and continue" acceptance of P1.9 schema
+  v2 (`3f3fce4`) and P1.12 (`9d3a18d`), with acceptance UI `ec72f17` and dataset states `f6f2c89`;
+  marked the Phase 1 checkpoint signed, schema v2 current, P1.12 review states approved, and Phase 2
+  authorized. Added [PHASE1_CHECKPOINT.md](../../PHASE1_CHECKPOINT.md) with accepted deliverables,
+  dataset counts/caveats, review build chain, and outstanding gates. Recorded initial Wave A
+  dispatch as P2.0 (`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`), with
+  P2.1–P2.3 as follow-ups after the shell baseline; all Phase 2 branches remain unmerged until the
+  Phase 3 checkpoint. Latest signed review build remains `review-0104c92`; next signed review
+  build is pending publication.
+- **Next:** Dispatch/continue P2.0 and P2.10 per approved F-IDs; keep P1.6 remote protection, P1.8
+  legal/credit/Spanish gates, and P2.12 runtime/seeding as explicit outstanding gates; publish the
+  next signed review build when ready.
+- **Lesson:** Record acceptance of layered work at both the checkpoint and per-dataset level; keep
+  review-state approval distinct from evidence-grade changes, production seeding, and release.
 
 ### 2026-12-30 — Session 31
 

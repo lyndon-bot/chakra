@@ -1,12 +1,13 @@
 # Repository Interfaces — P1.5
 
 **Status:** P1.5 accepted 2026-12-30 (merged `cc4f519`); interface contract aligned with the
-accepted P1.4 schema and the P1.9 schema v2 migration (`docs/SCHEMA.md`,
+accepted P1.4 schema and the accepted P1.9 schema v2 migration (`docs/SCHEMA.md`,
 `lib/data/app_database.dart`), P1.10 analytics v1.0, P1.11 exercise wiki/taxonomy contract,
 Design data needs, and D-07 economy rules. The interface contract remains interface-only: no
 production SQL/Drift repositories are implemented and no seed data changes are made; the schema
-v2 migration and matching sleep/goal contract updates are included on `review/p1.9-migrations`,
-and P2 owns the implementations.
+v2 migration and matching sleep/goal contract updates were accepted and merged as `3f3fce4`
+(schema v2 is current), and P2 owns the implementations. The Phase 1 Approver checkpoint was
+signed off on 2026-12-30; Phase 2 is authorized.
 
 **Source of truth:** `lib/data/repositories/`; import the barrel
 `lib/data/repositories/repositories.dart`. A no-op compile fake in
@@ -168,12 +169,13 @@ explicit marker. Evidence grades stay claim-level.
    `AnalyticsSourceInvalidation` (including broad invalidations for profile/target changes,
    usage-event purge, taxonomy refresh, and avatar state). P2.10 caches/insights rebuild from
    source queries; no insight may reference a deleted row.
-5. **Content seeding and review gates.** P1.12 dataset ingestion is outside these interfaces. The
-   seeding path must enforce reviewed/approved states, required EN/ES text with fallback coverage,
-   claim-level E1–E4 citation completeness (E1–E3 need journal + institutional education), and
-   unique normalized hotlink aliases. Schema v2 does not enforce “at least one exercise
-   contribution” or “at least one equipment variant”; P1.5/P1.12 validation must add those checks
-   at intake/domain boundaries (only at-most-one primary variant is enforced by index).
+5. **Content seeding and review gates.** The P1.12 dataset is accepted (merged as `9d3a18d`) but
+   ingestion is outside these interfaces and production seeding remains pending. The seeding path
+   must enforce reviewed/approved states, required EN/ES text with fallback coverage, claim-level
+   E1–E4 citation completeness (E1–E3 need journal + institutional education), and unique
+   normalized hotlink aliases. Schema v2 does not enforce “at least one exercise contribution” or
+   “at least one equipment variant”; P1.12 validation covers them and intake/domain boundaries
+   must retain those checks (only at-most-one primary variant is enforced by index).
 6. **Quotes.** P1.8 JSON includes provenance fields beyond schema v2 (`author/work/locator/source
    edition/tone note`). P2.6 must map them or add a migration before seeding; the quote contract
    exposes only current schema-backed fields.

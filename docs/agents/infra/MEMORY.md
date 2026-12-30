@@ -11,8 +11,14 @@
 
 ## Current Focus
 
-- **Phase 1 is underway.** P1.0 scaffold is accepted and merged to `develop`; P1.6 CI is local on
-  `feature/ci` and awaits GitHub-admin application of `main`/`develop` branch protection.
+- **Phase 1 is signed off; Phase 2 is authorized (2026-12-30).** P1.0 scaffold is accepted and
+  merged to `develop`; P1.6 CI/PR tooling is merged, but remote `main`/`develop` branch protection
+  still awaits a GitHub administrator (outstanding gate). The Phase 1 Approver checkpoint was
+  signed off on 2026-12-30 after P1.9 schema v2 and P1.12 were accepted. Phase 2 initial Wave A
+  dispatch is P2.0 (`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`); P2.1–P2.3
+  are follow-ups after the shell baseline, and all Phase 2 branches remain unmerged until the
+  Phase 3 checkpoint. The latest signed review build remains `review-0104c92`; the next signed
+  review build is pending publication.
 - Read [ENV.md](../../ENV.md), [PLAN.md](../../PLAN.md), and [DESIGN.md](../../DESIGN.md) before
   environment/CI work.
 - P1.6 adds `.github/workflows/ci.yml` (Flutter 3.41.9 / JDK 17, analyze + test + release manifest
@@ -25,10 +31,25 @@
 - P1.5 repository interfaces were accepted 2026-12-30 (merged `cc4f519`): 18 interfaces, 23 Dart
   libraries, shared local-day contract, and no production Drift implementations yet. D-06/D-08
   are confirmed; their schema v2 migrations (`sleep_logs.recovery_feeling`, goal
-  metric/lifecycle fields) and matching contracts are implemented on `review/p1.9-migrations`
-  pending review, with real v1->v2 migration tests.
+  metric/lifecycle fields) and matching contracts were accepted and merged as `3f3fce4`. Schema
+  v2 is current, with real v1->v2 migration tests; P1.12 dataset acceptance is merged as
+  `9d3a18d` and remains unseeded.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 3
+
+- **Task:** Record Phase 1 acceptance/checkpoint status for schema and CI tracking.
+- **What I did:** Updated schema/status docs to schema v2 current after the accepted P1.9 migration
+  merge `3f3fce4` and P1.12 dataset acceptance (`9d3a18d`; states `f6f2c89`). Recorded Phase 1
+  checkpoint signed off 2026-12-30, Phase 2 authorized, initial Wave A dispatch P2.0/P2.10, and
+  remaining P1.6 remote branch-protection gate. Latest signed review build remains `review-0104c92`;
+  next signed review build is pending publication.
+- **What I learned:** Schema v2 acceptance and P1.12 content acceptance are separate from seeding;
+  no production tables are seeded and no stable release exists.
+- **Mistake made:** None.
+- **Lesson:** Keep schema version, migration tests, review-state labels, and remote-gate evidence
+  separate in status docs; do not claim CI branch protection from repository files alone.
 
 ### 2026-12-30 — Session 2
 

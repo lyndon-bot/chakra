@@ -1,11 +1,12 @@
-# Muscle-wiki citation sources — P1.12 review candidate
+# Muscle-wiki citation sources — P1.12 accepted dataset
 
 **Dataset:** `assets/data/muscle_wiki.json`  
 **Feature/task:** F-017 / P1.12  
-**Checked:** 2026-12-30 (America/Mexico_City)
+**Checked:** 2026-12-30 (America/Mexico_City)  
+**Acceptance:** P1.12 accepted 2026-12-30 (merged as `9d3a18d`; acceptance states `f6f2c89`); claim review states are approved and citations remain `reviewed`. The data is not seeded into production tables; P2.12 runtime UI/search/hotlinks and production seeding remain pending.
 
 This note records the provenance and license handling for the citation families used by the
-24-group / 63-region muscle wiki review candidate.
+accepted 24-group / 63-region muscle wiki dataset.
 
 ## Journal citations (64)
 
@@ -47,17 +48,17 @@ This note records the provenance and license handling for the citation families 
 - `founden-bot/muscle-map` (tag 1.2.2, commit
   `e88b959104a10209901834404c7e6160af413a3b`): MIT for code and name/group data, © 2026
   Humanome; artwork CC BY-SA 4.0 is not used.
-- `free-exercise-db`: Unlicense/public domain; the 897-exercise dataset is in the separate
-  exercise-wiki review candidate (see the last section).
+- `free-exercise-db`: Unlicense/public domain; the 897-exercise dataset is in the accepted
+  exercise-wiki dataset (see the last section).
 - `flutter_body_atlas` 0.2.3: artwork CC BY 4.0, Ryan Graves; package code BSD 3-Clause. No
   artwork is embedded in the muscle-wiki JSON; the 63-region visual-ID mapping remains pending.
 
 Reference data establishes IDs, names, and mappings only and does not satisfy the D-23 evidence
 standard. See [../ATTRIBUTIONS.md](../ATTRIBUTIONS.md) for the consolidated ledger.
 
-## Exercise-wiki reference works (separate review candidate)
+## Exercise-wiki reference works (accepted dataset)
 
-The 897-exercise review candidate [`assets/data/exercise_wiki.json`](../../assets/data/exercise_wiki.json)
+The accepted 897-exercise dataset [`assets/data/exercise_wiki.json`](../../assets/data/exercise_wiki.json)
 reuses the 104 muscle/region citations above unchanged as optional indirect context and adds two
 `reference_work` citations:
 
