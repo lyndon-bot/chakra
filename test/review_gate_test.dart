@@ -143,4 +143,104 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Open P1.4 local schema'), findsOneWidget);
   });
+
+  testWidgets('Review gate opens the P1.8 quote library review page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 16000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ZenGateReviewApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Contract'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.8 quote library'), findsOneWidget);
+    await tester.tap(find.text('Open P1.8 quote library'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('P1.8 quote library'), findsOneWidget);
+    expect(
+      find.text('PHASE 1 · P1.8 QUOTE LIBRARY REVIEW CANDIDATE'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('62 candidate quotes · 4 traditions'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('not wired into F-006/P2.6'), findsOneWidget);
+    expect(find.textContaining('docs/QUOTES.md'), findsOneWidget);
+
+    final firstCard = find.byKey(const ValueKey<String>('quote-Q-001-card'));
+    expect(find.text('Q-001'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: firstCard,
+        matching: find.textContaining('Dhammapada (Khuddakanikāya)'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: firstCard,
+        matching: find.text('Dhammapada 1–2 (Yamakavagga)'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: firstCard,
+        matching: find.textContaining('suttacentral.net/dhp1-20/pli/ms'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: firstCard,
+        matching: find.textContaining('Pali root text: public domain'),
+      ),
+      findsOneWidget,
+    );
+
+    final englishQuote = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('quote-Q-001-text')),
+    );
+    expect(englishQuote.data, contains('Mind precedes all things'));
+    final englishCommentary = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('quote-Q-001-commentary')),
+    );
+    expect(
+      englishCommentary.data,
+      contains('Before a session is logged or a meal is chosen'),
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('quote-language-es')));
+    await tester.pumpAndSettle();
+    final spanishQuote = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('quote-Q-001-text')),
+    );
+    expect(spanishQuote.data, contains('La mente precede a todas las cosas'));
+    expect(spanishQuote.data, isNot(englishQuote.data));
+    final spanishCommentary = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('quote-Q-001-commentary')),
+    );
+    expect(
+      spanishCommentary.data,
+      contains('Antes de registrar una sesión o de elegir una comida'),
+    );
+    expect(spanishCommentary.data, isNot(englishCommentary.data));
+
+    await tester.tap(find.byKey(const ValueKey<String>('quote-language-en')));
+    await tester.pumpAndSettle();
+    final englishQuoteAgain = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('quote-Q-001-text')),
+    );
+    expect(englishQuoteAgain.data, contains('Mind precedes all things'));
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Open P1.8 quote library'), findsOneWidget);
+  });
 }
