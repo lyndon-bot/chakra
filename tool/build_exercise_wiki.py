@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the P1.12 exercise wiki review-candidate dataset.
+"""Build the P1.12 accepted exercise wiki dataset.
 
 Reads the pinned structural catalog, the public-domain exercise how-to steps,
 and the read-only muscle/region citation library.  Writes
@@ -9,6 +9,10 @@ The generated summaries and technique paraphrases are template-based and
 machine-assisted.  They are intentionally conservative: every substantive
 statement maps to an E4 claim with a caveat, and the reference works are not
 presented as D-23 journal/institutional evidence.
+
+Reruns reproduce the accepted P1.12 dataset (approved on 2026-12-30 after the
+Approver merge).  Evidence grades, caveats, citations, and medical wording are
+unchanged by acceptance.
 """
 
 from __future__ import annotations
@@ -1495,7 +1499,7 @@ def main() -> None:
                 "claim_text": {"en": class_en, "es": class_es},
                 "evidence_grade": "E4",
                 "caveat": CAVEAT_CLASSIFICATION,
-                "review_state": "draft",
+                "review_state": "approved",
                 "last_reviewed": DATE,
                 "citation_ids": [REF_MUSCLE_MAP, REF_FREE_EXERCISE_DB],
                 "indirect_citation_ids": [],
@@ -1520,7 +1524,7 @@ def main() -> None:
                     if origin == "review-authored"
                     else CAVEAT_TECHNIQUE
                 ),
-                "review_state": "draft",
+                "review_state": "approved",
                 "last_reviewed": DATE,
                 "citation_ids": [REF_FREE_EXERCISE_DB],
                 "indirect_citation_ids": [],
@@ -1549,7 +1553,7 @@ def main() -> None:
             "claim_text": {"en": muscle_en, "es": muscle_es},
             "evidence_grade": "E4",
             "caveat": CAVEAT_MUSCLE,
-            "review_state": "draft",
+            "review_state": "approved",
             "last_reviewed": DATE,
             "citation_ids": [REF_MUSCLE_MAP],
             "indirect_citation_ids": indirect,
@@ -1610,7 +1614,7 @@ def main() -> None:
                 },
                 "instruction_origin": origin,
                 "instruction_step_count": len(steps),
-                "review_state": "candidate",
+                "review_state": "approved",
                 "last_reviewed": DATE,
             }
         )
@@ -1752,13 +1756,13 @@ def main() -> None:
         "schema_version": "1.0",
         "dataset_id": "zen-monkey-exercise-wiki",
         "title": (
-            "Zen Monkey Exercise Wiki — P1.12 review candidate "
+            "Zen Monkey Exercise Wiki — P1.12 accepted "
             "(897 exercises, EN/ES prose, claims, citations)"
         ),
         "feature": "F-017",
         "task": "P1.12",
-        "status": "review_candidate",
-        "review_state": "candidate",
+        "status": "accepted",
+        "review_state": "approved",
         "prepared": DATE,
         "last_reviewed": DATE,
         "scope": {
@@ -1773,9 +1777,10 @@ def main() -> None:
                 "all 897 pinned exercise IDs."
             ),
             "excludes": (
-                "curated glossary terms and hotlinks, UI integration, "
-                "schema/migrations, production table seeding, visual assets, "
-                "medical advice, and final Approver/Design acceptance."
+                "curated glossary terms and hotlinks (delivered separately in "
+                "assets/data/wiki_terms.json), P2.12 UI/search/hotlink "
+                "runtime, schema/migrations, production table seeding, visual "
+                "assets, and medical advice."
             ),
         },
         "localization": {
@@ -1870,15 +1875,18 @@ def main() -> None:
                 "institutional exercise-specific evidence."
             ),
             "review": (
-                "Claims are marked draft; exercise records and the dataset are "
-                "candidate. Deterministic tests validate completeness, "
-                "referential integrity, localization, presence of E4 caveats, "
-                "and the absence of copied long source passages. Human review "
-                "remains pending."
+                "Claims, exercise records, and the dataset are approved for "
+                "F-017/P1.12 (accepted 2026-12-30 after the Approver merge). "
+                "Deterministic tests validate completeness, referential "
+                "integrity, localization, presence of E4 caveats, and the "
+                "absence of copied long source passages. Acceptance is a "
+                "scope/evidence-standard decision; line-by-line Exercise "
+                "Scientist/Design review and native-Spanish review remain "
+                "quality caveats, and Spanish remains machine-assisted."
             ),
         },
         "review": {
-            "status": "candidate",
+            "status": "approved",
             "claim_review_states": dict(claim_review_state_counts),
             "exercise_review_states": dict(exercise_review_state_counts),
             "citation_review_states": dict(
@@ -1889,15 +1897,17 @@ def main() -> None:
                 "Reference/citation metadata verified on 2026-12-30 (GitHub "
                 "commit/tag API, repository README/LICENSE, and the reviewed "
                 "muscle citation library); generated EN/ES text checked by "
-                "deterministic tests. No human Approver, Exercise Scientist, "
-                "Design, or native Spanish review has been completed."
+                "deterministic tests. P1.12 was accepted on 2026-12-30 after "
+                "the Approver merge; acceptance does not claim line-by-line "
+                "human Exercise Scientist/Design review or native-Spanish "
+                "review."
             ),
-            "pending_reviews": [
-                "Exercise Scientist: classification/equipment judgments, muscle-mapping language, and technique-paraphrase accuracy for all 897 exercises.",
-                "Design: EN/ES readability, tone, and terminology consistency.",
-                "Approver: evidence standard, E4 honesty, and scope acceptance.",
-                "Native Spanish reviewer: grammar, terminology, and translation quality.",
-                "Tester: dataset-level validation is present; runtime/UI data-layer checks wait for approved seeding/UI work.",
+            "caveats": [
+                "Approver acceptance on 2026-12-30 covers dataset scope and the E4 evidence standard; it is not a line-by-line human content review.",
+                "Exercise Scientist: classification/equipment judgments, muscle-mapping language, and technique-paraphrase accuracy for all 897 exercises remain a quality-review caveat.",
+                "Design: EN/ES readability, tone, and terminology consistency remain a quality-review caveat.",
+                "Native Spanish reviewer: Spanish is machine-assisted; grammar, terminology, and translation quality remain unreviewed.",
+                "Tester: dataset-level validation is present; runtime/UI data-layer checks wait for P2.12 runtime work and production seeding.",
             ],
         },
         "attribution": {
@@ -1981,22 +1991,27 @@ def main() -> None:
         },
         "unresolved_gaps": {
             "terms_and_hotlinks": (
-                "Curated wiki_terms, aliases, locale-specific hotlink "
-                "enablement, search/filter wiring, and term summaries are not "
-                "included; separate P1.12/P2.12 work."
+                "Curated wiki_terms and aliases are delivered separately in "
+                "assets/data/wiki_terms.json (accepted P1.12). Search/filter "
+                "wiring and locale-specific hotlink runtime behavior remain "
+                "P2.12 work."
             ),
             "ui_integration": (
-                "No production UI, citation-link hand-off, offline rendering, "
-                "or accessibility implementation is changed by this slice."
+                "No production P2.12 UI, citation-link hand-off, offline "
+                "rendering, or accessibility implementation is changed by "
+                "this dataset."
             ),
             "schema_and_seeding": (
                 "No Drift schema/migration, pubspec change, or production "
-                "table seeding is included. This review candidate must not be "
-                "seeded as approved content without the pending reviews."
+                "table seeding is included. The dataset is accepted for "
+                "F-017/P1.12; production seeding remains pending a separate "
+                "approved task."
             ),
             "human_review": (
-                "Exercise Scientist, Design, Approver, and native Spanish "
-                "review remain pending for all generated prose and claims."
+                "Approver accepted F-017/P1.12 on 2026-12-30 after merge. "
+                "Exercise Scientist line-by-line review of generated prose "
+                "and claims, Design readability review, and native-Spanish "
+                "review remain quality caveats, not evidence upgrades."
             ),
             "technique_paraphrase": (
                 "Technique summaries are high-level structured paraphrases "
@@ -2026,9 +2041,10 @@ def main() -> None:
             ],
             "source_quality": (
                 "Exercise classification, equipment subtype refinements, and "
-                "muscle mappings inherit the candidate judgments of "
-                "assets/data/exercise_catalog.json; the 28 other-pattern and "
-                "one other-joint-action rows remain flagged there."
+                "muscle mappings inherit the classification judgments of "
+                "assets/data/exercise_catalog.json; acceptance does not "
+                "re-adjudicate them, and the 28 other-pattern and one "
+                "other-joint-action rows remain flagged there."
             ),
         },
         "exercises": exercises,

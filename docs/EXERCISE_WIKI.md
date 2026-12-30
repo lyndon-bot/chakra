@@ -3,8 +3,10 @@
 **Version:** 1.0 (contract)  
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Status:** Contract finalized by the Exercise Scientist for Phase 1 review. D-22–D-35 and D-05/D-09
-are resolved; feature proposals are approved as F-011–F-019. **Content is not populated yet**;
-P1.12 populates the 897-exercise EN/ES dataset.  
+are resolved; feature proposals are approved as F-011–F-019. **The P1.12 dataset is accepted**
+(2026-12-30 after the Approver merge): 897 exercises, 24 groups, 63 regions, and 120 terms are
+delivered in `assets/data/exercise_wiki.json`, `muscle_wiki.json`, `exercise_catalog.json`, and
+`wiki_terms.json`; P2.12 UI/search/hotlink runtime and production seeding remain pending.  
 **Owner:** Exercise Scientist (content/rubric/contracts), with Design (naming/summaries/visual
 tokens), Coder (UI/data layer), and Infra (schema).  
 **Normative appendix:** [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) — canonical 63 regions, 24 groups,
@@ -554,8 +556,8 @@ claim-level evidence, EN/ES content, or verified citations. The two source exerc
 
 - **P1.11 — Exercise Science Wiki/taxonomy/veracity contract** (Exercise Scientist; Design review):
   this document v1.0 plus [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). D-22–D-30 confirmed;
-  D-31/D-32/D-33 were resolved on 2026-12-29. **This contract is complete; P1.12 dataset content is
-  not.**
+  D-31/D-32/D-33 were resolved on 2026-12-29. **This contract is complete; the P1.12 dataset was
+  accepted on 2026-12-30 after the Approver merge.**
 - **P1.12 — Exercise wiki dataset** (Exercise Scientist + Design): populate all **897 exercises**,
   24 groups, 63 canonical regions; EN/ES names/summaries, equipment variants, body areas, classes,
   claim-level evidence/citations, review dates, and completeness reports. No placeholders.
@@ -611,7 +613,8 @@ Resolved on 2026-12-29:
 exercises, 67/67 muscle tokens resolved, 60/63 regions reachable by source exercise expansion),
 normative IDs/names/aliases published, class/movement/body-area vocabularies fixed, block and
 load rules fixed, evidence/citation rubric fixed, hotlink/search/localization contracts fixed, and
-schema requirements stated. P1.12 must still populate all content and citations; see §13.
+schema requirements stated. The P1.12 datasets were accepted on 2026-12-30 after the Approver
+merge; see §13 for the completeness gates and the accepted reports.
 
 ---
 
@@ -708,6 +711,13 @@ existing `workout_blocks` draft is retained but extended with the round/load/val
 
 P1.12 must deliver a complete local EN/ES dataset and a review/completeness report. No placeholders
 or fabricated citations.
+
+> **Acceptance record (2026-12-30):** The Approver's merge-and-continue instruction accepted the
+> P1.12 datasets after review: `exercise_catalog.json`, `muscle_wiki.json`, `exercise_wiki.json`,
+> and `wiki_terms.json`. E4 exercise and term claims remain E4; muscle E2/E3 grades and all citation
+> coverage are unchanged; machine-assisted Spanish and line-by-line human-review caveats remain.
+> P2.12 UI/search/hotlink runtime and production seeding remain pending. The review rule in §3.2 is
+> unchanged: final content must be `reviewed` or `approved`, and `draft` content is never shown.
 
 - **Coverage:** 897 source exercises by pinned ID; 24 groups; 63 canonical regions; 7 equipment
   families and their subtypes; curated terms.

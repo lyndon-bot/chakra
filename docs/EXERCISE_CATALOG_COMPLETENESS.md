@@ -1,6 +1,6 @@
-# P1.12 Exercise Catalog — Structural Base Completeness Report (Review Candidate)
+# P1.12 Exercise Catalog — Structural Base Completeness Report (Accepted)
 
-**Status:** P1.12 structural-base review candidate; **not Approver-reviewed, not Design-reviewed, and not a complete exercise wiki**.  
+**Status:** P1.12 accepted on 2026-12-30 after the Approver merge instruction; the catalog remains a **structural base only** (no embedded wiki prose/citations), **not Design-readability or native-Spanish reviewed**.  
 **Date:** 2026-12-30 (America/Mexico_City)  
 **Feature/task:** F-017 / P1.12  
 **Owner:** Exercise Scientist (content/evidence) + Design (naming/readability); Coder implements the data layer.  
@@ -11,23 +11,27 @@
 This slice is the **structural exercise catalog base for all 897 source exercises**. It contains IDs,
 source provenance, EN/ES names, training category, class, movement pattern/joint action, region
 contributions, derived group/body-area rollups, equipment variants, and stable summary/technique
-keys. It does **not** contain wiki summaries, technique prose, evidence claims, citations, curated
-glossary terms/hotlinks, Approver review, or production table seeding. Those remain pending.
+keys. It does **not** embed wiki summaries, technique prose, evidence claims, citations, or curated
+glossary terms/hotlinks; those are delivered in separate accepted P1.12 assets. Approver acceptance
+of P1.12 was recorded on 2026-12-30. P2.12 UI/search/hotlink runtime and production table seeding
+remain pending.
 
 > **Update 2026-12-30:** The exercise-wiki prose, technique summaries, claims, and citations for
-> all 897 IDs are now delivered in a separate review candidate:
+> all 897 IDs are delivered in a separate accepted dataset:
 > [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md) and
 > [`assets/data/exercise_wiki.json`](../assets/data/exercise_wiki.json). This catalog remains the
-> unchanged structural base; its `wiki_status` and `content_status` pending flags are scoped to
-> this file. Terms/hotlinks, human review, UI, and production seeding remain separate; no final
-> P1.12 completion is claimed.
+> structural base; its `wiki_status` and `content_status` fields scoped to this file still report
+> embedded content as pending. Terms/hotlinks are accepted separately; Design/native-Spanish
+> quality-review caveats, P2.12 UI/search/hotlink runtime, and production seeding remain; P1.12
+> dataset acceptance is recorded 2026-12-30.
 
-> **Update 2026-12-30 (terms/hotlinks):** The curated P1.12 term/hotlink registry now defines
+> **Update 2026-12-30 (terms/hotlinks):** The curated P1.12 term/hotlink registry defines
 > canonical terms for all 7 equipment families and 66 subtypes, plus glossary/workout-structure
 > terms and the locale-aware alias registry:
 > [WIKI_TERMS_COMPLETENESS.md](WIKI_TERMS_COMPLETENESS.md) and
 > [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json). This structural catalog is
-> unchanged. Approver/Design/Spanish review, UI, and seeding remain pending.
+> unchanged. Approver acceptance of P1.12 was recorded on 2026-12-30; Design/native-Spanish
+> quality-review caveats, P2.12 UI/search/hotlink runtime, and production seeding remain pending.
 
 ## 1. Deliverables in this slice
 
@@ -36,6 +40,9 @@ glossary terms/hotlinks, Approver review, or production table seeding. Those rem
 | `assets/data/exercise_catalog.json` | Single structural catalog: top-level meta/schema/taxonomy/equipment/counts plus 897 exercise records. |
 | `test/exercise_catalog_test.dart` | Deterministic validation of IDs, enums, invariants, taxonomy/body-area derivations, source tokens, equipment, names, and pending-content flags. |
 | `docs/EXERCISE_CATALOG_COMPLETENESS.md` | This report. |
+
+This catalog has no deterministic generator; it is maintained by direct edit. The exercise-wiki
+and terms-registry assets are rebuilt by their documented Python generators.
 
 No change was made to `muscle_wiki.json`, `exercise_muscles.json`, `exercise_howto.json`, the Drift
 schema, UI/product code, or pubspec assets (no assets beyond this data file). No new source was added,
@@ -304,17 +311,20 @@ The top primary subtypes are `bodyweight` (220), `barbell` (170), `dumbbell` (12
 
 ## 7. Confidence, review state, and unresolved judgment calls
 
-- **Top-level `review_state: candidate`**, `last_reviewed: 2026-12-30`, per-record
-  `wiki_status: pending_prose_claims_terms`, and `content_status` pending for summary, technique,
-  claims, citations, and terms. `evidence_claim_ids` is empty on every record. No summary or
-  technique prose is claimed to exist; only stable keys are present.
+- **Top-level `status: structural_base`, `review_state: approved`**, `last_reviewed: 2026-12-30`,
+  and per-record `review_state: approved`. The `content_status` flags for summary, technique,
+  claims, citations, and terms remain `pending` because those fields are not embedded in this
+  file; `approver_review` is `approved`, while Design/native-Spanish review and production seeding
+  remain pending. `evidence_claim_ids` is empty on every record. No summary or technique prose is
+  claimed to exist in this file; only stable keys are present.
 - **Classification is a candidate pass.** Source `mechanic` is inconsistent for some rows, so the
   documented class overrides and keyword rules above are judgment calls. The 28 `other` movement
-  rows and the one `joint_action: other` row are explicitly flagged. Exercise Scientist review is
-  required before treating any classification as verified.
+  rows and the one `joint_action: other` row are explicitly flagged. P1.12 acceptance on
+  2026-12-30 covers scope and the evidence standard; Exercise Scientist line-by-line review of
+  these classification judgments remains a caveat.
 - **Joint actions and equipment subtype refinements are candidate judgments.** The catalog does
   not claim that keyword rules or closest-subtype choices are biomechanically perfect. Medium
-  confidence equipment calls are listed in §5.
+  confidence equipment calls are listed in §5. Acceptance did not re-adjudicate them.
 - **Spanish names are authored translations, not machine placeholders.** They preserve the source
   semantics and use Spanish fitness terminology, but they have not completed native-speaker,
   Design, or Exercise Scientist review. One standard loanword (`Burpees`) is intentionally
@@ -329,22 +339,25 @@ The top primary subtypes are `bodyweight` (220), `barbell` (170), `dumbbell` (12
 
 ## 8. Still pending (not part of this structural base)
 
-> **Update 2026-12-30:** The summary/technique prose, claims, and citations listed below are now
-> in the separate review candidate [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md).
-> They remain pending final human review, terms/hotlinks, UI, and seeding; the structural catalog
+> **Update 2026-12-30:** The summary/technique prose, claims, citations, and terms listed below
+> are delivered and accepted in separate P1.12 assets, not embedded in this structural catalog.
+> Approver acceptance was recorded on 2026-12-30. Design/native-Spanish quality-review caveats,
+> P2.12 UI/search/hotlink runtime, and production seeding remain pending; the structural catalog
 > itself is unchanged.
 
-- Wiki summary prose and technique prose for all 897 exercises (the `summary_key` and
-  `technique_summary_key` placeholders identify future localization keys only).
-- Evidence claims with types, E1–E4 grades, caveats, and EN/ES claim text.
+- Wiki summary prose and technique prose for all 897 exercises (delivered in `exercise_wiki.json`
+  and accepted; the `summary_key`/`technique_summary_key` fields here remain stable keys).
+- Evidence claims with types, E1–E4 grades, caveats, and EN/ES claim text (delivered and accepted
+  in `exercise_wiki.json`; all 2,691 exercise claims remain E4).
 - Citations (journal + institutional minimum for E1–E3, source-language bibliographic metadata,
-  per-citation takeaways, `last_verified` dates).
-- Curated glossary/term IDs, aliases, hotlink registry, and localized term summaries.
-- Approver review, Exercise Scientist content review, Design readability review, and Spanish
-  language review.
-- Drift schema/migration and production table seeding; any UI integration or localization wiring.
-- The three unassociated regions (`intercostals`, `iliotibial-band`, `achilles-tendon`) still need
-  wiki entries but must remain without fabricated exercise associations.
+  per-citation takeaways, `last_verified` dates; delivered and accepted in `exercise_wiki.json`).
+- Curated glossary/term IDs, aliases, hotlink registry, and localized term summaries (delivered
+  and accepted in `wiki_terms.json`; all 120 term claims remain E4).
+- Design readability, native-Spanish, and Exercise Scientist line-by-line quality-review caveats;
+  P2.12 UI/search/hotlink runtime; Drift schema/migration and production table seeding; UI
+  localization wiring.
+- The three unassociated regions (`intercostals`, `iliotibial-band`, `achilles-tendon`) are
+  delivered as wiki entries and remain without fabricated exercise associations.
 
 ## 9. Validation
 
@@ -358,14 +371,17 @@ Validation is deterministic and local; it reads the JSON assets and checks:
 - derived group maxima, primary group, body-area crosswalk, and `full_body` derivation;
 - equipment family/subtype resolution, exactly one primary variant, 137 resolved null rows, 0
   unresolved, and the 691/69/137 status split;
-- EN/ES name presence, uniqueness, no placeholder markers, and pending-content flags;
+- EN/ES name presence, uniqueness, no placeholder markers, review states, and pending-content
+  flags scoped to this structural file;
 - internal consistency of top-level counts and the 28 `other` movement IDs.
 
-Executed on 2026-12-30:
+Executed on 2026-12-30 after the acceptance-state update:
 
 - `fvm flutter analyze` → **No issues found.**
 - `fvm flutter test test/exercise_catalog_test.dart` → **6 tests passed.**
-- `fvm flutter test` → **50 tests passed.**
+- `fvm flutter test` → **72 tests passed**.
 
-This is a **structural review candidate**, not final P1.12 completion. No citations are claimed, no
-prose is claimed, and no Approver/Design sign-off is claimed.
+This is the **accepted P1.12 structural base**; no citations or prose are embedded in this file.
+P1.12 acceptance was recorded on 2026-12-30 after the Approver merge. The catalog has no generator
+and is edited directly; Design/native-Spanish review caveats, P2.12 UI/search/hotlink runtime, and
+production seeding remain pending.

@@ -171,8 +171,8 @@ void main() {
     expect(wikiData['schema_version'], '1.0');
     expect(wikiData['task'], 'P1.12');
     expect(wikiData['feature'], 'F-017');
-    expect(wikiData['status'], 'review_candidate');
-    expect(wikiData['review_state'], 'candidate');
+    expect(wikiData['status'], 'accepted');
+    expect(wikiData['review_state'], 'approved');
     expect(wikiData['last_reviewed'], matches(_datePattern));
     expect(exercises.length, 897);
     expect(catalogRecords.length, 897);
@@ -242,7 +242,7 @@ void main() {
         exercise['instruction_step_count'],
         (howtoById[id]!['steps'] as List).length,
       );
-      expect(exercise['review_state'], 'candidate');
+      expect(exercise['review_state'], 'approved');
       expect(exercise['last_reviewed'], matches(_datePattern));
       expect(exercise.containsKey('evidence_grade'), isFalse);
     }
@@ -258,13 +258,14 @@ void main() {
       wikiData['localization']['disclosure'] as String,
       contains('native-speaker'),
     );
-    final pending = (wikiData['review']['pending_reviews'] as List)
-        .cast<String>()
-        .join(' ');
-    expect(pending, contains('Exercise Scientist'));
-    expect(pending, contains('Design'));
-    expect(pending, contains('Approver'));
-    expect(pending, contains('Spanish'));
+    final review = wikiData['review'] as Map<String, dynamic>;
+    expect(review['status'], 'approved');
+    expect(review.containsKey('pending_reviews'), isFalse);
+    final caveats = (review['caveats'] as List).cast<String>().join(' ');
+    expect(caveats, contains('Approver acceptance'));
+    expect(caveats, contains('Exercise Scientist'));
+    expect(caveats, contains('Design'));
+    expect(caveats, contains('Spanish'));
   });
 
   test('all exercises have EN/ES prose and exactly three claim links', () {
@@ -584,7 +585,7 @@ void main() {
           expect(direct, isNotEmpty, reason: id);
         }
       }
-      expect(e1e3, 0, reason: 'this review candidate creates no E1-E3 claims');
+      expect(e1e3, 0, reason: 'this accepted dataset creates no E1-E3 claims');
       expect(claims.every((claim) => claim['evidence_grade'] == 'E4'), isTrue);
       expect(wikiData['counts']['e1_e3_claim_count'], 0);
     },
@@ -672,7 +673,7 @@ void main() {
         'muscle_target': 897,
       });
       expect(claimGrades, {'E4': 2691});
-      expect(claimReviewStates, {'draft': 2691});
+      expect(claimReviewStates, {'approved': 2691});
       expect(citationKinds, {
         'journal': 64,
         'institutional_education': 40,
@@ -682,7 +683,7 @@ void main() {
         'muscle_wiki.json': 104,
         'exercise_wiki.json': 2,
       });
-      expect(exerciseStates, {'candidate': 897});
+      expect(exerciseStates, {'approved': 897});
       expect(instructionOrigins, {
         'free-exercise-db': 895,
         'review-authored': 2,
@@ -690,7 +691,9 @@ void main() {
       expect(wikiData['review']['claim_review_states'], claimReviewStates);
       expect(wikiData['review']['exercise_review_states'], exerciseStates);
       expect(wikiData['review']['citation_review_states'], {'reviewed': 106});
-      expect(wikiData['review_state'], 'candidate');
+      expect(wikiData['review']['status'], 'approved');
+      expect(wikiData['review_state'], 'approved');
+      expect(wikiData['status'], 'accepted');
 
       final usage = wikiData['citation_usage'] as Map<String, dynamic>;
       final direct = (usage['direct_citation_ids'] as List)

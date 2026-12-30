@@ -1,6 +1,6 @@
-# P1.12 Exercise Wiki — Prose, Claims, and Citations Completeness Report (Review Candidate)
+# P1.12 Exercise Wiki — Prose, Claims, and Citations Completeness Report (Accepted)
 
-**Status:** P1.12 review candidate; **not Approver-reviewed, not Exercise-Scientist-reviewed, not Design-reviewed, and not final P1.12 completion**.  
+**Status:** P1.12 accepted on 2026-12-30 after the Approver merge instruction; dataset scope and E4 evidence standard approved, **not a line-by-line Exercise Scientist/Design or native-Spanish review**.  
 **Date:** 2026-12-30 (America/Mexico_City)  
 **Feature/task:** F-017 / P1.12  
 **Owner:** Exercise Scientist (content/evidence) + Design (naming/readability); Coder implements the data layer.  
@@ -10,17 +10,19 @@
 **Validation:** [`test/exercise_wiki_test.dart`](../test/exercise_wiki_test.dart).
 
 This slice is the **exercise-wiki prose, technique, claim, and citation layer for all 897 pinned
-exercise IDs**. It builds on the unchanged structural catalog and the 24-group/63-region muscle
-slice. It is a review candidate, not final P1.12 completion: the curated term/hotlink registry,
-Approver/Exercise Scientist/Design/native-Spanish review, production UI, schema/migrations, and
-production table seeding remain separate work.
+exercise IDs**. It builds on the structural catalog and the 24-group/63-region muscle slice. It is
+accepted for P1.12 (approval recorded 2026-12-30 after the Approver merge instruction): the curated
+term/hotlink registry is delivered in a separate accepted asset, while Design/native-Spanish and
+line-by-line Exercise Scientist quality-review caveats remain; P2.12 UI/search/hotlink runtime,
+schema/migrations, and production table seeding remain pending.
 
 > **Update 2026-12-30 (terms/hotlinks):** The curated glossary/workout-structure/equipment term
-> and hotlink registry is now a separate review candidate:
+> and hotlink registry is a separate accepted dataset:
 > [WIKI_TERMS_COMPLETENESS.md](WIKI_TERMS_COMPLETENESS.md) and
 > [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json). It does not modify
-> `exercise_wiki.json`; the `skierg` label difference between the two review candidates is noted
-> there. Approver/Design/Spanish review, UI, and seeding remain pending.
+> `exercise_wiki.json`; the `skierg` label difference between the two accepted datasets is noted
+> there. Approver acceptance was recorded 2026-12-30; Design/native-Spanish quality-review
+> caveats, P2.12 UI/search/hotlink runtime, and production seeding remain pending.
 
 ## 1. Deliverables in this slice
 
@@ -30,7 +32,7 @@ production table seeding remain separate work.
 | `test/exercise_wiki_test.dart` | Deterministic Dart/Flutter validation of coverage, required EN/ES fields, claim/citation references, claim types/grades, E1–E3 source rules, E4 caveats, translation/placeholder checks, instruction-copy limits, and counts. |
 | `docs/EXERCISE_WIKI_COMPLETENESS.md` | This completeness report. |
 | `tool/build_exercise_wiki.py` | Deterministic generator that reads the pinned catalog, how-to steps, and muscle citation library and writes the JSON dataset. |
-| `docs/EXERCISE_CATALOG_COMPLETENESS.md` | Added a status/cross-link to this companion review candidate; the catalog remains the unchanged structural base. |
+| `docs/EXERCISE_CATALOG_COMPLETENESS.md` | Added a status/cross-link to this companion dataset; the catalog remains the structural base. |
 | `docs/ATTRIBUTIONS.md`, `docs/licenses/MUSCLE_WIKI_CITATIONS.md` | Citation/attribution ledger updated for the reuse of the 104 muscle citations and the two new reference-work records. |
 | `docs/MUSCLE_EVIDENCE.md`, `docs/MUSCLE_WIKI_COMPLETENESS.md` | Added short cross-links; the muscle slice and `muscle_wiki.json` were not changed. |
 
@@ -50,10 +52,10 @@ No production UI, Drift schema/migration, Drift code, pubspec, `exercise_catalog
 | Citation records | **106** (104 reused + 2 new reference works) |
 | Claims with at least one direct citation | **2,691 / 2,691** |
 | Exercise records with no exercise-wide evidence grade | **897 / 897** |
-| `review_state: candidate` exercises | **897 / 897** |
-| `review_state: draft` claims | **2,691 / 2,691** |
+| `review_state: approved` exercises | **897 / 897** |
+| `review_state: approved` claims | **2,691 / 2,691** |
 | `review_state: reviewed` citations | **106 / 106** |
-| Dataset-level `review_state` | **candidate** |
+| Dataset-level `review_state` / `status` | **approved** / **accepted** |
 | Catalog `summary_key` and `technique_summary_key` retained | **897 / 897** |
 
 Every exercise summary is exactly the concatenation of its `classification` claim text and its
@@ -84,9 +86,10 @@ The Dart test enforces this so that displayed prose is claim-backed.
   name, and the catalog movement-pattern label. They are high-level structured paraphrases, not a
   sentence-by-sentence translation of every instruction.
 
-The structural catalog's candidate classification judgments (including 28 `movement_pattern:
-other` rows and one `joint_action: other` row) are inherited unchanged; the prose labels those
-rows "(flagged for review)" rather than silently forcing a pattern.
+The structural catalog's classification judgments (including 28 `movement_pattern:
+other` rows and one `joint_action: other` row) are inherited unchanged and remain quality-review
+caveats under acceptance; the prose labels those rows "(flagged for review)" rather than silently
+forcing a pattern. Acceptance did not re-adjudicate the classification or upgrade any evidence.
 
 ## 3. Claims and evidence grades
 
@@ -203,35 +206,44 @@ passages.
 
 ### Review states
 
+**Acceptance:** The Approver accepted P1.12 on 2026-12-30 with the merge instruction, and the
+dataset is merged to `develop` as `9d3a18d`. Acceptance covers dataset scope and the E4 evidence
+standard; it is not a claim that every generated sentence received line-by-line human review.
+Evidence grades, caveats, citations, and medical wording are unchanged by acceptance.
+
 | Record | State | Meaning |
 |---|---|---|
-| Dataset | `candidate` | Review candidate; not approved; do not seed as final content. |
-| Exercise records | `candidate` | Structural fields checked against the catalog; prose/review pending human acceptance. |
-| Claims | `draft` | Generated reference/teaching claims, not human-reviewed; E4 caveats present. |
-| Citations | `reviewed` | Reused muscle citations inherit their muscle-slice metadata verification; the two new reference works were metadata-checked on 2026-12-30. |
-| Technique summaries | Draft claims | High-level structured paraphrases; not full technique manuals. |
+| Dataset | `approved` (`status: accepted`) | Accepted for F-017/P1.12 on 2026-12-30 after the Approver merge; not production seeded. |
+| Exercise records | `approved` | Structural fields checked against the catalog; prose accepted, with human quality-review caveats noted below. |
+| Claims | `approved` | Generated reference/teaching claims; all 2,691 remain E4 with EN/ES caveats unchanged; line-by-line Exercise Scientist review remains a caveat. |
+| Citations | `reviewed` | Reused muscle citations inherit their muscle-slice metadata verification; the two new reference works were metadata-checked on 2026-12-30. Citation verification state is unchanged. |
+| Technique summaries | Approved claims | High-level structured paraphrases; not full technique manuals. |
 
 **What was checked:** pinned IDs/names/structural-field equality against the catalog; 897/897
 prose and claim coverage; EN/ES presence; claim/citation referential integrity; no E1–E3 claims;
 E4 caveats; direct citations are reference works for E4; indirect citations are labelled
 journal/institutional context; no shared 8-word source span in technique summaries; citation
 metadata for the two new reference works; exact reuse of the 104 muscle citations; deterministic
-counts and review states.
+counts and review states; deterministic generator reproduction of the accepted state; Approver
+acceptance recorded on 2026-12-30.
 
-**What was not checked:** human Exercise Scientist review of each of the 897 technique
-paraphrases and classification/equipment judgments; Design readability review; Approver evidence
-and scope sign-off; native Spanish language review; full-text line-by-line re-verification of
-the 104 muscle citations in this slice (they are inherited from the muscle slice); clinical or
-medical-adjacent wording review beyond the explicit no-medical-advice framing; runtime/UI
-behavior and production seeding.
+**What was not checked:** line-by-line human Exercise Scientist review of each of the 897
+technique paraphrases and classification/equipment judgments; Design readability review;
+native Spanish language review; full-text line-by-line re-verification of the 104 muscle citations
+in this slice (they are inherited from the muscle slice); clinical or medical-adjacent wording
+review beyond the explicit no-medical-advice framing; runtime/UI behavior and production seeding.
+Approver acceptance on 2026-12-30 does not upgrade E4 claims or convert machine-assisted Spanish
+into human-reviewed translation.
 
 ## 6. Unresolved items and what remains for P1.12
 
-- **Curated terms and hotlinks:** `wiki_terms`, locale-specific aliases, normalized-alias
-  uniqueness, unambiguous hotlink enablement, and search/filter wiring are not in this slice.
-- **Human review:** Exercise Scientist review of prose accuracy and all 897 classification/muscle
-  mapping judgments; Approver review of the evidence standard and E4 honesty; Design review of
-  naming/readability; native Spanish review; Tester review of any future runtime surfaces.
+- **Curated terms and hotlinks:** delivered and accepted separately in
+  [`assets/data/wiki_terms.json`](../assets/data/wiki_terms.json); search/filter wiring and hotlink
+  runtime remain P2.12 work.
+- **Human review:** Exercise Scientist line-by-line review of prose accuracy and all 897
+  classification/muscle mapping judgments; Design review of naming/readability; native Spanish
+  review; Tester review of future runtime surfaces. Approver acceptance of the evidence standard,
+  E4 honesty, and scope was recorded on 2026-12-30.
 - **Evidence upgrade:** if individual exercise claims are later upgraded to E1–E3, they will need
   real peer-reviewed journal evidence plus an institutional educational source and full-text
   verification. This slice deliberately creates none and does not present reference works as
@@ -248,18 +260,23 @@ behavior and production seeding.
 - **UI/integration:** wiki cards/sheets, citation-link hand-off, offline behavior, search/filter,
   and accessibility remain P2.12/UI work; no production widget or app permission was changed.
 - **Schema/seeding:** no Drift schema, migration, production table, or seeding script was added;
-  do not seed production tables from this review candidate.
+  the dataset is accepted for P1.12, but production seeding remains pending and must not be done
+  without a separate approved task.
 - **Visual tokens:** exercise/evidence/body-area colors and icons remain P1.13/Design work.
-- **Final P1.12 acceptance:** not claimed. The 897 prose/claim/citation layer is a review
-  candidate; the terms/hotlinks, review, UI, and seeding gates above remain.
+- **Final P1.12 acceptance:** the 897-prose/claim/citation layer was accepted on 2026-12-30 after
+  the Approver merge. P2.12 UI/search/hotlink runtime and production seeding remain pending, along
+  with the quality-review caveats above. All exercise claims remain E4 and citation coverage is
+  unchanged.
 
 ## 7. Validation result
 
-Executed on 2026-12-30 in this worktree:
+Executed on 2026-12-30 in this worktree after the acceptance-state update:
 
 - `fvm flutter analyze` → **No issues found.**
 - `fvm flutter test test/exercise_wiki_test.dart` → **7 tests passed.**
-- `fvm flutter test` → **57 tests passed** (full suite, including the 7 new exercise-wiki tests).
+- `fvm flutter test` → **72 tests passed** (full suite, including the 7 exercise-wiki tests).
+- `python3 tool/build_exercise_wiki.py` rerun twice with identical SHA-256 output, reproducing the
+  accepted dataset.
 
 The new test parses `assets/data/exercise_wiki.json`, `assets/data/exercise_catalog.json`,
 `assets/data/exercise_howto.json`, and `assets/data/muscle_wiki.json` and fails on:
@@ -280,6 +297,8 @@ The new test parses `assets/data/exercise_wiki.json`, `assets/data/exercise_cata
 - counts, review states, unresolved-gap metadata, or source-status statements that drift from
   the dataset.
 
-`python3 tool/build_exercise_wiki.py` is the documented reproducible build command. This is a
-**review candidate**, not final P1.12 completion; no Approver/Exercise Scientist/Design sign-off,
-native-Spanish review, term registry, UI integration, or production seeding is claimed.
+`python3 tool/build_exercise_wiki.py` is the documented reproducible build command. This is the
+**accepted P1.12 exercise-wiki dataset**; acceptance was recorded on 2026-12-30 after the Approver
+merge. All 2,691 exercise claims remain E4, citation coverage is unchanged, and machine-assisted
+Spanish and line-by-line human-review caveats remain. P2.12 UI/search/hotlink runtime, production
+seeding, and the separate accepted term registry remain as described above.
