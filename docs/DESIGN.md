@@ -1,6 +1,6 @@
 # Design System — Zen Monkey Wellness Simulator
 
-**Version:** 0.3 (P1.13 exercise visual-system proposal; Fivefold Garden art)
+**Version:** 0.4 (P1.13 exercise visual system accepted; Fivefold Garden art)
 **Date:** 2026-12-29 (America/Mexico_City)  
 **Scope:** P1.1 avatar mockups, P1.2 muscle-map layering plan, P1.3 color/Zen visual language,
 display rules, insight-card anatomy, and the P1.13 exercise taxonomy/wiki visual system.
@@ -272,10 +272,11 @@ must remain readable without color and with screen readers.
 
 ---
 
-## 5. P1.13 — Exercise visual system (proposed final tokens)
+## 5. P1.13 — Exercise visual system (final tokens)
 
-**Status:** proposed for review on `review/p1.13-visual-system` (2026-12-29). It does not change
-P1.1–P1.3 art/tokens; it adds the exercise channels and records the final family/evidence tokens.
+**Status:** accepted by the Approver on 2026-12-29 (review build `5e51197`) and merged to
+`develop` as `5fe0063`. It does not change P1.1–P1.3 art/tokens; it adds the exercise channels
+and records the final family/evidence tokens.
 **Inputs:** D-26/D-30, [EXERCISE_WIKI.md](EXERCISE_WIKI.md) §4–§7, and the accepted 24-group/
 63-region taxonomy. P1.12 supplies names, classes, body areas, claims, citations, and review dates;
 this section supplies display semantics only.
@@ -483,7 +484,7 @@ or citation is implied by this review.
   and `ribs` are explicitly `Atlas pending`. The exact 63-region visual-ID mapping remains required
   before body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
   [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
-- **P1.13:** final tokens and badges are defined in §5 and are proposed for review on the
-  `review/p1.13-visual-system` branch. After approval, merge the visual-system tokens into
-  `develop`; P1.12 still owns the exercise dataset content.
+- **P1.13:** final tokens and badges are defined in §5 and accepted. Extensions from the
+  2026-12-29 exercise-detail/muscle-map request must preserve these tokens; P1.12 still owns the
+  exercise dataset content.
 - **P1.5+:** app theme tokens come from this file; Coder must not hardcode alternate hues.

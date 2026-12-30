@@ -474,6 +474,17 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   protection for `main`/`develop` remains outstanding — Planner — ⏳
 
 ---
+## 2026-12-29 — P1.13 Accepted and Merged
+
+- [P1.13] Approver accepted the visual-system proposal after reviewing the live review build
+  `review-5e51197`; the branch was merged to `develop` as `5fe0063` — Approver/Planner — ✅
+- [Status] Equipment/class/body-area/block/evidence tokens, wiki-card/hotlink anatomy,
+  accessibility/conflict checks, and the review preview are now baseline design for P1.13.
+  P1.12 dataset content remains not started — Planner — ✅
+- [Verification] `flutter analyze` clean; 11 tests pass; merge commit is on `develop` —
+  Planner — ✅
+
+---
 
 ## Standing rules
 

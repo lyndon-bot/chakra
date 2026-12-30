@@ -465,7 +465,7 @@ We need a **multi-channel** system rather than “color-only” categories:
 
 D-26 confirmed primary color by equipment family; class, body-area, block-format, and evidence
 grade use additional labeled/icon/shape channels. The final token set is in
-[DESIGN.md](DESIGN.md) §5 (P1.13 proposal on `review/p1.13-visual-system`): seven desaturated
+[DESIGN.md](DESIGN.md) §5 (P1.13 accepted and merged): seven desaturated
 equipment-family base/soft pairs with unique icons, neutral class shapes, warm body-area chips,
 bracket/loop block cues, and muted claim-level evidence badges. No exact color overlaps with the
 food, avatar, or action/status lanes; a color-blind simulation shows some family hues can converge,

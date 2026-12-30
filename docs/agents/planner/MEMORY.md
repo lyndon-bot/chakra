@@ -14,8 +14,8 @@
 - **Phase 0 is signed off; Phase 1 is authorized.** P1.0 scaffold and P1.1–P1.3 design foundation
   were accepted by the Approver on 2026-12-29 and merged to `develop`, including the Fivefold Garden
   review build. P1.6 CI/PR template and the P1.11 contract are accepted and merged to `develop`;
-  remote branch protection is still pending. The P1.13 visual-system proposal is on
-  `review/p1.13-visual-system` for review (not merged). P1.12 dataset content is not started.
+  remote branch protection is still pending. P1.13 visual system was accepted and merged to
+  `develop` as `5fe0063`. P1.12 dataset content is not started.
 - D-22–D-39, D-05, and D-09 are resolved. F-011–F-019 approved; F-014/import inactive and P1.7
   aggregate-only. Exercise Scientist owns F-017; Coder F-018/F-019.
 - Confirmed exercise scope: all 897 exercises + 24 groups + all **63 source-derived regions**
@@ -43,17 +43,35 @@
   and review tooling), followed by the D-39 starter profile merge. P1.6 remote branch protection is
   still outstanding; Phase 1 continues with the remaining queue. The P1.13 proposal is isolated on
   `review/p1.13-visual-system` and awaits review.
-- **P1.13 proposal:** final equipment-family base/soft colors + icons, class shapes, body-area
-  chips, block connectors, and claim-level E1–E4 badges are documented in `docs/DESIGN.md` §5.
-  The review gate exposes a synthetic preview from the Contract tab. Palette tests enforce no
-  food/avatar/status token overlap and measured contrast. P1.12 remains untouched.
-- Verification pending: P1.6 remote protection; P1.13 review; P1.12/P1.10/P1.4+; Phase 1
-  checkpoint; all later gates. Production release workflow is staged but not active on main; no
+- **P1.13 accepted:** equipment-family base/soft colors + icons, class shapes, body-area chips,
+  block connectors, and claim-level E1–E4 badges are documented in `docs/DESIGN.md` §5 and
+  merged. The review gate exposes a synthetic preview from the Contract tab. Palette tests enforce
+  no food/avatar/status token overlap and measured contrast. On 2026-12-29 the Approver requested
+  an exercise-detail extension: per-exercise body maps with affected-area percentages and growth
+  since the group's last exposure, target vs supporting groups, intensity-based saving, and hot
+  swap; missing early dates are to be estimated from dated patterns. This extension is next.
+- Verification pending: P1.6 remote protection; P1.12/P1.10/P1.4+; Phase 1 checkpoint; all later
+  gates. P1.13 is accepted. Production release workflow is staged but not active on main; no
   stable production Release has been cut. The review Account area now has local JSON import
   (D-38/P-020) via the system file picker and a bundled public starter fallback (D-39/P-021);
   production F-014 import remains separate.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-29 — Session 18
+
+- **Task:** Merge the accepted P1.13 visual system and scope the Approver's follow-up
+  exercise-detail request.
+- **What I did:** Merged `review/p1.13-visual-system` into `develop` as `5fe0063`; updated P1.13
+  status in PLAN/DESIGN/EXERCISE_WIKI/EXECUTION_ORDER and the progress/memory logs.
+- **What I learned:** The follow-up request adds a new exercise-detail layer (map percentages,
+  group growth, target/supporting groups, intensity saves, hot swap) and date inference for the
+  early undated pages. These are beyond the accepted P1.13 tokens and need to be kept as an
+  extension, not silently folded into P1.13.
+- **Open:** The term "growth" and the desired intensity/save behavior need a product definition
+  before any implementation; true muscle-size growth is not measurable from the journal.
+- **Lesson:** Keep approved design baseline stable while modeling new requirements as a separate
+  extension.
 
 ### 2026-12-29 — Session 17
 
