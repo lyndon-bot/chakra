@@ -71,6 +71,11 @@ Additional known gaps/decisions:
 - F-017/F-018/F-019 require verified educational/medical-journal citations, anatomical +
   colloquial names, readable summaries, equipment/body-area/classification labels, and provenance;
   no placeholders, fabricated links, or medical advice (P-015/P-016).
+- The 2026-12-29 exercise-detail review prototype (897 maps, target/supporting groups, training-load
+  growth, saved Light/Steady/Hard tiers, same-target hot swap) is review-only under D-40–D-43.
+  Production F-ID scope (likely an extension of F-018/F-019 and analytics) is still to be proposed
+  and approved before shipping. Saved tiers are user tags, not automatic difficulty; growth is
+  training-load progress, not muscle size.
 
 ## Feature/Bug reference rule
 

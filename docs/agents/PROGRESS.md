@@ -485,6 +485,33 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   Planner — ✅
 
 ---
+## 2026-12-29 — Exercise-Detail Prototype: Maps, Growth, Saved Tiers, Hot Swap
+
+- [D-40–D-43] Approver requested and confirmed the review extension: 897 affected-area maps with
+  relative contribution percentages, target vs supporting groups, growth as training-load progress,
+  user-chosen Light/Steady/Hard saved tiers, same-target hot swap, best-guess early dates, and Zen
+  visual integration. Production F-ID scope remains pending — Approver/Planner — ✅
+- [Dates] Year 2026 inferred from 78/80 weekday-labelled headings (two labels inconsistent). Grouped
+  239 undated early lines into 18 inferred sessions, May 12–Jun 20, 2026, on a 3/week cadence;
+  low confidence. Original undated lines retained; starter JSON now carries `inferred_sessions` and
+  inferred-date metadata — Data Analyst/Planner — ✅
+- [Data] Generated `assets/data/exercise_muscles.json` for all 897 reference exercises (24 groups,
+  100/60/30 relative contribution, target/supporting roles, region lists) and warm front/back body
+  base + 24 layer SVGs from the approved atlas art. No muscle-map artwork copied. Parsed usable
+  sets/reps/load for 428 of 957 group-mapped journal lines; parsing is approximate and labelled —
+  Planner/Coder — ✅
+- [UI] Added the review Contract-tab **Open exercise library** route, search over 897 exercises,
+  exercise-detail body maps, targeted/supporting lists with sub-regions, training-load growth chips,
+  saved practice with tier filter, and same-target hot swap. Saves are device-local; exact target
+  swaps rank first; saved tiers are preserved. Zen palette/leaf/serif treatment is used throughout —
+  Coder/Design — ✅
+- [Verification] `flutter analyze` clean; 16 tests pass; local signed review build verified on the
+  emulator: map render, save to Light, hot swap to Ab Crunch Machine preserving the tier, and saved
+  practice list. Release pre-release/emulator final verification pending — Planner/Coder — 🔄
+- [State] Branch `review/exercise-detail-prototype`; not merged. P1.12 wiki/evidence content remains
+  not started; P1.6 branch protection remains outstanding — Planner — ⏳
+
+---
 
 ## Standing rules
 

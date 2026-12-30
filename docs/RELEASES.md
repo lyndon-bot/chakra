@@ -70,6 +70,17 @@ approved exception to the otherwise data-free public release rule. First-profile
 remains a separate production task (D-37/D-39); F-014 runtime import is not enabled by the release
 workflow.
 
+Per D-40–D-43, the review build also bundles `assets/data/exercise_muscles.json` (reference muscle
+maps for all 897 exercises) and the warm body-map base/highlight layers. Those are derived from
+the pinned public exercise/atlas sources, contain no user profile data, and are not a privacy
+exception. The starter profile now carries best-guess early dates (`inferred_sessions`, low
+confidence) and parsed training-load estimates; both are labelled estimates, and the raw undated
+source remains in the file for provenance. No raw body-weight values were added.
+
+The exercise-detail prototype is review-only. Saved effort tiers (`Light`/`Steady`/`Hard`) and
+hot-swap choices are stored in on-device app-support storage and are not uploaded or inserted in
+release assets. Production scope requires the pending F-ID reconciliation described in PLAN D-40.
+
 ## Download and verify
 
 Open <https://github.com/lyndon-bot/chakra/releases>:

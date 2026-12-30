@@ -37,7 +37,10 @@ manifest must still have no `INTERNET` permission (D-34).
 
 The current approval review is a separate entrypoint with the contract summary, the
 63-region/24-group taxonomy browser with muscle-group SVG art, the P1.6 CI status, and a local
-review account for the mapped workout-history preview:
+review account for the mapped workout-history preview. The Contract tab also opens the
+exercise-detail prototype: all 897 reference exercise maps with target/supporting groups and
+relative contribution percentages, training-load growth, saved Light/Steady/Hard tiers, and
+same-target hot swap. Inferred early dates are marked in the Account profile.
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554
@@ -82,9 +85,12 @@ entrypoint is still the Phase 1 scaffold, so no stable production release exists
   reviews and production use different keys and the workflows verify certificate fingerprints.
   Local key backups are gitignored under `private/signing/`.
 - **Data boundary:** the approved mapped starter JSON is public at
-  `assets/data/starter_profile.json` and is bundled as the fallback profile (D-39). The raw PDF,
-  imported profile files, private account/device data, and private screenshots remain local-only;
-  the review APK can replace the starter with **Import local data file** (D-38).
+  `assets/data/starter_profile.json` and is bundled as the fallback profile (D-39); it now includes
+  labelled best-guess early dates and parsed training-load estimates (D-40–D-43). The 897 reference
+  muscle maps are public reference data at `assets/data/exercise_muscles.json`, derived from the
+  pinned public exercise/atlas sources. The raw PDF, imported profile files, private account/device
+  data, and private screenshots remain local-only; the review APK can replace the starter with
+  **Import local data file** (D-38). Saved effort tiers and hot-swap choices are device-local.
 - **Reviews are unstable:** GitHub marks review releases as **Pre-release**. Production releases are
   the normal stable releases from `v*` tags on `main`.
 

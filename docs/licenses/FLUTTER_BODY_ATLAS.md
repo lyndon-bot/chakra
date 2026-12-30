@@ -1,7 +1,9 @@
 # flutter_body_atlas artwork — review-build notice
 
-The SVG group thumbnails in `assets/taxonomy/group_*.svg` are derived from the anatomical SVG
-assets shipped with [`flutter_body_atlas`](https://pub.dev/packages/flutter_body_atlas) `0.2.3`.
+The SVG group thumbnails in `assets/taxonomy/group_*.svg`, the exercise-detail body-map bases
+(`assets/taxonomy/body_front.svg`, `body_back.svg`), and the group highlight layers
+(`assets/taxonomy/layer_*.svg`) are derived from the anatomical SVG assets shipped with
+[`flutter_body_atlas`](https://pub.dev/packages/flutter_body_atlas) `0.2.3`.
 
 ## Attribution
 
@@ -18,7 +20,11 @@ assets shipped with [`flutter_body_atlas`](https://pub.dev/packages/flutter_body
 - Left non-highlighted anatomy in the source neutral artwork.
 - Added `Atlas pending` labels outside the SVG for groups with no direct layer: `lower-back`,
   `serratus`, and `ribs`.
-- No anatomical path geometry was added, removed, or edited.
+- Added warm map-only base/highlight layers for the exercise-detail prototype: underlayer and
+  muscle fills were recolored to warm neutrals, and each group's highlighted paths were extracted
+  as a standalone transparent layer. No anatomical path geometry was added, removed, or edited.
+- The group thumbnail and exercise-map layers show group-level anatomy only; the exact 63-region
+  visual-ID mapping remains pending.
 
 ## Coverage note
 

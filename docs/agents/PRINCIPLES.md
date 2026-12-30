@@ -32,6 +32,7 @@
 - [P-019] Review releases are unstable GitHub pre-releases; stable production releases are version-tagged `main` releases. Use separate stable review and production signing keys stored only in GitHub Actions secrets; the supplied journal is the local-only source for the first production profile and never enters public release assets. — planner (Approver rule) — 2026-12-29
 - [P-020] Profile-mapping JSON import in the review gate uses the system file picker, validates locally, and stores only on-device; it never uploads data or embeds it in public releases. Production history import remains separately gated. — planner (Approver rule) — 2026-12-29
 - [P-021] The mapped starter profile JSON is approved as public bundled data (D-39); the raw PDF, imported files, and private account/profile data remain local-only. The review app may fall back to the bundled starter only when no local profile exists. — planner (Approver rule) — 2026-12-29
+- [P-022] Exercise-detail estimates must stay labelled: best-guess early dates are inferred (not recorded), "growth" means training-load progress from parsed sets/reps/load (not muscle size), and map percentages are relative reference contribution levels (100/60/30), not measured activation. Never present estimates as measured facts. — planner (Approver decisions D-40–D-43) — 2026-12-29
 
 ## Operating notes
 
