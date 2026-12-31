@@ -135,10 +135,18 @@ Open <https://github.com/lyndon-bot/chakra/releases>:
 adb install -r zen-monkey-review-profile-<sha>.apk
 sha256sum -c SHA256SUMS-<sha>.txt
 
-# stable production APK (release mode, zero INTERNET) when a production tag exists
+# stable production APK (release mode, zero INTERNET)
 adb install -r zen-monkey-production-vX.Y.Z.apk
 sha256sum -c SHA256SUMS-vX.Y.Z.txt
 ```
+
+**Review → production switch:** Android refuses to update a review-signed install with a
+production-signed APK (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). This is expected: the two channels
+use separate stable keys (D-37). To switch, uninstall the review-signed Zen Monkey app first, then
+install the production APK. Uninstalling removes that app's local data, so use **Profile → Edit
+profile & settings → Owner journal import** after installation to re-import the private journal
+file (D-51). Do not disable signature verification. The same rule applies on a phone and on an
+emulator; v1.0.0 was installed on `emulator-5554` this way and the owner journal re-imported.
 
 For the review APK, create a local display name and 4–8 digit passcode in **Account** on first
 launch. Use **Import local data file** to choose a local mapping JSON if the device does not already

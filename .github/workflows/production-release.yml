@@ -162,13 +162,18 @@ jobs:
           - zen-monkey-production-${GITHUB_REF_NAME}.apk — stable release-mode production build, signed with the production key.
           - SHA256SUMS-${GITHUB_REF_NAME}.txt
 
+          If you are replacing a review-signed install, uninstall Zen Monkey first; Android rejects a
+          production update over the review key with a signature mismatch. Uninstalling removes that
+          app's local data, so re-import your private journal from Profile → Edit profile & settings
+          → Owner journal import after installing.
+
           ## Data boundary
 
-          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. Production history import is not activated by this release.
+          The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
           ## Production scope
 
-          This is a stable GitHub Release built from main. It does not include the review-gate-only local account/profile preview. The review-gate artifacts are published separately as unstable pre-releases.
+          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, avatar, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging, nutrition/sleep/water tracking, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases.
           EOF
 
       - name: Publish stable GitHub release
