@@ -1072,6 +1072,27 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — P5.3 Proposed 63-Region Body-Atlas Mapping (Design Review Pending)
+
+- [P5.3 proposal] Added `assets/data/body_region_visual_map.json` and
+  `lib/data/repositories/body_region_visual_map.dart` (exported from the repository barrel).
+  Covers all 63 canonical regions and their 24 groups using only stable IDs from the approved
+  vendored `flutter_body_atlas 0.2.3` SVGs. **28 regions mapped / 35 unresolved** with explicit
+  reasons; status `proposed_mapping`, review_state `design_review_pending`. Rectus-segment
+  upper/lower abs, pectoralis upper/mid, whole-muscle-only calves, deep muscles, and incomplete
+  forearm/adductor/fibularis/toe-extensor groups are left unresolved rather than invented —
+  Coder — 🔄
+- [Tests] `test/body_region_visual_map_test.dart` validates all 63 region/group IDs, all
+  front/back visual IDs against the actual SVG IDs, bilateral pairs, unresolved reasons, and
+  representative mappings. Analyzer clean; full suite **650 tests passed**. The proposal is
+  data-only, not wired into runtime highlighting, and intentionally not added to the already
+  validated 1.1.0+6 candidate APK — Coder — 🔄
+- [Goal] Candidate remains 1.1.0+6 (device/APK verified). P5.3 needs Design/owner review and UI
+  wiring; P5.4 credits/Spanish and P5.6 release approval remain; local owner data untouched —
+  Coder/Approver — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

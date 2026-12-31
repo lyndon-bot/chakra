@@ -45,12 +45,14 @@ with owner data preserved. P5.1 API 36 full smoke passed on the 1.1.0+4 build; P
 accepted wiki tables (2,985 claims, 106 citations, 4,115 direct links, 120 terms, 748
 table-storable aliases, 12,402 localized rows) idempotently at startup. The Bluetooth room was
 verified end-to-end across a paired API 34 + API 36 emulator pair (host/guest, presence, cheers,
-and live session summary); physical two-phone confirmation is still recommended. Explicit
-Approver release approval remains the final gate. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md)
-and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+and live session summary); physical two-phone confirmation is still recommended. A proposed P5.3 63-region visual-ID map
+(28 mapped / 35 explicitly unresolved, Design review pending) is also committed but not yet in
+the candidate APK. Explicit Approver release approval
+remains the final gate. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and
+[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
-F-006/commercial use; the 63-region visual-ID mapping and P5.4 credits/Spanish work remain
+F-006/commercial use; review/wiring of the proposed 63-region visual-ID mapping and P5.4 credits/Spanish work remain
 pending. No owner profile/journal data is seeded into public artifacts; public APKs remain
 data-free (D-51).
 

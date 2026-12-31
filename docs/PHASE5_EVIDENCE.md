@@ -252,13 +252,38 @@ through deterministic key/ID conventions), no direct/indirect citation flag (onl
 seeded), and no storage for multi-target/muscle aliases (they remain asset-only); search remains
 the accepted asset-backed local scan.
 
-## 5. Remaining Phase 5 work
+## 5. P5.3 — Proposed 63-region body-atlas mapping (Design review pending)
 
-- P5.3 63-region visual-ID mapping.
+Added `assets/data/body_region_visual_map.json` and the read-only loader
+`lib/data/repositories/body_region_visual_map.dart`. The map covers exactly the 63 canonical
+regions and their 24 owning groups, using only stable IDs present in the approved vendored
+`flutter_body_atlas 0.2.3` SVGs (`body_front.svg` / `body_back.svg`). It is marked
+`status=proposed_mapping`, `review_state=design_review_pending` and is **not yet wired into
+runtime day-to-day highlighting**.
+
+- **28 regions mapped** to exact IDs (for example deltoid heads, trapezius parts, latissimus,
+  infraspinatus, biceps heads, triceps heads, brachioradialis, pronators, sternocleidomastoid,
+  gluteus maximus/medius, sartorius, quadriceps heads, gracilis, hamstrings, tibialis anterior,
+  and iliotibial tract).
+- **35 regions unresolved** with explicit reasons: whole-muscle-only art (upper/mid chest,
+  gastrocnemius heads), absent deep muscles (e.g. pectoralis minor, transversus abdominis,
+  soleus, popliteus, iliopsoas), missing canonical components (adductor brevis, fibularis
+  brevis, forearm groups), and rectus segments whose upper/lower canonical split has no approved
+  visual rule. No geometry was added or edited.
+- Tests: `test/body_region_visual_map_test.dart` validates the 63-region/24-group coverage,
+  every front/back ID against the actual SVG IDs, bilateral pairs, unresolved reasons, and
+  representative mappings. Current working tree full suite: **650 tests passed**; analyzer clean.
+- This is a **proposal** and was intentionally not added to the validated 1.1.0+6 candidate APK;
+  the candidate remains the last device/APK-verified build. Design review and runtime region
+  highlighting remain open.
+
+## 6. Remaining Phase 5 work
+
+- P5.3 Design review of the proposed 28/35 visual-ID mapping and runtime region-highlight wiring.
 - P5.4 visible credits + EN/ES chrome audit and human legal/native-Spanish review handoff.
 - P5.5 continued owner-import feedback only as directed; v1.0.2 mapping/remap is implemented and
   awaiting owner phone confirmation.
 - P5.6 v1.1.0 release candidate and explicit Approver tag decision.
 
 Known gates from [PLAN.md](PLAN.md) remain open: P1.6 remote branch protection, P1.8 legal/credit
-and native-Spanish review, and the 63-region visual-ID mapping.
+and native-Spanish review, and the review/wiring of the proposed 63-region visual-ID mapping.

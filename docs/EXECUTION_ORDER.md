@@ -69,8 +69,10 @@ removed) passed. On `emulator-5554`, the candidate installed in place over 1.1.0
 4,115 direct links / 120 terms / 748 aliases / 12,402 localized rows, and passed startup/UI checks.
 A paired API 34 (guest) + API 36 (host) emulator test verified the Bluetooth room end-to-end:
 host/guest connection, both monkey cards, a cheer delivered across devices, and live session
-sync (`Strength · 1/1 sets`). P5.1 API 36 full smoke passed on 1.1.0+4. A physical two-phone check
-remains recommended; no v1.1.0 release is authorized. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
+sync (`Strength · 1/1 sets`). P5.1 API 36 full smoke passed on 1.1.0+4. A physical two-phone check remains recommended; no v1.1.0 release is authorized. A proposed
+P5.3 63-region body-atlas map (28 mapped / 35 explicitly unresolved, Design review pending) is
+committed as data-only and not yet in the +6 candidate or wired to runtime highlighting; P5.4
+and release approval remain. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
 [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,

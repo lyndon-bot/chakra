@@ -116,8 +116,11 @@ remain P1.12 content.
 D-33 is confirmed: all **63 group-bearing source regions** are canonical (61 muscle regions + 2
 tendon regions), and the source README's 50 count is superseded. Canonical names/aliases and the
 63→24 membership table are published in [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) (P1.11) before
-P1.12 locks the dataset. The visual-ID mapping from these 63 entities to `flutter_body_atlas`
-remains required; it is not yet generated.
+P1.12 locks the dataset. A proposed visual-ID mapping from these 63 entities to
+`flutter_body_atlas` is now in [`assets/data/body_region_visual_map.json`](../assets/data/body_region_visual_map.json):
+28 regions map to exact IDs and 35 are explicitly unresolved (deep muscles, whole-muscle-only
+artwork, or absent canonical splits). It is design-review pending and not yet wired into runtime
+region highlighting.
 
 ### 3.3 Layer order
 
@@ -519,7 +522,7 @@ front/back layer metadata. Body base/layer assets are derived from the approved 
 attribution and change notes are in [ATTRIBUTIONS.md](ATTRIBUTIONS.md) and
 [licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
 
-Remaining boundary: the exact 63-region visual-ID mapping is still a P1.12/P1.13 deliverable, and
+Remaining boundary: the proposed 63-region visual-ID mapping (28 mapped / 35 unresolved) awaits Design review and runtime wiring, and
 the current map is group-level. The exact map percentages are reference contribution levels
 (100/60/30), not measured activation; P1.12 claims/citations are not included.
 
@@ -673,13 +676,14 @@ merged as `f6f2c89`.
   names/aliases and the 63→24 roll-up are published in
   [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md). Review group thumbnails now use 24 derived
   `assets/taxonomy/group_*.svg` assets: 21 groups have direct atlas layers; `lower-back`, `serratus`,
-  and `ribs` are explicitly `Atlas pending`. The exact 63-region visual-ID mapping remains required
-  before body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
+  and `ribs` are explicitly `Atlas pending`. The proposed 63-region visual-ID mapping is in
+  `assets/data/body_region_visual_map.json` (28 mapped / 35 unresolved; Design review pending)
+  before region-level body-map implementation. Attribution and changes: [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
   [docs/licenses/FLUTTER_BODY_ATLAS.md](licenses/FLUTTER_BODY_ATLAS.md).
 - **P1.13:** final tokens and badges are defined in §5 and accepted. The 2026-12-29
   exercise-detail extension is defined in §5.8 and accepted; its follow-up how-to/monkey/economy
-  review is §5.9. P1.12 dataset content is accepted (merged as `9d3a18d`); the exact 63-region
-  visual-ID mapping remains pending.
+  review is §5.9. P1.12 dataset content is accepted (merged as `9d3a18d`); the proposed 63-region
+  visual-ID mapping awaits Design review and runtime wiring.
 - **Exercise-detail production:** D-40–D-43 must be converted into production F-IDs and merged with
   the P1.10/P1.12/P2.12 work before shipping; the review does not activate saved tiers/hot swap or
   the economy in the production app. D-44–D-46 add how-to, preview-monkey, and review-economy scope;

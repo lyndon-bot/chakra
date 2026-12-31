@@ -11,8 +11,10 @@
 /// * `lower-back`, `ribs`, and `serratus` have no direct body layer yet
 ///   (`Atlas pending`); their figures are still valid filter targets by name.
 ///
-/// The exact 63-region visual-ID mapping remains pending; this file deliberately
-/// maps groups only, at the level the approved artwork exposes.
+/// The 63-region visual-ID mapping is now proposed in
+/// `assets/data/body_region_visual_map.json` (28 mapped, 35 explicitly
+/// unresolved pending Design review). This file deliberately still maps groups
+/// only, at the level the approved runtime highlight artwork exposes.
 library;
 
 /// Front or back body-map canvas.

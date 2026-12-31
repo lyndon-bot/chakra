@@ -3,7 +3,9 @@
 /// Everything here is local: approved `assets/taxonomy` SVG artwork plus the
 /// canonical 24-group taxonomy labels supplied by the caller. No network,
 /// camera, photo recognition, or review-only data is used. Group-level artwork
-/// is the approved level; the exact 63-region visual mapping remains pending.
+/// is the approved runtime level; a proposed 63-region visual-ID map (28 mapped,
+/// 35 explicitly unresolved, Design review pending) is data-only at
+/// `assets/data/body_region_visual_map.json`.
 library;
 
 import 'package:flutter/material.dart';

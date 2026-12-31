@@ -7,6 +7,7 @@ library;
 
 export 'analytics_source_repository.dart';
 export 'avatar_state_repository.dart';
+export 'body_region_visual_map.dart';
 export 'economy_repository.dart';
 export 'exercise_library_repository.dart';
 export 'exercise_taxonomy_repository.dart';

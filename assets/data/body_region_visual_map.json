@@ -1,0 +1,641 @@
+{
+  "schema_version": 1,
+  "dataset_id": "zen-monkey-body-atlas-region-map",
+  "title": "Zen Monkey 63-region body-atlas visual-ID map",
+  "status": "proposed_mapping",
+  "review_state": "design_review_pending",
+  "prepared": "2026-12-31",
+  "source": {
+    "package": "flutter_body_atlas 0.2.3",
+    "artwork": "Ryan Graves, CC BY 4.0, via flutter_body_atlas; vendored as assets/taxonomy/body_front.svg and assets/taxonomy/body_back.svg",
+    "taxonomy": "docs/MUSCLE_TAXONOMY.md (63 canonical regions, 24 groups)"
+  },
+  "method": "Map each canonical region to stable visual IDs that exist in the approved vendored body SVGs, only where the ID denotes that region without inventing a subdivision. Missing, deep, aggregated, or split regions are explicitly unresolved. No SVG geometry was added or edited.",
+  "note": "This is a proposed visual mapping awaiting Design/owner review. It is not used for runtime highlighting yet. Unresolved regions have empty visual-ID lists and a reason in note.",
+  "regions": [
+    {
+      "region_id": "upper-chest",
+      "group_id": "chest",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose only the whole pectoralis_major_l/r; there is no clavicular/sternal split ID."
+    },
+    {
+      "region_id": "mid-chest",
+      "group_id": "chest",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose only the whole pectoralis_major_l/r; there is no upper/mid pectoralis split ID."
+    },
+    {
+      "region_id": "pectoralis-minor",
+      "group_id": "chest",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No pectoralis minor visual ID exists in the approved SVGs (deep muscle)."
+    },
+    {
+      "region_id": "front-deltoid",
+      "group_id": "deltoids",
+      "status": "mapped",
+      "front_visual_ids": [
+        "anterior_deltoid_l",
+        "anterior_deltoid_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "side-deltoid",
+      "group_id": "deltoids",
+      "status": "mapped",
+      "front_visual_ids": [
+        "lateral_deltoid_l",
+        "lateral_deltoid_r"
+      ],
+      "back_visual_ids": [
+        "lateral_deltoid_l",
+        "lateral_deltoid_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "rear-deltoid",
+      "group_id": "deltoids",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "posterior_deltoid_l",
+        "posterior_deltoid_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "upper-trapezius",
+      "group_id": "trapezius",
+      "status": "mapped",
+      "front_visual_ids": [
+        "trapezius_upper_l",
+        "trapezius_upper_r"
+      ],
+      "back_visual_ids": [
+        "trapezius_upper_l",
+        "trapezius_upper_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "middle-trapezius",
+      "group_id": "trapezius",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "trapezius_middle_l",
+        "trapezius_middle_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "lower-trapezius",
+      "group_id": "trapezius",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "trapezius_lower_l",
+        "trapezius_lower_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "latissimus-dorsi",
+      "group_id": "upper-back",
+      "status": "mapped",
+      "front_visual_ids": [
+        "latissimus_dorsi_l",
+        "latissimus_dorsi_r"
+      ],
+      "back_visual_ids": [
+        "latissimus_dorsi_l",
+        "latissimus_dorsi_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "supraspinatus",
+      "group_id": "rotator-cuff",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "infraspinatus",
+      "group_id": "rotator-cuff",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "infraspinatus_l",
+        "infraspinatus_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "teres-minor",
+      "group_id": "rotator-cuff",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "subscapularis",
+      "group_id": "rotator-cuff",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "teres-major",
+      "group_id": "upper-back",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "rhomboids",
+      "group_id": "upper-back",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "levator-scapulae",
+      "group_id": "neck",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "erector-spinae",
+      "group_id": "lower-back",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "quadratus-lumborum",
+      "group_id": "lower-back",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "biceps-long-head",
+      "group_id": "biceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "biceps_brachii_caput_longum_l",
+        "biceps_brachii_caput_longum_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "biceps-short-head",
+      "group_id": "biceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "biceps_brachii_caput_breve_l",
+        "biceps_brachii_caput_breve_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "brachialis",
+      "group_id": "biceps",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "triceps-long-head",
+      "group_id": "triceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "triceps_brachii_caput_longum_l",
+        "triceps_brachii_caput_longum_r"
+      ],
+      "back_visual_ids": [
+        "triceps_brachii_caput_longum_l",
+        "triceps_brachii_caput_longum_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "triceps-lateral-head",
+      "group_id": "triceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "triceps_brachii_caput_laterale_l",
+        "triceps_brachii_caput_laterale_r"
+      ],
+      "back_visual_ids": [
+        "triceps_brachii_caput_laterale_l",
+        "triceps_brachii_caput_laterale_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "triceps-medial-head",
+      "group_id": "triceps",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "triceps_brachii_caput_mediale_l",
+        "triceps_brachii_caput_mediale_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "brachioradialis",
+      "group_id": "forearms",
+      "status": "mapped",
+      "front_visual_ids": [
+        "brachioradialis_l",
+        "brachioradialis_r"
+      ],
+      "back_visual_ids": [
+        "brachioradialis_l",
+        "brachioradialis_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "wrist-flexors",
+      "group_id": "forearms",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose individual forearm muscles but no complete exact visual aggregate for the canonical wrist and finger flexor region."
+    },
+    {
+      "region_id": "pronators",
+      "group_id": "forearms",
+      "status": "mapped",
+      "front_visual_ids": [
+        "pronator_quadratus_l",
+        "pronator_quadratus_r",
+        "pronator_teres_l",
+        "pronator_teres_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "wrist-extensors",
+      "group_id": "forearms",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose individual forearm muscles but no complete exact visual aggregate for the canonical wrist extensor region."
+    },
+    {
+      "region_id": "upper-abs",
+      "group_id": "abs",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose rectus_abdominis segments 1–4 but no approved upper/lower canonical split; left unresolved to avoid inventing a segment rule."
+    },
+    {
+      "region_id": "lower-abs",
+      "group_id": "abs",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose rectus_abdominis segments 1–4 but no approved upper/lower canonical split; left unresolved to avoid inventing a segment rule."
+    },
+    {
+      "region_id": "obliques",
+      "group_id": "obliques",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "transversus-abdominis",
+      "group_id": "abs",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "serratus-anterior",
+      "group_id": "serratus",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "intercostals",
+      "group_id": "ribs",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "sternocleidomastoid",
+      "group_id": "neck",
+      "status": "mapped",
+      "front_visual_ids": [
+        "sternocleidomastoid_l",
+        "sternocleidomastoid_r"
+      ],
+      "back_visual_ids": [
+        "sternocleidomastoid_l",
+        "sternocleidomastoid_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "deep-neck",
+      "group_id": "neck",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "gluteus-maximus",
+      "group_id": "glutes",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "gluteus_maximus_l",
+        "gluteus_maximus_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "gluteus-medius",
+      "group_id": "glutes",
+      "status": "mapped",
+      "front_visual_ids": [
+        "gluteus_medius_2_l",
+        "gluteus_medius_2_r"
+      ],
+      "back_visual_ids": [
+        "gluteus_medius_1_l",
+        "gluteus_medius_1_r",
+        "gluteus_medius_2_l",
+        "gluteus_medius_2_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "gluteus-minimus",
+      "group_id": "glutes",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "deep-hip-rotators",
+      "group_id": "glutes",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "tensor-fasciae-latae",
+      "group_id": "abductors",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "iliopsoas",
+      "group_id": "hip-flexors",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "sartorius",
+      "group_id": "hip-flexors",
+      "status": "mapped",
+      "front_visual_ids": [
+        "sartoris_l",
+        "sartoris_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "rectus-femoris",
+      "group_id": "quadriceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "rectus_femoris_l",
+        "rectus_femoris_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "vastus-lateralis",
+      "group_id": "quadriceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "vastus_lateralis_l",
+        "vastus_lateralis_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "vastus-medialis",
+      "group_id": "quadriceps",
+      "status": "mapped",
+      "front_visual_ids": [
+        "vastus_medialis_l",
+        "vastus_medialis_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "vastus-intermedius",
+      "group_id": "quadriceps",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "main-adductors",
+      "group_id": "adductors",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "The canonical region includes adductor brevis, which has no visual ID in the approved SVGs."
+    },
+    {
+      "region_id": "gracilis",
+      "group_id": "adductors",
+      "status": "mapped",
+      "front_visual_ids": [
+        "gracilis_l",
+        "gracilis_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "biceps-femoris",
+      "group_id": "hamstrings",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "biceps_femoris_l",
+        "biceps_femoris_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "semitendinosus",
+      "group_id": "hamstrings",
+      "status": "mapped",
+      "front_visual_ids": [
+        "semitendinosus_l",
+        "semitendinosus_r"
+      ],
+      "back_visual_ids": [
+        "semitendinosus_l",
+        "semitendinosus_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "semimembranosus",
+      "group_id": "hamstrings",
+      "status": "mapped",
+      "front_visual_ids": [],
+      "back_visual_ids": [
+        "semimembranosus_1_l",
+        "semimembranosus_1_r",
+        "semimembranosus_2_l",
+        "semimembranosus_2_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "calf-medial-head",
+      "group_id": "calves",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose gastrocnemius_l/r as whole muscles; no medial/lateral head split ID exists."
+    },
+    {
+      "region_id": "calf-lateral-head",
+      "group_id": "calves",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose gastrocnemius_l/r as whole muscles; no medial/lateral head split ID exists."
+    },
+    {
+      "region_id": "soleus",
+      "group_id": "calves",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "popliteus",
+      "group_id": "calves",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "deep-calf",
+      "group_id": "calves",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "tibialis-anterior",
+      "group_id": "shins",
+      "status": "mapped",
+      "front_visual_ids": [
+        "tibialis_anterior_l",
+        "tibialis_anterior_r"
+      ],
+      "back_visual_ids": [],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "toe-extensors",
+      "group_id": "shins",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs do not expose the complete canonical toe-extensor set."
+    },
+    {
+      "region_id": "fibularis",
+      "group_id": "shins",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "Approved SVGs expose fibularis_longus only, not the complete fibularis region."
+    },
+    {
+      "region_id": "iliotibial-band",
+      "group_id": "tendons",
+      "status": "mapped",
+      "front_visual_ids": [
+        "iliotibial_tract_l",
+        "iliotibial_tract_r"
+      ],
+      "back_visual_ids": [
+        "iliotibial_tract_l",
+        "iliotibial_tract_r"
+      ],
+      "note": "Mapped to stable visual IDs present in the approved vendored flutter_body_atlas 0.2.3 SVGs."
+    },
+    {
+      "region_id": "achilles-tendon",
+      "group_id": "tendons",
+      "status": "unresolved",
+      "front_visual_ids": [],
+      "back_visual_ids": [],
+      "note": "No exact visual ID for this canonical region exists in the approved flutter_body_atlas 0.2.3 SVGs."
+    }
+  ]
+}
