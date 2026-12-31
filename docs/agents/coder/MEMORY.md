@@ -18,8 +18,15 @@
   preserved notes, and the scoped owner-authorized D-07 workout rewards/streak via
   `ZenEconomyService.recordWorkoutCompletion`; see
   [P2.14_OWNER_IMPORT.md](../../P2.14_OWNER_IMPORT.md). No schema, asset, permission, network, or
-  private data was added; feature branch remains unmerged.
-- **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
+  private data was added; feature branch remains unmerged.- **P2.15 body-image exercise search (F-018 extension) is implemented on
+  `feature/body-image-search` (unmerged; based on `develop` `e4268b3` after Wave B).** It adds
+  offline tap-a-muscle-group filtering to Training → Library (canonical 24-group query filter,
+  target-only default with explicit targets+supporting mode, visual group-illustration sheet,
+  result count, active-filter chip/clear actions, no-match states) and an approved-asset
+  affected-area body map in exercise detail; see
+  [P2.15_BODY_IMAGE_SEARCH.md](../../P2.15_BODY_IMAGE_SEARCH.md). No network, camera, ML, new
+  dependency, schema, asset, or shell change. The 63-region visual mapping and direct layers for
+  `lower-back`, `ribs`, and `serratus` remain pending.- **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
   `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
   merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
   approved domain-output composition, explicit approved-quote boot seeding, and source-event
@@ -77,7 +84,7 @@
 
 ## Session Log (most recent first, max 50 entries)
 
-### 2026-12-30 — Session 6 (P2.14 owner journal import)
+### 2026-12-30 — Session 6a (P2.14 owner journal import)
 - **Task:** P2.14 / F-014 reactivation under the owner-authorized D-50 exception on
   `feature/owner-journal-import` (based on current `develop` with Wave B integrated).
 - **What I did:** Added a production local owner-journal import under
@@ -116,7 +123,43 @@
 - **Lesson:** Keep owner-scoped reward exceptions explicit and narrow: scope them by source key
   prefix/note marker, leave all other imported-history filters untouched, and verify aggregate
   counts without committing private file content. Prefer honest unresolved mappings over guessed
-  canonical exercises, and preserve raw/focus context in local notes.
+  canonical exercises, and preserve raw/focus context in local notes.### 2026-12-30 — Session 6b (P2.15 body-image search)
+
+- **Task:** P2.15 / F-018 extension — offline tap-a-body/muscle-image exercise filtering and
+  affected-area body map on `feature/body-image-search` based on `develop` after Wave B
+  (`e4268b3`); no push/merge.
+- **What I did:** Added `MuscleGroupMatch` and `muscleGroupIds` to `ExerciseLibraryQuery`, applied
+  target/supporting matching in `AssetExerciseDataSource` against the approved P1.12 roll-up, and
+  added production group visual metadata for the canonical 24 groups. Added a visible
+  `Search by muscle` header action with result count and active-filter chip; its modal sheet shows
+  the 24 approved group illustrations as tappable targets, target-only/supporting mode chips,
+  pending-layer note, and clear action. Added group-specific empty states and an **Affected muscle
+  groups** front/back body map with approved layers to `ExerciseDetailPage`. Added EN/ES copy,
+  `test/exercise_muscle_filter_test.dart` (synthetic canonical fixture + real 897-exercise assets +
+  asset/metadata checks) and `test/body_image_search_widget_test.dart` (tap/filter/semantics/clear/
+  no-match/body-map/200% text scale), plus `docs/P2.15_BODY_IMAGE_SEARCH.md`, this memory, PLAN.md,
+  and PROGRESS.md. `fvm flutter analyze` clean; full `fvm flutter test` passed (484 tests: 473 pre-existing + 11 new).
+  No schema, migration, generated Drift, asset, dependency, manifest, shell/`main.dart`, review
+  code, or production seeding changes.
+- **What I learned:** Existing P2.1 widget tests depend on the picker result list rendering the
+  next card in a short (600 px) viewport; adding a fifth horizontal filter row inline made the
+  second search result unbuildable/tappable. Keeping the visual surface as a header action + modal
+  sheet preserves the result viewport and keeps the visual search discoverable. The sheet body
+  needed an `Expanded` wrapper for its `Expanded` scroll child (a non-flex child of a `Column`
+  gets unbounded height). Synthetic target/supporting fixtures must include a real supporting region
+  contribution (0.3/0.6), not just the target group, or the supporting-mode test proves nothing.
+- **Mistake made:** First built the 24-group visual filter as another inline filter row (and later
+  tried a cacheExtent workaround), which broke existing P2.1 session/plan picker tests because
+  `Leg_Press` (second search result) was no longer built; moved the grid into a bottom sheet opened
+  from the header. Also first wrote the sheet with a nested non-flex `Column` containing an
+  `Expanded` scroll area, causing an unbounded-height layout assertion; wrapped the body in
+  `Expanded`. The synthetic fixture initially omitted the forearm supporting contribution, so the
+  supporting-semantics tests returned empty until the fixture was corrected.
+- **Lesson:** Prefer height-neutral header actions/dialogs for new filter surfaces when downstream
+  P2.1 tests and small viewports depend on list visibility; test modal/bottom-sheet layout
+  constraints explicitly. Keep P2.15 strictly on canonical 24-group IDs and approved group-level
+  assets, with target-only default and supporting opt-in; never invent region mappings, and list
+  the three pending-layer groups honestly.
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
 - **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
@@ -464,8 +507,14 @@
   `owner_import:` ledger keys, while default processors, weekly/blind-spot bonuses, and milestones
   stay excluded. Keep source identity in the notes marker + ledger source ID (no schema change),
   map exercises only by approved canonical ID or a unique normalized alias, and never commit or
-  test with the private journal file.
-
+  test with the private journal file.- [L-019] Tap-a-body/muscle-image exercise search (P2.15) uses only canonical 24-group IDs and the
+  approved `body_*`/`group_*`/`layer_*` assets. Default matching is target-only (at least one 1.0
+  member region); supporting matches (0.6/0.3) are explicit opt-in. Group roll-up is the maximum
+  member-region contribution, never a sum, and widgets read the P2.1 target/supporting sets rather
+  than recomputing. `lower-back`, `ribs`, and `serratus` have no direct body layer yet and the
+  63-region visual mapping is still pending; list them honestly instead of inventing art or
+  mappings. Keep new library filter surfaces height-neutral (header action + modal sheet) so
+  P2.1 picker result visibility and tests stay intact.
 ## Entry template (required fields)
 
 ```markdown

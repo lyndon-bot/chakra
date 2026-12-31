@@ -225,6 +225,79 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Equipment family',
     'es': 'Familia de equipo',
   },
+  'workout.library.muscle_search.title': {
+    'en': 'Search by muscle group',
+    'es': 'Buscar por grupo muscular',
+  },
+  'workout.library.muscle_search.description': {
+    'en':
+        'Tap a body illustration to filter the approved exercise library. Everything stays on this device.',
+    'es':
+        'Toca una ilustración del cuerpo para filtrar la biblioteca aprobada de ejercicios. Todo permanece en este dispositivo.',
+  },
+  'workout.library.muscle_search.match_targets': {
+    'en': 'Targets only',
+    'es': 'Solo objetivos',
+  },
+  'workout.library.muscle_search.match_all': {
+    'en': 'Targets + supporting',
+    'es': 'Objetivos + apoyo',
+  },
+  'workout.library.muscle_search.match_help': {
+    'en':
+        'A group matches as a target when one member region has contribution 1.0; supporting groups use 0.6 or 0.3. Group values use the highest member region, never a sum.',
+    'es':
+        'Un grupo coincide como objetivo cuando una región miembro tiene contribución 1,0; los grupos de apoyo usan 0,6 o 0,3. El valor por grupo usa la región más alta, nunca una suma.',
+  },
+  'workout.library.muscle_search.group_semantics': {
+    'en': 'Filter exercises by {group}',
+    'es': 'Filtrar ejercicios por {group}',
+  },
+  'workout.library.muscle_search.pending_semantics': {
+    'en': 'Visual body layer pending',
+    'es': 'Capa corporal visual pendiente',
+  },
+  'workout.library.muscle_search.selected': {
+    'en': 'Selected',
+    'es': 'Seleccionado',
+  },
+  'workout.library.muscle_search.filtering': {
+    'en': 'Muscle filter: {group} · {mode}',
+    'es': 'Filtro muscular: {group} · {mode}',
+  },
+  'workout.library.muscle_search.clear': {
+    'en': 'Clear muscle filter',
+    'es': 'Quitar filtro muscular',
+  },
+  'workout.library.muscle_search.pending_layers': {
+    'en':
+        'No direct body layer yet: {groups}. Those tiles still filter by group name.',
+    'es':
+        'Aún no hay capa corporal directa: {groups}. Esas tarjetas siguen filtrando por nombre de grupo.',
+  },
+  'workout.library.muscle_search.open': {
+    'en': 'Search by muscle',
+    'es': 'Buscar por músculo',
+  },
+  'workout.library.muscle_search.open_tooltip': {
+    'en': 'Open the visual muscle body map',
+    'es': 'Abrir el mapa corporal de músculos',
+  },
+  'workout.library.result_count_short': {
+    'en': '{count} exercises',
+    'es': '{count} ejercicios',
+  },
+  'workout.library.muscle_empty_targets': {
+    'en': 'No approved exercises target {group} with the current filters.',
+    'es':
+        'Ningún ejercicio aprobado tiene como objetivo {group} con los filtros actuales.',
+  },
+  'workout.library.muscle_empty_any': {
+    'en':
+        'No approved exercises target or support {group} with the current filters.',
+    'es':
+        'Ningún ejercicio aprobado tiene como objetivo o apoyo {group} con los filtros actuales.',
+  },
   'workout.library.clear_filters': {
     'en': 'Clear filters',
     'es': 'Borrar filtros',
@@ -269,6 +342,34 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.detail.region_contributions': {
     'en': 'Region contributions',
     'es': 'Contribuciones por región',
+  },
+  'workout.detail.affected_muscles': {
+    'en': 'Affected muscle groups',
+    'es': 'Grupos musculares afectados',
+  },
+  'workout.detail.body_map_description': {
+    'en':
+        'Front and back group-level map using the approved body layers. Color and icons show target and supporting groups; exact region contributions are listed below.',
+    'es':
+        'Mapa de grupos por delante y por detrás con las capas corporales aprobadas. El color y los iconos muestran grupos objetivo y de apoyo; las contribuciones exactas por región aparecen abajo.',
+  },
+  'workout.detail.body_map_front': {'en': 'Front', 'es': 'Frente'},
+  'workout.detail.body_map_back': {'en': 'Back', 'es': 'Espalda'},
+  'workout.detail.body_map_target': {'en': 'Target', 'es': 'Objetivo'},
+  'workout.detail.body_map_supporting': {'en': 'Supporting', 'es': 'Apoyo'},
+  'workout.detail.body_map_pending': {
+    'en': 'No direct body layer yet: {groups}.',
+    'es': 'Aún no hay capa corporal directa: {groups}.',
+  },
+  'workout.detail.body_map_no_groups': {
+    'en': 'No canonical muscle-group mapping is available for this exercise.',
+    'es': 'No hay un mapeo canónico de grupos musculares para este ejercicio.',
+  },
+  'workout.detail.body_map_note': {
+    'en':
+        'Group roll-up uses the highest member-region contribution, never a sum. This map is a training reference, not a measurement of activation.',
+    'es':
+        'El resumen por grupo usa la contribución más alta de sus regiones, nunca una suma. Este mapa es una referencia de entrenamiento, no una medición de activación.',
   },
   'workout.detail.movement_pattern': {
     'en': 'Movement pattern',
