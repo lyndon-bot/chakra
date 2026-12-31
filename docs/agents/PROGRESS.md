@@ -827,6 +827,33 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-30 — P3.4 Device Evidence and Bug Reconciliation (Not Signed)
+
+- [P3.4] Device journey executed on `emulator-5554` / Pixel_8_API_34 with airplane mode ON
+  (`ping 8.8.8.8` → `Network is unreachable`) using signed review build `review-8b6e842`
+  (installed in place; owner-import data preserved). Evidence: manual 3-color meal (`red`,
+  `green`, `blue_purple`) +5 reward → balance **2,065** / **104** `zen_transactions` rows;
+  M-ECO-01 contributor detail (#104, Dec 28–30 2026); 3/4 Sit-Up wiki citation (E4, reference
+  works) + `superset` → `term.superset` hotlink; one straight/superset/circuit block each saved
+  (3 blocks, 5 items); consent opt-in created **5** `usage_events`, disable/purge reduced to **0**
+  with ledger unchanged. DB read-only via `run-as`; no clear/uninstall; no private text or
+  screenshots committed — Tester/Approver-side device run — ✅
+- [P3.0–P3.5] All Phase 3 testing deliverables are now satisfied by automated + device evidence
+  (621 tests pass, analyzer clean, core coverage 95.31%). P3.6 remains pending Approver sign-off.
+  Known limitations (P1.6, P1.8, 63-region mapping, wiki-table seeding, 860 unresolved owner-import
+  entries, no system-browser handoff, missing separate device 200% capture, API 36 untested) are
+  recorded in [PHASE3_TEST_EVIDENCE.md](../PHASE3_TEST_EVIDENCE.md) for Approver decision — Tester — ✅
+- [Bugs] Reconciled [BUGS.md](BUGS.md): B-002 (`pubspec.lock` tracked, not ignored), B-003
+  (schema v2 fields/tests), B-005 (workflows use setup-android@v4, successful runs), B-006
+  (basename checksums/download verification), B-007 (stable review key/cert checks, `review-8b6e842`
+  installed in place) marked `done` with Tester/Phase 3 evidence. No B-ID remains open. These are
+  Tester verifications, not Approver gate sign-off — Tester — ✅
+- [State] Docs-only branch `test/phase3-device` based on develop `3455f96`; no production/test
+  code, schema, migration, asset, permission, or private data changes. Nothing pushed or merged;
+  Approver owns the P3.6 decision — Tester — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
