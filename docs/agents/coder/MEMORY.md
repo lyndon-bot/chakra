@@ -28,6 +28,11 @@
   legal/credit/Spanish gate notices; see
   [P2.6_MILESTONES_QUOTES.md](../../P2.6_MILESTONES_QUOTES.md). Shell embedding, source-event hooks,
   P2.5 economy integration, and P1.8 legal/credit/Spanish release gates remain follow-ups.
+- **P2.7 charts (F-007) is implemented on `feature/charts` (unmerged; awaiting review).** It is
+  self-contained (no `main.dart`/shell changes) and covers the M-WRK-03 muscle heatmap, M-AV-01
+  four-dimension radar, and weekly/monthly trend/comparison charts with `fl_chart` and custom
+  paint; see [P2.7_CHARTS.md](../../P2.7_CHARTS.md). Production analytics source/domain adapters
+  remain the runtime integration prerequisite.
 - **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
   review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
   library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
@@ -142,6 +147,35 @@
   Spanish approval; derive quote/milestone definitions from accepted assets and verify crosswalk
   alignment in tests. Keep P2.6 shell integration and economy hooks as documented wiring seams so
   parallel Wave B branches do not collide.
+### 2026-12-30 — Session 4d (P2.7 charts)
+
+- **Task:** P2.7 / F-007 — heatmap, radar, and trend charts on `feature/charts` (based on current
+  `develop` after the Phase 2 Wave A merge and P2.10 analytics engine).
+- **What I did:** Added the production `lib/features/charts/` module: pure insight→chart mappings
+  (`MuscleHeatmapData`, `DimensionRadarData`, `TrendChartData`, `ComparisonBarData`), EN/ES
+  `ChartCopy`, formatters/semantics, Zen-token visuals, a custom-painted 24-group/body-area muscle
+  heatmap, a four-dimension `fl_chart` radar, a gap-aware trend line, a current-vs-baseline bar
+  card, and an embeddable `ChartsModuleView` with an engine loader/default config. Added
+  `fl_chart: ^1.3.2` (lock resolved 1.3.2; transitive `equatable 3.0.0`) after checking Dart
+  `>=3.6.2`/Flutter `>=3.27.4` compatibility and no native/network additions; no manifest, schema,
+  `main.dart`, or `app_shell.dart` changes. Added 57 tests and `docs/P2.7_CHARTS.md`. `flutter
+  analyze` clean; full `flutter test` 350 passed (293 baseline + 57 new). Nothing pushed/merged.
+- **What I learned:** Trend history can be built without duplicating analytics math by querying
+  `AnalyticsEngine.queryMetric` at earlier `today` anchors derived from the previous result's
+  window start; calendar weeks/months then become complete and rolling windows stay contiguous.
+  Reusing an `AssetExerciseDataSource` (or its cached `_loadFuture`) created in `setUpAll` inside a
+  fake-async widget test can leave a pending future; instantiate a fresh preloaded source inside
+  the widget test. Outer card and inner chart `Semantics` wrappers with the same label create
+  duplicate accessibility nodes; keep one summary per card.
+- **Mistake made:** Initially wrapped both the trend/bar cards and their fl_chart children in the
+  same semantics label, causing duplicate nodes; also let the heatmap legend Row overflow on a
+  339 dp content width (Spanish labels), and used `Abs` instead of the approved catalog label
+  `Abdominals` in one widget test. Fixed with a single semantics wrapper, a 320 dp-constrained
+  Flexible legend row, and catalog names.
+- **Lesson:** Consume P2.10 insights as the only source of values/baselines/coverage and re-anchor
+  the engine for trend history; test chart states with explicit empty/insufficient/unknown fixtures,
+  fresh preloaded taxonomy sources in fake async, and one semantics summary per card. Do not
+  hardcode atlas/region mappings while the 63-region visual mapping is pending.
 
 ### 2026-12-30 — Session 3 (P2 Wave A integration)
 
@@ -320,6 +354,12 @@
   and never claim final approval. Milestone unlock (`milestones.quote_id`) is separate from quote
   spending state (`quotes.unlocked`); milestone keys are the durable idempotency guard, while
   source-event dedupe is bounded in-memory because schema v2 has no milestone source-event column.
+- [L-017] F-007 charts consume P2.10 `AnalyticsInsight` values/windows/baselines/coverage and P1.12
+  taxonomy IDs; never recompute metric/coverage/avatar formulas in widgets. Build trend history by
+  re-anchoring the engine at earlier `today` values, keep unknown values as gaps (never zero), and
+  use one accessibility summary per card. In fake-async widget tests, create a fresh preloaded
+  `AssetExerciseDataSource` inside the test rather than reusing a source whose `_loadFuture` was
+  cached in `setUpAll`.
 
 ## Entry template (required fields)
 
