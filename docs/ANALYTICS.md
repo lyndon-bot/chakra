@@ -681,8 +681,9 @@ Open dependencies (not analytics open questions):
   it. D-08 also owns display bands for body weight; body weight is not an analytics metric here.
 - **P1.12:** the 897-exercise wiki/evidence dataset, localized summaries, and terms are accepted
   (merged as `9d3a18d`; review states approved, citations reviewed, evidence grades/caveats
-  unchanged) but not seeded; P2.12 runtime search/hotlink UI and production seeding remain
-  pending. Canonical IDs and source mapping are available for analytics queries.
+  unchanged); P2.12 runtime search/hotlink UI is implemented and P5.2 seeds the accepted wiki tables
+  locally at startup (search remains the asset-backed local scan). Canonical IDs and source
+  mapping are available for analytics queries.
 - **F-014/D-09:** runtime history import remains inactive except the explicit D-50 owner-import
   file picker. Owner-imported workout rows count in workout analytics under D-53; general
   imported rows remain excluded from all other domain analytics/economy paths.

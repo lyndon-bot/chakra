@@ -13,8 +13,9 @@ This slice is the **exercise-wiki prose, technique, claim, and citation layer fo
 exercise IDs**. It builds on the structural catalog and the 24-group/63-region muscle slice. It is
 accepted for P1.12 (approval recorded 2026-12-30 after the Approver merge instruction): the curated
 term/hotlink registry is delivered in a separate accepted asset, while Design/native-Spanish and
-line-by-line Exercise Scientist quality-review caveats remain; P2.12 UI/search/hotlink runtime,
-schema/migrations, and production table seeding remain pending.
+line-by-line Exercise Scientist quality-review caveats remain. **Phase 5 update 2026-12-31:**
+P2.12 runtime is implemented and P5.2 seeds the accepted wiki tables locally at startup; search
+remains the accepted asset-backed local scan.
 
 > **Update 2026-12-30 (terms/hotlinks):** The curated glossary/workout-structure/equipment term
 > and hotlink registry is a separate accepted dataset:

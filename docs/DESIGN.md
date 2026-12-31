@@ -9,9 +9,9 @@ display rules, insight-card anatomy, the P1.13 exercise taxonomy/wiki visual sys
 **Owners:** Design (owner); Exercise Scientist (taxonomy/content review); Planner (gate).
 **Status:** Living design system. The Phase 1 Approver checkpoint was signed off on 2026-12-30;
 Phase 2 is authorized. D-06/D-08 are confirmed, with accepted formulas in [SCORING.md](SCORING.md).
-P1.12 content and citations are accepted (merged as `9d3a18d`), but P2.12 runtime
-search/hotlink UI and production seeding remain pending; P1.8 legal/credit and Spanish review
-remain release gates.
+P1.12 content and citations are accepted (merged as `9d3a18d`); P2.12 runtime search/hotlink UI is
+implemented and P5.2 seeds the accepted wiki tables locally at startup. P1.8 legal/credit and
+Spanish review remain release gates.
 
 ---
 

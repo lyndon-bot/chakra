@@ -13,8 +13,9 @@ source provenance, EN/ES names, training category, class, movement pattern/joint
 contributions, derived group/body-area rollups, equipment variants, and stable summary/technique
 keys. It does **not** embed wiki summaries, technique prose, evidence claims, citations, or curated
 glossary terms/hotlinks; those are delivered in separate accepted P1.12 assets. Approver acceptance
-of P1.12 was recorded on 2026-12-30. P2.12 UI/search/hotlink runtime and production table seeding
-remain pending.
+of P1.12 was recorded on 2026-12-30. **Phase 5 update 2026-12-31:** P2.12 runtime is implemented
+and P5.2 seeds the accepted wiki tables locally at startup; search remains the accepted
+asset-backed local scan.
 
 > **Update 2026-12-30:** The exercise-wiki prose, technique summaries, claims, and citations for
 > all 897 IDs are delivered in a separate accepted dataset:

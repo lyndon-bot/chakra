@@ -10,8 +10,8 @@
 
 This slice covers the **24 muscle groups and 63 canonical muscle/region entities** only. The
 897-exercise catalog, exercise wiki, and curated term/hotlink registry are delivered in separate
-accepted P1.12 assets; P2.12 UI/search/hotlink runtime and production table seeding remain
-pending.
+accepted P1.12 assets. **Phase 5 update 2026-12-31:** P2.12 runtime is implemented and P5.2 seeds
+the accepted wiki tables locally at startup; search remains the accepted asset-backed local scan.
 
 > **Update 2026-12-30:** The separate 897-exercise prose/claim/citation dataset is accepted:
 > [EXERCISE_WIKI_COMPLETENESS.md](EXERCISE_WIKI_COMPLETENESS.md) and
@@ -190,9 +190,9 @@ this dataset:
 3. **Quality-review caveats:** Design readability review, native-Spanish wording review, and
    optional full-text citation recheck remain caveats. Optional E1 upgrades require new evidence;
    none were made here. Exercise and term claims remain E4.
-4. **Production seeding:** map the accepted JSON to the approved P1.4 tables in a later approved
-   task; do not seed production tables from this asset without that task. P2.12 runtime, UI
-   search/hotlinks, and production seeding remain pending.
+4. **Production seeding:** P5.2 (2026-12-31) now maps the accepted words into the approved wiki
+   tables at local startup; P2.12 runtime/UI search/hotlinks is implemented. Search remains the
+   accepted asset-backed local scan; multi-target/muscle aliases remain asset-only.
 5. **Unassociated regions:** `intercostals`, `iliotibial-band`, and `achilles-tendon` remain wiki
    entries with no fabricated exercise association.
 

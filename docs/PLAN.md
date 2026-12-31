@@ -38,14 +38,17 @@ in the app. **v1.0.2** (commit `0cdbcb2`, main merge `5d661b8`, run `53025938682
 exercise, and in-app remapping from session detail and Training -> Log -> Exercise mappings;
 source-group/remap decisions are D-52. **Phase 5 post-release hardening has started** (see
 [PHASE5_PLAN.md](PHASE5_PLAN.md)); no v1.1.0 tag is authorized yet. **Phase 6** (owner-directed
-expansion under D-53–D-59) is implemented as a local **1.1.0+4** candidate: analyzer clean, 648
-tests passed, production-signed candidate APK audited and installed in place on the emulator with
-owner data preserved; two-phone Bluetooth transfer and explicit Approver release approval remain
-gates. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md). **P5.1 API 36 full smoke** was then completed for
-the candidate on a clean Android 16 AVD (full owner import, core tabs, no app crash).
+expansion under D-53–D-59) and **P5.1/P5.2** are implemented as a local **1.1.0+5** candidate:
+analyzer clean, **649 tests** passed, production-signed candidate APK
+(78,929,629 bytes, SHA-256 `5a69ac71…f6ffe20`) audited and installed in place on the emulator with
+owner data preserved. P5.1 API 36 full smoke passed on the 1.1.0+4 build; P5.2 now seeds the
+accepted wiki tables (2,985 claims, 106 citations, 4,115 direct links, 120 terms, 748
+table-storable aliases, 12,402 localized rows) idempotently at startup. Two-phone Bluetooth
+transfer and explicit Approver release approval remain gates. See
+[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
-F-006/commercial use; production wiki-table seeding and the 63-region visual-ID mapping remain
+F-006/commercial use; the 63-region visual-ID mapping and P5.4 credits/Spanish work remain
 pending. No owner profile/journal data is seeded into public artifacts; public APKs remain
 data-free (D-51).
 

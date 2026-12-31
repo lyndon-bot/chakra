@@ -199,9 +199,59 @@ Android 16 AVD and closes the previously partial P5.1 smoke for the candidate.
   itself stays out of Git/APKs. The API 34 owner emulator was returned to its restored 1.1.0+4
   Home state after this run.
 
-## 4. Remaining Phase 5 work
+## 4. P5.2 — Production wiki-table seeding (Phase 6 1.1.0+5 candidate)
 
-- P5.2 production wiki-table seeding/search.
+Implemented `DriftWikiSeeder` (`lib/data/repositories/drift_wiki_seeder.dart`) and wired it into
+the local boot path after the approved quote seed. It reads only the accepted local
+`exercise_wiki.json`, `muscle_wiki.json`, and `wiki_terms.json` assets, validates the accepted
+dataset ids/states, claim/citation/term counts, review states, unique ids/keys, alias targets, and
+the direct journal + institutional pair for every non-E4 claim, then writes the accepted wiki
+tables in one local transaction. It makes no network or permission change and writes no profile,
+starter, owner-import, workout, or economy data.
+
+Seeded tables (schema remains **v4**; no migration):
+
+| Table | Rows | Notes |
+|---|---:|---|
+| `wiki_claims` | 2,985 | 174 muscle + 2,691 exercise + 120 term claims; deterministic IDs; claim text keys from assets or generated `wiki.claim.<claim-id>.claim` for muscle claims |
+| `wiki_citations` | 106 | unique citation ids merged across the assets; generated `wiki.citation.<citation-id>.takeaway` keys |
+| `wiki_claim_citations` | 4,115 | direct `citation_ids` only; E1–E3 claims retain their journal + institutional links |
+| `wiki_terms` | 120 | all accepted glossary/equipment/workout-structure terms |
+| `wiki_term_aliases` | 748 | single-target `wiki_term` aliases only; the 190 multi-target/muscle-source aliases are not storable in the schema's term FK and remain asset-only per the asset seeding contract; `hotlink_enabled` is preserved (301 hotlinks) |
+| `localized_text` | 12,402 | EN/ES claim texts/caveats, citation takeaways, exercise summaries/technique prose, exercise names, and term labels/summaries; values are copied, not generated |
+
+The seeder is idempotent: a pass checks the accepted table counts and returns `skipped: true`
+without parsing the large assets when they already match. Otherwise it validates the complete
+asset set before writing, then atomically replaces the wiki tables and wiki-keyed localized text
+while preserving all other tables (including taxonomy localized text; the test inserts such a row
+and verifies it survives a forced refresh). It is non-fatal at startup: if it cannot seed, the
+asset-backed wiki UI remains available. Existing wiki reads/search remain the accepted local
+in-memory asset scan from P2.12; a full-text DB search switch was not part of this P5.2 seeding
+acceptance and is not claimed. Seeded alias/label lookups are verified by test.
+
+Verification:
+
+- `test/drift_wiki_seeder_test.dart` — accepted counts, explicit claim/citation joins, E1–E3
+  direct journal + institutional pair, term/alias and hotlink lookups from seeded tables,
+  localized term/exercise text, second-pass skip, forced-refresh repair, and preservation of
+  non-wiki localized text. Full suite **649 tests passed**; analyzer clean.
+- Local candidate **1.1.0+5** (versionCode 5) production-signed: **78,929,629 bytes**, SHA-256
+  `5a69ac717417eb7e6248be165ce4fc1255c9668a893cafeecabc0409bf6ffe20`; production certificate,
+  zero `INTERNET`, same scoped Bluetooth permissions.
+- API 34 production-signed update over 1.1.0+4 preserved owner data and seeded on first launch:
+  cold start 5.9 s including seeding; second launch 4.1 s via the count fast path; no crash. DB
+  after seeding: schema v4, `wiki_claims` 2,985, `wiki_citations` 106, claim links 4,115,
+  `wiki_terms` 120, aliases 748, `localized_text` 12,402; owner data still 103 logs / 2,545 sets /
+  957 mapping entries / 2,060 coins. A second launch left all counts unchanged (claim IDs 1–2,985).
+- API 36 was validated for the prior 1.1.0+4 candidate in §3; it was not re-run for 1.1.0+5.
+
+Known P5.2 limits: the DB schema has no claim/citation stable-ID columns (asset ids are mapped
+through deterministic key/ID conventions), no direct/indirect citation flag (only direct links
+seeded), and no storage for multi-target/muscle aliases (they remain asset-only); search remains
+the accepted asset-backed local scan.
+
+## 5. Remaining Phase 5 work
+
 - P5.3 63-region visual-ID mapping.
 - P5.4 visible credits + EN/ES chrome audit and human legal/native-Spanish review handoff.
 - P5.5 continued owner-import feedback only as directed; v1.0.2 mapping/remap is implemented and
@@ -209,4 +259,4 @@ Android 16 AVD and closes the previously partial P5.1 smoke for the candidate.
 - P5.6 v1.1.0 release candidate and explicit Approver tag decision.
 
 Known gates from [PLAN.md](PLAN.md) remain open: P1.6 remote branch protection, P1.8 legal/credit
-and native-Spanish review, production wiki seeding, and the 63-region visual-ID mapping.
+and native-Spanish review, and the 63-region visual-ID mapping.

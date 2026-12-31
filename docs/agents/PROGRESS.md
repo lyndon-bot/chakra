@@ -1022,6 +1022,30 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — P5.2 Production Wiki-Table Seeding (1.1.0+5 Candidate)
+
+- [P5.2] Added `DriftWikiSeeder` over the accepted local `exercise_wiki.json`, `muscle_wiki.json`,
+  and `wiki_terms.json` assets, wired into local boot after the approved quote seed. It validates
+  dataset ids/states, counts, unique ids/keys, alias targets, and E1–E3 direct citation pairs, then
+  atomically replaces wiki tables while preserving all other data. Accepted seeded counts:
+  **2,985 claims, 106 citations, 4,115 direct links, 120 terms, 748 single-target aliases, 12,402
+  localized rows**. The 190 multi-target/muscle-source aliases and indirect-citation context remain
+  asset-only under the schema; search remains the accepted asset-backed local scan — Coder — ✅
+- [Tests] New `test/drift_wiki_seeder_test.dart` covers counts, claim/citation joins, E1–E3
+  source pairs, alias/label lookup, localized text, count-based skip, forced repair, and
+  preservation of non-wiki localized text. Analyzer clean; full suite **649 tests passed** —
+  Coder — ✅
+- [Candidate] Production-signed **1.1.0+5** (versionCode 5) built: 78,929,629 bytes, SHA-256
+  `5a69ac71…f6ffe20`, production certificate, zero `INTERNET`, same scoped Bluetooth permissions.
+  Installed over 1.1.0+4 on `emulator-5554`: owner data preserved (103 logs / 2,545 sets / 957
+  mapping entries / 2,060 coins); first +5 launch 5.9 s including seeding, second 4.1 s via the
+  fast path; DB counts stable and claim IDs 1–2,985. API 36 was not re-run for +5 — Coder — 🔄
+- [Goal] No v1.1.0 tag/release and no two-phone Bluetooth test yet. Remaining Phase 5: P5.3
+  63-region mapping, P5.4 credits/legal/Spanish, P5.6 release approval; P5.1/P5.2 done for the
+  candidate — Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

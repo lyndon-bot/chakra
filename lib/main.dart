@@ -31,7 +31,8 @@ Future<void> main() async {
   // and structural exercise seeding used by the plan/session repositories.
   final exerciseData = AssetExerciseDataSource();
   // Local-only P2.12 exercise/muscle/term wiki read adapter over accepted
-  // assets. It never seeds production wiki tables or makes network calls.
+  // assets. It never makes network calls; P5.2 seeds the accepted wiki tables
+  // locally below so they are available for production/DB reads.
   final exerciseWiki = AssetExerciseWikiRepository(library: exerciseData);
   final workoutPlanRepository = DriftWorkoutPlanRepository(
     database,
@@ -71,6 +72,15 @@ Future<void> main() async {
     await integrations.seedApprovedQuotes();
   } catch (_) {
     // Local quote cards remain unavailable until a valid approved seed exists.
+  }
+
+  // P5.2 production seed of the accepted P1.12 wiki tables. The fast path is
+  // count-based; a full seed happens only when the accepted counts are absent
+  // or partial. Failure leaves the asset-backed wiki UI working.
+  try {
+    await integrations.seedApprovedWiki();
+  } catch (_) {
+    // The asset-backed wiki remains available until a valid seed completes.
   }
 
   runApp(

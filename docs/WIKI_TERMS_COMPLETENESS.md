@@ -14,9 +14,11 @@ This slice adds the **curated glossary/workout-structure terms, canonical equipm
 locale-aware hotlink/search alias registry** over the existing P1.12 muscle, catalog, and
 exercise-wiki assets. It is accepted for P1.12 (approval recorded 2026-12-30 after the Approver
 merge instruction): D-23/E4 honesty and no-medical-advice scope were accepted, while line-by-line
-Exercise Scientist/Design review and native-Spanish review remain quality caveats. No production
-UI, P2.12 search/hotlink runtime, schema/migration, or seeding is included; P2.12 UI/search/hotlink
-runtime and production seeding remain pending. No medical advice, diagnosis, treatment, or
+Exercise Scientist/Design review and native-Spanish review remain quality caveats. At acceptance (2026-12-30), no production UI, P2.12 search/hotlink runtime, schema/migration,
+or seeding was included; those were follow-ups. **Phase 5 update 2026-12-31:** P2.12 runtime is
+implemented and P5.2 seeds the accepted wiki tables locally at startup (2,985 claims, 106
+citations, 4,115 direct links, 120 terms, 748 table-storable aliases, 12,402 localized rows);
+search remains the accepted asset-backed local scan. No medical advice, diagnosis, treatment, or
 prescription content is created.
 
 ## 1. Deliverables in this slice

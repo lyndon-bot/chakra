@@ -1,10 +1,12 @@
 # Phase 6 — Owner-Directed Expansion Evidence (v1.1.0 Candidate)
 
-**Date:** 2026-12-31 (America/Mexico_City)  
-**Plan:** [PHASE6_PLAN.md](PHASE6_PLAN.md)  
+**Date:** 2026-12-31 (America/Mexico_City)
+**Plan:** [PHASE6_PLAN.md](PHASE6_PLAN.md)
 **Status:** Candidate implementation and local device verification complete. **No v1.1.0 tag,
-`main` merge, or public release has been made.** The next step is the Approver's release decision
-and, for the Bluetooth room, a two-phone test.  
+`main` merge, or public release has been made.** The current build is **1.1.0+5**, which adds P5.2
+production wiki-table seeding to the 1.1.0+4 Phase 6 candidate (see
+[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4). The next step is the Approver's release decision and,
+for the Bluetooth room, a two-phone test.
 **Owner choices in force:** imported sessions count toward workout analytics (D-53); weight,
 body-fat %, and self-rated muscle density with derived lean mass (D-54); cardio points (D-55);
 vetted direct videos plus search fallback (D-56); positional guidance (D-57); full two-phone
@@ -40,9 +42,13 @@ Bluetooth synchronized workout (D-58); local encouragement, animated/interactive
 
 ## 3. Candidate APK audit (local, not published)
 
-- Candidate: `versionName=1.1.0`, `versionCode=4`, package `com.lyndonbot.zen_monkey`
-- Local build: `build/app/outputs/flutter-apk/app-release.apk`, **78,634,717 bytes**
-- SHA-256: `8f0a20731bff26eea5ba47b1fc00c63c17cdbd7b297d1cfd58d51a4a70efa4d9`
+- Current candidate: `versionName=1.1.0`, `versionCode=5`, package
+  `com.lyndonbot.zen_monkey` (P5.2 wiki seeding added on top of the Phase 6 1.1.0+4 build)
+- Local build: `build/app/outputs/flutter-apk/app-release.apk`, **78,929,629 bytes**
+- SHA-256: `5a69ac717417eb7e6248be165ce4fc1255c9668a893cafeecabc0409bf6ffe20`
+- Superseded Phase 6-only build: 1.1.0+4, 78,634,717 bytes, SHA-256
+  `8f0a20731bff26eea5ba47b1fc00c63c17cdbd7b297d1cfd58d51a4a70efa4d9` (648 tests; UI checks
+  below were run on this build).
 - Signing certificate: production key
   `3446dedd5f3af11a81338ead1713767a3f3302db1c374b3ee8f68b503e27eef0`
 - Permissions: `BLUETOOTH` (maxSdk 30), `BLUETOOTH_ADMIN` (maxSdk 30),
@@ -54,9 +60,9 @@ Bluetooth synchronized workout (D-58); local encouragement, animated/interactive
 
 ## 4. Emulator verification (API 34 Pixel 8, `emulator-5554`)
 
-The production-signed candidate was installed with `adb install -r` over the official production
-v1.0.2 (preserving the owner's local data). The app migrated the local database from schema **v3
-to v4**; before and after counts were:
+Phase 6 UI checks were run on production-signed **1.1.0+4**, installed with `adb install -r` over
+the official production v1.0.2 (preserving the owner's local data). The app migrated the local
+database from schema **v3 to v4**; before and after counts were:
 
 - `user_version` 3 → 4
 - `workout_logs` 103, `workout_set_logs` 2,545, `owner_import_entries` 957,
@@ -94,7 +100,9 @@ Observed live UI:
 - D-54 intentionally displays local body weight and derived lean mass inside Progress > Body,
   changing the earlier no-decimal weight rule for that self-tracking view only; other surfaces
   remain trend/no-decimal. This exception is recorded in PLAN/DESIGN/SCORING/SPEC/REPOSITORIES.
-- API 36 (Android 16) P5.1 smoke was completed after the candidate build on a clean AVD; see
+- API 36 (Android 16) P5.1 smoke was completed for the 1.1.0+4 candidate on a clean AVD; see
   [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3. It confirmed profile creation, full owner import,
-  and core-tab loading, with no app crash.
+  and core-tab loading, with no app crash. The 1.1.0+5 build has not yet been re-run on API 36;
+  it was revalidated on API 34 startup/seeding, full tests, and APK audit. The current candidate
+  audit and local-device seeding details are in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4.
 - No v1.1.0 tag/release or `main` merge is authorized by this evidence alone.

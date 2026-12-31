@@ -5,8 +5,8 @@
 /// P2.5 economy domain/observer, P2.6 milestone/quote repositories and trigger
 /// service, P2.8 goals repository/domain, and the source-event coordinator
 /// that connects them. It creates no schema, network, permission, or
-/// profile-seeding changes; the only seeding entry point is the explicit
-/// approved quote-library seeder.
+/// profile-seeding changes; the explicit seeding entry points are the
+/// approved quote-library and P1.12 wiki-table seeders.
 library;
 
 import '../analytics/analytics.dart';
@@ -20,6 +20,7 @@ import '../data/repositories/drift_goal_repository.dart';
 import '../data/repositories/drift_milestone_repository.dart';
 import '../data/repositories/drift_milestone_source_reader.dart';
 import '../data/repositories/drift_quote_library_seeder.dart';
+import '../data/repositories/drift_wiki_seeder.dart';
 import '../data/repositories/drift_quote_repository.dart';
 import '../data/repositories/economy_repository.dart';
 import '../data/repositories/exercise_reference_catalog.dart';
@@ -82,7 +83,8 @@ final class ZenMonkeyIntegrations {
          database: database,
          localDay: localDayService,
          librarySource: quoteLibrarySource ?? AssetQuoteLibrarySource(),
-       ) {
+       ),
+       _wikiSeeder = DriftWikiSeeder(database: database) {
     final avatarStateRepository = DriftAvatarStateRepository(database);
     final domainOutputs = ZenAnalyticsDomainOutputs(
       economyRepository: economyRepository,
@@ -187,6 +189,7 @@ final class ZenMonkeyIntegrations {
   final WeightRepository weightRepository;
 
   final DriftQuoteLibrarySeeder _quoteSeeder;
+  final DriftWikiSeeder _wikiSeeder;
   late final AvatarDomainService avatarService;
   late final OwnerJournalImporter _ownerImport;
   late final AnalyticsEngine analyticsEngine;
@@ -218,6 +221,15 @@ final class ZenMonkeyIntegrations {
   /// visible on every quote card.
   Future<QuoteSeedReport> seedApprovedQuotes() {
     return _quoteSeeder.seedApprovedLibrary();
+  }
+
+  /// Explicit local seeding/refresh of the accepted P1.12 wiki tables.
+  ///
+  /// Seeds claims, citations, direct claim-citation links, terms, aliases, and
+  /// wiki localized text from approved local assets. It never seeds profiles,
+  /// starter history, or owner import data and never calls the network.
+  Future<WikiSeedReport> seedApprovedWiki() {
+    return _wikiSeeder.seedApprovedWiki();
   }
 
   /// Starts source observation and one initial derived-state refresh.

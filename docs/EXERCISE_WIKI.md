@@ -1,16 +1,18 @@
 # Exercise Science Wiki, Taxonomy, and Veracity Contract — v1.0
 
-**Version:** 1.0 (contract)  
-**Date:** 2026-12-29 (America/Mexico_City)  
+**Version:** 1.0 (contract)
+**Date:** 2026-12-29 (America/Mexico_City)
 **Status:** Contract finalized by the Exercise Scientist for Phase 1 review. D-22–D-35 and D-05/D-09
 are resolved; feature proposals are approved as F-011–F-019. **The P1.12 dataset is accepted**
 (2026-12-30 after the Approver merge): 897 exercises, 24 groups, 63 regions, and 120 terms are
 delivered in `assets/data/exercise_wiki.json`, `muscle_wiki.json`, `exercise_catalog.json`, and
-`wiki_terms.json`; P2.12 UI/search/hotlink runtime and production seeding remain pending.  
+`wiki_terms.json`; P2.12 UI/search/hotlink runtime was implemented and, under Phase 5 P5.2
+(2026-12-31), the accepted wiki tables are seeded locally at startup. Search remains the local
+asset-backed scan; no full-text index is claimed.
 **Owner:** Exercise Scientist (content/rubric/contracts), with Design (naming/summaries/visual
-tokens), Coder (UI/data layer), and Infra (schema).  
+tokens), Coder (UI/data layer), and Infra (schema).
 **Normative appendix:** [MUSCLE_TAXONOMY.md](MUSCLE_TAXONOMY.md) — canonical 63 regions, 24 groups,
-IDs, names, group roll-ups, aliases, and body-area crosswalk.  
+IDs, names, group roll-ups, aliases, and body-area crosswalk.
 **Related:** [PLAN.md](PLAN.md), [SPEC.md](SPEC.md), [ANALYTICS.md](ANALYTICS.md),
 [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md), [ATTRIBUTIONS.md](ATTRIBUTIONS.md),
 [DESIGN.md](DESIGN.md), [agents/exercise-scientist/SKILLS.md](agents/exercise-scientist/SKILLS.md)
@@ -716,8 +718,11 @@ or fabricated citations.
 > P1.12 datasets after review: `exercise_catalog.json`, `muscle_wiki.json`, `exercise_wiki.json`,
 > and `wiki_terms.json`. E4 exercise and term claims remain E4; muscle E2/E3 grades and all citation
 > coverage are unchanged; machine-assisted Spanish and line-by-line human-review caveats remain.
-> P2.12 UI/search/hotlink runtime and production seeding remain pending. The review rule in §3.2 is
-> unchanged: final content must be `reviewed` or `approved`, and `draft` content is never shown.
+> P2.12 UI/search/hotlink runtime is implemented, and Phase 5 P5.2 (2026-12-31) now seeds the
+> accepted wiki tables locally at startup (2,985 claims, 106 citations, 4,115 direct links, 120
+> terms, 748 table-storable aliases, 12,402 localized rows). Search remains the accepted local
+> asset-backed scan. The review rule in §3.2 is unchanged: final content must be `reviewed` or
+> `approved`, and `draft` content is never shown.
 
 - **Coverage:** 897 source exercises by pinned ID; 24 groups; 63 canonical regions; 7 equipment
   families and their subtypes; curated terms.

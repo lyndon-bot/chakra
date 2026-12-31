@@ -4,9 +4,10 @@
 [`assets/data/muscle_wiki.json`](../assets/data/muscle_wiki.json) and was accepted as part of
 P1.12 on 2026-12-30 (merged as `9d3a18d`; acceptance states `f6f2c89`). Review states are
 approved for 174 muscle claims, 2,691 exercise claims, and 120 term claims; citations remain
-`reviewed`; evidence grades and caveats are unchanged. The dataset is not seeded into production
-tables; P2.12 runtime search/hotlink UI and production seeding remain pending. Spanish prose and
-aliases are machine-assisted and remain a localization caveat.
+`reviewed`; evidence grades and caveats are unchanged. **Phase 5 update 2026-12-31:** P2.12 runtime is
+implemented and P5.2 seeds the accepted wiki tables locally at startup; search remains the
+accepted asset-backed local scan. Spanish prose and aliases are machine-assisted and remain a
+localization caveat.
 
 **Date:** 2026-12-30 (America/Mexico_City)  
 **Owner:** Exercise Scientist (evidence/citation verification) + Design (anatomical/colloquial

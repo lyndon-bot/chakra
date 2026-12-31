@@ -260,7 +260,8 @@ domain/repository invariant, not a partial unique index in v2.
   `9d3a18d`; acceptance states `f6f2c89`) but are not seeded by this review build. Review states
   are approved for 174 muscle claims, 2,691 exercise claims, and 120 term claims; citations remain
   `reviewed`; evidence grades/caveats are unchanged. Schema constraints and review-state checks are
-  ready; P2.12 runtime UI/search/hotlinks and production seeding remain pending.
+  ready; P2.12 runtime UI/search/hotlinks are implemented and Phase 5 P5.2 seeds the accepted wiki
+  tables locally at startup. Search remains the local asset-backed scan.
 - **P1.9 migrations (applied at v2):** [SCORING.md](SCORING.md) is accepted (D-06/D-08 confirmed).
   The schema changes (`sleep_logs.recovery_feeling` 1–5; goal `metric_key`, `recurrence`,
   `status`, `completed_at`) are now implemented in schema v2 with the v1 -> v2 migration. The P1.5
@@ -284,7 +285,7 @@ domain/repository invariant, not a partial unique index in v2.
 P1.4 and D-48 were accepted on 2026-12-30. P1.5 repository interfaces followed, and the accepted
 P1.9 migrations are applied at schema v2 and merged as `3f3fce4` with matching sleep/goal contract
 updates (no production repositories yet). P1.8 is accepted separately; its JSON is not seeded into
-the `quotes` table. P1.12 content is accepted and merged as `9d3a18d` but is not seeded; P2.12
-runtime UI/search/hotlinks and production seeding remain pending. The Phase 1 Approver checkpoint
+the `quotes` table. P1.12 content is accepted and merged as `9d3a18d`; P2.12 runtime UI/search/hotlinks are implemented
+and Phase 5 P5.2 seeds the accepted wiki tables locally at startup (asset-backed search retained). The Phase 1 Approver checkpoint
 was signed off on 2026-12-30; P2 domain/repository implementations and the outstanding P1.6/P1.8/
 P2.12 gates remain.
