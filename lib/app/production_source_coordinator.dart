@@ -12,7 +12,10 @@
 ///   changes (durable milestone-key uniqueness remains the final guard);
 /// - P2.3 [`SleepRecoveryService.reconcileScoresFromStoredProfile`] for the
 ///   rolling-7 window before avatar/analytics recomputation so M-SLP-02 reads
-///   refreshed D-08 recovery caches.
+///   refreshed D-08 recovery caches;
+/// - P2.8 [`GoalService.reconcile`] after qualifying source/target changes
+///   (D-08 period rollover, completion/archive, and current-value refresh)
+///   so M-GOAL-01 reads current domain progress.
 ///
 /// It observes Drift table updates (including set-only workout edits) rather
 /// than changing P2.1–P2.3 module behavior. All writes still go through the
@@ -30,6 +33,7 @@ import '../data/repositories/local_day.dart';
 import '../domain/avatar/avatar_domain_service.dart';
 import '../domain/economy/zen_economy_observer.dart';
 import '../domain/economy/zen_economy_service.dart';
+import '../domain/goals/goal_service.dart';
 import '../domain/milestones/milestone_service.dart';
 import '../domain/recovery/sleep_recovery_service.dart';
 
@@ -44,13 +48,15 @@ final class ProductionSourceCoordinator {
     required ZenEconomyObserver economyObserver,
     required MilestoneTriggerService milestoneService,
     required SleepRecoveryService sleepRecoveryService,
+    required GoalService goalService,
   }) : _database = database,
        _localDay = localDayService,
        _avatarService = avatarService,
        _economyService = economyService,
        _economyObserver = economyObserver,
        _milestoneService = milestoneService,
-       _sleepRecoveryService = sleepRecoveryService;
+       _sleepRecoveryService = sleepRecoveryService,
+       _goalService = goalService;
 
   final AppDatabase _database;
   final LocalDayService _localDay;
@@ -59,6 +65,7 @@ final class ProductionSourceCoordinator {
   final ZenEconomyObserver _economyObserver;
   final MilestoneTriggerService _milestoneService;
   final SleepRecoveryService _sleepRecoveryService;
+  final GoalService _goalService;
 
   static const Set<String> _sourceTables = {
     'user_profiles',
@@ -114,6 +121,7 @@ final class ProductionSourceCoordinator {
   bool _needsSleepRecovery = false;
   bool _needsAvatar = false;
   bool _needsMilestone = false;
+  bool _needsGoals = false;
   bool _evidenceRemoved = false;
   int _sourceEventCounter = 0;
 
@@ -170,6 +178,7 @@ final class ProductionSourceCoordinator {
       if (!_sourceTables.contains(table)) continue;
       relevant = true;
       if (_avatarSourceTables.contains(table)) _needsAvatar = true;
+      if (_avatarSourceTables.contains(table)) _needsGoals = true;
       if (_milestoneSourceTables.contains(table)) _needsMilestone = true;
       if (_economySourceTables.contains(table)) _needsEconomy = true;
       // Only profile target changes need a full rolling-7 recovery
@@ -193,16 +202,19 @@ final class ProductionSourceCoordinator {
     final needsSleepRecovery = _needsSleepRecovery;
     final needsAvatar = _needsAvatar;
     final needsMilestone = _needsMilestone;
+    final needsGoals = _needsGoals;
     final evidenceRemoved = _evidenceRemoved;
     _needsEconomy = false;
     _needsSleepRecovery = false;
     _needsAvatar = false;
     _needsMilestone = false;
+    _needsGoals = false;
     _evidenceRemoved = false;
     if (!needsEconomy &&
         !needsSleepRecovery &&
         !needsAvatar &&
-        !needsMilestone) {
+        !needsMilestone &&
+        !needsGoals) {
       return;
     }
 
@@ -219,6 +231,9 @@ final class ProductionSourceCoordinator {
         // Best-effort derived state; the next change/refresh retries.
       }
     }
+    if (needsGoals) {
+      await _reconcileGoals();
+    }
     if (needsMilestone) {
       await _handleMilestoneSourceEvent('source_change');
     }
@@ -231,6 +246,7 @@ final class ProductionSourceCoordinator {
     } catch (_) {
       // Best-effort derived state; UI keeps the last local state.
     }
+    await _reconcileGoals();
     await _handleMilestoneSourceEvent(tokenPrefix);
   }
 
@@ -249,6 +265,14 @@ final class ProductionSourceCoordinator {
       );
     } catch (_) {
       // Stored recovery values remain available to analytics.
+    }
+  }
+
+  Future<void> _reconcileGoals() async {
+    try {
+      await _goalService.reconcile();
+    } catch (_) {
+      // Goal state remains readable; the next source change/open retries.
     }
   }
 
