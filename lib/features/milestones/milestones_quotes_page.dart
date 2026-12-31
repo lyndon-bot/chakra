@@ -72,6 +72,7 @@ class MilestonesQuotesView extends StatefulWidget {
     required this.milestoneRepository,
     required this.quoteRepository,
     this.initialLocale = 'en',
+    this.embedded = false,
   });
 
   /// Local milestone repository.
@@ -82,6 +83,11 @@ class MilestonesQuotesView extends StatefulWidget {
 
   /// Initial quote/commentary locale (`en` or `es`).
   final String initialLocale;
+
+  /// When true the view renders its content directly (no nested scroll view
+  /// or page padding) so a host such as the Profile tab can embed it inside
+  /// its own scrollable layout.
+  final bool embedded;
 
   @override
   State<MilestonesQuotesView> createState() => _MilestonesQuotesViewState();
@@ -184,187 +190,192 @@ class _MilestonesQuotesViewState extends State<MilestonesQuotesView> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Zen Awakening',
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Milestones awaken a quiet card: a sourced quote and commentary '
+          'from the accepted P1.8 library, plus a direction from a wisdom '
+          'tradition. Progress comes only from days you log here; nothing '
+          'is backdated from imported or starter history.',
+          style: textTheme.bodyLarge?.copyWith(
+            color: ZenColors.muted,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _LanguageToggle(locale: _locale, onChanged: _setLocale),
+        const SizedBox(height: 12),
+        Container(
+          key: const Key('milestone-gate-summary'),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            color: ZenColors.surfaceWarm,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: ZenColors.line),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: ZenColors.brand,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  '${quoteGateNotice(showingSpanish: _locale == 'es')} '
+                  'Quotes, attribution, licenses, and source languages stay '
+                  'on this device; provenance URLs are shown as text only.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: ZenColors.ink,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_actionError != null) ...[
+          const SizedBox(height: 12),
+          _InlineError(
+            message: _actionError!,
+            key: const Key('milestone-action-error'),
+          ),
+        ],
+        const SizedBox(height: 16),
+        StreamBuilder<List<Milestone>>(
+          stream: _milestonesStream,
+          builder: (context, milestoneSnapshot) {
+            final milestones = milestoneSnapshot.data ?? const <Milestone>[];
+            final loading =
+                milestoneSnapshot.connectionState == ConnectionState.waiting &&
+                !milestoneSnapshot.hasData;
+            if (loading) {
+              return const _LoadingCard(
+                key: Key('milestones-loading'),
+                message: 'Loading milestones',
+              );
+            }
+            if (milestoneSnapshot.hasError) {
+              return _ErrorCard(
+                key: const Key('milestones-error'),
+                title: 'Milestones could not be loaded',
+                message:
+                    'This device could not read the local milestone rows. '
+                    'Nothing was changed; try again.',
+                retryKey: const Key('retry-milestones'),
+                onRetry: _retryMilestones,
+              );
+            }
+            if (milestones.isEmpty) {
+              return const _EmptyMilestonesCard();
+            }
+            return StreamBuilder<List<QuoteCard>>(
+              key: ValueKey<String>('quotes-$_locale'),
+              stream: _quotesStream,
+              builder: (context, quoteSnapshot) {
+                final quotes = quoteSnapshot.data ?? const <QuoteCard>[];
+                final quoteLoading =
+                    quoteSnapshot.connectionState == ConnectionState.waiting &&
+                    !quoteSnapshot.hasData;
+                if (quoteLoading) {
+                  return const _LoadingCard(
+                    key: Key('quotes-loading'),
+                    message: 'Loading quote cards',
+                  );
+                }
+                if (quoteSnapshot.hasError) {
+                  return _ErrorCard(
+                    key: const Key('quotes-error'),
+                    title: 'Quote cards could not be loaded',
+                    message:
+                        'The local quote library could not be read. Seed '
+                        'the approved P1.8 library on this device and try '
+                        'again.',
+                    retryKey: const Key('retry-quotes'),
+                    onRetry: _retryQuotes,
+                  );
+                }
+                final quotesById = {
+                  for (final quote in quotes) quote.id: quote,
+                };
+                final unseenCount = milestones.where((m) => !m.seen).length;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ZenSectionTitle(
+                            'Awakenings · ${milestones.length}',
+                          ),
+                        ),
+                        if (unseenCount > 0)
+                          TextButton(
+                            key: const Key('mark-all-milestones-seen'),
+                            onPressed: _markingAll ? null : _markAllSeen,
+                            child: const Text('Mark all as seen'),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      unseenCount == 0
+                          ? 'All awakenings are marked as seen.'
+                          : '$unseenCount new awakening'
+                                '${unseenCount == 1 ? '' : 's'} waiting.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: ZenColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final milestone in milestones)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _MilestoneUnlockCard(
+                          milestone: milestone,
+                          definition: MilestoneDefinitions.definitionFor(
+                            milestone.milestoneKey,
+                          ),
+                          quote: milestone.quoteId == null
+                              ? null
+                              : quotesById[milestone.quoteId],
+                          requestedLocale: _locale,
+                          onMarkSeen: () => _markSeen(milestone),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ],
+    );
+    if (widget.embedded) {
+      return KeyedSubtree(
+        key: const Key('milestones-quotes-scroll'),
+        child: content,
+      );
+    }
     return SingleChildScrollView(
       key: const Key('milestones-quotes-scroll'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Zen Awakening',
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Milestones awaken a quiet card: a sourced quote and commentary '
-            'from the accepted P1.8 library, plus a direction from a wisdom '
-            'tradition. Progress comes only from days you log here; nothing '
-            'is backdated from imported or starter history.',
-            style: textTheme.bodyLarge?.copyWith(
-              color: ZenColors.muted,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _LanguageToggle(locale: _locale, onChanged: _setLocale),
-          const SizedBox(height: 12),
-          Container(
-            key: const Key('milestone-gate-summary'),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            decoration: BoxDecoration(
-              color: ZenColors.surfaceWarm,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: ZenColors.line),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ExcludeSemantics(
-                  child: Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: ZenColors.brand,
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    '${quoteGateNotice(showingSpanish: _locale == 'es')} '
-                    'Quotes, attribution, licenses, and source languages stay '
-                    'on this device; provenance URLs are shown as text only.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: ZenColors.ink,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_actionError != null) ...[
-            const SizedBox(height: 12),
-            _InlineError(
-              message: _actionError!,
-              key: const Key('milestone-action-error'),
-            ),
-          ],
-          const SizedBox(height: 16),
-          StreamBuilder<List<Milestone>>(
-            stream: _milestonesStream,
-            builder: (context, milestoneSnapshot) {
-              final milestones = milestoneSnapshot.data ?? const <Milestone>[];
-              final loading =
-                  milestoneSnapshot.connectionState ==
-                      ConnectionState.waiting &&
-                  !milestoneSnapshot.hasData;
-              if (loading) {
-                return const _LoadingCard(
-                  key: Key('milestones-loading'),
-                  message: 'Loading milestones',
-                );
-              }
-              if (milestoneSnapshot.hasError) {
-                return _ErrorCard(
-                  key: const Key('milestones-error'),
-                  title: 'Milestones could not be loaded',
-                  message:
-                      'This device could not read the local milestone rows. '
-                      'Nothing was changed; try again.',
-                  retryKey: const Key('retry-milestones'),
-                  onRetry: _retryMilestones,
-                );
-              }
-              if (milestones.isEmpty) {
-                return const _EmptyMilestonesCard();
-              }
-              return StreamBuilder<List<QuoteCard>>(
-                key: ValueKey<String>('quotes-$_locale'),
-                stream: _quotesStream,
-                builder: (context, quoteSnapshot) {
-                  final quotes = quoteSnapshot.data ?? const <QuoteCard>[];
-                  final quoteLoading =
-                      quoteSnapshot.connectionState ==
-                          ConnectionState.waiting &&
-                      !quoteSnapshot.hasData;
-                  if (quoteLoading) {
-                    return const _LoadingCard(
-                      key: Key('quotes-loading'),
-                      message: 'Loading quote cards',
-                    );
-                  }
-                  if (quoteSnapshot.hasError) {
-                    return _ErrorCard(
-                      key: const Key('quotes-error'),
-                      title: 'Quote cards could not be loaded',
-                      message:
-                          'The local quote library could not be read. Seed '
-                          'the approved P1.8 library on this device and try '
-                          'again.',
-                      retryKey: const Key('retry-quotes'),
-                      onRetry: _retryQuotes,
-                    );
-                  }
-                  final quotesById = {
-                    for (final quote in quotes) quote.id: quote,
-                  };
-                  final unseenCount = milestones.where((m) => !m.seen).length;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ZenSectionTitle(
-                              'Awakenings · ${milestones.length}',
-                            ),
-                          ),
-                          if (unseenCount > 0)
-                            TextButton(
-                              key: const Key('mark-all-milestones-seen'),
-                              onPressed: _markingAll ? null : _markAllSeen,
-                              child: const Text('Mark all as seen'),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        unseenCount == 0
-                            ? 'All awakenings are marked as seen.'
-                            : '$unseenCount new awakening'
-                                  '${unseenCount == 1 ? '' : 's'} waiting.',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: ZenColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      for (final milestone in milestones)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _MilestoneUnlockCard(
-                            milestone: milestone,
-                            definition: MilestoneDefinitions.definitionFor(
-                              milestone.milestoneKey,
-                            ),
-                            quote: milestone.quoteId == null
-                                ? null
-                                : quotesById[milestone.quoteId],
-                            requestedLocale: _locale,
-                            onMarkSeen: () => _markSeen(milestone),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-        ],
-      ),
+      child: content,
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app/app_screens.dart';
 import 'app/zen_monkey_app.dart';
+import 'app/zen_monkey_integrations.dart';
 import 'data/app_database.dart';
 import 'data/repositories/asset_exercise_data_source.dart';
 import 'data/repositories/device_local_day_service.dart';
@@ -13,7 +14,7 @@ import 'data/repositories/drift_usage_event_repository.dart';
 import 'data/repositories/drift_workout_plan_repository.dart';
 import 'data/repositories/drift_workout_session_repository.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final database = AppDatabase.open();
@@ -45,6 +46,29 @@ void main() {
     localDayService,
   );
 
+  final integrations = ZenMonkeyIntegrations(
+    database: database,
+    localDayService: localDayService,
+    profileRepository: profileRepository,
+    workoutPlanRepository: workoutPlanRepository,
+    workoutSessionRepository: workoutSessionRepository,
+    mealRepository: mealRepository,
+    sleepRepository: sleepRepository,
+    hydrationRepository: hydrationRepository,
+    exerciseTaxonomy: exerciseData,
+    exerciseReferenceCatalog: exerciseData,
+  );
+
+  // Explicit local seeding of the accepted P1.8 quote library. This validates
+  // the whole approved asset before writing and never seeds a profile or
+  // starter history. If the local asset cannot be seeded, the app still opens
+  // and the Zen Awakening view shows its honest local empty/error state.
+  try {
+    await integrations.seedApprovedQuotes();
+  } catch (_) {
+    // Local quote cards remain unavailable until a valid approved seed exists.
+  }
+
   runApp(
     ZenMonkeyApp(
       profileRepository: profileRepository,
@@ -59,6 +83,7 @@ void main() {
       mealRepository: mealRepository,
       sleepRepository: sleepRepository,
       hydrationRepository: hydrationRepository,
+      integrations: integrations,
     ),
   );
 }

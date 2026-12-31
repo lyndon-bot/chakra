@@ -13,6 +13,7 @@ import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/usage_event_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
+import '../features/milestones/milestones_quotes_page.dart';
 import '../features/nutrition/nutrition_module_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/profile/profile_settings_page.dart';
@@ -20,14 +21,17 @@ import '../features/sleep_water/sleep_water_module_page.dart';
 import '../features/workout/workout_module_page.dart';
 import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_tokens.dart';
-import '../theme/zen_widgets.dart';
 import 'app_screens.dart';
+import 'home_page.dart';
+import 'zen_monkey_integrations.dart';
 
 /// Production app shell with five top-level destinations.
 ///
-/// P2.0 establishes the Home placeholder and the Profile/settings flow; the
-/// Training, Nutrition, and Wellbeing tabs host the merged P2.1–P2.3 module
-/// pages. All content stays local to the device.
+/// P2.0 establishes the shell and Profile/settings flow; the Training,
+/// Nutrition, and Wellbeing tabs host the merged P2.1–P2.3 module pages. The
+/// Home dashboard hosts the integrated P2.4 avatar, P2.5 Zen Coin scoreboard,
+/// and P2.7 charts, while the Profile tab embeds the P2.6 milestone/quote
+/// cards. All content stays local to the device.
 class AppShell extends StatefulWidget {
   /// Creates the shell for the current local [profile].
   const AppShell({
@@ -44,6 +48,7 @@ class AppShell extends StatefulWidget {
     required this.mealRepository,
     required this.sleepRepository,
     required this.hydrationRepository,
+    required this.integrations,
     this.workoutVocabulary,
     this.workoutCatalog,
   });
@@ -83,6 +88,9 @@ class AppShell extends StatefulWidget {
 
   /// Hydration log repository (P2.3).
   final HydrationRepository hydrationRepository;
+
+  /// Production Wave B analytics/avatar/economy/milestone integrations.
+  final ZenMonkeyIntegrations integrations;
 
   /// Optional preloaded workout vocabulary (tests/embedding).
   final WorkoutVocabulary? workoutVocabulary;
@@ -183,12 +191,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      const _ModulePlaceholderPage(
-        title: 'Home',
-        icon: Icons.home_outlined,
-        message:
-            'A calm home for your daily practice. Overview cards and insights '
-            'will appear here as modules arrive.',
+      HomePage(
+        avatarService: widget.integrations.avatar,
+        economyRepository: widget.integrations.economyRepository,
+        economyService: widget.integrations.economy,
+        localDayService: widget.localDayService,
+        analyticsEngine: widget.integrations.engine,
+        exerciseTaxonomy: widget.exerciseTaxonomy,
       ),
       WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,
@@ -209,7 +218,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         profileRepository: widget.profileRepository,
         localDayService: widget.localDayService,
       ),
-      ProfilePage(profile: widget.profile, onEdit: _openSettings),
+      ProfilePage(
+        profile: widget.profile,
+        onEdit: _openSettings,
+        extraSection: KeyedSubtree(
+          key: const Key('profile-milestones-section'),
+          child: MilestonesQuotesView(
+            embedded: true,
+            milestoneRepository: widget.integrations.milestoneRepository,
+            quoteRepository: widget.integrations.quoteRepository,
+          ),
+        ),
+      ),
     ];
 
     return Scaffold(
@@ -258,67 +278,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ModulePlaceholderPage extends StatelessWidget {
-  const _ModulePlaceholderPage({
-    required this.title,
-    required this.icon,
-    required this.message,
-  });
-
-  final String title;
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ZenPageHeading(title: title),
-          const SizedBox(height: 24),
-          ZenCard(
-            child: Column(
-              children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    decoration: const BoxDecoration(
-                      color: ZenColors.surfaceWarm,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 28, color: ZenColors.brand),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Nothing logged here yet',
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: ZenColors.muted,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

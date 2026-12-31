@@ -74,6 +74,7 @@ class EconomyModuleView extends StatefulWidget {
     required this.economyRepository,
     required this.economyService,
     required this.localDayService,
+    this.embedded = false,
   });
 
   /// Local ledger repository.
@@ -84,6 +85,11 @@ class EconomyModuleView extends StatefulWidget {
 
   /// Shared D-07 local-day service.
   final LocalDayService localDayService;
+
+  /// When true the view renders its content directly (no nested scroll view
+  /// or page padding) so a host such as the Home dashboard can embed it inside
+  /// its own scrollable layout.
+  final bool embedded;
 
   @override
   State<EconomyModuleView> createState() => _EconomyModuleViewState();
@@ -292,131 +298,135 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
               'ledger. The backdated entry is still logged in its source '
               'module.';
 
-    return SingleChildScrollView(
-      key: const Key('economy-module'),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ZenPageHeading(
-            title: 'Zen coins',
-            subtitle:
-                'Your local, append-only coin ledger. Rewards come only from '
-                'new in-app events; imported or starter history never earns '
-                'coins, streaks, or weekly bonuses.',
-          ),
-          const SizedBox(height: 16),
-          _BalanceCard(balance: scoreboard.balance, scoreboard: scoreboard),
-          const SizedBox(height: 16),
-          const ZenInfoCard(
-            key: Key('economy-idempotency-note'),
-            icon: Icons.lock_outline,
-            title: 'Recorded once',
-            message:
-                'Each source event can earn one reward. Ledger entries are '
-                'append-only and cannot be edited or deleted.',
-          ),
-          const SizedBox(height: 16),
-          _RulesCard(),
-          const SizedBox(height: 20),
-          const ZenSectionTitle('Recent ledger'),
-          const SizedBox(height: 12),
-          if (_entries.isEmpty)
-            const ZenCard(
-              key: Key('economy-ledger-empty'),
-              child: Text('No ledger entries yet'),
-            )
-          else
-            for (final entry in _entries)
-              Padding(
-                key: ValueKey<int>(entry.id),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _LedgerEntryCard(entry: entry),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ZenPageHeading(
+          title: 'Zen coins',
+          subtitle:
+              'Your local, append-only coin ledger. Rewards come only from '
+              'new in-app events; imported or starter history never earns '
+              'coins, streaks, or weekly bonuses.',
+        ),
+        const SizedBox(height: 16),
+        _BalanceCard(balance: scoreboard.balance, scoreboard: scoreboard),
+        const SizedBox(height: 16),
+        const ZenInfoCard(
+          key: Key('economy-idempotency-note'),
+          icon: Icons.lock_outline,
+          title: 'Recorded once',
+          message:
+              'Each source event can earn one reward. Ledger entries are '
+              'append-only and cannot be edited or deleted.',
+        ),
+        const SizedBox(height: 16),
+        _RulesCard(),
+        const SizedBox(height: 20),
+        const ZenSectionTitle('Recent ledger'),
+        const SizedBox(height: 12),
+        if (_entries.isEmpty)
+          const ZenCard(
+            key: Key('economy-ledger-empty'),
+            child: Text('No ledger entries yet'),
+          )
+        else
+          for (final entry in _entries)
+            Padding(
+              key: ValueKey<int>(entry.id),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _LedgerEntryCard(entry: entry),
+            ),
+        const SizedBox(height: 12),
+        ZenCard(
+          key: const Key('economy-spending-card'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ZenSectionTitle('Spending'),
+              const SizedBox(height: 8),
+              Text(
+                'Week of '
+                '${zenWeekRangeLabel(allowance.weekStart, allowance.weekEnd)}',
+                key: const Key('economy-retroactive-week'),
+                style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
               ),
-          const SizedBox(height: 12),
-          ZenCard(
-            key: const Key('economy-spending-card'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const ZenSectionTitle('Spending'),
+              const SizedBox(height: 4),
+              Text(
+                'Used this week: ${allowance.usedThisWeek} of '
+                '${allowance.maxPerWeek}',
+                key: const Key('economy-retroactive-usage'),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: ZenColors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Retroactive log: ${allowance.cost} coins, up to '
+                '${allowance.maxPerWeek} per local week (Monday–Sunday).',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('economy-retroactive-button'),
+                onPressed: canPurchase ? _purchaseRetroactiveLog : null,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.history),
+                label: Text(
+                  _purchasing
+                      ? 'Recording…'
+                      : 'Record retroactive log · -${allowance.cost}',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                helperText,
+                style: textTheme.bodySmall?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+              if (_statusMessage != null) ...[
                 const SizedBox(height: 8),
-                Text(
-                  'Week of '
-                  '${zenWeekRangeLabel(allowance.weekStart, allowance.weekEnd)}',
-                  key: const Key('economy-retroactive-week'),
-                  style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Used this week: ${allowance.usedThisWeek} of '
-                  '${allowance.maxPerWeek}',
-                  key: const Key('economy-retroactive-usage'),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: ZenColors.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Retroactive log: ${allowance.cost} coins, up to '
-                  '${allowance.maxPerWeek} per local week (Monday–Sunday).',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: ZenColors.muted,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const Key('economy-retroactive-button'),
-                  onPressed: canPurchase ? _purchaseRetroactiveLog : null,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  icon: const Icon(Icons.history),
-                  label: Text(
-                    _purchasing
-                        ? 'Recording…'
-                        : 'Record retroactive log · -${allowance.cost}',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  helperText,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: ZenColors.muted,
-                    height: 1.4,
-                  ),
-                ),
-                if (_statusMessage != null) ...[
-                  const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _statusMessage!,
-                      key: const Key('economy-spending-status'),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: ZenColors.brandDeep,
-                        height: 1.4,
-                      ),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _statusMessage!,
+                    key: const Key('economy-spending-status'),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: ZenColors.brandDeep,
+                      height: 1.4,
                     ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Text(
-                  'Philosophy Cards ($zenPhilosophyCardMinCost–'
-                  '$zenPhilosophyCardMaxCost coins) and monkey decorations are '
-                  'not available yet.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: ZenColors.muted,
-                    height: 1.4,
                   ),
                 ),
               ],
-            ),
+              const SizedBox(height: 12),
+              Text(
+                'Philosophy Cards ($zenPhilosophyCardMinCost–'
+                '$zenPhilosophyCardMaxCost coins) and monkey decorations are '
+                'not available yet.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+    if (widget.embedded) {
+      return KeyedSubtree(key: const Key('economy-module'), child: content);
+    }
+    return SingleChildScrollView(
+      key: const Key('economy-module'),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      child: content,
     );
   }
 }

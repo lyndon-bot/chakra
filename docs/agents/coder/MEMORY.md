@@ -10,6 +10,14 @@
 
 ## Current Focus
 
+- **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
+  `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
+  merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
+  approved domain-output composition, explicit approved-quote boot seeding, and source-event
+  coordinator; see [P2_WAVE_B_INTEGRATION.md](../../P2_WAVE_B_INTEGRATION.md). Owner-required Zen
+  Coin points/scoreboard and muscle-group visualizations are visible on Home. Feature branches
+  remain unmerged; P2.8 goals, P2.11 insights UI, import exception, and body-atlas/tap-a-body
+  filtering remain follow-ups.
 - **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
   review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
   analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
@@ -59,6 +67,48 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 5 (P2 Wave B integration)
+
+- **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
+  P2.7; throwaway integration branch, not a Phase 3 sign-off).
+- **What I did:** Merged `feature/monkey-avatar` (`8e17f02`), `feature/economy-scoreboard`
+  (`8eefd49`), `feature/milestones-quotes` (`7ea7d1b`), and `feature/charts` (`8b6ede2`) in
+  dependency order; resolved only `docs/agents/coder/MEMORY.md` conflicts, preserving all history
+  (sessions `4a`–`4d`, learnings `L-015`–`L-017`) and the P2.7 `fl_chart` pubspec addition. Added
+  `DriftAnalyticsSourceRepository` over existing schema v2 tables (sessions/sets/meals/sleep/water/
+  goals/ledger/profile/consent-gated usage/provenance/invalidation mappings), `ZenAnalyticsDomainOutputs`
+  (economy + avatar + taxonomy + default recovery; P2.8 goals honest null), and
+  `ZenMonkeyIntegrations`/`ProductionSourceCoordinator`. Wired `main.dart` async boot with explicit
+  approved P1.8 quote seeding (no profile seeding), converted `ZenMonkeyApp` to a stateful lifecycle
+  host, replaced the Home placeholder with the avatar + embedded economy scoreboard + charts
+  dashboard, appended the milestone/quote view to Profile via an optional `extraSection`, and added
+  optional `embedded` rendering to `EconomyModuleView`/`MilestonesQuotesView` while preserving
+  standalone behavior. Added `test/p2_wave_b_integration_test.dart` (Home/Profile visibility,
+  navigation, source-event reward/milestone hooks) and
+  `test/drift_analytics_source_repository_test.dart`; updated existing shell tests for the new
+  Home content. `fvm flutter analyze` clean; full `fvm flutter test` 473 passed. Wrote
+  `docs/P2_WAVE_B_INTEGRATION.md` and updated this memory; no schema/migration, network, permission,
+  new dependency, review-code, or production profile-seeding changes; not pushed or merged.
+- **What I learned:** The production `AnalyticsSourceRepository` can stay pure mapping over the
+  accepted schema with no metric formulas; P2.10/domain outputs (economy balance/scoreboard, avatar
+  state, taxonomy mapping) must be injected as approved domain adapters. A table-update coordinator
+  using public service seams connects set-only workout edits and source events without changing
+  P2.1–P2.3 module behavior, while the service-level idempotency keys/durable milestone keys keep
+  one-reward-per-source semantics. Avoid re-triggering recovery-cache writes from a table listener;
+  reconcile rolling-7 recovery on open/resume/profile changes and let the sleep editor own writes.
+  Embedded module views need a no-scroll mode to live inside the Home/Profile scroll views.
+- **Mistake made:** Initially left the coordinator reacting to `sleep_logs` table updates and
+  awaited Drift subscription cancellation in widget dispose, which caused fake-async widget tests
+  to hang/rebuild loops and database teardown to block; temporary `_debug_*` tests were used to
+  isolate it and were deleted. The fix made coordinator disposal fire-and-forget, limited recovery
+  reconciliation triggers, and stopped closing the in-memory Drift database in the fake-async
+  integration-test teardown (documented in the integration report). Also first ran the full suite
+  through a cold/piped invocation and misread a truncated log before re-running to a file.
+- **Lesson:** Keep derived-state observers out of self-triggering write loops, avoid awaiting Drift
+  stream cancellation from synchronous widget teardown, and verify full-suite results from a
+  captured log (counts/“All tests passed!”), not a truncated pipe. Preserve feature tests and
+  history while wiring; document test-only teardown workarounds honestly.
 
 ### 2026-12-30 — Session 4a (P2.4 avatar)
 
