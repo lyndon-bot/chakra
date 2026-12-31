@@ -11,25 +11,47 @@
 
 ## Current Focus
 
-- **Phase 1 is signed off (2026-12-30); Phase 2 is authorized.** No test implementation has
-  started; Phase 3 awaits the Phase 2 branches. Initial Wave A dispatch is P2.0
-  (`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`); P2.1–P2.3 are follow-ups
-  after the shell baseline. All Phase 2 branches remain unmerged until the Phase 3 checkpoint.
-- Outstanding gates: P1.6 remote branch protection, P1.8 legal/credit/Spanish review, and P2.12
-  runtime/seeding. P1.12 dataset acceptance (review states approved; citations reviewed; evidence
-  grades/caveats unchanged) is not production seeding. Latest signed review build remains
-  `review-0104c92`; the next signed review build is pending publication.
-- Planned Phase 3 work: P3.0 test plan, P3.1 unit suite (analytics reconciliation + workout-block
-  validation), P3.2 Drift in-memory tests, P3.3 widget tests (insight cards, exercise wiki/hotlinks,
-  color+label badges, citations, superset/circuit/set-rep-load UI), P3.4 airplane-mode E2E
-  (including local UI-event opt-in/disable/purge), P3.5 boundary tests, P3.6 report. Citation/veracity/
-  taxonomy completeness, hotlink/alias fallback, color+label accessibility, and local UI-event
-  privacy are gated checks.
-- Test against the approved decision rules and synthetic data, not the raw personal profile.
+- **Phase 3 testing gate is in progress on `test/phase3-testing` (based on `develop` at `5d296a3`
+  after the full Phase 2 merge; not signed).** Produced `docs/TEST_PLAN.md` (P3.0) and
+  `docs/PHASE3_TEST_EVIDENCE.md` (P3.6 evidence package, not a sign-off). Final tree: analyzer clean,
+  **621 tests pass** in 79 test files, core-logic coverage **95.31%** (3,560/3,735 lines; ≥70%
+  target met), overall lcov 61.57% including generated/review code (89.21% excluding generated and
+  review-only code). Added 6 deterministic Phase 3 tests (privacy/offline, real-Drift analytics
+  consent join, wiki/evidence table joins).
+- **P3.4 is blocked:** the required airplane-mode Pixel_8_API_34 device journey was not executed or
+  attributed to a candidate build. Emulator `emulator-5554` is available; installed package
+  `com.lyndonbot.zen_monkey` 0.1.0/1 (updated 2026-12-30 21:02) is likely the profile-mode
+  `review-8b6e842` build and declares `INTERNET` via the profile overlay; production main manifest
+  has 0 `INTERNET`. No app/user data was cleared or uninstalled. Do not treat the installed
+  profile build as release offline evidence; P4.2/P4.3 audit the release.
+- Outstanding gates/limitations: P1.6 remote branch protection, P1.8 legal/credit/Spanish,
+  63-region visual mapping, production wiki-table seeding, owner-import 860 unresolved entries, no
+  system-browser citation handoff, profile-build `INTERNET` overlay, API 36 runtime untested.
+  Existing BUGS entries B-002/B-003/B-005–B-007 still need status reconciliation.
+- Test against approved decision rules and synthetic data, not the raw personal profile. Approver
+  alone signs P3.6.
 
 ## Session Log (most recent first, max 50 entries)
 
-No sessions yet. Append the first entry when dispatched.
+### 2026-12-30 — Session 1
+- **Task**: P3.0–P3.6 Phase 3 testing gate (F-002–F-019; P2.0–P2.15; P2.14 D-50; P2.15)
+- **What I did**: Wrote `docs/TEST_PLAN.md` (scope, fixtures, coverage method, wiki/citation/evidence,
+  color+label, workout blocks, local UI-event privacy, owner-import privacy, image-search offline,
+  device matrix, defects/severity, exit criteria) and `docs/PHASE3_TEST_EVIDENCE.md` (commands,
+  621-test result, coverage, P3 status, feature evidence, defects/limitations, sign-off requirements).
+  Added `test/phase3_privacy_offline_test.dart` (3), `test/phase3_analytics_consent_test.dart` (1),
+  and `test/phase3_wiki_tables_test.dart` (2). Ran full analyze/test/coverage and read-only emulator
+  inspection; did not clear/uninstall app data, alter production code, push, or merge.
+- **What I learned**: Core-logic coverage is 95.31% measured over 36 files; 4 barrel/interface files
+  have no executable lines. The profile-mode review build's `INTERNET` permission comes from the
+  debug/profile manifest overlay; the main production manifest has none. Real-Drift analytics
+  action/context joins and disable+purge were verified without changing metric values.
+- **Mistake made**: The first draft of the analytics consent test omitted the `AnalyticsRefType`
+  import, and the privacy test had an unused `app_database` import; targeted test/analyze caught
+  both, fixed before the final run. I also initially reported 619 tests before adding the wiki-table
+  tests; final counts were recomputed on the complete tree (621).
+- **Lesson**: Finish adding all test files before the final analyze/test/coverage chain, and keep
+  device build attribution separate from in-memory test evidence.
 
 ## Key Learnings (persistent, never rolled over)
 
@@ -48,6 +70,9 @@ No sessions yet. Append the first entry when dispatched.
   negative balance, no duplicate milestone trigger.
 - [L-008] Reconcile analytics totals against source rows independently, and verify window, baseline,
   coverage, action provenance, read-only behavior, and no causal/medical copy.
+- [L-009] Flutter debug/profile manifests add `INTERNET` for development; an installed review
+  profile build declaring it is not a production defect or release evidence. Identify the build/commit
+  for device E2E and audit the merged release manifest/APK for the zero-`INTERNET` release claim.
 
 ## Entry template (required fields)
 
