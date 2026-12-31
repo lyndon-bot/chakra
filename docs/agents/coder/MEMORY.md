@@ -10,6 +10,13 @@
 
 ## Current Focus
 
+- **P2.6 milestones/quotes (F-006) is implemented on `feature/milestones-quotes` (unmerged; awaiting
+  review).** It is self-contained (no `main.dart`/shell changes) and adds explicit local approved
+  quote seeding, a localized quote repository, deterministic milestone evaluation + source-event
+  orchestration, Drift milestone/source adapters, and an embeddable Zen Awakening card view with
+  legal/credit/Spanish gate notices; see
+  [P2.6_MILESTONES_QUOTES.md](../../P2.6_MILESTONES_QUOTES.md). Shell embedding, source-event hooks,
+  P2.5 economy integration, and P1.8 legal/credit/Spanish release gates remain follow-ups.
 - **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
   review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
   library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
@@ -36,6 +43,37 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 4 (P2.6)
+
+- **Task:** P2.6 / F-006 — milestone triggers and Zen Awakening quote cards on
+  `feature/milestones-quotes` (based on current `develop` including Phase 2 Wave A and the accepted
+  P1.8 quote library).
+- **What I did:** Added strict validation/parsing of the accepted 62-quote asset, explicit local
+  `DriftQuoteLibrarySeeder` (idempotent; preserves `quotes.unlocked` spending state), localized
+  `DriftQuoteRepository`, pure milestone definitions/evaluator over manual local facts, bounded
+  source-event orchestration recording at most one new milestone per event, Drift milestone
+  repository + source reader/catalog group resolver, and embeddable `MilestonesQuotesView` /
+  `QuoteCardView` UI with EN/ES fallback, seen state, empty/error/retry states, and P1.8
+  legal/credit/Spanish gate notices. Added 37 tests and
+  `docs/P2.6_MILESTONES_QUOTES.md`. No schema, `main.dart`, `app_shell.dart`, dependency, review-code,
+  or economy-ledger changes. `fvm flutter analyze` clean; full `fvm flutter test` passed (330 tests).
+- **What I learned:** P1.8 provenance fields beyond schema v2 can be preserved without a migration by
+  mapping author→`attribution`, work/locator/source edition→`source`, and combined translation
+  status; milestone unlock must stay separate from `quotes.unlocked` spending state. Because
+  `milestones` has no source-event column, durable idempotency is the unique milestone key while
+  per-source-event dedupe is a bounded in-memory guard; document that boundary. Imported/starter
+  exclusion must filter every source query and be tested by seeding imported-only rows that would
+  otherwise satisfy all five triggers.
+- **Mistake made:** Initially mapped the accepted crosswalk’s old “food as medicine” direction into
+  milestone UI copy; corrected to the accepted D-49 “food, regimen, and attention” direction. Also
+  initially set widget gate-notice expectations to one match even though the page summary and each
+  card intentionally repeat the notice; fixed the assertions rather than removing the card-level
+  notice.
+- **Lesson:** Keep P1.8 gate language visible on each local card and never claim final legal or
+  Spanish approval; derive quote/milestone definitions from accepted assets and verify crosswalk
+  alignment in tests. Keep P2.6 shell integration and economy hooks as documented wiring seams so
+  parallel Wave B branches do not collide.
 
 ### 2026-12-30 — Session 3 (P2 Wave A integration)
 
@@ -206,6 +244,11 @@
 - [L-014] Drift stream reads in widget tests can hang fake-async if awaited directly; await them
   through `tester.runAsync` and pump an empty widget before test end to flush subscription-close
   timers.
+- [L-015] P1.8 quotes require explicit local seeding from the validated approved asset (no
+  unapproved/uncredited content); surface attribution/license plus open legal/credit/Spanish gates
+  and never claim final approval. Milestone unlock (`milestones.quote_id`) is separate from quote
+  spending state (`quotes.unlocked`); milestone keys are the durable idempotency guard, while
+  source-event dedupe is bounded in-memory because schema v2 has no milestone source-event column.
 
 ## Entry template (required fields)
 
