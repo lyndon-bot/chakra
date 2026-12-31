@@ -10,6 +10,11 @@
 
 ## Current Focus
 
+- **P2.5 economy and scoreboard (F-005) is implemented on `feature/economy-scoreboard` (unmerged;
+  awaiting review).** It adds the production D-07 domain/service, Drift ledger repository,
+  source-event orchestration/observer, and embeddable scoreboard/spending UI over existing schema
+  v2 `zen_transactions`; see [P2.5_ECONOMY_SCOREBOARD.md](../../P2.5_ECONOMY_SCOREBOARD.md).
+  Shell/observer wiring is documented but not applied on the branch; milestones/quotes remain P2.6.
 - **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
   review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
   library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
@@ -36,6 +41,30 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 4 (P2.5)
+
+- **Task:** P2.5 / F-005 — append-only Zen Coin ledger, rewards, spending, and scoreboard on
+  `feature/economy-scoreboard` (based on current `develop` with Phase 2 Wave A merged).
+- **What I did:** Added `lib/domain/economy/` (final D-07 rules, scoreboard calculator,
+  source-event/spending service, observer), `DriftEconomyRepository` over existing schema v2
+  `zen_transactions`/triggers, and the embeddable `EconomyModuleView`/`EconomyScoreboardPage`
+  with balance, streak, recent history, rules, idempotent-state copy, and the 10-coin/2-per-week
+  retroactive control. Added 35 domain/repository/service/widget tests plus `P2.5` docs. No
+  schema, migration, generated Drift, dependency, `main.dart`, or `app_shell.dart` changes.
+  Documented shell/observer wiring, retroactive enforcement boundary, and the future owner-
+  authorized import rewards/streak hook (default D-09 exclusion remains).
+- **What I learned:** A future captured at service construction (e.g. a mutex tail initialized in
+  `setUp`) can move continuations outside a widget test's fake-async zone and make UI-triggered
+  Drift writes hang under `pumpAndSettle`; create/lock futures lazily inside the calling zone.
+  Running the full new suite and full repo analyze/test is required before commit.
+- **Mistake made:** Initially used `ensureSemantics()` + `addTearDown` and a pre-created mutex
+  future, repeatedly hanging widget tests; also left temporary debug test files/prints while
+  diagnosing. Removed all temporary files/prints, disposed semantics handles before test end, and
+  made the mutex lazy.
+- **Lesson:** Keep widget-test async future creation in the test zone; call `semantics.dispose()`
+  inside the test body; do not commit debug harnesses or let a branch's untracked debug files
+  survive cleanup.
 
 ### 2026-12-30 — Session 3 (P2 Wave A integration)
 
@@ -206,6 +235,9 @@
 - [L-014] Drift stream reads in widget tests can hang fake-async if awaited directly; await them
   through `tester.runAsync` and pump an empty widget before test end to flush subscription-close
   timers.
+- [L-015] Avoid capturing futures (locks/queues) in service constructors when the service may be
+  constructed in test `setUp` outside fake async; lazily create the future inside the calling
+  zone so UI-triggered async Drift writes complete under `pumpAndSettle`.
 
 ## Entry template (required fields)
 
