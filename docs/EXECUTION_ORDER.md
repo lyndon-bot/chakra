@@ -1,6 +1,6 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 3.9 (2026-12-30; Phase 4 complete; Zen Monkey v1.0.0 stable production release published)
+**Queue version:** 4.0 (2026-12-31; Zen Monkey v1.0.0 and v1.0.1 stable releases published; Phase 5 post-release hardening underway)
 
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
@@ -23,6 +23,19 @@ the journal local: the private journal remains out of public Git/APKs, the local
 preserved across same-signing updates, and the private file is re-imported after a signing/device
 change. Outstanding gates: P1.6 remote branch protection, P1.8 legal/credit/Spanish, production
 wiki-table seeding, and 63-region visual-ID mapping.
+
+**Current state update (2026-12-31):** Stable **v1.0.1** was published from `main` commit
+`7447c5c` by production run `53012496776`:
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.0.1>. It addresses B-009, the owner-import
+crash reported on the Approver's Pixel 8 after selecting the journal JSON, by replacing the locked
+`file_selector` path with `file_picker` 13.6.3 and adding pre-read JSON/size guards. Local checks:
+analyzer clean, 623 tests, owner preview on API 34 and API 36, official v1.0.1 installed in place
+on `emulator-5554` with the owner's 103 practice sessions / 2,060 coins preserved. The Approver
+chose "Keep it local" for the private journal (D-51); public artifacts remain data-free and
+zero-`INTERNET`. Phase 5 post-release hardening is underway under
+[PHASE5_PLAN.md](PHASE5_PLAN.md) with evidence in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md); no
+v1.1.0 tag is authorized. Outstanding gates remain P1.6 remote branch protection, P1.8
+legal/credit/native-Spanish, production wiki-table seeding, and 63-region visual-ID mapping.
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the

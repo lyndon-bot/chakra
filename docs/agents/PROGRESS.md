@@ -912,6 +912,29 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — B-009 Owner-Import Crash Hotfix (v1.0.1) and Phase 5 Start
+
+- [B-009] The Approver reported production v1.0.0 crashed on a Pixel 8 immediately after choosing
+  the correct `zen_monkey_owner_journal.json` (app returned to the phone Home screen). No phone
+  logcat was available; the locked `file_selector_android 0.5.2+6` native path has known upstream
+  crash fixes requiring Flutter 3.44 while this project is pinned to 3.41.9. Replaced the
+  production owner-import picker with `file_picker` 13.6.3 (`3122e00`), added pre-read
+  JSON/extension/size guards and unknown-size stream cap; analyzer clean, **623 tests passed**.
+  Status remains `in_progress` pending the Approver's phone retest — Coder — 🔄
+- [v1.0.1] Tag `v1.0.1` on `main` `7447c5c`; production workflow run
+  [53012496776](https://github.com/lyndon-bot/chakra/actions/runs/53012496776) succeeded and
+  published <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.1> — asset 75,572,636 bytes,
+  SHA-256 `15207458…dac4e`, checksum OK, zero `INTERNET`, production certificate, private-data scan
+  clean. Official APK installed in place on `emulator-5554`; owner data persisted (103 practices /
+  2,060 coins). API 36 Pixel 8 AVD also showed the owner preview (85 recorded / 18 inferred) with
+  no crash — Coder/device verification — ✅
+- [P5.1/P5.2+] Phase 5 post-release hardening is started under
+  [PHASE5_PLAN.md](../PHASE5_PLAN.md); evidence in [PHASE5_EVIDENCE.md](../PHASE5_EVIDENCE.md).
+  API 36 full smoke, production wiki seeding, 63-region mapping, credits/Spanish work, and v1.1.0
+  readiness remain. No v1.1.0 tag is authorized — Planner/Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

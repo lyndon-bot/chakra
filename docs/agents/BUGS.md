@@ -14,6 +14,7 @@ Closed bugs stay for traceability. The `Fix` column should reference a Feature I
 | B-006 | First published release checksum file listed `dist/...` paths, so a downloaded `sha256sum -c` could not find the APKs; release verification blocked until fixed | Planner (release verification) | Generate `SHA256SUMS-<sha>.txt` from inside `dist/` so entries are basenames; then verify from the download directory | done | Tester Phase 3 evidence 2026-12-30: release workflows generate checksum basenames from inside `dist/`; review pre-release download/checksum verification recorded in [PROGRESS.md](PROGRESS.md) |
 | B-007 | GitHub-hosted builds used a per-run debug signing key, so each review APK could not update the previous review build in place | Planner (release verification) | D-37: generate separate stable review and production keys; store them in GitHub Actions secrets and sign review pre-releases/production releases; workflows verify certificate fingerprints; transition from old per-run builds requires one uninstall | done | Tester Phase 3 evidence 2026-12-30: stable review/production key and cert-fingerprint checks in workflows; signed `review-8b6e842` installed in place over existing owner-import data on `emulator-5554` (see [PHASE3_TEST_EVIDENCE.md](../PHASE3_TEST_EVIDENCE.md) §7) |
 | B-008 | Training → Library was no longer scrollable on the phone viewport: the growing search/wiki/filter header and fixed results pane hid exercise cards | Approver (emulator test, 2026-12-30) | `c532f5a`: refactor `ExerciseBrowser` into one `CustomScrollView` (header/filter slivers + results sliver); add short-viewport regression test | done | Fix verified on 2026-12-30 by `fvm flutter analyze` (clean), full suite 622 tests passed, and an in-place review-signed profile build on `emulator-5554` where Library scrolled to 3/4 Sit-Up and 90/90 Hamstring; owner database retained 103 logs/238 sets/2,065 coins |
+| B-009 | Production owner-history import crashes on a Pixel 8 phone immediately after selecting the correct `zen_monkey_owner_journal.json`; app disappears to Home | Approver (phone test, 2026-12-31) | `3122e00`: replace file_selector with `file_picker` 13.6.3 for owner import, reject non-JSON/oversized picks before reading, and cap unknown-size streams; release `v1.0.1` | in_progress | Local verification 2026-12-31: analyzer clean, 623 tests passed; owner JSON preview works on production v1.0.1 on `emulator-5554` (API 34) and clean API 36 AVD; wrong APK selection guarded; awaiting phone confirmation by the Approver |
 
 ## Notes
 
@@ -32,8 +33,10 @@ Closed bugs stay for traceability. The `Fix` column should reference a Feature I
   setup-android@v4, checksum basenames and download verification, stable review key/cert checks and
   in-place `review-8b6e842` install). B-008 was found by the Approver during emulator testing after
   P3.6 acceptance and closed the same day after the analyzer/test/device verification recorded in
-  [PHASE3_TEST_EVIDENCE.md](../PHASE3_TEST_EVIDENCE.md) §11. No B-ID remains open; these are
-  Tester/device verifications, not an additional Approver gate signature.
+  [PHASE3_TEST_EVIDENCE.md](../PHASE3_TEST_EVIDENCE.md) §11. B-009 is the only open bug and is
+  awaiting the Approver's phone retest after the v1.0.1 owner-import picker fix; local API 34 and
+  API 36 checks pass. These are Tester/device verifications, not an additional Approver gate
+  signature.
 - B-004 is a toolchain compatibility defect, not app code. The wrapper modifies only the local
   Android SDK tool's license-check behavior; the installed cmdline-tools version remains 24.0.0.
   Recorded in ENV §6; keep out of the product repository.

@@ -1,0 +1,37 @@
+# Phase 5 — Post-Release Hardening (v1.0.x → v1.1 readiness)
+
+**Started:** 2026-12-31 (America/Mexico_City), after the v1.0.0 stable release and the owner's
+"proceed with the next phase" direction. The original v1.0 plan ended at Phase 4; this phase is a
+new, explicitly gated post-release hardening phase. Public artifacts remain zero-`INTERNET` and
+data-free; the owner's journal remains local under D-51.
+
+## Objective
+
+Close the known v1.0 gaps that do not require a new product specification, while keeping the
+production app stable and evidence-driven, and prepare a v1.1.0 candidate for the Approver. A
+v1.1.0 tag is **not** authorized by this plan; it requires a separate Approver decision after the
+Phase 5 gate evidence.
+
+## Workstreams
+
+| ID | Workstream | Owner | Acceptance |
+|---|---|---|---|
+| **P5.0** | Owner-import crash hotfix (v1.0.1) | Coder | Reproduce/identify the owner-import crash path, replace the locked picker where needed, guard file type/size before reading, add tests, audit, publish v1.0.1 |
+| **P5.1** | API 36 compatibility validation | Tester | Clean Pixel 8 API 36 AVD: install production APK, profile creation, owner import preview/confirm, core tab smoke, zero crash; record evidence and limitations |
+| **P5.2** | Production wiki-table seeding/search | Coder | Approved asset data (174 muscle / 2,691 exercise / 120 term claims, citations, terms, aliases) seeded idempotently into schema v2 tables; tests/audit; no fabricated content; public APK remains data-free |
+| **P5.3** | 63-region visual-ID mapping | Design/Coder | Exact 63-region mapping where approved artwork exists; unresolved regions explicitly marked; no invented anatomical visuals |
+| **P5.4** | Credits, legal and Spanish localization follow-up | Design/Coder | Visible credits/attributions screen; EN/ES chrome audit; native-Spanish and legal review explicitly handed to the Approver (not self-approved) |
+| **P5.5** | Owner-import follow-ups | Coder/Approver | Decide and implement only owner-approved improvements (for example update/undo or mapping review); 860 unresolved entries and 239 undated entries remain honest limitations until then |
+| **P5.6** | v1.1.0 readiness | Approver | Release candidate, tests/coverage, manifest/private-data audit, known-gates decision, explicit tag approval |
+
+## Rules
+
+- Do not cut a v1.1.0 tag without an explicit Approver decision.
+- Patch releases for confirmed v1.0 defects may be made under normal release workflow with evidence
+  and the release audit; the v1.0.1 hotfix is recorded in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+- Keep owner journal data out of Git and public release assets (D-51); preserve it locally.
+- Preserve the v1.0 privacy boundary: zero `INTERNET` in production release APKs, no network
+  dependency, no private-file bundling.
+- Any new dependency must be audited (manifest, permissions, offline test) and locked.
+- Legal review, native-Spanish review, and GitHub branch-protection administration remain human
+  approvals; they are not claimed by agent verification.

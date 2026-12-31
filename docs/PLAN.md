@@ -1,7 +1,7 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.4 (2026-12-30; Phase 3 checkpoint accepted; Zen Monkey v1.0.0 stable production release published)
-**Plan date:** 2026-12-30 (America/Mexico_City)  
+**Plan version:** 3.5 (2026-12-31; Zen Monkey v1.0.0 and v1.0.1 stable releases published; Phase 5 post-release hardening underway)
+**Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
 complete. D-05–D-09 and D-22–D-49 are resolved; feature proposals are approved as F-011–F-019.
@@ -19,12 +19,18 @@ milestones/quotes, and charts, are in the production app. The latest published s
 `review-8b6e842` (full Phase 2 production-app preview). **The Phase 3 checkpoint (P3.6) was
 accepted by the Approver on 2026-12-30** after review of the evidence and emulator build, with
 direction to proceed to Phase 4. A post-sign-off regression, B-008 (Training → Library fixed
-header hid exercise cards), was fixed in `c532f5a`; the analyzer is clean, 622 tests pass, and the
-fix is installed on the emulator while preserving the owner's imported data. **Phase 4 is
-complete:** `develop` was merged to `main` at `adef190`, tag `v1.0.0` was pushed, and the
-production workflow published the stable release at
+header hid exercise cards), was fixed in `c532f5a`; the analyzer is clean, 623 tests currently
+pass, and the fix is installed on the emulator while preserving the owner's imported data.
+**Phase 4 is complete:** `develop` was merged to `main` at `adef190`, tag `v1.0.0` was pushed, and
+the production workflow published the stable release at
 <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0> (run `52903572499`). See
-[PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
+[PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md). A follow-up owner-import crash on the
+Approver's Pixel 8 after selecting the journal JSON was addressed in **v1.0.1** (commit
+`3122e00`, main `7447c5c`, run `53012496776`):
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.0.1>. The production owner-import picker now
+uses `file_picker` 13.6.3 with pre-read JSON/size guards; evidence is in
+[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). **Phase 5 post-release hardening has started** (see
+[PHASE5_PLAN.md](PHASE5_PLAN.md)); no v1.1.0 tag is authorized yet.
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
 F-006/commercial use; production wiki-table seeding and the 63-region visual-ID mapping remain
