@@ -116,12 +116,12 @@ not raw personal data. They are **not seeded** into production tables; P2.12 run
 search/hotlink UI and production seeding remain pending. Spanish prose/aliases are
 machine-assisted and remain a localization caveat.
 
-The Phase 1 Approver checkpoint was signed off on 2026-12-30 and Phase 2 is authorized; all Phase
-2 branches remain unmerged until the Phase 3 checkpoint. Initial Wave A dispatch is P2.0
-(`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`), with P2.1–P2.3 as
-follow-ups after the shell baseline. The latest signed review build is `review-0104c92` (prior
-review candidate); the next signed review build is pending publication. No production data is
-seeded and no stable production release exists.
+The full Phase 2 production feature set (P2.0–P2.8 and P2.10–P2.15) was integrated and merged to
+`develop` in Wave A/B/C. The latest signed review build is `review-8b6e842`, a production-app
+preview containing owner journal import (D-50), body-image exercise search (P2.15), goals, insights,
+workout structures, exercise/muscle wiki UI, avatar, economy/scoreboard, milestones/quotes, and
+charts. Phase 3 testing is underway. No production profile or journal data is seeded, and no
+stable production release exists.
 
 ## Download and verify
 

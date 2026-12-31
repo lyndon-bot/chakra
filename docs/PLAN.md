@@ -1,7 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.1 (2026-12-30; Phase 1 Approver checkpoint signed off; P1.9 schema v2 and full
-P1.12 wiki dataset accepted; Phase 2 authorized; Phase 0 checkpoint signed off 2026-12-29)
+**Plan version:** 3.2 (2026-12-30; Phase 1 checkpoint signed off; P2.0–P2.15 implemented and merged; Phase 3 testing underway)
 **Plan date:** 2026-12-30 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -13,15 +12,15 @@ acceptance UI merge is `ec72f17`, and the dataset acceptance states merge is `f6
 is current. P1.12 review states are approved for 174 muscle claims, 2,691 exercise claims, and
 120 term claims; citations remain `reviewed` (104 muscle, 106 exercise, 0 term); evidence grades
 and caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all exercise/term claims E4; no E1
-exercise/term claims and no fabricated citations). Phase 2 is authorized. Initial Wave A dispatch
-is recorded as **P2.0** (`feature/profile-onboarding`) and **P2.10**
-(`feature/analytics-engine`); **P2.1–P2.3** are Wave A follow-ups after the shell baseline. All
-Phase 2 branches remain unmerged until the Phase 3 checkpoint. The latest signed review build is
-`review-0104c92` (prior review candidate); the next signed review build is pending publication.
+exercise/term claims and no fabricated citations). **Phase 2 is implemented and merged to `develop`.** Wave A/C production features (P2.0–P2.8,
+P2.10–P2.15), including the owner-authorized journal import (D-50), body/muscle-image search
+(P2.15), goals, insights, workout structures, exercise/muscle wiki UI, avatar, economy/scoreboard,
+milestones/quotes, and charts, are in the production app. The latest signed review build is
+`review-8b6e842` (full Phase 2 production-app preview); **Phase 3 testing is underway**.
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
-F-006/commercial use; P2.12 runtime search/hotlink UI and production seeding remain pending. No
-production data is seeded and no stable production release exists.
+F-006/commercial use; production wiki-table seeding and the 63-region visual-ID mapping remain
+pending. No production profile/journal data is seeded and no stable production release exists.
 
 **Accepted Phase 1 deliverables (through 2026-12-30):** P1.0 scaffold and P1.1–P1.3 design
 foundation merged to `develop`; P1.6 CI/PR template and P1.11 contract merged to `develop`; P1.13
@@ -277,7 +276,8 @@ follow-ups after the shell baseline. Every Phase 2 branch remains unmerged until
 | **P2.11** | Coder | P1.10, P2.0, P2.7, P2.10; F-016 approved | F-016 | `feature/insights-ui` | Inline localized insight cards + weekly recap; metric, window, current vs baseline, coverage, tappable source actions; no causal/medical language |
 | **P2.12** | Coder | P1.11, P1.12, P1.13, P2.1, P2.7; F-018 approved | F-018 | `feature/exercise-wiki` | Exercise/muscle wiki sheets, curated term hotlinks, equipment/body-area/compound/isolation/evidence badges, filters, citations/attribution/review dates; color+label accessible; local-only |
 | **P2.13** | Coder | P1.4, P1.11, P2.1; F-019 approved | F-019 | `feature/workout-structures` | Straight sets, supersets, and circuits with target/actual sets, reps, load/unit, RPE, and validation; exercise class and block format remain distinct |
-| **P2.14** | Coder | P2.0, P2.1, P2.5, P1.12; F-014 reactivated by D-50 | F-014 | `feature/owner-journal-import` | Owner-authorized local journal import UI + idempotent import/reward path; D-50 exception is scoped to this explicit owner import path || **P2.15** | Coder | P1.12, P1.13, P2.1, P2.7; F-018 extension approved by owner clarification | F-018 (extension) | `feature/body-image-search` | Offline tap-a-body/muscle-image exercise filtering using canonical 24-group IDs and approved group-level body assets; target-only default with explicit supporting mode; affected-area body map in exercise detail; no network, camera, photo recognition, ML, or new taxonomy IDs |
+| **P2.14** | Coder | P2.0, P2.1, P2.5, P1.12; F-014 reactivated by D-50 | F-014 | `feature/owner-journal-import` | Owner-authorized local journal import UI + idempotent import/reward path; D-50 exception is scoped to this explicit owner import path |
+| **P2.15** | Coder | P1.12, P1.13, P2.1, P2.7; F-018 extension approved by owner clarification | F-018 (extension) | `feature/body-image-search` | Offline tap-a-body/muscle-image exercise filtering using canonical 24-group IDs and approved group-level body assets; target-only default with explicit supporting mode; affected-area body map in exercise detail; no network, camera, photo recognition, ML, or new taxonomy IDs |
 **Cross-cutting rule for P2.1–P2.3 and P2.5:** preserve stable source-row IDs and timestamps.
 Local navigation/screen events are allowed only under the approved D-19/D-24 policy; they must be
 local, minimal (screen ID/time; no notes/inputs), off by default with opt-in control, and never replace source

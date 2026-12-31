@@ -63,14 +63,14 @@ UI as `ec72f17`, and the dataset acceptance states as `f6f2c89`. The P1.12 datas
 24 groups, 63 regions, 120 terms, prose/claims/citations and a terms/hotlink registry) has
 approved review states for 174 muscle claims, 2,691 exercise claims, and 120 term claims; citations
 remain `reviewed`; evidence grades/caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all
-exercise/term claims E4; 104 muscle, 106 exercise, 0 term citations). P2.12 runtime
-search/hotlink UI and production seeding remain pending. **Phase 2 is authorized**; initial Wave A
-dispatch is P2.0 (`feature/profile-onboarding`) and P2.10 (`feature/analytics-engine`), with
-P2.1–P2.3 as Wave A follow-ups after the shell baseline. All Phase 2 branches remain unmerged
-until the Phase 3 checkpoint. The latest signed review build is `review-0104c92` (prior review
-candidate); the next signed review build is pending publication. P1.6 remote branch protection
-remains outstanding. The full record is in [docs/PHASE1_CHECKPOINT.md](docs/PHASE1_CHECKPOINT.md);
-no production data is seeded and no stable production release exists.
+exercise/term claims E4; 104 muscle, 106 exercise, 0 term citations). **Phase 2 is implemented and merged** (P2.0–P2.8, P2.10–P2.15), including owner journal import
+(D-50), body-image exercise search (P2.15), goals, insight cards, workout structures, exercise/muscle
+wiki UI, avatar, economy/scoreboard, milestones/quotes, and charts. The latest signed review build
+is `review-8b6e842` (full Phase 2 production-app preview); Phase 3 testing is underway. P1.6 remote
+branch protection, P1.8 legal/credit/Spanish review, production wiki-table seeding, and the
+63-region visual-ID mapping remain outstanding. No production profile/journal data is seeded and
+no stable production release exists. The full Phase 1 record is in
+[docs/PHASE1_CHECKPOINT.md](docs/PHASE1_CHECKPOINT.md).
 
 ```bash
 fvm flutter run --profile -t lib/main_review_gate.dart -d emulator-5554
