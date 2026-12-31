@@ -16,8 +16,16 @@
   approved domain-output composition, explicit approved-quote boot seeding, and source-event
   coordinator; see [P2_WAVE_B_INTEGRATION.md](../../P2_WAVE_B_INTEGRATION.md). Owner-required Zen
   Coin points/scoreboard and muscle-group visualizations are visible on Home. Feature branches
-  remain unmerged; P2.8 goals, P2.11 insights UI, import exception, and body-atlas/tap-a-body
-  filtering remain follow-ups.
+  remain unmerged; P2.8 goals, import exception, and body-atlas/tap-a-body filtering remain
+  follow-ups.
+- **P2.11 insights UI (F-016) is implemented on `feature/insights-ui` (unmerged; awaiting review).**
+  It adds the production insight presentation service/loader over P2.10 `AnalyticsEngine`, EN/ES
+  copy-key resolution with EN fallback, inline `InsightCardView`/`InsightCardsView`, the
+  `WeeklyRecapView`, a contributor/provenance detail sheet, consent-gated local usage context, and
+  Home wiring for the weekly recap + inline cards; see
+  [P2.11_INSIGHTS_UI.md](../../P2.11_INSIGHTS_UI.md). No schema/network/dependency/seeding changes;
+  action refs open contributor detail (host deep-link callback seam), and P2.8 goals remain
+  honest-empty.
 - **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
   review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
   analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
@@ -67,6 +75,44 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 6 (P2.11 insights UI)
+
+- **Task:** P2.11 / F-016 (inline localized insight cards + weekly recap) on
+  `feature/insights-ui` based on `develop` after the Wave A/B integration (`e4268b3`).
+- **What I did:** Added `lib/features/insights/` with pure `InsightCardData`/config/recap/
+  contributor models copied verbatim from P2.10 `AnalyticsInsight` outputs,
+  `InsightPresentationService` (inline cards, engine-selected weekly recap with current-week
+  window label, provenance contributor detail, consent/window/allowlist context filtering),
+  EN/ES `InsightCopy` resolving every engine `insight.<metric>.<kind>` key with explicit EN
+  fallback, formatters/accessible summaries, Zen-token visuals, `InsightCardView`,
+  `InsightCardsView`, `WeeklyRecapView`, and a contributor detail bottom sheet (method/provenance,
+  resolved actions, separate local usage-context section). Wired the weekly recap and inline cards
+  into the production Home scroll with invalidation-generation keys. Added 38 tests across copy,
+  presentation, and widget files plus Home section assertions in the three production tests;
+  wrote `docs/P2.11_INSIGHTS_UI.md` and updated this memory. `fvm flutter analyze` clean; full
+  `fvm flutter test` 511 passed (473 baseline + 38 new). No schema/migration, new dependency,
+  network, permission, seeding, review-code import, or `main.dart`/`app_shell.dart` change; not
+  pushed or merged.
+- **What I learned:** P2.10's `copy_key` should be resolved as structured metric + state copy
+  (`insight.<metric>.<kind>`) rather than duplicated prose, and the engine's `queryWeeklyRecap`
+  already owns priority/readiness selection; only the current-week window label needs an anchor
+  query when no insight is ready. Consent must be re-read at contributor-detail time and context
+  refs re-filtered to the insight window + `AppScreens.allowed` even though the production source
+  adapter already gates them. `AnalyticsSourceRef`/`AnalyticsContextRef` live in the data
+  repository contract, not the analytics barrel. Action refs are capped at 50 and context at 20;
+  the UI reports `action_ref_count` and caps honestly rather than padding.
+- **Mistake made:** Initially wrote a copy string containing “because” (caught by the forbidden-copy
+  test), treated engine-insufficient insights as having no action refs (the engine can attach
+  current-window refs even when coverage/targets are missing), assumed a non-ready workout covered
+  all recap metrics (the engine also considers meta/level metrics), and tapped an off-screen retry
+  button in the bottom sheet without `ensureVisible`. Fixed all four and kept tests deterministic
+  with synthetic fixtures.
+- **Lesson:** Scan all UI copy (including dynamic/detail-sheet text) for forbidden terms in both
+  locales; assert copied fields against a fresh engine query instead of guessing which refs/states
+  the engine returns; and use `ensureVisible` for controls inside modal bottom-sheet scroll views
+  in widget tests. Keep card widgets purely presentation; never recompute engine metrics or
+  invent actions/context.
 
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
@@ -410,6 +456,13 @@
   use one accessibility summary per card. In fake-async widget tests, create a fresh preloaded
   `AssetExerciseDataSource` inside the test rather than reusing a source whose `_loadFuture` was
   cached in `setUpAll`.
+- [L-018] P2.11 insight cards/recap consume P2.10 `AnalyticsInsight` fields verbatim and resolve
+  the engine's `insight.<metric>.<kind>` copy keys through a localized metric-label + state-phrase
+  table (EN fallback); widgets never recompute metrics/coverage/baselines or synthesize actions.
+  Re-read usage-event consent at contributor-detail time and filter context refs to the insight
+  window + allowlisted screen IDs (context is separate from actions and never metric evidence).
+  Respect the 50-action/20-context caps and report `action_ref_count` honestly; contributor detail
+  is the tappable ref destination unless a host supplies a source deep-link callback.
 
 ## Entry template (required fields)
 

@@ -1,10 +1,11 @@
 /// Production Home dashboard composing the Wave B feature modules.
 ///
 /// The Home tab remains the default destination and now hosts the P2.4 monkey
-/// avatar, the P2.5 Zen Coin scoreboard/spending view, and the P2.7 progress
-/// charts (including the canonical muscle-group heatmap). All values are read
-/// from approved domain outputs and the P2.10 engine; this page owns layout and
-/// refresh wiring only and never computes metric, avatar, or economy formulas.
+/// avatar, the P2.5 Zen Coin scoreboard/spending view, the P2.7 progress
+/// charts (including the canonical muscle-group heatmap), and the P2.11
+/// weekly recap + inline insight cards. All values are read from approved
+/// domain outputs and the P2.10 engine; this page owns layout and refresh
+/// wiring only and never computes metric, avatar, or economy formulas.
 library;
 
 import 'dart:async';
@@ -22,6 +23,7 @@ import '../domain/economy/zen_economy_service.dart';
 import '../features/avatar/monkey_avatar_module_page.dart';
 import '../features/charts/charts_module_view.dart';
 import '../features/economy/economy_scoreboard_page.dart';
+import '../features/insights/insights.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 
@@ -173,6 +175,28 @@ class _HomePageState extends State<HomePage> {
               key: ValueKey<String>('charts-generation-$_chartsGeneration'),
               engine: widget.analyticsEngine,
               taxonomyRepository: widget.exerciseTaxonomy,
+            ),
+          ),
+          const SizedBox(height: 28),
+          const Divider(height: 1, color: ZenColors.line),
+          const SizedBox(height: 20),
+          KeyedSubtree(
+            key: const Key('home-weekly-recap-section'),
+            child: WeeklyRecapView(
+              key: ValueKey<String>(
+                'weekly-recap-generation-$_chartsGeneration',
+              ),
+              engine: widget.analyticsEngine,
+            ),
+          ),
+          const SizedBox(height: 28),
+          const Divider(height: 1, color: ZenColors.line),
+          const SizedBox(height: 20),
+          KeyedSubtree(
+            key: const Key('home-insights-section'),
+            child: InsightCardsView(
+              key: ValueKey<String>('insights-generation-$_chartsGeneration'),
+              engine: widget.analyticsEngine,
             ),
           ),
         ],
