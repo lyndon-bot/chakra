@@ -3,7 +3,7 @@
 **Dataset:** `assets/data/muscle_wiki.json`  
 **Feature/task:** F-017 / P1.12  
 **Checked:** 2026-12-30 (America/Mexico_City)  
-**Acceptance:** P1.12 accepted 2026-12-30 (merged as `9d3a18d`; acceptance states `f6f2c89`); claim review states are approved and citations remain `reviewed`. The data is not seeded into production tables; P2.12 runtime UI/search/hotlinks and production seeding remain pending.
+**Acceptance:** P1.12 accepted 2026-12-30 (merged as `9d3a18d`; acceptance states `f6f2c89`); claim review states are approved and citations remain `reviewed`. P2.12 runtime UI/search/hotlinks and P5.2 production seeding are implemented (2026-12-31); the approved claims/citations are seeded locally at startup.
 
 This note records the provenance and license handling for the citation families used by the
 accepted 24-group / 63-region muscle wiki dataset.

@@ -38,23 +38,25 @@ in the app. **v1.0.2** (commit `0cdbcb2`, main merge `5d661b8`, run `53025938682
 exercise, and in-app remapping from session detail and Training -> Log -> Exercise mappings;
 source-group/remap decisions are D-52. **Phase 5 post-release hardening has started** (see
 [PHASE5_PLAN.md](PHASE5_PLAN.md)); no v1.1.0 tag is authorized yet. **Phase 6** (owner-directed
-expansion under D-53–D-59) and **P5.1/P5.2** are implemented as a local **1.1.0+6** candidate:
-analyzer clean, **649 tests** passed, production-signed candidate APK
-(78,929,749 bytes, SHA-256 `566f613f…6984abbd`) audited and installed in place on both emulators
-with owner data preserved. P5.1 API 36 full smoke passed on the 1.1.0+4 build; P5.2 seeds the
-accepted wiki tables (2,985 claims, 106 citations, 4,115 direct links, 120 terms, 748
-table-storable aliases, 12,402 localized rows) idempotently at startup. The Bluetooth room was
-verified end-to-end across a paired API 34 + API 36 emulator pair (host/guest, presence, cheers,
-and live session summary); physical two-phone confirmation is still recommended. A proposed P5.3 63-region visual-ID map
-(28 mapped / 35 explicitly unresolved, Design review pending) is also committed but not yet in
-the candidate APK. Explicit Approver release approval
-remains the final gate. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and
-[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+expansion under D-53–D-59), **P5.1/P5.2**, a proposed **P5.3** mapping, and **P5.4** credits are
+implemented as a local **1.1.0+7** candidate: analyzer clean, **655 tests** passed,
+production-signed candidate APK (79,355,217 bytes, SHA-256 `49fe2759…4faee7f`) audited and
+installed in place on API 34 with owner data preserved. 1.1.0+6 was the last build installed on
+both emulators for paired Bluetooth room verification. P5.1 API 36 full smoke passed on the
+1.1.0+4 build; P5.2 seeds the accepted wiki tables (2,985 claims, 106 citations, 4,115 direct
+links, 120 terms, 748 table-storable aliases, 12,402 localized rows) idempotently at startup. The
+Bluetooth room was verified end-to-end across a paired API 34 + API 36 emulator pair on 1.1.0+6
+(host/guest, presence, cheers, and live session summary); physical two-phone confirmation is
+still recommended. P5.3's 63-region visual-ID map (28 mapped / 35 explicitly unresolved, Design
+review pending) is included in +7 as data-only and not wired to runtime highlighting. P5.4 adds
+Profile → Sources & licenses with bilingual credits and bundled source notices; legal and
+native-Spanish review remain open. Explicit Approver release approval remains the final gate.
+See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
-F-006/commercial use; review/wiring of the proposed 63-region visual-ID mapping and P5.4 credits/Spanish work remain
-pending. No owner profile/journal data is seeded into public artifacts; public APKs remain
-data-free (D-51).
+F-006/commercial use; review/wiring of the proposed 63-region visual-ID mapping and the
+legal/native-Spanish review of P5.4 credits remain pending. No owner profile/journal data is
+seeded into public artifacts; public APKs remain data-free (D-51).
 
 **Accepted Phase 1 deliverables (through 2026-12-30):** P1.0 scaffold and P1.1–P1.3 design
 foundation merged to `develop`; P1.6 CI/PR template and P1.11 contract merged to `develop`; P1.13

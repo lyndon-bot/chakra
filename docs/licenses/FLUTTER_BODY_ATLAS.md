@@ -23,11 +23,12 @@ The SVG group thumbnails in `assets/taxonomy/group_*.svg`, the exercise-detail b
 - Added warm map-only base/highlight layers for the exercise-detail prototype: underlayer and
   muscle fills were recolored to warm neutrals, and each group's highlighted paths were extracted
   as a standalone transparent layer. No anatomical path geometry was added, removed, or edited.
-- The group thumbnail and exercise-map layers show group-level anatomy only; the exact 63-region
-  visual-ID mapping remains pending.
+- The group thumbnail and exercise-map layers show group-level anatomy only. A proposed
+  63-region visual-ID mapping is in `assets/data/body_region_visual_map.json` (28 mapped /
+  35 unresolved, Design review pending); runtime region highlighting remains pending.
 
 ## Coverage note
 
 `flutter_body_atlas` 0.2.3 does not expose direct layers for three of the 24 Zen Monkey groups.
-Those three taxonomy items show a neutral source body with an explicit pending label. The exact
-63-region visual-ID mapping remains a P1.2/P1.11/P1.12 deliverable.
+Those three taxonomy items show a neutral source body with an explicit pending label. A proposed
+63-region visual-ID mapping (28 mapped / 35 unresolved) awaits Design review and runtime wiring.

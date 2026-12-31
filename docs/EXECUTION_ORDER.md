@@ -50,29 +50,32 @@ Exercise mappings. Local checks: analyzer clean, 629 tests; emulator re-import s
 verified. Owner phone confirmation for v1.0.2 is still pending; B-010 remains open. **P5.1 API 36**
 was completed for the 1.1.0+4 candidate on 2026-12-31 (clean AVD, full owner import, core tabs, no
 app crash; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3). **P5.2 wiki-table seeding** is done on
-the 1.1.0+5 candidate (2026-12-31; carried into 1.1.0+6): accepted counts are seeded idempotently at startup (2,985
+the 1.1.0+5 candidate (2026-12-31; carried into 1.1.0+7): accepted counts are seeded idempotently at startup (2,985
 claims, 106 citations, 4,115 direct links, 120 terms, 748 table-storable aliases, 12,402
 localized rows), with the asset-backed search retained; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md)
-§4. P5.3 63-region mapping, P5.4 credits/legal/Spanish review, and P5.6 release approval remain.
+§4. P5.3's proposed mapping and P5.4 credits are implemented; design/legal/native reviews and
+P5.6 release approval remain.
 
-**Current state update (2026-12-31, Phase 6 + P5.2 candidate):** The owner directed the Phase 6
+**Current state update (2026-12-31, Phase 6 + P5.4 candidate):** The owner directed the Phase 6
 expansion recorded in D-53–D-59: imported sessions count in workout analytics; schema v4 body
 composition (weight/body-fat %/self-rated density/derived lean mass); cardio points and
 visualizations; exercise video hand-off and positional guidance; paired-phone Bluetooth shared
 workout; encouragement, motion, and app icon. P5.2 then added idempotent production seeding of
-the accepted wiki tables. The production-signed local candidate is **1.1.0+6** (not tagged, not
-merged to `main`, not published). Automated evidence: analyzer clean, **649 tests passed**;
-candidate APK audit (78,929,749 bytes, SHA-256 `566f613f…6984abbd`, production certificate, zero
-`INTERNET`, Bluetooth legacy/scan/connect plus capped legacy location permissions; advertising
-removed) passed. On `emulator-5554`, the candidate installed in place over 1.1.0+4/5, preserved
-103 logs / 2,545 sets / 957 owner entries / 2,060 coins, seeded 2,985 claims / 106 citations /
-4,115 direct links / 120 terms / 748 aliases / 12,402 localized rows, and passed startup/UI checks.
-A paired API 34 (guest) + API 36 (host) emulator test verified the Bluetooth room end-to-end:
-host/guest connection, both monkey cards, a cheer delivered across devices, and live session
-sync (`Strength · 1/1 sets`). P5.1 API 36 full smoke passed on 1.1.0+4. A physical two-phone check remains recommended; no v1.1.0 release is authorized. A proposed
-P5.3 63-region body-atlas map (28 mapped / 35 explicitly unresolved, Design review pending) is
-committed as data-only and not yet in the +6 candidate or wired to runtime highlighting; P5.4
-and release approval remain. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
+the accepted wiki tables. The production-signed local candidate is **1.1.0+7** (not tagged, not
+merged to `main`, not published). Automated evidence: analyzer clean, **655 tests passed**;
+candidate APK audit (79,355,217 bytes, SHA-256 `49fe2759…4faee7f`, production certificate, zero
+`INTERNET`, same Bluetooth legacy/scan/connect plus capped legacy location permissions;
+advertising removed) passed. On `emulator-5554`, +7 installed in place, preserved 103 logs /
+2,545 sets / 957 owner entries / 2,060 coins, and kept 2,985 wiki claims / 106 citations /
+4,115 direct links / 120 terms / 748 aliases / 12,402 localized rows; Profile → Sources &
+licenses showed the required credits, switched to Spanish, and opened the bundled notices and
+package-license page. 1.1.0+6 was the last build installed on both emulators and verified the
+Bluetooth room end-to-end (host/guest, both monkey cards, cheer delivery, live session sync
+`Strength · 1/1 sets`). P5.1 API 36 full smoke passed on 1.1.0+4. A physical two-phone check
+remains recommended; no v1.1.0 release is authorized. P5.3's proposed 63-region body-atlas map
+(28 mapped / 35 explicitly unresolved, Design review pending) is included in +7 as data-only
+and not wired to runtime highlighting; P5.4 credits are in +7, while legal/native-Spanish
+review, mapping review/wiring, and release approval remain. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
 [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,

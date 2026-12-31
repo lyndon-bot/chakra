@@ -5,11 +5,13 @@ owner-directed feature list quoted in D-53–D-59. Phase 6 is an owner-directed 
 local-first app; it is not a v1.1.0 release authorization. Public production artifacts remain
 zero-`INTERNET` and data-free under D-34/D-51. The owner journal stays local.
 
-**Candidate status (2026-12-31):** a production-signed local **1.1.0+6** candidate is built,
-analyzed, tested (**649 tests**), and emulator-verified with owner data preserved; it is **not
-tagged, merged to `main`, or published**. The +6 build includes P5.2 wiki seeding and the Bluetooth
-scan-grant fix required for the paired-phone room; see [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md)
-and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md).
+**Candidate status (2026-12-31):** a production-signed local **1.1.0+7** candidate is built,
+analyzed, tested (**655 tests**), and emulator-verified on API 34 with owner data preserved; it is
+**not tagged, merged to `main`, or published**. The +6 build included P5.2 wiki seeding and the
+Bluetooth scan-grant fix and was the last build installed on both emulators for the paired-room
+test. The +7 build adds the proposed P5.3 63-region mapping (data-only, design review pending) and
+the P5.4 Profile → Sources & licenses screen with bilingual credits and bundled notices; see
+[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md).
 
 ## Objective
 
@@ -35,7 +37,7 @@ boundary:
 | **P6.3** | Cardio aspect | Coder | Deterministic local cardio points, daily/weekly visualizations, 7-day improvement, logging; no economy/medical claims (D-55) |
 | **P6.4** | Exercise video links | Coder | 14 oEmbed-verified direct YouTube links + YouTube search fallback from the exercise detail page; external hand-off only; free of private data; zero-INTERNET production audit (D-56) |
 | **P6.5** | Positional guidance | Coder | Curated position families compare approved target regions at runtime; explicit non-medical/non-guarantee copy (D-57) |
-| **P6.6** | Shared workout over Bluetooth | Coder | Paired-phone host/guest room, live monkey stage + minimal workout summary + cheers; local logs stay local; scoped Bluetooth permissions. Verified across a paired API 34 + API 36 emulator pair on 1.1.0+6; physical two-phone confirmation still recommended (D-58) |
+| **P6.6** | Shared workout over Bluetooth | Coder | Paired-phone host/guest room, live monkey stage + minimal workout summary + cheers; local logs stay local; scoped Bluetooth permissions. Verified across a paired API 34 + API 36 emulator pair on 1.1.0+6; +7 changes credits/assets only, so the room was not re-run; physical two-phone confirmation still recommended (D-58) |
 | **P6.7** | Encouragement, motion, icon | Coder | Local encouragement card; shared page-transition/animations/tooltips; adaptive/legacy launcher icon and splash; tests/audit (D-59) |
 | **P6.8** | Evidence and candidate gate | Coder/Approver | Full analyze/test, release build/permission audit, emulator smoke, docs, known limitations; explicit approval before any v1.1.0 tag/release |
 

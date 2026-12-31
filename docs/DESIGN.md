@@ -161,9 +161,11 @@ Required credit where the app keeps credits:
 D-31 excludes muscle-map artwork; do not copy the Humanome body SVGs into the app. If that
 decision changes, add the Humanome/Z-Anatomy/BodyParts3D attribution instead.
 
-Add the exact license texts to the app's credits/assets license inventory before release; the
-consolidated ledger is [ATTRIBUTIONS.md](ATTRIBUTIONS.md). The
-package code is BSD-3-Clause; its included SVG assets are CC BY 4.0 by Ryan Graves.
+**Implemented in P5.4:** Profile → Sources & licenses shows the required credits and bundled
+source notices; Flutter's license page lists package licenses. Add any remaining exact legal
+code texts to the credits/assets license inventory before release; the consolidated ledger is
+[ATTRIBUTIONS.md](ATTRIBUTIONS.md). The package code is BSD-3-Clause; its included SVG assets
+are CC BY 4.0 by Ryan Graves. Legal review remains open.
 
 ---
 

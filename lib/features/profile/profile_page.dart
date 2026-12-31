@@ -4,6 +4,7 @@ import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import 'credits_page.dart';
 
 /// Profile tab showing the current local profile and an entry to settings.
 class ProfilePage extends StatelessWidget {
@@ -93,6 +94,20 @@ class ProfilePage extends StatelessWidget {
             ),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Edit profile & settings'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('open-credits-page'),
+            onPressed: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const CreditsPage()),
+              );
+            },
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            icon: const Icon(Icons.library_books_outlined),
+            label: const Text('Sources & licenses'),
           ),
           const SizedBox(height: 16),
           Text(

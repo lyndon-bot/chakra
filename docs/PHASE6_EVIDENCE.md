@@ -3,11 +3,12 @@
 **Date:** 2026-12-31 (America/Mexico_City)
 **Plan:** [PHASE6_PLAN.md](PHASE6_PLAN.md)
 **Status:** Candidate implementation and local device verification complete. **No v1.1.0 tag,
-`main` merge, or public release has been made.** The current build is **1.1.0+6**, which adds P5.2
-production wiki-table seeding and the Bluetooth scan-grant fix to the 1.1.0+4 Phase 6 candidate
-(see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4 and §4.1 above). The Bluetooth room was verified
-end-to-end across a paired API 34 + API 36 emulator pair; the next step is the Approver's release
-decision (and, if desired, a physical two-phone check).
+`main` merge, or public release has been made.** The current build is **1.1.0+7**, which adds the
+P5.2 wiki seeding, Bluetooth scan-grant fix, proposed P5.3 mapping data, and P5.4 credits screen
+to the 1.1.0+4 Phase 6 candidate (see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4–§6). The
+Bluetooth room was verified end-to-end across a paired API 34 + API 36 emulator pair on 1.1.0+6;
++7 changes credits/assets only. The next step is the Approver's release decision (and, if
+desired, a physical two-phone check).
 **Owner choices in force:** imported sessions count toward workout analytics (D-53); weight,
 body-fat %, and self-rated muscle density with derived lean mass (D-54); cardio points (D-55);
 vetted direct videos plus search fallback (D-56); positional guidance (D-57); full two-phone
@@ -26,12 +27,14 @@ Bluetooth synchronized workout (D-58); local encouragement, animated/interactive
 | Shared workout | Paired-phone Bluetooth Classic RFCOMM room with a custom service UUID; live monkey stage, minimal workout summary, and cheers; each phone keeps its own local log. Hosting/paired-list use connect; guest RFCOMM also needs scan because the plugin cancels discovery (never-for-location on API 31+; capped legacy location on API 30 and below). Hardware optional; advertising removed. |
 | Encouragement | Home card uses existing local analytics (`M-WRK-01`, `M-WRK-02`, `M-ECO-02`, `M-WRK-03`) to select supportive messages; user can cycle messages. No network/rewards. |
 | UI + icon | Shared fade/slide page transitions, interactive chart touch, animated progress/metric/encouragement surfaces, onboarding brand mark, adaptive/legacy launcher icon, and splash artwork derived from the local Fivefold Garden monkey. |
+| Credits, notices & mapping | Profile → Sources & licenses shows the required visible credits in English/Spanish, opens a package-license page plus seven bundled source notices, and includes the proposed 63-region body-atlas mapping dataset (28 mapped / 35 unresolved, Design review pending, not wired to highlighting). |
 
 ## 2. Automated verification
 
 - `fvm flutter analyze` — **No issues found**.
-- `fvm flutter test` — **649 tests passed** (full suite; includes new body/cardio, migration,
-  analytics-import, video-link, positional, encouragement, and shared-protocol/shared-UI tests).
+- `fvm flutter test` — **655 tests passed** (full suite; includes new body/cardio, migration,
+  analytics-import, video-link, positional, encouragement, shared-protocol/shared-UI, proposed
+  visual-map, and credits/notices tests).
 - Schema v4 snapshot: `test/drift_schemas/zen_monkey_v4.json`; migration tests cover v1/v2/v3 → v4.
 - Static privacy/offline guard: `test/phase3_privacy_offline_test.dart` passes with a narrow D-56
   `url_launcher` exception (only the exercise-video card, external application launch, YouTube
@@ -44,12 +47,14 @@ Bluetooth synchronized workout (D-58); local encouragement, animated/interactive
 
 ## 3. Candidate APK audit (local, not published)
 
-- Current candidate: `versionName=1.1.0`, `versionCode=6`, package
-  `com.lyndonbot.zen_monkey` (P5.2 wiki seeding + Bluetooth scan-grant fix on top of the Phase 6
-  1.1.0+4 build)
-- Local build: `build/app/outputs/flutter-apk/app-release.apk`, **78,929,749 bytes**
-- SHA-256: `566f613f83e66133f2c94cf04c5b0ac4c2cb0652d112842d9e6bb9fc6984abbd`
-- Superseded candidates: 1.1.0+5 (P5.2 only, 78,929,629 bytes, SHA-256
+- Current candidate: `versionName=1.1.0`, `versionCode=7`, package
+  `com.lyndonbot.zen_monkey` (P5.2 wiki seeding + Bluetooth scan-grant fix + proposed P5.3 mapping
+  + P5.4 credits/notices on top of the Phase 6 1.1.0+4 build)
+- Local build: `build/app/outputs/flutter-apk/app-release.apk`, **79,355,217 bytes**
+- SHA-256: `49fe27597d6c3bdd53e84c426f3b727c7e0bc9dd71d1f7f49e4a567f24faee7f`
+- Superseded candidates: 1.1.0+6 (P5.2 + Bluetooth scan fix, 78,929,749 bytes, SHA-256
+  `566f613f83e66133f2c94cf04c5b0ac4c2cb0652d112842d9e6bb9fc6984abbd`); 1.1.0+5 (P5.2 only,
+  78,929,629 bytes, SHA-256
   `5a69ac717417eb7e6248be165ce4fc1255c9668a893cafeecabc0409bf6ffe20`); 1.1.0+4 (Phase 6 only,
   78,634,717 bytes, SHA-256
   `8f0a20731bff26eea5ba47b1fc00c63c17cdbd7b297d1cfd58d51a4a70efa4d9`; UI checks below were run
@@ -120,6 +125,11 @@ end-to-end host/guest, presence, cheer, and live session sync path is now verifi
 - **Physical two-phone check**: the room is verified across two paired emulators (API 34 + API
   36) but not yet on two physical phones; that remains a recommended owner check, not an
   unverified code path.
+- The P5.3 63-region visual-ID map is a proposal (28 mapped / 35 explicitly unresolved) awaiting
+  Design review and runtime wiring; it is data-only in +7.
+- P5.4 credits/attributions are visible in the app and bundled notices open in the license page,
+  but legal review and native-Spanish review remain open owner gates; the rest of the app chrome
+  is not yet fully localized.
 - Direct YouTube links are external and may change; D-56 records the verification date.
 - Positional comparison coverage is the 12 curated families; other exercises do not show a
   variant-comparison card yet.
@@ -129,6 +139,8 @@ end-to-end host/guest, presence, cheer, and live session sync path is now verifi
 - API 36 (Android 16) P5.1 full smoke was completed for the 1.1.0+4 candidate on a clean AVD; see
   [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3. The 1.1.0+5 build was later installed over its
   existing data and seeded the wiki tables; 1.1.0+6 was installed on both API 34 and API 36 for
-  the paired Bluetooth room test. No full owner-import re-run was repeated on +6. The current
-  candidate audit and P5.2 evidence are in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4.
+  the paired Bluetooth room test. 1.1.0+7 was installed on API 34 only; it preserved the owner
+  dataset (103 logs / 2,545 sets / 957 owner entries / 2,060 coins) and passed Profile → Sources
+  & licenses checks. No full owner-import re-run was repeated on +6/+7. The current candidate
+  audit and P5.2 evidence are in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4.
 - No v1.1.0 tag/release or `main` merge is authorized by this evidence alone.

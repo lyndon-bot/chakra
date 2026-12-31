@@ -1093,6 +1093,44 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — P5.4 Credits, Source Notices, and English/Spanish Screen (1.1.0+7 candidate)
+
+- [P5.4 UI] Added `CreditsPage` reachable from Profile → **Sources & licenses**. It shows the
+  required visible credits (including the exact RepDB credit) for RepDB, muscle-map,
+  free-exercise-db, flutter_body_atlas/Ryan Graves, Fivefold Garden art, muscle/exercise wiki,
+  quote sources, video links, local-only/Bluetooth behavior, packages, project terms, and the
+  not-medical-advice notice. Added an English/Español toggle; the full credits copy exists in both
+  languages (Spanish pending native review) — Coder/Design — ✅
+- [Notices] Bundled `docs/licenses/REPDB.md`, `FREE_EXERCISE_DB.md`, `MUSCLE_MAP.md` (new,
+  upstream MIT text), `FLUTTER_BODY_ATLAS.md`, `MUSCLE_WIKI_CITATIONS.md`, `QUOTE_SOURCES.md`
+  (new), and `docs/ATTRIBUTIONS.md`. The page's **Open notices & software licenses** button
+  registers them through `LicenseRegistry` and opens Flutter's license page alongside package
+  licenses. No new network permission or launcher import — Coder — ✅
+- [A11y/EN-ES audit] Quotes (62 EN/ES) and wiki/exercise content already have English/Spanish
+  content; the new credits page is bilingual. Remaining primary chrome (tabs, onboarding,
+  settings, logging, shared workout, encouragement, profile summary) is English-only; this is
+  recorded as an open localization/native-Spanish review, not claimed complete — Design — 🔄
+- [Tests] Added `test/credits_page_test.dart` (5 tests: notice assets, license registry stream,
+  visible credits, Spanish switch, Profile navigation). Full suite **655 tests passed**; analyzer
+  clean. On API 34 the production +7 build opened Profile → Sources & licenses, switched to
+  Spanish, and the license page listed all seven "Zen Monkey — …" notices — Coder — ✅
+- [Candidate] Built 1.1.0+7 (versionCode 7): 79,355,217 bytes, SHA-256
+  `49fe27597d6c3bdd53e84c426f3b727c7e0bc9dd71d1f7f49e4a567f24faee7f`, production certificate,
+  zero `INTERNET`, same scoped Bluetooth permissions. Installed in place on API 34; owner data
+  preserved (103 logs / 2,545 sets / 957 owner entries / 2,060 coins), wiki tables intact. API 36
+  remains on 1.1.0+6 (last paired Bluetooth run) — Coder — ✅
+- [P5.3 carry] The proposed 28-mapped / 35-unresolved 63-region map is included in +7 as
+  data-only; design review and runtime highlighting remain open — Coder — 🔄
+- [B-012] Post-install cold start measured ~7–9.5s on API 34 and one very early tap triggered a
+  transient input-dispatch ANR; no FATAL EXCEPTION and warm relaunch/credits/license flows were
+  responsive. Logged as an open bug for startup measurement/physical-phone confirmation — Coder —
+  🔄
+- [Goal] No v1.1.0 tag/release. P5.4 legal review + native-Spanish/localization review, P5.3
+  design review/wiring, B-012 startup follow-up, physical two-phone check, and P5.6 approval
+  remain — Approver — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

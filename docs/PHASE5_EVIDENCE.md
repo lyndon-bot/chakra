@@ -199,7 +199,7 @@ Android 16 AVD and closes the previously partial P5.1 smoke for the candidate.
   itself stays out of Git/APKs. The API 34 owner emulator was returned to its restored 1.1.0+4
   Home state after this run.
 
-## 4. P5.2 — Production wiki-table seeding (Phase 6 1.1.0+6 candidate)
+## 4. P5.2 — Production wiki-table seeding (Phase 6 1.1.0+7 candidate)
 
 Implemented `DriftWikiSeeder` (`lib/data/repositories/drift_wiki_seeder.dart`) and wired it into
 the local boot path after the approved quote seed. It reads only the accepted local
@@ -234,18 +234,18 @@ Verification:
 - `test/drift_wiki_seeder_test.dart` — accepted counts, explicit claim/citation joins, E1–E3
   direct journal + institutional pair, term/alias and hotlink lookups from seeded tables,
   localized term/exercise text, second-pass skip, forced-refresh repair, and preservation of
-  non-wiki localized text. Full suite **649 tests passed**; analyzer clean.
-- Current local candidate **1.1.0+6** (versionCode 6) production-signed: **78,929,749 bytes**,
-  SHA-256 `566f613f83e66133f2c94cf04c5b0ac4c2cb0652d112842d9e6bb9fc6984abbd`; production
+  non-wiki localized text. Full suite **655 tests passed**; analyzer clean.
+- Current local candidate **1.1.0+7** (versionCode 7) production-signed: **79,355,217 bytes**,
+  SHA-256 `49fe27597d6c3bdd53e84c426f3b727c7e0bc9dd71d1f7f49e4a567f24faee7f`; production
   certificate, zero `INTERNET`. P5.2 seeding was introduced on 1.1.0+5 (versionCode 5, 78,929,629
-  bytes) and carried into +6, which also fixes the Bluetooth guest scan grant. See
+  bytes), carried through +6 (Bluetooth scan-grant fix), and remains in +7. See
   [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) §4.1 for the paired API 34 + API 36 room test.
 - API 34 production-signed update over 1.1.0+4 preserved owner data and seeded on first launch:
   cold start 5.9 s including seeding; second launch 4.1 s via the count fast path; no crash. DB
   after seeding: schema v4, `wiki_claims` 2,985, `wiki_citations` 106, claim links 4,115,
   `wiki_terms` 120, aliases 748, `localized_text` 12,402; owner data still 103 logs / 2,545 sets /
   957 mapping entries / 2,060 coins. A second launch left all counts unchanged (claim IDs 1–2,985).
-- API 36 was validated for the prior 1.1.0+4 candidate in §3; 1.1.0+5 was installed over that AVD's data and seeded the same wiki counts. 1.1.0+6 was then installed on both API 34 and API 36 for the paired Bluetooth room test.
+- API 36 was validated for the prior 1.1.0+4 candidate in §3; 1.1.0+5 was installed over that AVD's data and seeded the same wiki counts. 1.1.0+6 was then installed on both API 34 and API 36 for the paired Bluetooth room test; 1.1.0+7 was installed on API 34 only.
 
 Known P5.2 limits: the DB schema has no claim/citation stable-ID columns (asset ids are mapped
 through deterministic key/ID conventions), no direct/indirect citation flag (only direct links
@@ -272,15 +272,48 @@ runtime day-to-day highlighting**.
   visual rule. No geometry was added or edited.
 - Tests: `test/body_region_visual_map_test.dart` validates the 63-region/24-group coverage,
   every front/back ID against the actual SVG IDs, bilateral pairs, unresolved reasons, and
-  representative mappings. Current working tree full suite: **650 tests passed**; analyzer clean.
-- This is a **proposal** and was intentionally not added to the validated 1.1.0+6 candidate APK;
-  the candidate remains the last device/APK-verified build. Design review and runtime region
-  highlighting remain open.
+  representative mappings. Current working tree full suite: **655 tests passed**; analyzer clean.
+- The proposal is included in the 1.1.0+7 candidate APK as data-only. Design review and runtime
+  region highlighting remain open.
 
-## 6. Remaining Phase 5 work
+## 6. P5.4 — Visible credits, source notices, and EN/ES chrome audit (human review pending)
+
+Profile now has a **Sources & licenses** entry opening `CreditsPage`
+(`lib/features/profile/credits_page.dart`). It shows the required visible credits, including the
+exact RepDB credit ("Exercise data by RepDB (repdb.co)"), RepDB, Humanome/founden-bot
+muscle-map, free-exercise-db, flutter_body_atlas/Ryan Graves, the Fivefold Garden monkey art,
+muscle/exercise wiki sources, quote-library sources, video-link provenance, local-only/Bluetooth
+behavior, package licenses, project terms, and the not-medical-advice notice.
+
+- The page has an **English/Español** toggle. The full credits copy is available in both
+  languages; the Spanish copy is project translation pending native review.
+- **Open notices & software licenses** registers seven bundled content notices through Flutter's
+  `LicenseRegistry` and opens `showLicensePage`; package licenses come from the app's dependency
+  graph. The bundled notices are `docs/licenses/REPDB.md`, `FREE_EXERCISE_DB.md`,
+  `MUSCLE_MAP.md`, `FLUTTER_BODY_ATLAS.md`, `MUSCLE_WIKI_CITATIONS.md`, `QUOTE_SOURCES.md`, and
+  the consolidated `docs/ATTRIBUTIONS.md`. They are plain local assets; no network permission or
+  launcher import is added.
+- **EN/ES chrome audit:** quotes (62 EN/ES cards) and wiki/exercise content already carry approved
+  English and Spanish content; the new credits screen is fully bilingual. The remaining primary
+  chrome — tabs, onboarding, settings, workout logging, shared workout, encouragement, profile
+  summary — is still English-only, so the app is not claimed to be fully localized. Native-Spanish
+  review of all chrome and content remains an owner gate.
+- **Automated/device checks:** `test/credits_page_test.dart` covers notice assets, license-registry
+  registration, required visible credits, the Spanish switch, and navigation from Profile. Full
+  suite **655 tests passed**; analyzer clean. On API 34, the release +7 build opened Profile →
+  Sources & licenses, switched to Spanish, and opened the license page, which listed all seven
+  "Zen Monkey — …" notices. Owner data was unchanged (103 logs / 2,545 sets / 957 entries / 2,060
+  coins). A post-install cold start took about 7–9.5 s on this emulator and one very early tap
+  during loading triggered a transient input-dispatch ANR; no app crash/FATAL EXCEPTION occurred
+  and the warm relaunch/credits/license interactions completed without ANR.
+- **Handoff:** legal review of the notice screen/terms and native-Spanish review are explicitly
+  left open for the Approver; this evidence does not self-approve them.
+
+## 7. Remaining Phase 5 work
 
 - P5.3 Design review of the proposed 28/35 visual-ID mapping and runtime region-highlight wiring.
-- P5.4 visible credits + EN/ES chrome audit and human legal/native-Spanish review handoff.
+- P5.4 legal review of the visible credits/notices and native-Spanish review/localization of the
+  remaining English chrome (the credits screen itself is bilingual).
 - P5.5 continued owner-import feedback only as directed; v1.0.2 mapping/remap is implemented and
   awaiting owner phone confirmation.
 - P5.6 v1.1.0 release candidate and explicit Approver tag decision.
