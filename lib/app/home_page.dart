@@ -17,8 +17,10 @@ import '../analytics/analytics.dart';
 import '../data/repositories/analytics_source_repository.dart';
 import '../data/repositories/economy_repository.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
+import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/goal_repository.dart';
 import '../data/repositories/local_day.dart';
+import '../data/repositories/localization_repository.dart';
 import '../domain/avatar/avatar_domain_service.dart';
 import '../domain/avatar/avatar_types.dart';
 import '../domain/economy/zen_economy_service.dart';
@@ -28,6 +30,7 @@ import '../features/charts/charts_module_view.dart';
 import '../features/economy/economy_scoreboard_page.dart';
 import '../features/goals/goals_module_view.dart';
 import '../features/insights/insights.dart';
+import '../features/wiki/wiki_views.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 
@@ -44,6 +47,7 @@ class HomePage extends StatefulWidget {
     required this.exerciseTaxonomy,
     required this.goalRepository,
     required this.goalService,
+    this.exerciseWiki,
   });
 
   /// P2.4 avatar domain service.
@@ -69,6 +73,10 @@ class HomePage extends StatefulWidget {
 
   /// P2.8 D-08 goals domain service.
   final GoalService goalService;
+
+  /// Optional local exercise/muscle wiki repository (P2.12). When present,
+  /// heatmap cells open canonical muscle-group wiki sheets.
+  final ExerciseWikiRepository? exerciseWiki;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -198,6 +206,17 @@ class _HomePageState extends State<HomePage> {
               key: ValueKey<String>('charts-generation-$_chartsGeneration'),
               engine: widget.analyticsEngine,
               taxonomyRepository: widget.exerciseTaxonomy,
+              locale: kDefaultLocale,
+              onOpenMuscleGroup: widget.exerciseWiki == null
+                  ? null
+                  : (groupId) {
+                      showMuscleGroupWikiSheet(
+                        context,
+                        repository: widget.exerciseWiki!,
+                        groupId: groupId,
+                        locale: kDefaultLocale,
+                      );
+                    },
             ),
           ),
           const SizedBox(height: 28),

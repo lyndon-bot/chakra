@@ -105,6 +105,10 @@ final class WorkoutVocabulary {
   String movementPatternLabel(MovementPattern value, String locale) =>
       text('term.pattern.${enumValueToken(value)}', locale);
 
+  /// Canonical joint-action label (UI copy for the contract vocabulary).
+  String jointActionLabel(JointAction value, String locale) =>
+      text('workout.joint_action.${enumValueToken(value)}', locale);
+
   /// Canonical equipment-family label.
   String equipmentFamilyLabel(String familyId, String locale) =>
       text('term.equipment.$familyId', locale);
@@ -392,6 +396,168 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'This exercise is not available in the approved library.',
     'es': 'Este ejercicio no está disponible en la biblioteca aprobada.',
   },
+  'workout.joint_action.shoulder_flexion': {
+    'en': 'Shoulder flexion',
+    'es': 'Flexión de hombro',
+  },
+  'workout.joint_action.shoulder_extension': {
+    'en': 'Shoulder extension',
+    'es': 'Extensión de hombro',
+  },
+  'workout.joint_action.shoulder_abduction': {
+    'en': 'Shoulder abduction',
+    'es': 'Abducción de hombro',
+  },
+  'workout.joint_action.shoulder_adduction': {
+    'en': 'Shoulder adduction',
+    'es': 'Aducción de hombro',
+  },
+  'workout.joint_action.shoulder_horizontal_abduction': {
+    'en': 'Shoulder horizontal abduction',
+    'es': 'Abducción horizontal de hombro',
+  },
+  'workout.joint_action.shoulder_horizontal_adduction': {
+    'en': 'Shoulder horizontal adduction',
+    'es': 'Aducción horizontal de hombro',
+  },
+  'workout.joint_action.shoulder_external_rotation': {
+    'en': 'Shoulder external rotation',
+    'es': 'Rotación externa de hombro',
+  },
+  'workout.joint_action.shoulder_internal_rotation': {
+    'en': 'Shoulder internal rotation',
+    'es': 'Rotación interna de hombro',
+  },
+  'workout.joint_action.scapular_elevation': {
+    'en': 'Scapular elevation',
+    'es': 'Elevación escapular',
+  },
+  'workout.joint_action.scapular_depression': {
+    'en': 'Scapular depression',
+    'es': 'Depresión escapular',
+  },
+  'workout.joint_action.scapular_protraction': {
+    'en': 'Scapular protraction',
+    'es': 'Protracción escapular',
+  },
+  'workout.joint_action.scapular_retraction': {
+    'en': 'Scapular retraction',
+    'es': 'Retracción escapular',
+  },
+  'workout.joint_action.elbow_flexion': {
+    'en': 'Elbow flexion',
+    'es': 'Flexión de codo',
+  },
+  'workout.joint_action.elbow_extension': {
+    'en': 'Elbow extension',
+    'es': 'Extensión de codo',
+  },
+  'workout.joint_action.forearm_pronation': {
+    'en': 'Forearm pronation',
+    'es': 'Pronación del antebrazo',
+  },
+  'workout.joint_action.forearm_supination': {
+    'en': 'Forearm supination',
+    'es': 'Supinación del antebrazo',
+  },
+  'workout.joint_action.wrist_flexion': {
+    'en': 'Wrist flexion',
+    'es': 'Flexión de muñeca',
+  },
+  'workout.joint_action.wrist_extension': {
+    'en': 'Wrist extension',
+    'es': 'Extensión de muñeca',
+  },
+  'workout.joint_action.grip': {'en': 'Grip', 'es': 'Agarre'},
+  'workout.joint_action.neck_flexion': {
+    'en': 'Neck flexion',
+    'es': 'Flexión de cuello',
+  },
+  'workout.joint_action.neck_extension': {
+    'en': 'Neck extension',
+    'es': 'Extensión de cuello',
+  },
+  'workout.joint_action.neck_rotation': {
+    'en': 'Neck rotation',
+    'es': 'Rotación de cuello',
+  },
+  'workout.joint_action.neck_lateral_flexion': {
+    'en': 'Neck lateral flexion',
+    'es': 'Flexión lateral de cuello',
+  },
+  'workout.joint_action.trunk_flexion': {
+    'en': 'Trunk flexion',
+    'es': 'Flexión de tronco',
+  },
+  'workout.joint_action.trunk_extension': {
+    'en': 'Trunk extension',
+    'es': 'Extensión de tronco',
+  },
+  'workout.joint_action.trunk_lateral_flexion': {
+    'en': 'Trunk lateral flexion',
+    'es': 'Flexión lateral de tronco',
+  },
+  'workout.joint_action.trunk_rotation': {
+    'en': 'Trunk rotation',
+    'es': 'Rotación de tronco',
+  },
+  'workout.joint_action.hip_flexion': {
+    'en': 'Hip flexion',
+    'es': 'Flexión de cadera',
+  },
+  'workout.joint_action.hip_extension': {
+    'en': 'Hip extension',
+    'es': 'Extensión de cadera',
+  },
+  'workout.joint_action.hip_abduction': {
+    'en': 'Hip abduction',
+    'es': 'Abducción de cadera',
+  },
+  'workout.joint_action.hip_adduction': {
+    'en': 'Hip adduction',
+    'es': 'Aducción de cadera',
+  },
+  'workout.joint_action.hip_external_rotation': {
+    'en': 'Hip external rotation',
+    'es': 'Rotación externa de cadera',
+  },
+  'workout.joint_action.hip_internal_rotation': {
+    'en': 'Hip internal rotation',
+    'es': 'Rotación interna de cadera',
+  },
+  'workout.joint_action.knee_flexion': {
+    'en': 'Knee flexion',
+    'es': 'Flexión de rodilla',
+  },
+  'workout.joint_action.knee_extension': {
+    'en': 'Knee extension',
+    'es': 'Extensión de rodilla',
+  },
+  'workout.joint_action.ankle_dorsiflexion': {
+    'en': 'Ankle dorsiflexion',
+    'es': 'Dorsiflexión de tobillo',
+  },
+  'workout.joint_action.ankle_plantarflexion': {
+    'en': 'Ankle plantarflexion',
+    'es': 'Plantarflexión de tobillo',
+  },
+  'workout.joint_action.ankle_inversion': {
+    'en': 'Ankle inversion',
+    'es': 'Inversión de tobillo',
+  },
+  'workout.joint_action.ankle_eversion': {
+    'en': 'Ankle eversion',
+    'es': 'Eversión de tobillo',
+  },
+  'workout.joint_action.toe_flexion': {
+    'en': 'Toe flexion',
+    'es': 'Flexión de dedos del pie',
+  },
+  'workout.joint_action.toe_extension': {
+    'en': 'Toe extension',
+    'es': 'Extensión de dedos del pie',
+  },
+  'workout.joint_action.other': {'en': 'Other', 'es': 'Otro'},
   'workout.body_area.upper_body': {'en': 'Upper body', 'es': 'Tren superior'},
   'workout.body_area.lower_body': {'en': 'Lower body', 'es': 'Tren inferior'},
   'workout.body_area.core': {'en': 'Core', 'es': 'Core'},

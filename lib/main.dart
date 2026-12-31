@@ -5,6 +5,7 @@ import 'app/zen_monkey_app.dart';
 import 'app/zen_monkey_integrations.dart';
 import 'data/app_database.dart';
 import 'data/repositories/asset_exercise_data_source.dart';
+import 'data/repositories/asset_exercise_wiki_repository.dart';
 import 'data/repositories/device_local_day_service.dart';
 import 'data/repositories/drift_hydration_repository.dart';
 import 'data/repositories/drift_meal_repository.dart';
@@ -29,6 +30,9 @@ Future<void> main() async {
   // One shared approved reference source for the workout library, taxonomy,
   // and structural exercise seeding used by the plan/session repositories.
   final exerciseData = AssetExerciseDataSource();
+  // Local-only P2.12 exercise/muscle/term wiki read adapter over accepted
+  // assets. It never seeds production wiki tables or makes network calls.
+  final exerciseWiki = AssetExerciseWikiRepository(library: exerciseData);
   final workoutPlanRepository = DriftWorkoutPlanRepository(
     database,
     localDayService: localDayService,
@@ -78,6 +82,7 @@ Future<void> main() async {
       onTimeZoneChanged: (timeZone) => localDayService.timeZone = timeZone,
       exerciseLibrary: exerciseData,
       exerciseTaxonomy: exerciseData,
+      exerciseWiki: exerciseWiki,
       workoutPlanRepository: workoutPlanRepository,
       workoutSessionRepository: workoutSessionRepository,
       mealRepository: mealRepository,

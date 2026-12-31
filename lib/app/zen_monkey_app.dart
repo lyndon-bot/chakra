@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/repositories/exercise_library_repository.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
+import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/local_profile_reset.dart';
@@ -44,6 +45,7 @@ class ZenMonkeyApp extends StatefulWidget {
     this.onTimeZoneChanged,
     this.workoutVocabulary,
     this.workoutCatalog,
+    this.exerciseWiki,
   });
 
   /// Local profile repository (source of truth for onboarding vs shell).
@@ -92,6 +94,10 @@ class ZenMonkeyApp extends StatefulWidget {
   /// Optional preloaded workout taxonomy catalog (tests/embedding). When null
   /// the workout module loads it through [exerciseTaxonomy].
   final TaxonomyCatalog? workoutCatalog;
+
+  /// Optional local exercise/muscle wiki repository (P2.12). When null, P2.1
+  /// library/detail surfaces remain wiki-free.
+  final ExerciseWikiRepository? exerciseWiki;
 
   @override
   State<ZenMonkeyApp> createState() => _ZenMonkeyAppState();
@@ -151,6 +157,7 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
         onTimeZoneChanged: widget.onTimeZoneChanged,
         workoutVocabulary: widget.workoutVocabulary,
         workoutCatalog: widget.workoutCatalog,
+        exerciseWiki: widget.exerciseWiki,
       ),
     );
   }
@@ -209,6 +216,7 @@ class _ProfileGate extends StatefulWidget {
     required this.onTimeZoneChanged,
     required this.workoutVocabulary,
     required this.workoutCatalog,
+    required this.exerciseWiki,
   });
 
   final ProfileRepository profileRepository;
@@ -226,6 +234,7 @@ class _ProfileGate extends StatefulWidget {
   final ValueChanged<String>? onTimeZoneChanged;
   final WorkoutVocabulary? workoutVocabulary;
   final TaxonomyCatalog? workoutCatalog;
+  final ExerciseWikiRepository? exerciseWiki;
 
   @override
   State<_ProfileGate> createState() => _ProfileGateState();
@@ -366,6 +375,7 @@ class _ProfileGateState extends State<_ProfileGate> {
       integrations: widget.integrations,
       workoutVocabulary: widget.workoutVocabulary,
       workoutCatalog: widget.workoutCatalog,
+      exerciseWiki: widget.exerciseWiki,
     );
   }
 }

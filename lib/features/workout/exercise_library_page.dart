@@ -12,7 +12,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../data/repositories/exercise_types.dart';
+import '../../data/repositories/exercise_wiki_repository.dart';
 import '../../theme/zen_tokens.dart';
+import '../wiki/wiki_claims.dart';
+import '../wiki/wiki_copy.dart';
+import '../wiki/wiki_linked_text.dart';
+import '../wiki/wiki_views.dart';
 import 'muscle_group_visuals.dart';
 import 'widgets/muscle_visuals.dart';
 import 'widgets/workout_widgets.dart';
@@ -28,6 +33,7 @@ class ExerciseBrowser extends StatefulWidget {
     required this.vocabulary,
     required this.locale,
     required this.onSelect,
+    this.wikiRepository,
   });
 
   /// Exercise library read repository.
@@ -44,6 +50,9 @@ class ExerciseBrowser extends StatefulWidget {
 
   /// Called when a result is tapped.
   final ValueChanged<ExerciseSummary> onSelect;
+
+  /// Optional exercise wiki repository for entry sheets/hotlinks (P2.12).
+  final ExerciseWikiRepository? wikiRepository;
 
   @override
   State<ExerciseBrowser> createState() => _ExerciseBrowserState();
@@ -220,6 +229,8 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
   Widget build(BuildContext context) {
     final vocab = widget.vocabulary;
     final locale = widget.locale;
+    final wikiRepository = widget.wikiRepository;
+    final wikiCopy = WikiCopy(locale);
     return StreamBuilder<List<ExerciseSummary>>(
       stream: _results,
       builder: (context, snapshot) {
@@ -253,6 +264,45 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                 },
               ),
             ),
+            if (wikiRepository != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: WorkoutCard(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      WikiLinkedText(
+                        key: const ValueKey('workout.library.wiki_intro'),
+                        text: wikiCopy.text('wiki.library.intro'),
+                        locale: locale,
+                        repository: wikiRepository,
+                        onOpenAlias: (alias) => openWikiAlias(
+                          context,
+                          alias: alias,
+                          repository: wikiRepository,
+                          locale: locale,
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: ZenColors.muted,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      TextButton.icon(
+                        key: const ValueKey('workout.library.glossary'),
+                        onPressed: () => showWikiGlossarySheet(
+                          context,
+                          repository: wikiRepository,
+                          locale: locale,
+                        ),
+                        icon: const Icon(Icons.menu_book_outlined, size: 18),
+                        label: Text(wikiCopy.text('wiki.glossary.open')),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Wrap(
@@ -358,6 +408,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                   _FilterChip(
                     key: ValueKey('workout.filter.class.${value.name}'),
                     label: vocab.exerciseClassLabel(value, locale),
+                    icon: exerciseClassIcon(value),
                     selected: _classes.contains(value),
                     onSelected: (selected) {
                       setState(() {
@@ -375,6 +426,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                   _FilterChip(
                     key: ValueKey('workout.filter.category.${value.name}'),
                     label: vocab.trainingCategoryLabel(value, locale),
+                    icon: Icons.category_outlined,
                     selected: _categories.contains(value),
                     onSelected: (selected) {
                       setState(() {
@@ -394,6 +446,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                   _FilterChip(
                     key: ValueKey('workout.filter.body_area.${area.id}'),
                     label: area.displayName.text,
+                    icon: bodyAreaIcon(area.id),
                     selected: _bodyAreas.contains(area.id),
                     onSelected: (selected) {
                       setState(() {
@@ -413,6 +466,8 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                   _FilterChip(
                     key: ValueKey('workout.filter.equipment.${family.id}'),
                     label: family.displayName.text,
+                    icon: equipmentFamilyVisual(family.id).icon,
+                    selectedColor: equipmentFamilyVisual(family.id).soft,
                     selected: _families.contains(family.id),
                     onSelected: (selected) {
                       setState(() {
@@ -473,6 +528,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
     }
     final exercises = snapshot.data!;
     if (exercises.isEmpty) return _buildEmptyState(context);
+    final wikiRepository = widget.wikiRepository;
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: exercises.length,
@@ -484,6 +540,16 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
           exercise: exercise,
           vocabulary: vocab,
           locale: locale,
+          onOpenWiki: wikiRepository == null
+              ? null
+              : () => showExerciseWikiSheet(
+                  context,
+                  repository: wikiRepository,
+                  catalog: widget.catalog,
+                  vocabulary: vocab,
+                  exerciseId: exercise.id,
+                  locale: locale,
+                ),
           onTap: () => widget.onSelect(exercise),
         );
       },
@@ -561,11 +627,15 @@ class _FilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onSelected,
+    this.icon,
+    this.selectedColor = ZenColors.surfaceWarm,
   });
 
   final String label;
   final bool selected;
   final ValueChanged<bool> onSelected;
+  final IconData? icon;
+  final Color selectedColor;
 
   @override
   Widget build(BuildContext context) {
@@ -573,9 +643,14 @@ class _FilterChip extends StatelessWidget {
       padding: const EdgeInsets.only(right: 6),
       child: FilterChip(
         label: Text(label),
+        avatar: icon == null
+            ? null
+            : ExcludeSemantics(
+                child: Icon(icon, size: 16, color: ZenColors.brandDeep),
+              ),
         selected: selected,
         onSelected: onSelected,
-        selectedColor: ZenColors.surfaceWarm,
+        selectedColor: selectedColor,
         checkmarkColor: ZenColors.brandDeep,
       ),
     );
@@ -590,12 +665,14 @@ class _ExerciseCard extends StatelessWidget {
     required this.vocabulary,
     required this.locale,
     required this.onTap,
+    this.onOpenWiki,
   });
 
   final ExerciseSummary exercise;
   final WorkoutVocabulary vocabulary;
   final String locale;
   final VoidCallback onTap;
+  final VoidCallback? onOpenWiki;
 
   @override
   Widget build(BuildContext context) {
@@ -622,6 +699,15 @@ class _ExerciseCard extends StatelessWidget {
                   ),
                   if (exercise.name.usedFallback)
                     WorkoutFallbackChip(vocabulary: vocabulary, locale: locale),
+                  if (onOpenWiki != null)
+                    IconButton(
+                      key: ValueKey('workout.exercise.wiki.${exercise.id}'),
+                      tooltip: WikiCopy(
+                        locale,
+                      ).text('wiki.library.open_entry_tooltip'),
+                      icon: const Icon(Icons.menu_book_outlined, size: 20),
+                      onPressed: onOpenWiki,
+                    ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -691,6 +777,7 @@ class ExerciseLibraryPage extends StatelessWidget {
     required this.taxonomy,
     required this.vocabulary,
     required this.locale,
+    this.wikiRepository,
   });
 
   /// Exercise library repository.
@@ -704,6 +791,9 @@ class ExerciseLibraryPage extends StatelessWidget {
 
   /// Requested locale.
   final String locale;
+
+  /// Optional exercise wiki repository for entry sheets/hotlinks (P2.12).
+  final ExerciseWikiRepository? wikiRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -729,6 +819,7 @@ class ExerciseLibraryPage extends StatelessWidget {
             catalog: snapshot.data!,
             vocabulary: vocabulary,
             locale: locale,
+            wikiRepository: wikiRepository,
             onSelect: (summary) {
               Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
@@ -737,6 +828,7 @@ class ExerciseLibraryPage extends StatelessWidget {
                     catalog: snapshot.data!,
                     vocabulary: vocabulary,
                     locale: locale,
+                    wikiRepository: wikiRepository,
                     exerciseId: summary.id,
                   ),
                 ),
@@ -749,7 +841,7 @@ class ExerciseLibraryPage extends StatelessWidget {
   }
 }
 
-/// Exercise detail with canonical muscle mapping (no wiki claims/citations UI).
+/// Exercise detail with canonical muscle mapping and optional wiki evidence.
 class ExerciseDetailPage extends StatelessWidget {
   /// Creates a detail page from loaded [detail].
   const ExerciseDetailPage({
@@ -758,6 +850,7 @@ class ExerciseDetailPage extends StatelessWidget {
     required this.catalog,
     required this.vocabulary,
     required this.locale,
+    this.wikiRepository,
   }) : _detail = detail,
        _library = null,
        _exerciseId = null;
@@ -769,6 +862,7 @@ class ExerciseDetailPage extends StatelessWidget {
     required this.catalog,
     required this.vocabulary,
     required this.locale,
+    this.wikiRepository,
     required String exerciseId,
   }) : _detail = null,
        _library = library,
@@ -782,6 +876,9 @@ class ExerciseDetailPage extends StatelessWidget {
 
   final ExerciseLibraryRepository? _library;
   final String? _exerciseId;
+
+  /// Optional exercise wiki repository for evidence/citations/hotlinks.
+  final ExerciseWikiRepository? wikiRepository;
 
   /// Canonical taxonomy.
   final TaxonomyCatalog catalog;
@@ -831,6 +928,7 @@ class ExerciseDetailPage extends StatelessWidget {
 
   Widget _buildPage(BuildContext context, ExerciseDetail loaded) {
     final summary = loaded.summary;
+    final wiki = wikiRepository;
     final textTheme = Theme.of(context).textTheme;
     final groupsById = {for (final g in catalog.muscleGroups) g.id: g};
     final regionsById = {for (final r in catalog.muscleRegions) r.id: r};
@@ -1030,11 +1128,33 @@ class ExerciseDetailPage extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       for (final groupId in summary.targetMuscleGroupIds)
-                        WorkoutChip(
-                          label:
-                              groupsById[groupId]?.displayName.text ?? groupId,
-                          icon: Icons.adjust_rounded,
-                        ),
+                        if (wiki == null)
+                          WorkoutChip(
+                            label:
+                                groupsById[groupId]?.displayName.text ??
+                                groupId,
+                            icon: Icons.adjust_rounded,
+                          )
+                        else
+                          Semantics(
+                            button: true,
+                            child: InkWell(
+                              key: ValueKey('workout.detail.group.$groupId'),
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: () => showMuscleGroupWikiSheet(
+                                context,
+                                repository: wiki,
+                                groupId: groupId,
+                                locale: locale,
+                              ),
+                              child: WorkoutChip(
+                                label:
+                                    groupsById[groupId]?.displayName.text ??
+                                    groupId,
+                                icon: Icons.adjust_rounded,
+                              ),
+                            ),
+                          ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -1050,11 +1170,33 @@ class ExerciseDetailPage extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       for (final groupId in summary.supportingMuscleGroupIds)
-                        WorkoutChip(
-                          label:
-                              groupsById[groupId]?.displayName.text ?? groupId,
-                          icon: Icons.add_circle_outline,
-                        ),
+                        if (wiki == null)
+                          WorkoutChip(
+                            label:
+                                groupsById[groupId]?.displayName.text ??
+                                groupId,
+                            icon: Icons.add_circle_outline,
+                          )
+                        else
+                          Semantics(
+                            button: true,
+                            child: InkWell(
+                              key: ValueKey('workout.detail.group.$groupId'),
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: () => showMuscleGroupWikiSheet(
+                                context,
+                                repository: wiki,
+                                groupId: groupId,
+                                locale: locale,
+                              ),
+                              child: WorkoutChip(
+                                label:
+                                    groupsById[groupId]?.displayName.text ??
+                                    groupId,
+                                icon: Icons.add_circle_outline,
+                              ),
+                            ),
+                          ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -1069,14 +1211,52 @@ class ExerciseDetailPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   for (final contribution in loaded.muscleContributions)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Text(
-                        '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
-                        ' — ${(contribution.contribution * 100).round()}%',
-                        style: textTheme.bodyMedium,
+                    if (wiki == null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
+                          ' — ${(contribution.contribution * 100).round()}%',
+                          style: textTheme.bodyMedium,
+                        ),
+                      )
+                    else
+                      Semantics(
+                        button: true,
+                        child: InkWell(
+                          key: ValueKey(
+                            'workout.detail.region.${contribution.regionId}',
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => showMuscleRegionWikiSheet(
+                            context,
+                            repository: wiki,
+                            regionId: contribution.regionId,
+                            locale: locale,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
+                                    ' — ${(contribution.contribution * 100).round()}%',
+                                    style: textTheme.bodyMedium,
+                                  ),
+                                ),
+                                const ExcludeSemantics(
+                                  child: Icon(
+                                    Icons.link_rounded,
+                                    size: 16,
+                                    color: ZenColors.brandDeep,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
                 ],
               ),
             ),
@@ -1109,6 +1289,22 @@ class ExerciseDetailPage extends StatelessWidget {
                 ],
               ),
             ),
+            if (wiki != null) ...[
+              const SizedBox(height: 12),
+              ExerciseWikiEvidenceSection(
+                repository: wiki,
+                exerciseId: summary.id,
+                locale: locale,
+                onOpenEntry: () => showExerciseWikiSheet(
+                  context,
+                  repository: wiki,
+                  catalog: catalog,
+                  vocabulary: vocabulary,
+                  exerciseId: summary.id,
+                  locale: locale,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -1125,6 +1321,7 @@ class ExercisePickerPage extends StatelessWidget {
     required this.catalog,
     required this.vocabulary,
     required this.locale,
+    this.wikiRepository,
   });
 
   /// Exercise library repository.
@@ -1139,6 +1336,9 @@ class ExercisePickerPage extends StatelessWidget {
   /// Requested locale.
   final String locale;
 
+  /// Optional exercise wiki repository for entry sheets/hotlinks (P2.12).
+  final ExerciseWikiRepository? wikiRepository;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1150,6 +1350,7 @@ class ExercisePickerPage extends StatelessWidget {
         catalog: catalog,
         vocabulary: vocabulary,
         locale: locale,
+        wikiRepository: wikiRepository,
         onSelect: (summary) => Navigator.of(context).pop(summary),
       ),
     );

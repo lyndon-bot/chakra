@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
+import '../../data/repositories/exercise_wiki_repository.dart';
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/localization_repository.dart';
 import '../../data/repositories/repository_types.dart';
@@ -38,6 +39,7 @@ class WorkoutModulePage extends StatefulWidget {
     this.locale = kDefaultLocale,
     this.vocabulary,
     this.catalog,
+    this.wikiRepository,
     this.initialSection = WorkoutSection.plans,
   });
 
@@ -64,6 +66,10 @@ class WorkoutModulePage extends StatefulWidget {
 
   /// Optional preloaded taxonomy catalog for tests/embedding.
   final TaxonomyCatalog? catalog;
+
+  /// Optional exercise wiki repository for entry sheets/evidence/hotlinks
+  /// (P2.12). When null the P2.1 library/detail behavior is unchanged.
+  final ExerciseWikiRepository? wikiRepository;
 
   /// Initial selected section.
   final WorkoutSection initialSection;
@@ -216,6 +222,7 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
                 catalog: catalog,
                 vocabulary: vocabulary,
                 locale: locale,
+                wikiRepository: widget.wikiRepository,
               ),
               WorkoutLogTab(
                 sessionRepository: widget.sessionRepository,
@@ -240,12 +247,14 @@ class _WorkoutLibraryTab extends StatelessWidget {
     required this.catalog,
     required this.vocabulary,
     required this.locale,
+    required this.wikiRepository,
   });
 
   final ExerciseLibraryRepository library;
   final TaxonomyCatalog catalog;
   final WorkoutVocabulary vocabulary;
   final String locale;
+  final ExerciseWikiRepository? wikiRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +263,7 @@ class _WorkoutLibraryTab extends StatelessWidget {
       catalog: catalog,
       vocabulary: vocabulary,
       locale: locale,
+      wikiRepository: wikiRepository,
       onSelect: (summary) {
         Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
@@ -262,6 +272,7 @@ class _WorkoutLibraryTab extends StatelessWidget {
               catalog: catalog,
               vocabulary: vocabulary,
               locale: locale,
+              wikiRepository: wikiRepository,
               exerciseId: summary.id,
             ),
           ),

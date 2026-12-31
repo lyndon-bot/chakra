@@ -31,6 +31,7 @@ class ChartsModuleView extends StatefulWidget {
     this.locale = 'en',
     this.config = const ChartsDashboardConfig(),
     this.showHeading = true,
+    this.onOpenMuscleGroup,
   });
 
   /// P2.10 local analytics engine.
@@ -47,6 +48,9 @@ class ChartsModuleView extends StatefulWidget {
 
   /// Whether to show the section heading above the cards.
   final bool showHeading;
+
+  /// Optional local callback to open a canonical muscle-group wiki entry.
+  final ValueChanged<String>? onOpenMuscleGroup;
 
   @override
   State<ChartsModuleView> createState() => _ChartsModuleViewState();
@@ -117,7 +121,11 @@ class _ChartsModuleViewState extends State<ChartsModuleView> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                MuscleHeatmapCard(data: data.heatmap, copy: copy),
+                MuscleHeatmapCard(
+                  data: data.heatmap,
+                  copy: copy,
+                  onOpenMuscleGroup: widget.onOpenMuscleGroup,
+                ),
                 const SizedBox(height: 16),
                 DimensionRadarCard(data: data.radar, copy: copy),
                 const SizedBox(height: 16),

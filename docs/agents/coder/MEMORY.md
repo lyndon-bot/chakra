@@ -43,6 +43,13 @@
   [P2.13_WORKOUT_STRUCTURES.md](../../P2.13_WORKOUT_STRUCTURES.md). No schema/migration, shell,
   reward, analytics, or seeding changes. `fvm flutter analyze` clean; full `fvm flutter test`
   482 passed.
+- **P2.12 exercise wiki UI (F-018) is implemented on `feature/exercise-wiki` (unmerged; awaiting
+  review).** It adds the asset-backed `AssetExerciseWikiRepository`, production exercise/muscle/
+  term/glossary sheets, curated local hotlinks, claim-level E1–E4 citation UI, P1.13 badges,
+  search/filter wiring, and optional shell/Training/detail/heatmap integration over the accepted
+  P1.12 assets; see [P2.12_EXERCISE_WIKI_UI.md](../../P2.12_EXERCISE_WIKI_UI.md). No schema,
+  seeding, network, permission, dependency, or review-code changes; P1.8 legal/Spanish,
+  63-region visual IDs, citation browser hand-off, and production wiki seeding remain follow-ups.
 - **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
   `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
   merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
@@ -265,7 +272,7 @@
   the engine returns; and use `ensureVisible` for controls inside modal bottom-sheet scroll views
   in widget tests. Keep card widgets purely presentation; never recompute engine metrics or
   invent actions/context.
-### 2026-12-30 — Session 6 (P2.13 workout structures)
+### 2026-12-30 — Session 6e (P2.13 workout structures)
 
 - **Task:** P2.13 / F-019 workout block builder and load logging UI on `feature/workout-structures`
   (based on current `develop` after Waves A/B).
@@ -301,6 +308,41 @@
   shared validator for shape/load/RPE invariants, and keep P2.1 tests' copy/keys stable (update
   only the intentional copy expectation). For multi-step Drift widget tests, use explicit
   real-async turns and verify the production widget suite with a captured full-suite log.
+### 2026-12-30 — Session 6 (P2.12 exercise wiki UI)
+
+- **Task:** P2.12 / F-018 exercise wiki sheets, curated hotlinks, badges, filters, citations,
+  attribution, and review dates on `feature/exercise-wiki` (based on develop after Waves A/B).
+- **What I did:** Added the production `AssetExerciseWikiRepository` over accepted
+  `exercise_wiki.json`/`muscle_wiki.json`/`wiki_terms.json` + approved library reads, with
+  displayable-only filtering, D-23 E1–E3 citation guard, EN fallback markers, indirect citation
+  notes, 24-group/63-region/120-term reads, locale-aware single-target hotlink registry, and
+  accent-insensitive local search/filters (exercise search delegated to the library). Added
+  `lib/features/wiki/` UI (exercise/muscle/term/glossary sheets, evidence badges, citation tiles
+  with local URL copy, attribution/review disclosure, accessible chips, explicit app-copy
+  hotlinks with whole-token/longest-first/case-accent-insensitive matcher and stacked back path).
+  Extended `ExerciseWikiRepository` models/interface additively (stable IDs, indirect citations,
+  hotlink target kind/ID, muscle reads, term metadata) and wired optional `wikiRepository`
+  through library/detail/Training/Home shell + heatmap callback; `main.dart` constructs the
+  production repository. Added 20 tests across repository/hotlink/widget suites, docs
+  `P2.12_EXERCISE_WIKI_UI.md`, and this memory entry. `fvm flutter analyze` clean; full
+  `fvm flutter test` 493 passed. Not pushed/merged.
+- **What I learned:** Production P1.12 claim reads must be guarded at E1–E3 for the D-23
+  journal+institutional pair even though the asset is validated; E4 exercise/term claims remain
+  E4 and exercise-wide grades must never be derived. Hotlink safety belongs in two layers: the
+  asset adapter excludes non-single-target/search-only rows, and the matcher skips ambiguous
+  same-surface multi-target matches while matching whole tokens/longest phrases. Explicit app
+  copy (not arbitrary prose/citations) is the safe hotlink surface. Keeping wiki parameters
+  optional preserves P2.1 behavior/tests when no repository is injected.
+- **Mistake made:** First widget-test drafts awaited cached asset futures directly in the
+  fake-async zone / used `pumpAndSettle` while a spinner waited on real async asset chains,
+  causing timeouts; localized tests also looked for the English sheet title in Spanish mode.
+  Fixed by warming repository futures in `setUpAll`, using a settle helper with a real-async
+  turn, and matching localized titles. Also added a `Flexible` label to shared `WorkoutChip`
+  after long metadata chips overflowed narrow wraps.
+- **Lesson:** For asset-backed widget tests, warm futures in `setUpAll` and allow a real-async
+  turn for nested async chains; assert localized titles per locale; make chip labels flexible
+  so long P1.12 metadata never overflows. Keep wiki integration optional/null-preserving so
+  parallel library/image-search branches can merge focused hooks.
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
 - **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
