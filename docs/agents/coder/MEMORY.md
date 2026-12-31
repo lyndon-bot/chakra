@@ -10,6 +10,15 @@
 
 ## Current Focus
 
+- **Phase 2 Wave C integration is verified on `test/integration-phase-2-wave-c` (unmerged to
+  `develop`).** P2.14 owner import, P2.15 body-image search, P2.8 goals, P2.11 insights UI,
+  P2.13 workout structures, and P2.12 exercise wiki UI are merged and wired into the production
+  app; see [P2_WAVE_C_INTEGRATION.md](../../P2_WAVE_C_INTEGRATION.md). Home hosts avatar, Zen Coin
+  scoreboard, goals, charts/heatmap (with wiki group sheets), weekly recap, and insight cards;
+  Profile settings opens the D-50 owner import; Training combines body-image search, affected
+  muscle maps, wiki sheets/glossary, and structured blocks. `fvm flutter analyze` clean; full
+  `fvm flutter test` 615 passed. Feature branches remain unmerged; P1.8 gates, 63-region mapping,
+  wiki seeding, and small-height library responsiveness remain follow-ups.
 - **P2.14 owner journal import (F-014 reactivation, D-50) is implemented on
   `feature/owner-journal-import` (unmerged; awaiting review).** The production Profile/Settings
   entry lets the owner choose `private/profile/review_profile.json` locally, preview
@@ -115,6 +124,40 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 7 (P2 Wave C integration)
+
+- **Task:** Phase 2 Wave C integration on `test/integration-phase-2-wave-c` (P2.14 + P2.15 + P2.8 +
+  P2.11 + P2.13 + P2.12; throwaway integration branch, not a Phase 3 sign-off).
+- **What I did:** Merged `feature/owner-journal-import` (`29f5435`), `feature/body-image-search`
+  (`d81fef0`), `feature/goals` (`30bb86e`), `feature/insights-ui` (`8cdcc43`),
+  `feature/workout-structures` (`bac4130`), and the follow-up `feature/exercise-wiki` (`c4da6e5`)
+  in dependency order with `--no-ff`. Resolved `home_page.dart`/`app_shell.dart` wiring conflicts
+  (goals + insights + wiki + owner importer all preserved), combined the P2.15 muscle-search
+  library UI with the P2.12 wiki intro/glossary/chips/detail section in
+  `exercise_library_page.dart`, and preserved all `MEMORY.md`/`PLAN.md` history (sessions 6a–6f,
+  learnings L-018–L-022). Added `test/p2_wave_c_integration_test.dart` covering Home sections,
+  active goal/editor, D-50 owner-import rewards/streak plus ordinary-import exclusion, Profile
+  settings owner-import reachability, body-image filtering/affected-muscle map/wiki detail, and
+  structured superset plan/round logging on the production shell. Wrote
+  `docs/P2_WAVE_C_INTEGRATION.md`. `fvm flutter analyze` clean; full `fvm flutter test` 615 passed.
+  No schema/migration/dependency/permission/network/review-code/private-data changes; not pushed
+  or merged to develop.
+- **What I learned:** Mirror the production wiki repository in integration test harnesses (an
+  omitted optional `exerciseWiki` silently hides P2.12 UI), keep Drift-backed owner-import/ledger
+  checks in a plain `test` rather than fake-async `testWidgets`, and use an explicitly larger test
+  surface when verifying the combined library header on the Production shell. Resolve paired
+  library branches by keeping P2.15's `StreamBuilder`/filter query path and P2.12's optional wiki
+  hooks, not by dropping either.
+- **Mistake made:** Initially built the integration test without passing `exerciseWiki` into the
+  test app and with owner-import DB work inside `testWidgets` fake async, causing pump timeouts;
+  split pure data-hook assertions into a plain test, wired the wiki repository, and raised the
+  library test surface. Also had to re-apply the goal test clock fix after `dart format` changed
+  the text I was matching; verified with targeted reruns before the full suite.
+- **Lesson:** After merging optional-wiring features, verify the production shell test harness
+  passes every new dependency exactly as `main.dart` does; separate fake-async widget tests from
+  direct Drift/domain assertions; and rerun each new integration test individually before the full
+  suite when debugging hangs.
 
 ### 2026-12-30 — Session 6a (P2.14 owner journal import)
 - **Task:** P2.14 / F-014 reactivation under the owner-authorized D-50 exception on
@@ -308,7 +351,8 @@
   shared validator for shape/load/RPE invariants, and keep P2.1 tests' copy/keys stable (update
   only the intentional copy expectation). For multi-step Drift widget tests, use explicit
   real-async turns and verify the production widget suite with a captured full-suite log.
-### 2026-12-30 — Session 6 (P2.12 exercise wiki UI)
+
+### 2026-12-30 — Session 6f (P2.12 exercise wiki UI)
 
 - **Task:** P2.12 / F-018 exercise wiki sheets, curated hotlinks, badges, filters, citations,
   attribution, and review dates on `feature/exercise-wiki` (based on develop after Waves A/B).
@@ -719,6 +763,12 @@
   a 0-based round within rounds while straight/ad-hoc sets reject rounds. Exercise class
   (compound/isolation) is never a block type. Multi-step Drift aggregate loads/saves in fake-async
   widget tests may need repeated `runAsync` + `pump` turns before asserting.
+- [L-023] Wave C optional-wiring integration: mirror `main.dart` in shell test harnesses
+  (pass `exerciseWiki`, goal/integration bundle) or new UI silently disappears; combine the P2.15
+  body-image query/StreamBuilder path with P2.12 optional wiki hooks rather than choosing one;
+  keep owner-import/Drift assertions in plain tests, not fake-async widget tests; and set a larger
+  test surface for the combined Training library header until responsive header work lands.
+
 ## Entry template (required fields)
 
 ```markdown
