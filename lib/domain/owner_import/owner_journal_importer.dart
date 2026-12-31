@@ -8,10 +8,15 @@
 /// existing scoreboard/streak. Ordinary imported/starter rows elsewhere remain
 /// excluded because the default source processors are unchanged.
 ///
-/// No schema or migration change is used: the imported session's stable source
-/// key is preserved in the existing `workout_logs.notes` field, and the ledger's
-/// unique `source_event_id` provides durable reward idempotency.
+/// Imported sessions keep their stable source key in `workout_logs.notes`, and
+/// the ledger's unique `source_event_id` provides durable reward idempotency.
+/// Schema v3 adds `owner_import_entries` for source names, the journal's own
+/// muscle-group tags, canonical mappings, and in-app remapping.
 library;
+
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
 
 import '../../data/app_database.dart';
 import '../../data/repositories/exercise_reference_catalog.dart';
@@ -23,6 +28,7 @@ import '../../data/repositories/workout_types.dart';
 import '../economy/zen_economy_service.dart';
 import 'owner_journal_document.dart';
 import 'owner_journal_mapper.dart';
+import 'owner_journal_stored_entry.dart';
 
 /// Preview counts and warnings shown before the owner confirms an import.
 final class OwnerJournalImportPreview {
@@ -37,6 +43,8 @@ final class OwnerJournalImportPreview {
     required this.exerciseEntryCount,
     required this.resolvedByCanonicalIdCount,
     required this.resolvedByNameCount,
+    required this.resolvedBySimilarityCount,
+    required this.resolvedByManualCount,
     required this.unresolvedExerciseEntryCount,
     required this.invalidCanonicalIdCount,
     required this.setsToCreateCount,
@@ -72,7 +80,13 @@ final class OwnerJournalImportPreview {
   /// Exercise entries resolved by normalized name/alias matching.
   final int resolvedByNameCount;
 
-  /// Exercise entries that remained unresolved (never guessed).
+  /// Exercise entries resolved by the group/name similarity fallback.
+  final int resolvedBySimilarityCount;
+
+  /// Exercise entries resolved by an owner remap stored in the app.
+  final int resolvedByManualCount;
+
+  /// Exercise entries that remained unresolved (no name/group signal).
   final int unresolvedExerciseEntryCount;
 
   /// Non-empty source canonical IDs not found in the approved catalog.
@@ -96,7 +110,10 @@ final class OwnerJournalImportPreview {
 
   /// Total resolved exercise mappings.
   int get resolvedExerciseEntryCount =>
-      resolvedByCanonicalIdCount + resolvedByNameCount;
+      resolvedByCanonicalIdCount +
+      resolvedByNameCount +
+      resolvedBySimilarityCount +
+      resolvedByManualCount;
 }
 
 /// Result counts for one confirmed owner import.
@@ -150,7 +167,7 @@ final class OwnerJournalImportReport {
   final List<String> warnings;
 }
 
-/// Production owner-journal importer over existing schema v2 tables.
+/// Production owner-journal importer over the shared local schema.
 final class OwnerJournalImporter {
   /// Creates the importer with the shared local database, repositories,
   /// approved exercise catalog, and economy service.
@@ -175,7 +192,8 @@ final class OwnerJournalImporter {
   ) async {
     final catalog = await _exerciseCatalog.load();
     final matcher = OwnerJournalExerciseMatcher(catalog);
-    return _prepare(document, matcher).preview;
+    final manualMappings = await _loadManualMappings();
+    return _prepare(document, matcher, manualMappings).preview;
   }
 
   /// Imports every valid dated session in [document] after confirmation.
@@ -189,7 +207,8 @@ final class OwnerJournalImporter {
   }) async {
     final catalog = await _exerciseCatalog.load();
     final matcher = OwnerJournalExerciseMatcher(catalog);
-    final plan = _prepare(document, matcher);
+    final manualMappings = await _loadManualMappings();
+    final plan = _prepare(document, matcher, manualMappings);
     final existing = await _loadExistingImportedSessions();
     final warnings = <String>[...plan.preview.warnings];
 
@@ -200,11 +219,29 @@ final class OwnerJournalImporter {
     var rewardsAlreadyPresent = 0;
     var rewardsNotRecorded = 0;
     var missingMarkerSessionsSkipped = 0;
+    var upgradedImportedSessions = 0;
 
     for (final prepared in plan.sessions) {
       final existingRow = existing.sessionsBySourceKey[prepared.sourceKey];
       if (existingRow != null) {
         sessionsAlreadyPresent++;
+        // Sessions imported by builds that predate owner-import entries have
+        // no stored source entries. Re-importing the owner file upgrades them:
+        // store the source entries/muscle groups and rebuild only imported
+        // sets from the new mappings. Manual sets and the reward ledger stay
+        // untouched.
+        if (!await _hasOwnerEntries(existingRow.sessionId) &&
+            prepared.hasExerciseEntries) {
+          await _database.transaction(() async {
+            await _insertOwnerEntries(existingRow.sessionId, prepared);
+            setsCreated += await _rebuildImportedSetsFromPrepared(
+              existingRow.sessionId,
+              prepared,
+              existingRow.localDate,
+            );
+          });
+          upgradedImportedSessions++;
+        }
         final existingEntry = await _economyService.repository
             .findEntryBySourceEventId(prepared.sourceKey);
         if (existingEntry != null) {
@@ -253,42 +290,12 @@ final class OwnerJournalImporter {
             origin: RecordOrigin.imported,
           ),
         );
-        var createdSets = 0;
-        var nextSetIndex = 0;
-        for (final preparedEntry in prepared.entries) {
-          final match = preparedEntry.match;
-          final entry = preparedEntry.entry;
-          final reps = entry.reps;
-          if (!match.isResolved ||
-              entry.reportedSetCount <= 0 ||
-              reps == null) {
-            continue;
-          }
-          final exerciseId = match.exerciseId!;
-          for (
-            var setOffset = 0;
-            setOffset < entry.reportedSetCount;
-            setOffset++
-          ) {
-            await _sessionRepository.logSet(
-              WorkoutSetDraft(
-                workoutLogId: sessionId,
-                blockItemId: null,
-                roundIndex: null,
-                exerciseId: exerciseId,
-                setIndex: nextSetIndex++,
-                localDate: prepared.date,
-                reps: reps,
-                durationSeconds: null,
-                load: _loadFor(entry),
-                rpe: null,
-                completedAtUtc: _anchorFor(prepared.date),
-                origin: RecordOrigin.imported,
-              ),
-            );
-            createdSets++;
-          }
-        }
+        await _insertOwnerEntries(sessionId, prepared);
+        final createdSets = await _createSetsFromPrepared(
+          sessionId,
+          prepared,
+          prepared.date,
+        );
         final outcome = await _award(
           prepared,
           effort: effort,
@@ -320,6 +327,13 @@ final class OwnerJournalImporter {
         'entry without a session marker and were skipped to avoid duplicates.',
       );
     }
+    if (upgradedImportedSessions > 0) {
+      warnings.add(
+        '$upgradedImportedSessions previously imported session(s) were '
+        'updated with source muscle groups and automatically mapped exercises; '
+        'imported sets were rebuilt.',
+      );
+    }
 
     return OwnerJournalImportReport(
       effort: effort,
@@ -334,6 +348,279 @@ final class OwnerJournalImporter {
       undatedEntriesSkipped: plan.preview.undatedEntryCount,
       warnings: List.unmodifiable(warnings),
     );
+  }
+
+  /// Watches source exercise entries stored for one imported session.
+  Stream<List<OwnerJournalStoredEntry>> watchSessionEntries(int workoutLogId) {
+    final query = _database.select(_database.ownerImportEntries)
+      ..where((table) => table.workoutLogId.equals(workoutLogId))
+      ..orderBy([(table) => OrderingTerm(expression: table.orderIndex)]);
+    return query.watch().map(
+      (rows) => List.unmodifiable(rows.map(_storedEntry)),
+    );
+  }
+
+  /// Watches one summary per unique imported source exercise label.
+  ///
+  /// Automatic-similarity matches sort first so the owner can review them
+  /// from the in-app mapping manager. Remapping a summary applies to every
+  /// session using that source label.
+  Stream<List<OwnerJournalMappingSummary>> watchMappingSummaries() {
+    final query = _database.select(_database.ownerImportEntries);
+    return query.watch().map((rows) {
+      final accumulators = <String, _MappingAccumulator>{};
+      for (final row in rows) {
+        final accumulator = accumulators.putIfAbsent(
+          row.nameKey,
+          () => _MappingAccumulator(row),
+        );
+        accumulator.add(row);
+      }
+      final summaries = [
+        for (final accumulator in accumulators.values) accumulator.toSummary(),
+      ];
+      summaries.sort((a, b) {
+        final byReview = (b.needsReview ? 1 : 0).compareTo(
+          a.needsReview ? 1 : 0,
+        );
+        if (byReview != 0) return byReview;
+        final byCount = b.entryCount.compareTo(a.entryCount);
+        if (byCount != 0) return byCount;
+        return a.sourceName.toLowerCase().compareTo(b.sourceName.toLowerCase());
+      });
+      return List.unmodifiable(summaries);
+    });
+  }
+
+  /// Remaps every imported entry with [nameKey] to [canonicalExerciseId].
+  ///
+  /// The mapping is stored with `mapping_method='manual'`, becomes the
+  /// preferred mapping for future imports of the same source label, and
+  /// rebuilds imported sets in every affected session. Manual sets are kept.
+  Future<void> remapSourceName({
+    required String nameKey,
+    required String canonicalExerciseId,
+  }) async {
+    final catalog = await _exerciseCatalog.load();
+    final matcher = OwnerJournalExerciseMatcher(catalog);
+    if (!matcher.hasExerciseId(canonicalExerciseId)) {
+      throw ArgumentError.value(
+        canonicalExerciseId,
+        'canonicalExerciseId',
+        'not in the approved exercise catalog',
+      );
+    }
+    final key = nameKey.trim();
+    if (key.isEmpty) return;
+
+    await _database.transaction(() async {
+      final affected = await (_database.select(
+        _database.ownerImportEntries,
+      )..where((table) => table.nameKey.equals(key))).get();
+      if (affected.isEmpty) return;
+
+      await (_database.update(
+        _database.ownerImportEntries,
+      )..where((table) => table.nameKey.equals(key))).write(
+        OwnerImportEntriesCompanion(
+          canonicalExerciseId: Value(canonicalExerciseId),
+          mappingMethod: Value(OwnerJournalMappingMethod.manual.storageKey),
+          updatedAt: Value(DateTime.now().toUtc()),
+        ),
+      );
+
+      final sessionIds = {for (final row in affected) row.workoutLogId};
+      for (final sessionId in sessionIds) {
+        await _rebuildSessionSetsFromStoredEntries(sessionId);
+      }
+    });
+  }
+
+  Future<bool> _hasOwnerEntries(int sessionId) async {
+    final row =
+        await (_database.select(_database.ownerImportEntries)
+              ..where((table) => table.workoutLogId.equals(sessionId))
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
+  Future<Map<String, String>> _loadManualMappings() async {
+    final rows =
+        await (_database.select(_database.ownerImportEntries)..where(
+              (table) => table.mappingMethod.equals(
+                OwnerJournalMappingMethod.manual.storageKey,
+              ),
+            ))
+            .get();
+    final mappings = <String, String>{};
+    for (final row in rows) {
+      final exerciseId = row.canonicalExerciseId;
+      if (exerciseId == null || exerciseId.isEmpty) continue;
+      mappings.putIfAbsent(row.nameKey, () => exerciseId);
+    }
+    return mappings;
+  }
+
+  Future<void> _insertOwnerEntries(
+    int sessionId,
+    _PreparedSession prepared,
+  ) async {
+    for (var index = 0; index < prepared.entries.length; index++) {
+      final preparedEntry = prepared.entries[index];
+      final entry = preparedEntry.entry;
+      if (!entry.isExercise) continue;
+      final sourceName = entry.name.trim().isNotEmpty
+          ? entry.name.trim()
+          : entry.raw.trim();
+      await _database
+          .into(_database.ownerImportEntries)
+          .insert(
+            OwnerImportEntriesCompanion(
+              workoutLogId: Value(sessionId),
+              orderIndex: Value(index),
+              sourceName: Value(sourceName),
+              nameKey: Value(ownerJournalSourceNameKey(sourceName)),
+              groupsJson: Value(jsonEncode(entry.groups)),
+              canonicalExerciseId: Value(preparedEntry.match.exerciseId),
+              mappingMethod: Value(preparedEntry.match.method.storageKey),
+              reportedSets: Value(entry.reportedSetCount),
+              reps: Value(entry.reps),
+              loadKg: Value(entry.loadKg),
+            ),
+          );
+    }
+  }
+
+  Future<int> _createSetsFromPrepared(
+    int sessionId,
+    _PreparedSession prepared,
+    LocalDate localDate,
+  ) async {
+    var createdSets = 0;
+    var nextSetIndex = 0;
+    for (final preparedEntry in prepared.entries) {
+      final match = preparedEntry.match;
+      final entry = preparedEntry.entry;
+      final reps = entry.reps;
+      if (!match.isResolved || entry.reportedSetCount <= 0 || reps == null) {
+        continue;
+      }
+      final exerciseId = match.exerciseId!;
+      for (var setOffset = 0; setOffset < entry.reportedSetCount; setOffset++) {
+        await _sessionRepository.logSet(
+          WorkoutSetDraft(
+            workoutLogId: sessionId,
+            blockItemId: null,
+            roundIndex: null,
+            exerciseId: exerciseId,
+            setIndex: nextSetIndex++,
+            localDate: localDate,
+            reps: reps,
+            durationSeconds: null,
+            load: _loadFor(entry),
+            rpe: null,
+            completedAtUtc: _anchorFor(localDate),
+            origin: RecordOrigin.imported,
+          ),
+        );
+        createdSets++;
+      }
+    }
+    return createdSets;
+  }
+
+  Future<int> _rebuildImportedSetsFromPrepared(
+    int sessionId,
+    _PreparedSession prepared,
+    LocalDate localDate,
+  ) async {
+    await _deleteImportedSets(sessionId);
+    return _createSetsFromPrepared(sessionId, prepared, localDate);
+  }
+
+  Future<void> _rebuildSessionSetsFromStoredEntries(int sessionId) async {
+    final sessionRow = await (_database.select(
+      _database.workoutLogs,
+    )..where((table) => table.id.equals(sessionId))).getSingleOrNull();
+    if (sessionRow == null) return;
+    final localDate = LocalDate.tryParse(sessionRow.localDate);
+    if (localDate == null) return;
+
+    final rows =
+        await (_database.select(_database.ownerImportEntries)
+              ..where((table) => table.workoutLogId.equals(sessionId))
+              ..orderBy([
+                (table) => OrderingTerm(expression: table.orderIndex),
+              ]))
+            .get();
+    await _deleteImportedSets(sessionId);
+
+    var nextSetIndex = 0;
+    for (final row in rows) {
+      final exerciseId = row.canonicalExerciseId;
+      final reps = row.reps;
+      final setCount = row.reportedSets;
+      if (exerciseId == null || reps == null || setCount == null) continue;
+      if (setCount <= 0) continue;
+      for (var setOffset = 0; setOffset < setCount; setOffset++) {
+        await _sessionRepository.logSet(
+          WorkoutSetDraft(
+            workoutLogId: sessionId,
+            blockItemId: null,
+            roundIndex: null,
+            exerciseId: exerciseId,
+            setIndex: nextSetIndex++,
+            localDate: localDate,
+            reps: reps,
+            durationSeconds: null,
+            load: _loadFromKg(row.loadKg),
+            rpe: null,
+            completedAtUtc: _anchorFor(localDate),
+            origin: RecordOrigin.imported,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteImportedSets(int sessionId) async {
+    await (_database.delete(_database.workoutSetLogs)..where(
+          (table) =>
+              table.workoutLogId.equals(sessionId) &
+              table.origin.equals('imported'),
+        ))
+        .go();
+  }
+
+  OwnerJournalStoredEntry _storedEntry(OwnerImportEntry row) {
+    return OwnerJournalStoredEntry(
+      id: row.id,
+      workoutLogId: row.workoutLogId,
+      orderIndex: row.orderIndex,
+      sourceName: row.sourceName,
+      nameKey: row.nameKey,
+      sourceGroups: _decodeGroups(row.groupsJson),
+      canonicalExerciseId: row.canonicalExerciseId,
+      mappingMethod: OwnerJournalMappingMethod.fromStorageKey(
+        row.mappingMethod,
+      ),
+      reportedSets: row.reportedSets ?? 0,
+      reps: row.reps,
+      loadKg: row.loadKg,
+    );
+  }
+
+  List<String> _decodeGroups(String groupsJson) {
+    try {
+      final decoded = jsonDecode(groupsJson);
+      if (decoded is List) {
+        return List.unmodifiable(decoded.whereType<String>());
+      }
+    } on FormatException {
+      // tolerate older or manually edited rows
+    }
+    return const [];
   }
 
   Future<ZenRewardOutcome> _award(
@@ -382,7 +669,11 @@ final class OwnerJournalImporter {
       }
       bySourceKey.putIfAbsent(
         sourceKey,
-        () => _ExistingImportedSession(localDate: date, effortTier: effort),
+        () => _ExistingImportedSession(
+          sessionId: row.id,
+          localDate: date,
+          effortTier: effort,
+        ),
       );
     }
     return _ExistingImportedSessions(bySourceKey);
@@ -391,6 +682,7 @@ final class OwnerJournalImporter {
   _ImportPlan _prepare(
     OwnerJournalDocument document,
     OwnerJournalExerciseMatcher matcher,
+    Map<String, String> manualMappings,
   ) {
     final seenSourceKeys = <String>{};
     final sessions = <_PreparedSession>[];
@@ -402,6 +694,8 @@ final class OwnerJournalImporter {
     var exerciseEntryCount = 0;
     var resolvedByCanonicalId = 0;
     var resolvedByName = 0;
+    var resolvedBySimilarity = 0;
+    var resolvedByManual = 0;
     var unresolvedExerciseEntries = 0;
     var invalidCanonicalIds = 0;
     var setsToCreate = 0;
@@ -435,18 +729,32 @@ final class OwnerJournalImporter {
           );
           continue;
         }
-        final match = matcher.match(entry);
+        final manualId = manualMappings[ownerJournalSourceNameKey(entry.name)];
+        var match = manualId != null && matcher.hasExerciseId(manualId)
+            ? OwnerJournalExerciseMatch(
+                manualId,
+                OwnerJournalMappingMethod.manual,
+              )
+            : matcher.match(entry);
+        if (!match.isResolved) {
+          match = matcher.matchBySimilarity(entry);
+        }
         final setCount = match.isResolved ? entry.reportedSetCount : 0;
         preparedEntries.add(
           _PreparedEntry(entry: entry, match: match, setCount: setCount),
         );
         exerciseEntryCount++;
-        if (match.method == OwnerJournalMappingMethod.canonicalId) {
-          resolvedByCanonicalId++;
-        } else if (match.method == OwnerJournalMappingMethod.normalizedName) {
-          resolvedByName++;
-        } else {
-          unresolvedExerciseEntries++;
+        switch (match.method) {
+          case OwnerJournalMappingMethod.canonicalId:
+            resolvedByCanonicalId++;
+          case OwnerJournalMappingMethod.normalizedName:
+            resolvedByName++;
+          case OwnerJournalMappingMethod.similarity:
+            resolvedBySimilarity++;
+          case OwnerJournalMappingMethod.manual:
+            resolvedByManual++;
+          case OwnerJournalMappingMethod.unresolved:
+            unresolvedExerciseEntries++;
         }
         if (entry.canonicalId != null &&
             entry.canonicalId!.trim().isNotEmpty &&
@@ -530,6 +838,14 @@ final class OwnerJournalImporter {
         'approved catalog; normalized name matching was attempted.',
       );
     }
+    if (resolvedBySimilarity > 0) {
+      warnings.add(
+        '$resolvedBySimilarity exercise entr'
+        '${resolvedBySimilarity == 1 ? 'y was' : 'ies were'} matched '
+        'automatically by name and muscle-group similarity; review them in a '
+        'session and use Remap to correct any match.',
+      );
+    }
     if (unresolvedExerciseEntries > 0) {
       warnings.add(
         '$unresolvedExerciseEntries exercise entr'
@@ -563,6 +879,8 @@ final class OwnerJournalImporter {
       exerciseEntryCount: exerciseEntryCount,
       resolvedByCanonicalIdCount: resolvedByCanonicalId,
       resolvedByNameCount: resolvedByName,
+      resolvedBySimilarityCount: resolvedBySimilarity,
+      resolvedByManualCount: resolvedByManual,
       unresolvedExerciseEntryCount: unresolvedExerciseEntries,
       invalidCanonicalIdCount: invalidCanonicalIds,
       setsToCreateCount: setsToCreate,
@@ -582,8 +900,9 @@ WorkoutKind _sessionKind(OwnerJournalSession session) {
   return WorkoutKind.other;
 }
 
-WorkoutLoad _loadFor(OwnerJournalEntry entry) {
-  final loadKg = entry.loadKg;
+WorkoutLoad _loadFor(OwnerJournalEntry entry) => _loadFromKg(entry.loadKg);
+
+WorkoutLoad _loadFromKg(double? loadKg) {
   if (loadKg != null && loadKg.isFinite && loadKg >= 0) {
     return WorkoutLoad.external(value: loadKg, unit: WeightUnit.kg);
   }
@@ -641,6 +960,9 @@ final class _PreparedSession {
   final LocalDate date;
   final List<_PreparedEntry> entries;
 
+  bool get hasExerciseEntries =>
+      entries.any((prepared) => prepared.entry.isExercise);
+
   Set<String> get resolvedExerciseIds => {
     for (final prepared in entries)
       if (prepared.match.isResolved) prepared.match.exerciseId!,
@@ -656,10 +978,12 @@ final class _ImportPlan {
 
 final class _ExistingImportedSession {
   const _ExistingImportedSession({
+    required this.sessionId,
     required this.localDate,
     required this.effortTier,
   });
 
+  final int sessionId;
   final LocalDate localDate;
   final EffortTier? effortTier;
 }
@@ -675,4 +999,58 @@ final class _SessionImportResult {
 
   final int setsCreated;
   final ZenRewardOutcome reward;
+}
+
+final class _MappingAccumulator {
+  _MappingAccumulator(OwnerImportEntry first)
+    : sourceName = first.sourceName,
+      sourceGroups = _decodeGroupsStatic(first.groupsJson),
+      canonicalExerciseId = first.canonicalExerciseId,
+      mappingMethod = first.mappingMethod,
+      _sessionIds = {first.workoutLogId};
+
+  String sourceName;
+  List<String> sourceGroups;
+  String? canonicalExerciseId;
+  String mappingMethod;
+  final Set<int> _sessionIds;
+  int entryCount = 0;
+
+  void add(OwnerImportEntry row) {
+    entryCount++;
+    _sessionIds.add(row.workoutLogId);
+    if (row.sourceName.trim().isNotEmpty) sourceName = row.sourceName;
+    if (sourceGroups.isEmpty) {
+      sourceGroups = _decodeGroupsStatic(row.groupsJson);
+    }
+    if (row.mappingMethod == OwnerJournalMappingMethod.manual.storageKey ||
+        mappingMethod != OwnerJournalMappingMethod.manual.storageKey) {
+      canonicalExerciseId = row.canonicalExerciseId;
+      mappingMethod = row.mappingMethod;
+    }
+  }
+
+  OwnerJournalMappingSummary toSummary() {
+    return OwnerJournalMappingSummary(
+      nameKey: ownerJournalSourceNameKey(sourceName),
+      sourceName: sourceName,
+      sourceGroups: sourceGroups,
+      canonicalExerciseId: canonicalExerciseId,
+      mappingMethod: OwnerJournalMappingMethod.fromStorageKey(mappingMethod),
+      entryCount: entryCount,
+      sessionCount: _sessionIds.length,
+    );
+  }
+}
+
+List<String> _decodeGroupsStatic(String groupsJson) {
+  try {
+    final decoded = jsonDecode(groupsJson);
+    if (decoded is List) {
+      return List.unmodifiable(decoded.whereType<String>());
+    }
+  } on FormatException {
+    // tolerate older or manually edited rows
+  }
+  return const [];
 }

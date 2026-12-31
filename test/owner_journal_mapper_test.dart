@@ -111,6 +111,46 @@ void main() {
     expect(unknown.method, OwnerJournalMappingMethod.unresolved);
   });
 
+  test('curated aliases and group-aware fallback resolve owner names', () {
+    OwnerJournalEntry entry({
+      required String name,
+      List<String> groups = const [],
+    }) {
+      return OwnerJournalEntry(
+        raw: '',
+        name: name,
+        kind: 'exercise',
+        canonicalId: null,
+        canonicalName: null,
+        sets: 1,
+        reps: 10,
+        loadKg: null,
+        groups: groups,
+      );
+    }
+
+    final deadlift = matcher.match(entry(name: 'Deadlift'));
+    expect(deadlift.exerciseId, 'Barbell_Deadlift');
+    expect(deadlift.method, OwnerJournalMappingMethod.normalizedName);
+
+    final hipAbduction = matcher.match(entry(name: 'Hip abduction'));
+    expect(hipAbduction.exerciseId, 'Thigh_Abductor');
+    expect(hipAbduction.method, OwnerJournalMappingMethod.normalizedName);
+
+    final groupFallback = matcher.matchBySimilarity(
+      entry(name: 'Mystery calf movement', groups: ['calves']),
+    );
+    expect(groupFallback.isResolved, isTrue);
+    expect(groupFallback.method, OwnerJournalMappingMethod.similarity);
+
+    final noSignal = matcher.matchBySimilarity(
+      entry(name: 'Synthetic Unmapped Movement'),
+    );
+    expect(noSignal.isResolved, isFalse);
+    expect(noSignal.method, OwnerJournalMappingMethod.unresolved);
+    expect(ownerJournalSourceNameKey('Arm curls'), 'arm curl');
+  });
+
   test(
     'preview counts dated/inferred sessions, mappings, sets, warnings',
     () async {

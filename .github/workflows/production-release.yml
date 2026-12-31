@@ -171,9 +171,21 @@ jobs:
 
           The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
+          ## Imported exercise mapping (v1.0.2+)
+
+          Updating from v1.0.1 keeps existing sessions, sets, and rewards. Re-import the same private
+          journal from Profile → Edit profile & settings → Owner journal import once after updating:
+          that adds per-exercise source muscle groups and maps every imported exercise to an approved
+          exercise. Imported sets are rebuilt for the mapped entries; the reward ledger is unchanged.
+          In the app, Training → Log → Exercise mappings lists every source exercise with its journal
+          muscle groups and current mapping; Remap updates all occurrences. The same controls appear
+          per imported session. Some mappings are automatic name/muscle-group approximations and are
+          labelled as such so the owner can correct them. Owner journal content and mapping rows remain
+          local to the device.
+
           ## Production scope
 
-          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, avatar, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging, nutrition/sleep/water tracking, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases.
+          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, avatar, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging, nutrition/sleep/water tracking, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases.
           EOF
 
       - name: Publish stable GitHub release

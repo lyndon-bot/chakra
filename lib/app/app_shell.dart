@@ -217,6 +217,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         vocabulary: widget.workoutVocabulary,
         catalog: widget.workoutCatalog,
         wikiRepository: widget.exerciseWiki,
+        ownerImporter: widget.integrations.ownerJournalImporter,
       ),
       NutritionModulePage(
         mealRepository: widget.mealRepository,

@@ -58,6 +58,19 @@ void main() {
     );
   });
 
+  test('keeps the journal muscle-group tags on each entry', () {
+    final json = syntheticOwnerJournalJson();
+    final sessions = json['sessions'] as List<dynamic>;
+    final entries =
+        (sessions.first as Map<String, dynamic>)['entries'] as List<dynamic>;
+    final legPress = entries[1] as Map<String, dynamic>;
+    legPress['groups'] = ['quadriceps', 'glutes', 42, '', '  '];
+
+    final document = OwnerJournalParser.parseString(jsonEncode(json));
+    expect(document.sessions.first.entries[1].groups, ['quadriceps', 'glutes']);
+    expect(document.sessions.first.entries[0].groups, isEmpty);
+  });
+
   test('derives reported set counts only from honest source metrics', () {
     const withSets = OwnerJournalEntry(
       raw: '',

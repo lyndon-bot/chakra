@@ -57,6 +57,7 @@ final class OwnerJournalEntry {
     required this.sets,
     required this.reps,
     required this.loadKg,
+    this.groups = const [],
   });
 
   /// Original line or mapped raw text from the preview file.
@@ -82,6 +83,12 @@ final class OwnerJournalEntry {
 
   /// Optional parsed load in kilograms from the source file.
   final double? loadKg;
+
+  /// Canonical muscle-group IDs supplied by the owner journal itself.
+  ///
+  /// These are kept separate from the approved exercise's body map: they are
+  /// the source's own tags and are shown even if the exercise is remapped.
+  final List<String> groups;
 
   /// Whether this entry is an exercise line eligible for canonical mapping.
   bool get isExercise => kind == 'exercise';

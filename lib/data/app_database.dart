@@ -346,6 +346,44 @@ class WorkoutSetLogs extends Table {
   ];
 }
 
+/// Per-entry provenance for owner-authorized journal imports.
+///
+/// Source exercise names, the journal's source muscle groups, and the current
+/// canonical mapping are kept locally so the session UI can show affected body
+/// parts and the owner can remap a source name without re-reading the file.
+/// Rows are populated only from an explicit owner import.
+@TableIndex(name: 'idx_owner_import_entries_name_key', columns: {#nameKey})
+class OwnerImportEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get workoutLogId =>
+      integer().references(WorkoutLogs, #id, onDelete: KeyAction.cascade)();
+  IntColumn get orderIndex => integer()();
+  TextColumn get sourceName => text()();
+  TextColumn get nameKey => text()();
+  TextColumn get groupsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get canonicalExerciseId => text().nullable()();
+  TextColumn get mappingMethod => text()();
+  IntColumn get reportedSets => integer().nullable()();
+  IntColumn get reps => integer().nullable()();
+  RealColumn get loadKg => real().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {workoutLogId, orderIndex},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (order_index >= 0)',
+    "CHECK (mapping_method IN ('canonical_id','normalized_name','similarity','manual','unresolved'))",
+    'CHECK (reported_sets IS NULL OR reported_sets >= 0)',
+    'CHECK (reps IS NULL OR reps >= 0)',
+    'CHECK (load_kg IS NULL OR load_kg >= 0)',
+  ];
+}
+
 @TableIndex(name: 'idx_zen_transactions_date', columns: {#localDate})
 class ZenTransactions extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -755,6 +793,7 @@ class UsageEvents extends Table {
     WorkoutBlocks,
     WorkoutBlockItems,
     WorkoutSetLogs,
+    OwnerImportEntries,
     ZenTransactions,
     Milestones,
     Quotes,
@@ -788,7 +827,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openProductionDatabase());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -806,6 +845,10 @@ class AppDatabase extends _$AppDatabase {
         if (version < 2) {
           await _migrateV1ToV2(m);
           version = 2;
+        }
+        if (version < 3) {
+          await _migrateV2ToV3(m);
+          version = 3;
         }
         if (version != to) {
           throw StateError('No migration registered for schema $from -> $to.');
@@ -859,6 +902,14 @@ class AppDatabase extends _$AppDatabase {
         },
       ),
     );
+  }
+
+  /// Schema v2 -> v3: add per-entry owner-import provenance. Existing tables
+  /// and ledger triggers are untouched; imported sessions can be populated by
+  /// re-running the owner import.
+  Future<void> _migrateV2ToV3(Migrator m) async {
+    await m.createTable(ownerImportEntries);
+    await m.createIndex(idxOwnerImportEntriesNameKey);
   }
 }
 

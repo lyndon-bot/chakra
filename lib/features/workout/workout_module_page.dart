@@ -16,8 +16,10 @@ import '../../data/repositories/localization_repository.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/workout_plan_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
+import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../theme/zen_tokens.dart';
 import 'exercise_library_page.dart';
+import 'owner_import_mapping_page.dart';
 import 'plan_editor_page.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_session_page.dart';
@@ -40,6 +42,7 @@ class WorkoutModulePage extends StatefulWidget {
     this.vocabulary,
     this.catalog,
     this.wikiRepository,
+    this.ownerImporter,
     this.initialSection = WorkoutSection.plans,
   });
 
@@ -70,6 +73,9 @@ class WorkoutModulePage extends StatefulWidget {
   /// Optional exercise wiki repository for entry sheets/evidence/hotlinks
   /// (P2.12). When null the P2.1 library/detail behavior is unchanged.
   final ExerciseWikiRepository? wikiRepository;
+
+  /// Optional owner-import service for source muscle groups and remapping.
+  final OwnerJournalImporter? ownerImporter;
 
   /// Initial selected section.
   final WorkoutSection initialSection;
@@ -216,6 +222,7 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
                 localDayService: widget.localDayService,
                 vocabulary: vocabulary,
                 locale: locale,
+                ownerImporter: widget.ownerImporter,
               ),
               _WorkoutLibraryTab(
                 library: widget.exerciseLibrary,
@@ -232,6 +239,7 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
                 localDayService: widget.localDayService,
                 vocabulary: vocabulary,
                 locale: locale,
+                ownerImporter: widget.ownerImporter,
               ),
             ],
           ),
@@ -294,6 +302,7 @@ class WorkoutPlansTab extends StatelessWidget {
     required this.localDayService,
     required this.vocabulary,
     required this.locale,
+    this.ownerImporter,
   });
 
   /// Plan repository.
@@ -316,6 +325,9 @@ class WorkoutPlansTab extends StatelessWidget {
 
   /// Requested locale.
   final String locale;
+
+  /// Optional owner-import service for session remapping.
+  final OwnerJournalImporter? ownerImporter;
 
   Future<void> _openEditor(BuildContext context, {int? planId}) async {
     await Navigator.of(context).push<int>(
@@ -344,6 +356,7 @@ class WorkoutPlansTab extends StatelessWidget {
           vocabulary: vocabulary,
           locale: locale,
           planId: planId,
+          ownerImporter: ownerImporter,
         ),
       ),
     );
@@ -557,6 +570,7 @@ class WorkoutLogTab extends StatefulWidget {
     required this.localDayService,
     required this.vocabulary,
     required this.locale,
+    this.ownerImporter,
   });
 
   /// Session repository.
@@ -579,6 +593,9 @@ class WorkoutLogTab extends StatefulWidget {
 
   /// Requested locale.
   final String locale;
+
+  /// Optional owner-import service for source muscle groups and remapping.
+  final OwnerJournalImporter? ownerImporter;
 
   @override
   State<WorkoutLogTab> createState() => _WorkoutLogTabState();
@@ -633,6 +650,22 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
     });
   }
 
+  Future<void> _openMappings() async {
+    final importer = widget.ownerImporter;
+    if (importer == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => OwnerImportMappingPage(
+          importer: importer,
+          library: widget.library,
+          catalog: widget.catalog,
+          vocabulary: widget.vocabulary,
+          locale: widget.locale,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openSession(int sessionId) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -645,6 +678,7 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
           vocabulary: widget.vocabulary,
           locale: widget.locale,
           sessionId: sessionId,
+          ownerImporter: widget.ownerImporter,
         ),
       ),
     );
@@ -661,6 +695,7 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
           localDayService: widget.localDayService,
           vocabulary: widget.vocabulary,
           locale: widget.locale,
+          ownerImporter: widget.ownerImporter,
         ),
       ),
     );
@@ -720,6 +755,13 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                     setState(() => _rangeDays = days);
                     _reload();
                   },
+                ),
+              if (widget.ownerImporter != null)
+                TextButton.icon(
+                  key: const ValueKey('workout.log.mappings'),
+                  onPressed: _openMappings,
+                  icon: const Icon(Icons.link, size: 18),
+                  label: Text(vocab.text('workout.log.mappings', locale)),
                 ),
             ],
           ),

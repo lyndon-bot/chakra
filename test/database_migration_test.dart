@@ -14,7 +14,7 @@ import 'package:zen_monkey/data/app_database.dart';
 /// for this schema because the generated `localized_text` table defines a
 /// `text` column that clashes with Drift's `Table.text`. Instead of modifying
 /// generated code, this helper executes the `fixed_sql` DDL stored in the
-/// committed `zen_monkey_v1.json` / `zen_monkey_v2.json` snapshots. The
+/// committed `zen_monkey_v1.json` / `zen_monkey_v2.json` / `zen_monkey_v3.json` snapshots. The
 /// verifier therefore still compares the migrated database against the real v2
 /// schema snapshot.
 final class _SnapshotSchemaHelper implements SchemaInstantiationHelper {
@@ -77,12 +77,13 @@ void main() {
   });
 
   test(
-    'schema v1 migrates to v2 preserving data, defaults, and ledger triggers',
+    'schema v1 migrates to v3 preserving data, defaults, and ledger triggers',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
           1: _snapshotStatements('test/drift_schemas/zen_monkey_v1.json'),
           2: _snapshotStatements('test/drift_schemas/zen_monkey_v2.json'),
+          3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
         }),
       );
       final schema = await verifier.schemaAt(1);
@@ -186,8 +187,8 @@ void main() {
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 2);
-      expect(db.schemaVersion, 2);
+      await verifier.migrateAndValidate(db, 3);
+      expect(db.schemaVersion, 3);
 
       final sleeps = await db.select(db.sleepLogs).get();
       expect(sleeps, hasLength(2));
@@ -289,6 +290,51 @@ void main() {
         threw,
         isTrue,
         reason: 'new recovery-feeling CHECK must apply after migration',
+      );
+      expect(await db.select(db.ownerImportEntries).get(), isEmpty);
+    },
+  );
+
+  test(
+    'schema v2 migrates to v3 adding owner import entries and preserving data',
+    () async {
+      final verifier = SchemaVerifier(
+        _SnapshotSchemaHelper({
+          2: _snapshotStatements('test/drift_schemas/zen_monkey_v2.json'),
+          3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
+        }),
+      );
+      final schema = await verifier.schemaAt(2);
+      addTearDown(schema.close);
+
+      schema.rawDatabase.execute(
+        "INSERT INTO user_profiles (name) VALUES ('Synthetic v2 profile')",
+      );
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      await verifier.migrateAndValidate(db, 3);
+      expect(db.schemaVersion, 3);
+
+      final profiles = await db.select(db.userProfiles).get();
+      expect(profiles.map((row) => row.name), ['Synthetic v2 profile']);
+      expect(await db.select(db.ownerImportEntries).get(), isEmpty);
+
+      final ledgerTriggers =
+          (await db
+                  .customSelect(
+                    "SELECT name FROM sqlite_master WHERE type = 'trigger'",
+                  )
+                  .get())
+              .map((row) => row.read<String>('name'))
+              .toSet();
+      expect(
+        ledgerTriggers,
+        containsAll([
+          'zen_transactions_no_update',
+          'zen_transactions_no_delete',
+        ]),
       );
     },
   );
