@@ -163,6 +163,7 @@ final class OwnerJournalParser {
       sets: _nonNegativeIntOrNull(map['sets']),
       reps: _nonNegativeIntOrNull(map['reps']),
       loadKg: _nonNegativeDoubleOrNull(map['load_kg']),
+      groups: _stringList(map['groups']),
     );
   }
 
@@ -178,6 +179,17 @@ String? _optionalString(Object? value) {
   if (value is! String) return null;
   final trimmed = value.trim();
   return trimmed.isEmpty ? null : trimmed;
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const [];
+  final values = <String>[];
+  for (final raw in value) {
+    if (raw is! String) continue;
+    final trimmed = raw.trim();
+    if (trimmed.isNotEmpty) values.add(trimmed);
+  }
+  return List.unmodifiable(values);
 }
 
 int? _intOrNull(Object? value) {

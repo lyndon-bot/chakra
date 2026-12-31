@@ -355,7 +355,8 @@ class _OwnerJournalImportPageState extends State<OwnerJournalImportPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Confirming creates imported workout sessions/sets and '
+                  'Confirming creates imported workout sessions/sets, stores '
+                  'per-exercise muscle groups for later remapping, and '
                   'appends one workout reward per imported dated session.',
                   style: textTheme.bodySmall?.copyWith(
                     color: ZenColors.muted,
@@ -436,6 +437,16 @@ class _PreviewSection extends StatelessWidget {
           _CountRow(
             label: '  via normalized name/alias',
             value: preview.resolvedByNameCount,
+            indented: true,
+          ),
+          _CountRow(
+            label: '  via name + muscle-group similarity',
+            value: preview.resolvedBySimilarityCount,
+            indented: true,
+          ),
+          _CountRow(
+            label: '  via your saved remap',
+            value: preview.resolvedByManualCount,
             indented: true,
           ),
           _CountRow(

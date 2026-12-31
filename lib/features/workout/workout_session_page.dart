@@ -14,7 +14,11 @@ import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/workout_plan_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
+import '../../domain/owner_import/owner_journal_importer.dart';
+import '../../domain/owner_import/owner_journal_mapper.dart';
+import '../../domain/owner_import/owner_journal_stored_entry.dart';
 import '../../theme/zen_tokens.dart';
+import 'exercise_library_page.dart';
 import 'set_editor_page.dart';
 import 'widgets/workout_block_widgets.dart';
 import 'widgets/workout_widgets.dart';
@@ -35,6 +39,7 @@ class WorkoutSessionPage extends StatefulWidget {
     required this.locale,
     this.sessionId,
     this.planId,
+    this.ownerImporter,
   });
 
   /// Session repository.
@@ -64,6 +69,9 @@ class WorkoutSessionPage extends StatefulWidget {
   /// Optional source plan for a new session.
   final int? planId;
 
+  /// Optional owner-import service for source muscle groups and remapping.
+  final OwnerJournalImporter? ownerImporter;
+
   @override
   State<WorkoutSessionPage> createState() => _WorkoutSessionPageState();
 }
@@ -82,8 +90,10 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
   WorkoutKind _kind = WorkoutKind.strength;
   EffortTier? _effortTier;
   Stream<WorkoutSessionDetail?>? _sessionStream;
+  Stream<List<OwnerJournalStoredEntry>>? _ownerEntriesStream;
   bool _loading = true;
   bool _saving = false;
+  bool _remapping = false;
   bool _createdHere = false;
   String? _errorText;
 
@@ -91,6 +101,10 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
   void initState() {
     super.initState();
     _createdHere = widget.sessionId == null;
+    _ownerEntriesStream =
+        widget.ownerImporter != null && widget.sessionId != null
+        ? widget.ownerImporter!.watchSessionEntries(widget.sessionId!)
+        : null;
     _initialize();
   }
 
@@ -539,6 +553,54 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     );
   }
 
+  Future<void> _remapOwnerEntry(OwnerJournalStoredEntry entry) async {
+    final importer = widget.ownerImporter;
+    if (importer == null || _remapping) return;
+    final summary = await Navigator.of(context).push<ExerciseSummary>(
+      MaterialPageRoute<ExerciseSummary>(
+        builder: (_) => ExercisePickerPage(
+          library: widget.library,
+          catalog: widget.catalog,
+          vocabulary: widget.vocabulary,
+          locale: widget.locale,
+        ),
+      ),
+    );
+    if (summary == null || !mounted) return;
+    setState(() => _remapping = true);
+    try {
+      await importer.remapSourceName(
+        nameKey: entry.nameKey,
+        canonicalExerciseId: summary.id,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.vocabulary.text(
+              'workout.session.remap_saved',
+              widget.locale,
+            ),
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.vocabulary.text(
+              'workout.session.remap_failed',
+              widget.locale,
+            ),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _remapping = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vocab = widget.vocabulary;
@@ -708,6 +770,19 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
                     ],
                   ),
                 ),
+                if (_origin == RecordOrigin.imported &&
+                    widget.ownerImporter != null) ...[
+                  const SizedBox(height: 12),
+                  _OwnerImportEntriesSection(
+                    entriesStream: _ownerEntriesStream,
+                    library: widget.library,
+                    catalog: widget.catalog,
+                    vocabulary: vocab,
+                    locale: locale,
+                    remapping: _remapping,
+                    onRemap: _remapOwnerEntry,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 StreamBuilder<WorkoutSessionDetail?>(
                   stream: _sessionStream,
@@ -890,6 +965,257 @@ class _SetCard extends StatelessWidget {
                 ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OwnerImportEntriesSection extends StatelessWidget {
+  const _OwnerImportEntriesSection({
+    required this.entriesStream,
+    required this.library,
+    required this.catalog,
+    required this.vocabulary,
+    required this.locale,
+    required this.remapping,
+    required this.onRemap,
+  });
+
+  final Stream<List<OwnerJournalStoredEntry>>? entriesStream;
+  final ExerciseLibraryRepository library;
+  final TaxonomyCatalog catalog;
+  final WorkoutVocabulary vocabulary;
+  final String locale;
+  final bool remapping;
+  final ValueChanged<OwnerJournalStoredEntry> onRemap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return StreamBuilder<List<OwnerJournalStoredEntry>>(
+      stream: entriesStream,
+      builder: (context, snapshot) {
+        final entries = snapshot.data;
+        if (entries == null) {
+          return const SizedBox.shrink();
+        }
+        if (entries.isEmpty) {
+          return WorkoutCard(
+            key: const ValueKey('workout.owner.entries.empty'),
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              vocabulary.text(
+                'workout.session.imported_entries_need_reimport',
+                locale,
+              ),
+              style: textTheme.bodySmall?.copyWith(
+                color: ZenColors.muted,
+                height: 1.35,
+              ),
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            WorkoutSectionTitle(
+              vocabulary.text('workout.session.imported_exercises', locale),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              vocabulary.text('workout.session.remap_hint', locale),
+              style: textTheme.bodySmall?.copyWith(
+                color: ZenColors.muted,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final entry in entries) ...[
+              _OwnerImportEntryCard(
+                entry: entry,
+                library: library,
+                catalog: catalog,
+                vocabulary: vocabulary,
+                locale: locale,
+                remapping: remapping,
+                onRemap: onRemap,
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _OwnerImportEntryCard extends StatelessWidget {
+  const _OwnerImportEntryCard({
+    required this.entry,
+    required this.library,
+    required this.catalog,
+    required this.vocabulary,
+    required this.locale,
+    required this.remapping,
+    required this.onRemap,
+  });
+
+  final OwnerJournalStoredEntry entry;
+  final ExerciseLibraryRepository library;
+  final TaxonomyCatalog catalog;
+  final WorkoutVocabulary vocabulary;
+  final String locale;
+  final bool remapping;
+  final ValueChanged<OwnerJournalStoredEntry> onRemap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final labels = <String>[];
+    for (final groupId in entry.sourceGroups) {
+      final group = catalog.muscleGroups.where((item) => item.id == groupId);
+      if (group.isNotEmpty) {
+        labels.add(group.first.displayName.text);
+      } else {
+        labels.add(groupId);
+      }
+    }
+    final exerciseId = entry.canonicalExerciseId;
+    return WorkoutCard(
+      key: ValueKey('workout.owner.entry.${entry.id}'),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.sourceName,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (entry.isApproximate) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        vocabulary.text('workout.session.auto_matched', locale),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: ZenColors.muted,
+                        ),
+                      ),
+                    ],
+                    if (entry.mappingMethod ==
+                        OwnerJournalMappingMethod.manual) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        vocabulary.text('workout.session.remapped', locale),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: ZenColors.brandDeep,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                key: ValueKey('workout.owner.remap.${entry.id}'),
+                onPressed: remapping ? null : () => onRemap(entry),
+                icon: const Icon(Icons.swap_horiz, size: 18),
+                label: Text(vocabulary.text('workout.session.remap', locale)),
+              ),
+            ],
+          ),
+          if (labels.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              vocabulary.text('workout.session.source_muscle_groups', locale),
+              style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final label in labels)
+                  WorkoutChip(
+                    label: label,
+                    icon: Icons.fiber_manual_record_outlined,
+                  ),
+              ],
+            ),
+          ],
+          if (exerciseId != null) ...[
+            const SizedBox(height: 8),
+            FutureBuilder<ExerciseDetail?>(
+              future: library.readExercise(exerciseId, locale: locale),
+              builder: (context, snapshot) {
+                final detail = snapshot.data;
+                if (detail == null) {
+                  return Text(
+                    exerciseId,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: ZenColors.muted,
+                    ),
+                  );
+                }
+                final summary = detail.summary;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${vocabulary.text('workout.session.mapped_to', locale)} ${summary.name.text}',
+                      style: textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    WorkoutMuscleGroupChips(
+                      summary: summary,
+                      catalog: catalog,
+                      vocabulary: vocabulary,
+                      locale: locale,
+                    ),
+                    const SizedBox(height: 4),
+                    OutlinedButton.icon(
+                      key: ValueKey('workout.owner.body.${entry.id}'),
+                      onPressed: () {
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ExerciseDetailPage.load(
+                              library: library,
+                              catalog: catalog,
+                              vocabulary: vocabulary,
+                              locale: locale,
+                              exerciseId: summary.id,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.accessibility_new),
+                      label: Text(
+                        vocabulary.text(
+                          'workout.session.view_body_map',
+                          locale,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ] else ...[
+            const SizedBox(height: 6),
+            Text(
+              vocabulary.text('workout.session.unmapped_exercise', locale),
+              style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+            ),
+          ],
         ],
       ),
     );

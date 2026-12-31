@@ -412,7 +412,9 @@ void main() {
       );
       expect(report.sessionsCreated, 3);
       expect(report.sessionsAlreadyPresent, 1);
-      expect(report.setsCreated, 5);
+      // The pre-existing session had no stored source entries, so the
+      // v3 backfill rebuilds it too (5 sets), in addition to the 3 new sessions.
+      expect(report.setsCreated, 10);
       expect(report.rewardsAwarded, 4);
       expect((await database.select(database.workoutLogs).get()).length, 4);
       final entries = await economyRepository.readEntries();
@@ -422,6 +424,90 @@ void main() {
       );
       expect(selfHealed.amount, 30);
       expect(selfHealed.effort, EffortTier.hard);
+      // Legacy sessions are backfilled with source entries on re-import.
+      expect(
+        await database.select(database.ownerImportEntries).get(),
+        hasLength(6),
+      );
+    },
+  );
+
+  test(
+    'stores source muscle groups, similarity mappings, and owner remaps',
+    () async {
+      final json = syntheticOwnerJournalJson();
+      final sessions = json['sessions'] as List<dynamic>;
+      final firstEntries =
+          (sessions.first as Map<String, dynamic>)['entries'] as List<dynamic>;
+      final unmapped = firstEntries[3] as Map<String, dynamic>;
+      unmapped['groups'] = ['calves'];
+      final document = OwnerJournalParser.parseString(jsonEncode(json));
+
+      final preview = await importer.preview(document);
+      expect(preview.exerciseEntryCount, 6);
+      expect(preview.resolvedBySimilarityCount, 1);
+      expect(preview.unresolvedExerciseEntryCount, 0);
+      expect(preview.setsToCreateCount, 14);
+      expect(preview.sessionsWithoutSetsCount, 1);
+
+      final report = await importer.importDocument(
+        document: document,
+        effort: EffortTier.steady,
+      );
+      expect(report.setsCreated, 14);
+      expect(report.rewardsAwarded, 4);
+
+      final stored = await database.select(database.ownerImportEntries).get();
+      expect(stored, hasLength(6));
+      final sourceRow = stored.singleWhere(
+        (row) => row.sourceName == 'Synthetic Unmapped Movement',
+      );
+      expect(sourceRow.groupsJson, '["calves"]');
+      expect(sourceRow.mappingMethod, 'similarity');
+      expect(sourceRow.reportedSets, 4);
+      expect(sourceRow.canonicalExerciseId, isNotNull);
+      final sessionId = sourceRow.workoutLogId;
+
+      final storedForSession = await importer
+          .watchSessionEntries(sessionId)
+          .first;
+      expect(storedForSession, hasLength(3));
+      expect(
+        storedForSession
+            .singleWhere(
+              (entry) => entry.sourceName == 'Synthetic Unmapped Movement',
+            )
+            .sourceGroups,
+        ['calves'],
+      );
+
+      await importer.remapSourceName(
+        nameKey: sourceRow.nameKey,
+        canonicalExerciseId: 'Plank',
+      );
+      final afterRemap = await database
+          .select(database.ownerImportEntries)
+          .get();
+      final remapped = afterRemap
+          .where((row) => row.nameKey == sourceRow.nameKey)
+          .toList();
+      expect(remapped, hasLength(1));
+      expect(remapped.single.mappingMethod, 'manual');
+      expect(remapped.single.canonicalExerciseId, 'Plank');
+
+      final allSets = await database.select(database.workoutSetLogs).get();
+      final sessionSets = allSets
+          .where((set) => set.workoutLogId == sessionId)
+          .toList();
+      expect(sessionSets, hasLength(9));
+      expect(
+        sessionSets.where((set) => set.exerciseId == 'Plank'),
+        hasLength(6),
+      );
+
+      final repreview = await importer.preview(document);
+      expect(repreview.resolvedByManualCount, 1);
+      expect(repreview.resolvedBySimilarityCount, 0);
     },
   );
 }

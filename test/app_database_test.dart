@@ -87,7 +87,7 @@ void main() {
     }
   });
 
-  test('schema v2 creates all tables, indexes, and append-only triggers', () async {
+  test('schema v3 creates all tables, indexes, and append-only triggers', () async {
     final db = _memoryDatabase();
     addTearDown(db.close);
 
@@ -113,6 +113,7 @@ void main() {
         'workout_blocks',
         'workout_block_items',
         'workout_set_logs',
+        'owner_import_entries',
         'zen_transactions',
         'milestones',
         'quotes',
@@ -151,7 +152,7 @@ void main() {
       triggers,
       containsAll(['zen_transactions_no_update', 'zen_transactions_no_delete']),
     );
-    expect(db.schemaVersion, 2);
+    expect(db.schemaVersion, 3);
 
     final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(fk.data.values.first, 1);
@@ -162,7 +163,7 @@ void main() {
 
     final snapshot =
         jsonDecode(
-              File('test/drift_schemas/zen_monkey_v2.json').readAsStringSync(),
+              File('test/drift_schemas/zen_monkey_v3.json').readAsStringSync(),
             )
             as Map<String, dynamic>;
     final entities = (snapshot['entities'] as List)
@@ -205,8 +206,8 @@ void main() {
     expect(actualTables, expected['table']);
     expect(actualIndexes, expected['index']);
     expect(actualTriggers, expected['trigger']);
-    expect(actualTables, hasLength(34));
-    expect(actualIndexes, hasLength(27));
+    expect(actualTables, hasLength(35));
+    expect(actualIndexes, hasLength(28));
     expect(actualTriggers, hasLength(2));
   });
 
@@ -476,7 +477,7 @@ void main() {
       throwsA(isA<StateError>()),
     );
     await expectLater(
-      db.migration.onUpgrade(Migrator(db), 1, 3),
+      db.migration.onUpgrade(Migrator(db), 3, 4),
       throwsA(isA<StateError>()),
     );
   });

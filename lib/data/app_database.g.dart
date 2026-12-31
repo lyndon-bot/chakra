@@ -9858,6 +9858,781 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
   }
 }
 
+class $OwnerImportEntriesTable extends OwnerImportEntries
+    with TableInfo<$OwnerImportEntriesTable, OwnerImportEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OwnerImportEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _workoutLogIdMeta = const VerificationMeta(
+    'workoutLogId',
+  );
+  @override
+  late final GeneratedColumn<int> workoutLogId = GeneratedColumn<int>(
+    'workout_log_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES workout_logs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _orderIndexMeta = const VerificationMeta(
+    'orderIndex',
+  );
+  @override
+  late final GeneratedColumn<int> orderIndex = GeneratedColumn<int>(
+    'order_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameKeyMeta = const VerificationMeta(
+    'nameKey',
+  );
+  @override
+  late final GeneratedColumn<String> nameKey = GeneratedColumn<String>(
+    'name_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupsJsonMeta = const VerificationMeta(
+    'groupsJson',
+  );
+  @override
+  late final GeneratedColumn<String> groupsJson = GeneratedColumn<String>(
+    'groups_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _canonicalExerciseIdMeta =
+      const VerificationMeta('canonicalExerciseId');
+  @override
+  late final GeneratedColumn<String> canonicalExerciseId =
+      GeneratedColumn<String>(
+        'canonical_exercise_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _mappingMethodMeta = const VerificationMeta(
+    'mappingMethod',
+  );
+  @override
+  late final GeneratedColumn<String> mappingMethod = GeneratedColumn<String>(
+    'mapping_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reportedSetsMeta = const VerificationMeta(
+    'reportedSets',
+  );
+  @override
+  late final GeneratedColumn<int> reportedSets = GeneratedColumn<int>(
+    'reported_sets',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
+  @override
+  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
+    'reps',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _loadKgMeta = const VerificationMeta('loadKg');
+  @override
+  late final GeneratedColumn<double> loadKg = GeneratedColumn<double>(
+    'load_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workoutLogId,
+    orderIndex,
+    sourceName,
+    nameKey,
+    groupsJson,
+    canonicalExerciseId,
+    mappingMethod,
+    reportedSets,
+    reps,
+    loadKg,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'owner_import_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OwnerImportEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('workout_log_id')) {
+      context.handle(
+        _workoutLogIdMeta,
+        workoutLogId.isAcceptableOrUnknown(
+          data['workout_log_id']!,
+          _workoutLogIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workoutLogIdMeta);
+    }
+    if (data.containsKey('order_index')) {
+      context.handle(
+        _orderIndexMeta,
+        orderIndex.isAcceptableOrUnknown(data['order_index']!, _orderIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderIndexMeta);
+    }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceNameMeta);
+    }
+    if (data.containsKey('name_key')) {
+      context.handle(
+        _nameKeyMeta,
+        nameKey.isAcceptableOrUnknown(data['name_key']!, _nameKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameKeyMeta);
+    }
+    if (data.containsKey('groups_json')) {
+      context.handle(
+        _groupsJsonMeta,
+        groupsJson.isAcceptableOrUnknown(data['groups_json']!, _groupsJsonMeta),
+      );
+    }
+    if (data.containsKey('canonical_exercise_id')) {
+      context.handle(
+        _canonicalExerciseIdMeta,
+        canonicalExerciseId.isAcceptableOrUnknown(
+          data['canonical_exercise_id']!,
+          _canonicalExerciseIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mapping_method')) {
+      context.handle(
+        _mappingMethodMeta,
+        mappingMethod.isAcceptableOrUnknown(
+          data['mapping_method']!,
+          _mappingMethodMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_mappingMethodMeta);
+    }
+    if (data.containsKey('reported_sets')) {
+      context.handle(
+        _reportedSetsMeta,
+        reportedSets.isAcceptableOrUnknown(
+          data['reported_sets']!,
+          _reportedSetsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reps')) {
+      context.handle(
+        _repsMeta,
+        reps.isAcceptableOrUnknown(data['reps']!, _repsMeta),
+      );
+    }
+    if (data.containsKey('load_kg')) {
+      context.handle(
+        _loadKgMeta,
+        loadKg.isAcceptableOrUnknown(data['load_kg']!, _loadKgMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {workoutLogId, orderIndex},
+  ];
+  @override
+  OwnerImportEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OwnerImportEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      workoutLogId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}workout_log_id'],
+      )!,
+      orderIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order_index'],
+      )!,
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      )!,
+      nameKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_key'],
+      )!,
+      groupsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}groups_json'],
+      )!,
+      canonicalExerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical_exercise_id'],
+      ),
+      mappingMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mapping_method'],
+      )!,
+      reportedSets: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reported_sets'],
+      ),
+      reps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reps'],
+      ),
+      loadKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}load_kg'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OwnerImportEntriesTable createAlias(String alias) {
+    return $OwnerImportEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class OwnerImportEntry extends DataClass
+    implements Insertable<OwnerImportEntry> {
+  final int id;
+  final int workoutLogId;
+  final int orderIndex;
+  final String sourceName;
+  final String nameKey;
+  final String groupsJson;
+  final String? canonicalExerciseId;
+  final String mappingMethod;
+  final int? reportedSets;
+  final int? reps;
+  final double? loadKg;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const OwnerImportEntry({
+    required this.id,
+    required this.workoutLogId,
+    required this.orderIndex,
+    required this.sourceName,
+    required this.nameKey,
+    required this.groupsJson,
+    this.canonicalExerciseId,
+    required this.mappingMethod,
+    this.reportedSets,
+    this.reps,
+    this.loadKg,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['workout_log_id'] = Variable<int>(workoutLogId);
+    map['order_index'] = Variable<int>(orderIndex);
+    map['source_name'] = Variable<String>(sourceName);
+    map['name_key'] = Variable<String>(nameKey);
+    map['groups_json'] = Variable<String>(groupsJson);
+    if (!nullToAbsent || canonicalExerciseId != null) {
+      map['canonical_exercise_id'] = Variable<String>(canonicalExerciseId);
+    }
+    map['mapping_method'] = Variable<String>(mappingMethod);
+    if (!nullToAbsent || reportedSets != null) {
+      map['reported_sets'] = Variable<int>(reportedSets);
+    }
+    if (!nullToAbsent || reps != null) {
+      map['reps'] = Variable<int>(reps);
+    }
+    if (!nullToAbsent || loadKg != null) {
+      map['load_kg'] = Variable<double>(loadKg);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  OwnerImportEntriesCompanion toCompanion(bool nullToAbsent) {
+    return OwnerImportEntriesCompanion(
+      id: Value(id),
+      workoutLogId: Value(workoutLogId),
+      orderIndex: Value(orderIndex),
+      sourceName: Value(sourceName),
+      nameKey: Value(nameKey),
+      groupsJson: Value(groupsJson),
+      canonicalExerciseId: canonicalExerciseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(canonicalExerciseId),
+      mappingMethod: Value(mappingMethod),
+      reportedSets: reportedSets == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reportedSets),
+      reps: reps == null && nullToAbsent ? const Value.absent() : Value(reps),
+      loadKg: loadKg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loadKg),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory OwnerImportEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OwnerImportEntry(
+      id: serializer.fromJson<int>(json['id']),
+      workoutLogId: serializer.fromJson<int>(json['workoutLogId']),
+      orderIndex: serializer.fromJson<int>(json['orderIndex']),
+      sourceName: serializer.fromJson<String>(json['sourceName']),
+      nameKey: serializer.fromJson<String>(json['nameKey']),
+      groupsJson: serializer.fromJson<String>(json['groupsJson']),
+      canonicalExerciseId: serializer.fromJson<String?>(
+        json['canonicalExerciseId'],
+      ),
+      mappingMethod: serializer.fromJson<String>(json['mappingMethod']),
+      reportedSets: serializer.fromJson<int?>(json['reportedSets']),
+      reps: serializer.fromJson<int?>(json['reps']),
+      loadKg: serializer.fromJson<double?>(json['loadKg']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'workoutLogId': serializer.toJson<int>(workoutLogId),
+      'orderIndex': serializer.toJson<int>(orderIndex),
+      'sourceName': serializer.toJson<String>(sourceName),
+      'nameKey': serializer.toJson<String>(nameKey),
+      'groupsJson': serializer.toJson<String>(groupsJson),
+      'canonicalExerciseId': serializer.toJson<String?>(canonicalExerciseId),
+      'mappingMethod': serializer.toJson<String>(mappingMethod),
+      'reportedSets': serializer.toJson<int?>(reportedSets),
+      'reps': serializer.toJson<int?>(reps),
+      'loadKg': serializer.toJson<double?>(loadKg),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  OwnerImportEntry copyWith({
+    int? id,
+    int? workoutLogId,
+    int? orderIndex,
+    String? sourceName,
+    String? nameKey,
+    String? groupsJson,
+    Value<String?> canonicalExerciseId = const Value.absent(),
+    String? mappingMethod,
+    Value<int?> reportedSets = const Value.absent(),
+    Value<int?> reps = const Value.absent(),
+    Value<double?> loadKg = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => OwnerImportEntry(
+    id: id ?? this.id,
+    workoutLogId: workoutLogId ?? this.workoutLogId,
+    orderIndex: orderIndex ?? this.orderIndex,
+    sourceName: sourceName ?? this.sourceName,
+    nameKey: nameKey ?? this.nameKey,
+    groupsJson: groupsJson ?? this.groupsJson,
+    canonicalExerciseId: canonicalExerciseId.present
+        ? canonicalExerciseId.value
+        : this.canonicalExerciseId,
+    mappingMethod: mappingMethod ?? this.mappingMethod,
+    reportedSets: reportedSets.present ? reportedSets.value : this.reportedSets,
+    reps: reps.present ? reps.value : this.reps,
+    loadKg: loadKg.present ? loadKg.value : this.loadKg,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  OwnerImportEntry copyWithCompanion(OwnerImportEntriesCompanion data) {
+    return OwnerImportEntry(
+      id: data.id.present ? data.id.value : this.id,
+      workoutLogId: data.workoutLogId.present
+          ? data.workoutLogId.value
+          : this.workoutLogId,
+      orderIndex: data.orderIndex.present
+          ? data.orderIndex.value
+          : this.orderIndex,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
+      nameKey: data.nameKey.present ? data.nameKey.value : this.nameKey,
+      groupsJson: data.groupsJson.present
+          ? data.groupsJson.value
+          : this.groupsJson,
+      canonicalExerciseId: data.canonicalExerciseId.present
+          ? data.canonicalExerciseId.value
+          : this.canonicalExerciseId,
+      mappingMethod: data.mappingMethod.present
+          ? data.mappingMethod.value
+          : this.mappingMethod,
+      reportedSets: data.reportedSets.present
+          ? data.reportedSets.value
+          : this.reportedSets,
+      reps: data.reps.present ? data.reps.value : this.reps,
+      loadKg: data.loadKg.present ? data.loadKg.value : this.loadKg,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnerImportEntry(')
+          ..write('id: $id, ')
+          ..write('workoutLogId: $workoutLogId, ')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('nameKey: $nameKey, ')
+          ..write('groupsJson: $groupsJson, ')
+          ..write('canonicalExerciseId: $canonicalExerciseId, ')
+          ..write('mappingMethod: $mappingMethod, ')
+          ..write('reportedSets: $reportedSets, ')
+          ..write('reps: $reps, ')
+          ..write('loadKg: $loadKg, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workoutLogId,
+    orderIndex,
+    sourceName,
+    nameKey,
+    groupsJson,
+    canonicalExerciseId,
+    mappingMethod,
+    reportedSets,
+    reps,
+    loadKg,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OwnerImportEntry &&
+          other.id == this.id &&
+          other.workoutLogId == this.workoutLogId &&
+          other.orderIndex == this.orderIndex &&
+          other.sourceName == this.sourceName &&
+          other.nameKey == this.nameKey &&
+          other.groupsJson == this.groupsJson &&
+          other.canonicalExerciseId == this.canonicalExerciseId &&
+          other.mappingMethod == this.mappingMethod &&
+          other.reportedSets == this.reportedSets &&
+          other.reps == this.reps &&
+          other.loadKg == this.loadKg &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class OwnerImportEntriesCompanion extends UpdateCompanion<OwnerImportEntry> {
+  final Value<int> id;
+  final Value<int> workoutLogId;
+  final Value<int> orderIndex;
+  final Value<String> sourceName;
+  final Value<String> nameKey;
+  final Value<String> groupsJson;
+  final Value<String?> canonicalExerciseId;
+  final Value<String> mappingMethod;
+  final Value<int?> reportedSets;
+  final Value<int?> reps;
+  final Value<double?> loadKg;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const OwnerImportEntriesCompanion({
+    this.id = const Value.absent(),
+    this.workoutLogId = const Value.absent(),
+    this.orderIndex = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.nameKey = const Value.absent(),
+    this.groupsJson = const Value.absent(),
+    this.canonicalExerciseId = const Value.absent(),
+    this.mappingMethod = const Value.absent(),
+    this.reportedSets = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.loadKg = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  OwnerImportEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int workoutLogId,
+    required int orderIndex,
+    required String sourceName,
+    required String nameKey,
+    this.groupsJson = const Value.absent(),
+    this.canonicalExerciseId = const Value.absent(),
+    required String mappingMethod,
+    this.reportedSets = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.loadKg = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : workoutLogId = Value(workoutLogId),
+       orderIndex = Value(orderIndex),
+       sourceName = Value(sourceName),
+       nameKey = Value(nameKey),
+       mappingMethod = Value(mappingMethod);
+  static Insertable<OwnerImportEntry> custom({
+    Expression<int>? id,
+    Expression<int>? workoutLogId,
+    Expression<int>? orderIndex,
+    Expression<String>? sourceName,
+    Expression<String>? nameKey,
+    Expression<String>? groupsJson,
+    Expression<String>? canonicalExerciseId,
+    Expression<String>? mappingMethod,
+    Expression<int>? reportedSets,
+    Expression<int>? reps,
+    Expression<double>? loadKg,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workoutLogId != null) 'workout_log_id': workoutLogId,
+      if (orderIndex != null) 'order_index': orderIndex,
+      if (sourceName != null) 'source_name': sourceName,
+      if (nameKey != null) 'name_key': nameKey,
+      if (groupsJson != null) 'groups_json': groupsJson,
+      if (canonicalExerciseId != null)
+        'canonical_exercise_id': canonicalExerciseId,
+      if (mappingMethod != null) 'mapping_method': mappingMethod,
+      if (reportedSets != null) 'reported_sets': reportedSets,
+      if (reps != null) 'reps': reps,
+      if (loadKg != null) 'load_kg': loadKg,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  OwnerImportEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? workoutLogId,
+    Value<int>? orderIndex,
+    Value<String>? sourceName,
+    Value<String>? nameKey,
+    Value<String>? groupsJson,
+    Value<String?>? canonicalExerciseId,
+    Value<String>? mappingMethod,
+    Value<int?>? reportedSets,
+    Value<int?>? reps,
+    Value<double?>? loadKg,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return OwnerImportEntriesCompanion(
+      id: id ?? this.id,
+      workoutLogId: workoutLogId ?? this.workoutLogId,
+      orderIndex: orderIndex ?? this.orderIndex,
+      sourceName: sourceName ?? this.sourceName,
+      nameKey: nameKey ?? this.nameKey,
+      groupsJson: groupsJson ?? this.groupsJson,
+      canonicalExerciseId: canonicalExerciseId ?? this.canonicalExerciseId,
+      mappingMethod: mappingMethod ?? this.mappingMethod,
+      reportedSets: reportedSets ?? this.reportedSets,
+      reps: reps ?? this.reps,
+      loadKg: loadKg ?? this.loadKg,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (workoutLogId.present) {
+      map['workout_log_id'] = Variable<int>(workoutLogId.value);
+    }
+    if (orderIndex.present) {
+      map['order_index'] = Variable<int>(orderIndex.value);
+    }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
+    if (nameKey.present) {
+      map['name_key'] = Variable<String>(nameKey.value);
+    }
+    if (groupsJson.present) {
+      map['groups_json'] = Variable<String>(groupsJson.value);
+    }
+    if (canonicalExerciseId.present) {
+      map['canonical_exercise_id'] = Variable<String>(
+        canonicalExerciseId.value,
+      );
+    }
+    if (mappingMethod.present) {
+      map['mapping_method'] = Variable<String>(mappingMethod.value);
+    }
+    if (reportedSets.present) {
+      map['reported_sets'] = Variable<int>(reportedSets.value);
+    }
+    if (reps.present) {
+      map['reps'] = Variable<int>(reps.value);
+    }
+    if (loadKg.present) {
+      map['load_kg'] = Variable<double>(loadKg.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnerImportEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('workoutLogId: $workoutLogId, ')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('nameKey: $nameKey, ')
+          ..write('groupsJson: $groupsJson, ')
+          ..write('canonicalExerciseId: $canonicalExerciseId, ')
+          ..write('mappingMethod: $mappingMethod, ')
+          ..write('reportedSets: $reportedSets, ')
+          ..write('reps: $reps, ')
+          ..write('loadKg: $loadKg, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $QuotesTable extends Quotes with TableInfo<$QuotesTable, Quote> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -17826,6 +18601,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkoutBlockItemsTable workoutBlockItems =
       $WorkoutBlockItemsTable(this);
   late final $WorkoutSetLogsTable workoutSetLogs = $WorkoutSetLogsTable(this);
+  late final $OwnerImportEntriesTable ownerImportEntries =
+      $OwnerImportEntriesTable(this);
   late final $QuotesTable quotes = $QuotesTable(this);
   late final $MilestonesTable milestones = $MilestonesTable(this);
   late final $MonkeyStateTable monkeyState = $MonkeyStateTable(this);
@@ -17901,6 +18678,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxSetLogsDate = Index(
     'idx_set_logs_date',
     'CREATE INDEX idx_set_logs_date ON workout_set_logs (local_date)',
+  );
+  late final Index idxOwnerImportEntriesNameKey = Index(
+    'idx_owner_import_entries_name_key',
+    'CREATE INDEX idx_owner_import_entries_name_key ON owner_import_entries (name_key)',
   );
   late final Index idxZenTransactionsDate = Index(
     'idx_zen_transactions_date',
@@ -17984,6 +18765,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exerciseEntries,
     workoutBlockItems,
     workoutSetLogs,
+    ownerImportEntries,
     quotes,
     milestones,
     monkeyState,
@@ -18015,6 +18797,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxSetLogsWorkoutCompleted,
     idxSetLogsExercise,
     idxSetLogsDate,
+    idxOwnerImportEntriesNameKey,
     idxZenTransactionsDate,
     idxMilestonesTriggered,
     idxGroupMembershipsRegion,
@@ -18088,6 +18871,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('workout_set_logs', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'workout_logs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('owner_import_entries', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -21030,6 +21820,30 @@ final class $$WorkoutLogsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$OwnerImportEntriesTable, List<OwnerImportEntry>>
+  _ownerImportEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.ownerImportEntries,
+        aliasName: $_aliasNameGenerator(
+          db.workoutLogs.id,
+          db.ownerImportEntries.workoutLogId,
+        ),
+      );
+
+  $$OwnerImportEntriesTableProcessedTableManager get ownerImportEntriesRefs {
+    final manager = $$OwnerImportEntriesTableTableManager(
+      $_db,
+      $_db.ownerImportEntries,
+    ).filter((f) => f.workoutLogId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _ownerImportEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$WorkoutLogsTableFilterComposer
@@ -21135,6 +21949,31 @@ class $$WorkoutLogsTableFilterComposer
           }) => $$WorkoutSetLogsTableFilterComposer(
             $db: $db,
             $table: $db.workoutSetLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ownerImportEntriesRefs(
+    Expression<bool> Function($$OwnerImportEntriesTableFilterComposer f) f,
+  ) {
+    final $$OwnerImportEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownerImportEntries,
+      getReferencedColumn: (t) => t.workoutLogId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OwnerImportEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.ownerImportEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -21328,6 +22167,32 @@ class $$WorkoutLogsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> ownerImportEntriesRefs<T extends Object>(
+    Expression<T> Function($$OwnerImportEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$OwnerImportEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.ownerImportEntries,
+          getReferencedColumn: (t) => t.workoutLogId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$OwnerImportEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.ownerImportEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$WorkoutLogsTableTableManager
@@ -21343,7 +22208,11 @@ class $$WorkoutLogsTableTableManager
           $$WorkoutLogsTableUpdateCompanionBuilder,
           (WorkoutLog, $$WorkoutLogsTableReferences),
           WorkoutLog,
-          PrefetchHooks Function({bool planId, bool workoutSetLogsRefs})
+          PrefetchHooks Function({
+            bool planId,
+            bool workoutSetLogsRefs,
+            bool ownerImportEntriesRefs,
+          })
         > {
   $$WorkoutLogsTableTableManager(_$AppDatabase db, $WorkoutLogsTable table)
     : super(
@@ -21421,11 +22290,16 @@ class $$WorkoutLogsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({planId = false, workoutSetLogsRefs = false}) {
+              ({
+                planId = false,
+                workoutSetLogsRefs = false,
+                ownerImportEntriesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (workoutSetLogsRefs) db.workoutSetLogs,
+                    if (ownerImportEntriesRefs) db.ownerImportEntries,
                   ],
                   addJoins:
                       <
@@ -21484,6 +22358,27 @@ class $$WorkoutLogsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (ownerImportEntriesRefs)
+                        await $_getPrefetchedData<
+                          WorkoutLog,
+                          $WorkoutLogsTable,
+                          OwnerImportEntry
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WorkoutLogsTableReferences
+                              ._ownerImportEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WorkoutLogsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ownerImportEntriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.workoutLogId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -21504,7 +22399,11 @@ typedef $$WorkoutLogsTableProcessedTableManager =
       $$WorkoutLogsTableUpdateCompanionBuilder,
       (WorkoutLog, $$WorkoutLogsTableReferences),
       WorkoutLog,
-      PrefetchHooks Function({bool planId, bool workoutSetLogsRefs})
+      PrefetchHooks Function({
+        bool planId,
+        bool workoutSetLogsRefs,
+        bool ownerImportEntriesRefs,
+      })
     >;
 typedef $$WorkoutBlocksTableCreateCompanionBuilder =
     WorkoutBlocksCompanion Function({
@@ -25626,6 +26525,502 @@ typedef $$WorkoutSetLogsTableProcessedTableManager =
         bool blockItemId,
         bool exerciseId,
       })
+    >;
+typedef $$OwnerImportEntriesTableCreateCompanionBuilder =
+    OwnerImportEntriesCompanion Function({
+      Value<int> id,
+      required int workoutLogId,
+      required int orderIndex,
+      required String sourceName,
+      required String nameKey,
+      Value<String> groupsJson,
+      Value<String?> canonicalExerciseId,
+      required String mappingMethod,
+      Value<int?> reportedSets,
+      Value<int?> reps,
+      Value<double?> loadKg,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$OwnerImportEntriesTableUpdateCompanionBuilder =
+    OwnerImportEntriesCompanion Function({
+      Value<int> id,
+      Value<int> workoutLogId,
+      Value<int> orderIndex,
+      Value<String> sourceName,
+      Value<String> nameKey,
+      Value<String> groupsJson,
+      Value<String?> canonicalExerciseId,
+      Value<String> mappingMethod,
+      Value<int?> reportedSets,
+      Value<int?> reps,
+      Value<double?> loadKg,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$OwnerImportEntriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $OwnerImportEntriesTable,
+          OwnerImportEntry
+        > {
+  $$OwnerImportEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $WorkoutLogsTable _workoutLogIdTable(_$AppDatabase db) =>
+      db.workoutLogs.createAlias(
+        $_aliasNameGenerator(
+          db.ownerImportEntries.workoutLogId,
+          db.workoutLogs.id,
+        ),
+      );
+
+  $$WorkoutLogsTableProcessedTableManager get workoutLogId {
+    final $_column = $_itemColumn<int>('workout_log_id')!;
+
+    final manager = $$WorkoutLogsTableTableManager(
+      $_db,
+      $_db.workoutLogs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_workoutLogIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$OwnerImportEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $OwnerImportEntriesTable> {
+  $$OwnerImportEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameKey => $composableBuilder(
+    column: $table.nameKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupsJson => $composableBuilder(
+    column: $table.groupsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canonicalExerciseId => $composableBuilder(
+    column: $table.canonicalExerciseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mappingMethod => $composableBuilder(
+    column: $table.mappingMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reportedSets => $composableBuilder(
+    column: $table.reportedSets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get loadKg => $composableBuilder(
+    column: $table.loadKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WorkoutLogsTableFilterComposer get workoutLogId {
+    final $$WorkoutLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workoutLogId,
+      referencedTable: $db.workoutLogs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.workoutLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnerImportEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $OwnerImportEntriesTable> {
+  $$OwnerImportEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameKey => $composableBuilder(
+    column: $table.nameKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupsJson => $composableBuilder(
+    column: $table.groupsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canonicalExerciseId => $composableBuilder(
+    column: $table.canonicalExerciseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mappingMethod => $composableBuilder(
+    column: $table.mappingMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reportedSets => $composableBuilder(
+    column: $table.reportedSets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get loadKg => $composableBuilder(
+    column: $table.loadKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WorkoutLogsTableOrderingComposer get workoutLogId {
+    final $$WorkoutLogsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workoutLogId,
+      referencedTable: $db.workoutLogs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutLogsTableOrderingComposer(
+            $db: $db,
+            $table: $db.workoutLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnerImportEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OwnerImportEntriesTable> {
+  $$OwnerImportEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nameKey =>
+      $composableBuilder(column: $table.nameKey, builder: (column) => column);
+
+  GeneratedColumn<String> get groupsJson => $composableBuilder(
+    column: $table.groupsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get canonicalExerciseId => $composableBuilder(
+    column: $table.canonicalExerciseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mappingMethod => $composableBuilder(
+    column: $table.mappingMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reportedSets => $composableBuilder(
+    column: $table.reportedSets,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reps =>
+      $composableBuilder(column: $table.reps, builder: (column) => column);
+
+  GeneratedColumn<double> get loadKg =>
+      $composableBuilder(column: $table.loadKg, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$WorkoutLogsTableAnnotationComposer get workoutLogId {
+    final $$WorkoutLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workoutLogId,
+      referencedTable: $db.workoutLogs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workoutLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnerImportEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OwnerImportEntriesTable,
+          OwnerImportEntry,
+          $$OwnerImportEntriesTableFilterComposer,
+          $$OwnerImportEntriesTableOrderingComposer,
+          $$OwnerImportEntriesTableAnnotationComposer,
+          $$OwnerImportEntriesTableCreateCompanionBuilder,
+          $$OwnerImportEntriesTableUpdateCompanionBuilder,
+          (OwnerImportEntry, $$OwnerImportEntriesTableReferences),
+          OwnerImportEntry,
+          PrefetchHooks Function({bool workoutLogId})
+        > {
+  $$OwnerImportEntriesTableTableManager(
+    _$AppDatabase db,
+    $OwnerImportEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OwnerImportEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OwnerImportEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OwnerImportEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> workoutLogId = const Value.absent(),
+                Value<int> orderIndex = const Value.absent(),
+                Value<String> sourceName = const Value.absent(),
+                Value<String> nameKey = const Value.absent(),
+                Value<String> groupsJson = const Value.absent(),
+                Value<String?> canonicalExerciseId = const Value.absent(),
+                Value<String> mappingMethod = const Value.absent(),
+                Value<int?> reportedSets = const Value.absent(),
+                Value<int?> reps = const Value.absent(),
+                Value<double?> loadKg = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => OwnerImportEntriesCompanion(
+                id: id,
+                workoutLogId: workoutLogId,
+                orderIndex: orderIndex,
+                sourceName: sourceName,
+                nameKey: nameKey,
+                groupsJson: groupsJson,
+                canonicalExerciseId: canonicalExerciseId,
+                mappingMethod: mappingMethod,
+                reportedSets: reportedSets,
+                reps: reps,
+                loadKg: loadKg,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int workoutLogId,
+                required int orderIndex,
+                required String sourceName,
+                required String nameKey,
+                Value<String> groupsJson = const Value.absent(),
+                Value<String?> canonicalExerciseId = const Value.absent(),
+                required String mappingMethod,
+                Value<int?> reportedSets = const Value.absent(),
+                Value<int?> reps = const Value.absent(),
+                Value<double?> loadKg = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => OwnerImportEntriesCompanion.insert(
+                id: id,
+                workoutLogId: workoutLogId,
+                orderIndex: orderIndex,
+                sourceName: sourceName,
+                nameKey: nameKey,
+                groupsJson: groupsJson,
+                canonicalExerciseId: canonicalExerciseId,
+                mappingMethod: mappingMethod,
+                reportedSets: reportedSets,
+                reps: reps,
+                loadKg: loadKg,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$OwnerImportEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({workoutLogId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (workoutLogId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.workoutLogId,
+                                referencedTable:
+                                    $$OwnerImportEntriesTableReferences
+                                        ._workoutLogIdTable(db),
+                                referencedColumn:
+                                    $$OwnerImportEntriesTableReferences
+                                        ._workoutLogIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OwnerImportEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OwnerImportEntriesTable,
+      OwnerImportEntry,
+      $$OwnerImportEntriesTableFilterComposer,
+      $$OwnerImportEntriesTableOrderingComposer,
+      $$OwnerImportEntriesTableAnnotationComposer,
+      $$OwnerImportEntriesTableCreateCompanionBuilder,
+      $$OwnerImportEntriesTableUpdateCompanionBuilder,
+      (OwnerImportEntry, $$OwnerImportEntriesTableReferences),
+      OwnerImportEntry,
+      PrefetchHooks Function({bool workoutLogId})
     >;
 typedef $$QuotesTableCreateCompanionBuilder =
     QuotesCompanion Function({
@@ -32923,6 +34318,8 @@ class $AppDatabaseManager {
       $$WorkoutBlockItemsTableTableManager(_db, _db.workoutBlockItems);
   $$WorkoutSetLogsTableTableManager get workoutSetLogs =>
       $$WorkoutSetLogsTableTableManager(_db, _db.workoutSetLogs);
+  $$OwnerImportEntriesTableTableManager get ownerImportEntries =>
+      $$OwnerImportEntriesTableTableManager(_db, _db.ownerImportEntries);
   $$QuotesTableTableManager get quotes =>
       $$QuotesTableTableManager(_db, _db.quotes);
   $$MilestonesTableTableManager get milestones =>

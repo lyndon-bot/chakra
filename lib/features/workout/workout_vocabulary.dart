@@ -738,6 +738,84 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'The in-progress session and its logged sets will be deleted.',
     'es': 'La sesión en curso y sus series registradas se eliminarán.',
   },
+  'workout.log.mappings': {
+    'en': 'Exercise mappings',
+    'es': 'Asignaciones de ejercicios',
+  },
+  'workout.mapping.title': {
+    'en': 'Imported exercise mappings',
+    'es': 'Asignaciones de ejercicios importados',
+  },
+  'workout.mapping.search': {
+    'en': 'Search source exercises',
+    'es': 'Buscar ejercicios de origen',
+  },
+  'workout.mapping.hint': {
+    'en':
+        'Each row groups all imported sessions using the same source name. Remapping updates every occurrence and rebuilds its imported sets.',
+    'es':
+        'Cada fila agrupa todas las sesiones importadas que usan el mismo nombre de origen. Reasignar actualiza todas las apariciones y reconstruye sus series importadas.',
+  },
+  'workout.mapping.empty': {
+    'en': 'No imported exercises match that search.',
+    'es': 'Ningún ejercicio importado coincide con esa búsqueda.',
+  },
+  'workout.mapping.entries': {'en': 'entries', 'es': 'entradas'},
+  'workout.mapping.sessions': {'en': 'sessions', 'es': 'sesiones'},
+  'workout.mapping.source_id': {
+    'en': 'Matched by source exercise ID',
+    'es': 'Coincidencia por ID de ejercicio de origen',
+  },
+  'workout.mapping.name_match': {
+    'en': 'Matched by normalized name',
+    'es': 'Coincidencia por nombre normalizado',
+  },
+  'workout.session.imported_exercises': {
+    'en': 'Imported source exercises',
+    'es': 'Ejercicios de origen importados',
+  },
+  'workout.session.imported_entries_need_reimport': {
+    'en':
+        'This session was imported before exercise details were stored. Re-import the owner journal from Settings to add its muscle groups and remapping.',
+    'es':
+        'Esta sesión se importó antes de guardar los detalles de los ejercicios. Vuelve a importar el diario del propietario desde Ajustes para añadir sus grupos musculares y la reasignación.',
+  },
+  'workout.session.remap_hint': {
+    'en':
+        'Muscle groups from your journal are shown below. Remap applies to every imported entry with the same source name.',
+    'es':
+        'A continuación se muestran los grupos musculares de tu diario. Reasignar se aplica a todas las entradas importadas con el mismo nombre de origen.',
+  },
+  'workout.session.source_muscle_groups': {
+    'en': 'Journal muscle groups',
+    'es': 'Grupos musculares del diario',
+  },
+  'workout.session.mapped_to': {'en': 'Mapped to', 'es': 'Asignado a'},
+  'workout.session.auto_matched': {
+    'en': 'Auto-matched by name and muscle groups',
+    'es': 'Coincidencia automática por nombre y grupos musculares',
+  },
+  'workout.session.remapped': {
+    'en': 'Remapped by you',
+    'es': 'Reasignado por ti',
+  },
+  'workout.session.remap': {'en': 'Remap', 'es': 'Reasignar'},
+  'workout.session.remap_saved': {
+    'en': 'Mapping saved for this source exercise.',
+    'es': 'Asignación guardada para este ejercicio de origen.',
+  },
+  'workout.session.remap_failed': {
+    'en': 'Could not save that remap. Try again.',
+    'es': 'No se pudo guardar la reasignación. Inténtalo de nuevo.',
+  },
+  'workout.session.view_body_map': {
+    'en': 'Affected body parts',
+    'es': 'Partes del cuerpo afectadas',
+  },
+  'workout.session.unmapped_exercise': {
+    'en': 'No approved exercise mapping yet.',
+    'es': 'Aún no hay una asignación aprobada.',
+  },
   'workout.session.sets': {'en': 'Logged sets', 'es': 'Series registradas'},
   'workout.session.no_sets': {
     'en': 'No sets logged yet.',
