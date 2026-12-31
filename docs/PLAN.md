@@ -51,7 +51,8 @@ still recommended. P5.3's 63-region visual-ID map (28 mapped / 35 explicitly unr
 review pending) is included in +7 as data-only and not wired to runtime highlighting. P5.4 adds
 Profile → Sources & licenses with bilingual credits and bundled source notices; legal and
 native-Spanish review remain open. Explicit Approver release approval remains the final gate.
-See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md), and
+[P56_RELEASE_DECISION.md](P56_RELEASE_DECISION.md).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
 F-006/commercial use; review/wiring of the proposed 63-region visual-ID mapping and the

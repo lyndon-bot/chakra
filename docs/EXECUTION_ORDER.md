@@ -76,7 +76,8 @@ remains recommended; no v1.1.0 release is authorized. P5.3's proposed 63-region 
 (28 mapped / 35 explicitly unresolved, Design review pending) is included in +7 as data-only
 and not wired to runtime highlighting; P5.4 credits are in +7, while legal/native-Spanish
 review, mapping review/wiring, and release approval remain. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
-[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md), and the
+[P5.6 release decision packet](P56_RELEASE_DECISION.md).
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the

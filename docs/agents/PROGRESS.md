@@ -1131,6 +1131,26 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — P5.6 Release Decision Packet and API 36 +7 Install Attempt
+
+- [API 36 +7 attempt] Installed production-signed 1.1.0+7 on API 36 (Android 16) over its
+  existing owner-copy data. Cold launch was ~20.6 s; the app reached Home/Profile, but the AVD
+  produced repeated System UI / `system_server` ANRs (system processes, not app fatals), blocking
+  the credits interaction. API 36 was stopped; the clean paired Bluetooth verification remains
+  the +6 run. No app FATAL EXCEPTION was seen — Coder/device — 🔄
+- [B-012 context] The API 36 system-process ANRs support the emulator-load explanation for the
+  one transient API 34 cold-start input ANR, but B-012 stays in progress pending startup timing
+  on a physical phone — Coder — 🔄
+- [P5.6 packet] Added [P56_RELEASE_DECISION.md](../P56_RELEASE_DECISION.md): candidate identity
+  (b6dc301, 1.1.0+7, 79,355,217 bytes, SHA-256 49fe2759…4faee7f), scope, verification in hand,
+  open gates (explicit approval, legal/native-Spanish review, P5.3 review/wiring, B-010/B-011/
+  B-012, P1.6, full license texts), recommended hold-vs-approve options, and the post-approval
+  merge/tag/workflow steps. No tag/main merge/push was performed — Coder/Approver — 🔄
+- [Goal] Waiting on explicit owner approval and the listed review/phone gates. The last candidate
+  remains installed and open on API 34 at Profile → Sources & licenses; API 36 is stopped — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

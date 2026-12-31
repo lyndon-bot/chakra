@@ -139,8 +139,11 @@ end-to-end host/guest, presence, cheer, and live session sync path is now verifi
 - API 36 (Android 16) P5.1 full smoke was completed for the 1.1.0+4 candidate on a clean AVD; see
   [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3. The 1.1.0+5 build was later installed over its
   existing data and seeded the wiki tables; 1.1.0+6 was installed on both API 34 and API 36 for
-  the paired Bluetooth room test. 1.1.0+7 was installed on API 34 only; it preserved the owner
+  the paired Bluetooth room test. 1.1.0+7 was installed on API 34; it preserved the owner
   dataset (103 logs / 2,545 sets / 957 owner entries / 2,060 coins) and passed Profile → Sources
-  & licenses checks. No full owner-import re-run was repeated on +6/+7. The current candidate
-  audit and P5.2 evidence are in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4.
+  & licenses checks. 1.1.0+7 was also installed on API 36; its app reached Home/Profile, but the
+  AVD was overloaded and produced repeated System UI / `system_server` ANRs, so the +7 credits
+  screen was not re-verified there and the Bluetooth room was not re-run on +7. No full
+  owner-import re-run was repeated on +6/+7. The current candidate audit and P5.2 evidence are in
+  [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §4.
 - No v1.1.0 tag/release or `main` merge is authorized by this evidence alone.

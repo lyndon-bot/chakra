@@ -304,8 +304,11 @@ behavior, package licenses, project terms, and the not-medical-advice notice.
   Sources & licenses, switched to Spanish, and opened the license page, which listed all seven
   "Zen Monkey — …" notices. Owner data was unchanged (103 logs / 2,545 sets / 957 entries / 2,060
   coins). A post-install cold start took about 7–9.5 s on this emulator and one very early tap
-  during loading triggered a transient input-dispatch ANR; no app crash/FATAL EXCEPTION occurred
-  and the warm relaunch/credits/license interactions completed without ANR.
+  during loading triggered a transient input-dispatch ANR (B-012); no app crash/FATAL EXCEPTION
+  occurred and the warm relaunch/credits/license interactions completed without ANR. 1.1.0+7 was
+  also installed on API 36 (Android 16); the app reached Home/Profile after a ~20.6 s cold launch,
+  but that AVD then produced repeated System UI / `system_server` ANRs and the credits interaction
+  could not be completed there. This is recorded separately from the app-level B-012 event.
 - **Handoff:** legal review of the notice screen/terms and native-Spanish review are explicitly
   left open for the Approver; this evidence does not self-approve them.
 
