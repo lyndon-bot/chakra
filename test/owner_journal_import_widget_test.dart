@@ -14,6 +14,7 @@ import 'package:zen_monkey/data/repositories/local_day.dart';
 import 'package:zen_monkey/data/repositories/workout_types.dart';
 import 'package:zen_monkey/domain/economy/zen_economy_service.dart';
 import 'package:zen_monkey/domain/owner_import/owner_journal_importer.dart';
+import 'package:zen_monkey/domain/owner_import/owner_journal_parser.dart';
 import 'package:zen_monkey/features/profile/owner_journal_import_page.dart';
 import 'package:zen_monkey/features/profile/profile_settings_page.dart';
 
@@ -189,6 +190,36 @@ void main() {
       expect((await database.select(database.workoutLogs).get()).length, 0);
     });
     await disposeWidgetTree(tester);
+  });
+
+  test('owner import metadata guard rejects wrong or oversized picks', () {
+    expect(
+      () => validateOwnerJournalPickMetadata(
+        name: 'zen_monkey_owner_journal.json',
+        size: 536033,
+      ),
+      returnsNormally,
+    );
+    expect(
+      () => validateOwnerJournalPickMetadata(
+        name: 'zen-monkey-production-v1.0.0.apk',
+        size: 75505316,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => validateOwnerJournalPickMetadata(
+        name: 'zen_monkey_owner_journal.json',
+        size: OwnerJournalParser.maxBytes + 1,
+      ),
+      throwsA(
+        isA<FormatException>().having(
+          (error) => error.message,
+          'message',
+          contains('too large'),
+        ),
+      ),
+    );
   });
 
   testWidgets('owner import is reachable from Profile settings', (

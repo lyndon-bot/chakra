@@ -1,4 +1,6 @@
-import 'package:file_selector/file_selector.dart';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/workout_types.dart';
@@ -23,13 +25,70 @@ final class OwnerJournalPickedFile {
 /// Injectable file-pick callback for tests and embedding.
 typedef OwnerJournalFilePicker = Future<OwnerJournalPickedFile?> Function();
 
-/// Default local picker using the existing `file_selector` dependency.
+const String _ownerJournalTooLarge =
+    'Owner journal file is too large (maximum 15 MiB). Choose the owner '
+    'journal JSON, not the APK or another large file.';
+
+/// Validates a selected file's name and reported size before reading bytes.
+///
+/// The picker still shows files from the system Downloads root even when a
+/// MIME filter is supplied on some Android versions, so the app must reject a
+/// wrongly selected APK/PDF itself. This guard runs before streaming bytes.
+void validateOwnerJournalPickMetadata({
+  required String name,
+  required int? size,
+}) {
+  if (!name.toLowerCase().endsWith('.json')) {
+    throw const FormatException(
+      'Choose the owner journal JSON file (ending in .json), not the APK or '
+      'another file.',
+    );
+  }
+  if (size != null && size > OwnerJournalParser.maxBytes) {
+    throw const FormatException(_ownerJournalTooLarge);
+  }
+}
+
+/// Default local picker using the compatible `file_picker` plugin.
 Future<OwnerJournalPickedFile?> pickOwnerJournalFile() async {
-  final selection = await openFile();
+  final selection = await FilePicker.pickFile(
+    dialogTitle: 'Choose owner journal JSON',
+    type: FileType.custom,
+    allowedExtensions: const <String>['json'],
+  );
   if (selection == null) return null;
+  return readOwnerJournalSelection(selection);
+}
+
+/// Reads a selected journal file after enforcing the parser's size limit.
+///
+/// `file_picker` exposes the native file without forcing all bytes over the
+/// platform channel. Size is checked first when reported, and unknown-size
+/// providers are streamed with a hard cap so a wrong large file cannot exhaust
+/// the app's memory.
+Future<OwnerJournalPickedFile> readOwnerJournalSelection(
+  PlatformFile selection, {
+  int maxBytes = OwnerJournalParser.maxBytes,
+}) async {
+  final knownSize = selection.lengthSync() ?? await selection.length();
+  validateOwnerJournalPickMetadata(name: selection.name, size: knownSize);
+  if (knownSize != null) {
+    final bytes = await selection.readAsBytes();
+    if (bytes.length > maxBytes) {
+      throw const FormatException(_ownerJournalTooLarge);
+    }
+    return OwnerJournalPickedFile(name: selection.name, bytes: bytes);
+  }
+  final builder = BytesBuilder(copy: false);
+  await for (final chunk in selection.readAsByteStream()) {
+    if (builder.length + chunk.length > maxBytes) {
+      throw const FormatException(_ownerJournalTooLarge);
+    }
+    builder.add(chunk);
+  }
   return OwnerJournalPickedFile(
     name: selection.name,
-    bytes: await selection.readAsBytes(),
+    bytes: builder.takeBytes(),
   );
 }
 
@@ -49,7 +108,7 @@ class OwnerJournalImportPage extends StatefulWidget {
   /// Production importer over the local database/repositories.
   final OwnerJournalImporter importer;
 
-  /// Optional picker override (tests/embedding). Defaults to file_selector.
+  /// Optional picker override (tests/embedding). Defaults to file_picker.
   final OwnerJournalFilePicker? filePicker;
 
   @override
