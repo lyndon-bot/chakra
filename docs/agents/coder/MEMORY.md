@@ -10,14 +10,23 @@
 
 ## Current Focus
 
+- **P2.14 owner journal import (F-014 reactivation, D-50) is implemented on
+  `feature/owner-journal-import` (unmerged; awaiting review).** The production Profile/Settings
+  entry lets the owner choose `private/profile/review_profile.json` locally, preview
+  counts/mappings/warnings, choose Light/Steady/Hard (default Steady), and confirm an idempotent
+  import of recorded + inferred dated sessions with imported origin, canonical exercise mapping,
+  preserved notes, and the scoped owner-authorized D-07 workout rewards/streak via
+  `ZenEconomyService.recordWorkoutCompletion`; see
+  [P2.14_OWNER_IMPORT.md](../../P2.14_OWNER_IMPORT.md). No schema, asset, permission, network, or
+  private data was added; feature branch remains unmerged.
 - **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
   `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
   merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
   approved domain-output composition, explicit approved-quote boot seeding, and source-event
   coordinator; see [P2_WAVE_B_INTEGRATION.md](../../P2_WAVE_B_INTEGRATION.md). Owner-required Zen
   Coin points/scoreboard and muscle-group visualizations are visible on Home. Feature branches
-  remain unmerged; P2.8 goals, P2.11 insights UI, import exception, and body-atlas/tap-a-body
-  filtering remain follow-ups.
+  remain unmerged; P2.8 goals, P2.11 insights UI, and body-atlas/tap-a-body filtering remain
+  follow-ups.
 - **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
   review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
   analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
@@ -68,6 +77,46 @@
 
 ## Session Log (most recent first, max 50 entries)
 
+### 2026-12-30 — Session 6 (P2.14 owner journal import)
+- **Task:** P2.14 / F-014 reactivation under the owner-authorized D-50 exception on
+  `feature/owner-journal-import` (based on current `develop` with Wave B integrated).
+- **What I did:** Added a production local owner-journal import under
+  `lib/domain/owner_import/` (strict parser, conservative canonical-ID/normalized-name mapper,
+  idempotent importer) and `lib/features/profile/owner_journal_import_page.dart`, reachable from
+  Profile settings. The flow uses the existing `file_selector` dependency, validates the preview
+  shape, shows dated/inferred session, entry, resolved/unresolved mapping and set counts plus
+  warnings, defaults effort to Steady, and imports only after an explicit confirmation. Recorded
+  and `date_iso`-carrying inferred sessions are written through P2.1 repositories with
+  `origin=imported` and preserved local dates; resolved entries with reps create sets; focus/raw
+  lines and a stable source marker live in `workout_logs.notes`. Each dated session earns the D-07
+  workout reward through the existing `ZenEconomyService.recordWorkoutCompletion` seam with stable
+  `owner_import:session|inferred:<date>` source IDs, so the existing ledger/scoreboard/streak
+  includes them; default imported exclusion, weekly/blind-spot processors, and milestones remain
+  unchanged. Added synthetic-fixture tests for parser, mapper/preview, importer/idempotency/
+  self-heal/default exclusion, and widget flow/settings access. Ran an aggregate-only in-memory
+  dry run against the owner's local file and deleted the temporary test. Wrote
+  `docs/P2.14_OWNER_IMPORT.md`, D-50 in `docs/PLAN.md`, ECONOMY cross-reference, and status notes.
+  `fvm flutter analyze` clean; full `fvm flutter test` 491 passed (473 baseline + 18 new). No
+  schema/migration, asset, permission, network, dependency, review-code, or private-data commit;
+  not pushed or merged.
+- **What I learned:** Schema v2 has no import-source column, but the existing notes field plus the
+  ledger's unique source event ID provide durable idempotency (detect session markers, self-heal a
+  missing ledger entry, skip a markerless ledger key). The owner exception can be implemented
+  without relaxing any default `RecordOrigin.imported` processor: write imported rows through the
+  normal repositories and call the direct reward seam with an explicit source key. Mapping must be
+  conservative: honor approved `canonical_id` or a unique normalized alias; ambiguous shorthand
+  stays unresolved and remains in notes. A per-session database transaction atomically covers
+  session, sets, and nested ledger append (Drift savepoint).
+- **Mistake made:** First importer assertion expected the mapped exercise name in notes, but the
+  implementation preserves the source raw line (correct); fixed the assertion. The widget test
+  initially tapped the effort/confirm controls while off-screen in the scroll view; fixed with
+  `ensureVisible`. The dry-run counts for sessions with sets initially looked inconsistent with a
+  rough Python estimate because resolved entries without reps create no sets; verified the
+  importer's 47 with-set / 56 without-set split and documented it.
+- **Lesson:** Keep owner-scoped reward exceptions explicit and narrow: scope them by source key
+  prefix/note marker, leave all other imported-history filters untouched, and verify aggregate
+  counts without committing private file content. Prefer honest unresolved mappings over guessed
+  canonical exercises, and preserve raw/focus context in local notes.
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
 - **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
@@ -410,6 +459,12 @@
   use one accessibility summary per card. In fake-async widget tests, create a fresh preloaded
   `AssetExerciseDataSource` inside the test rather than reusing a source whose `_loadFuture` was
   cached in `setUpAll`.
+- [L-018] Owner journal import (D-50/P2.14) is a narrow exception: imported sessions keep
+  `origin=imported` but earn D-07 workout rewards only through the explicit importer's stable
+  `owner_import:` ledger keys, while default processors, weekly/blind-spot bonuses, and milestones
+  stay excluded. Keep source identity in the notes marker + ledger source ID (no schema change),
+  map exercises only by approved canonical ID or a unique normalized alias, and never commit or
+  test with the private journal file.
 
 ## Entry template (required fields)
 

@@ -3,8 +3,8 @@
 **Status:** D-07 rules approved by the Approver on 2026-12-29. The final ledger and workout rewards
 are implemented in the review build; production F-005 activation remains Phase 2.
 **Owners:** Design + Infra; Planner keeps the decision record.  
-**Related:** [SPEC.md](SPEC.md) §8, [ANALYTICS.md](ANALYTICS.md), [PLAN.md](PLAN.md) D-07,
-[DESIGN.md](DESIGN.md).
+**Related:** [SPEC.md](SPEC.md) §8, [ANALYTICS.md](ANALYTICS.md), [PLAN.md](PLAN.md) D-07/D-50,
+[P2.14_OWNER_IMPORT.md](P2.14_OWNER_IMPORT.md), [DESIGN.md](DESIGN.md).
 
 ## 1. Currency and ledger
 
@@ -20,6 +20,14 @@ Zen Coins are the in-app points currency. The ledger is local, append-only, and 
   at the time of the event; the local week is Monday 00:00 through Sunday 23:59.
 - Imported/starter history never creates ledger entries, streaks, or milestones. Only explicit new
   events created in the app earn rewards (D-09).
+- **Owner import exception (D-50, added 2026-12-30):** the explicit local owner journal import
+  (P2.14) may award the D-07 workout reward for each confirmed dated imported session through
+  `ZenEconomyService.recordWorkoutCompletion` with stable `owner_import:` source keys. Those
+  `origin=imported` sessions' workout ledger entries count in the ledger and scoreboard streak.
+  The exception is scoped strictly to that owner import path: every other imported/starter path
+  still never creates ledger entries, streaks, or milestones, and weekly attendance,
+  blind-spot-free week, milestone, avatar, and analytics rules are unchanged. See
+  [P2.14_OWNER_IMPORT.md](P2.14_OWNER_IMPORT.md).
 - Unknown or missing dates do not earn a reward. Do not substitute the current date for a missing
   source date.
 
@@ -84,3 +92,6 @@ history.
 - Unit tests cover the 10/20/30 mapping, persistence, idempotency, streak calculation, negative
   balance rejection, and the empty initial ledger regardless of starter history.
 - No raw body-weight decimals are added to the public starter or ledger files.
+- Owner journal import (P2.14/D-50): 18 synthetic-fixture tests cover preview parsing/mapping,
+  idempotent session/set/ledger writes, the scoped reward/streak exception, and unchanged default
+  imported exclusion; see [P2.14_OWNER_IMPORT.md](P2.14_OWNER_IMPORT.md).

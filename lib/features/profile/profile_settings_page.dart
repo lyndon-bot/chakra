@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../data/repositories/local_profile_reset.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/usage_event_repository.dart';
+import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import 'owner_journal_import_page.dart';
 import 'profile_form.dart';
 
 /// Settings/edit screen for the local profile, targets, and consent (F-012).
@@ -16,6 +18,7 @@ class ProfileSettingsPage extends StatefulWidget {
     required this.profileRepository,
     required this.usageEventRepository,
     required this.profileReset,
+    this.ownerJournalImporter,
   });
 
   /// Current local profile being edited.
@@ -29,6 +32,10 @@ class ProfileSettingsPage extends StatefulWidget {
 
   /// Local profile reset capability.
   final LocalProfileReset profileReset;
+
+  /// Optional owner-authorized journal importer entry (the production shell
+  /// supplies it through its integrations bundle).
+  final OwnerJournalImporter? ownerJournalImporter;
 
   @override
   State<ProfileSettingsPage> createState() => _ProfileSettingsPageState();
@@ -83,6 +90,16 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
 
     if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  void _openOwnerImport() {
+    final importer = widget.ownerJournalImporter;
+    if (importer == null) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => OwnerJournalImportPage(importer: importer),
+      ),
+    );
   }
 
   Future<void> _confirmReset() async {
@@ -213,6 +230,31 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Clear local profile'),
               ),
+              if (widget.ownerJournalImporter != null) ...[
+                const SizedBox(height: 28),
+                const ZenSectionTitle('Owner history import'),
+                const SizedBox(height: 8),
+                const ZenInfoCard(
+                  icon: Icons.history,
+                  title: 'Owner-authorized journal import',
+                  message:
+                      'Import the owner journal JSON from this device. This '
+                      'explicit import path earns Zen Coins and workout '
+                      'streaks for imported dated sessions under the D-50 '
+                      'owner exception; ordinary imported history stays '
+                      'excluded. The file is not uploaded or bundled.',
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  key: const Key('open-owner-import'),
+                  onPressed: _busy ? null : _openOwnerImport,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  icon: const Icon(Icons.file_open_outlined),
+                  label: const Text('Owner journal import'),
+                ),
+              ],
             ],
           ),
         ),
