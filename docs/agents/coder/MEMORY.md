@@ -10,14 +10,23 @@
 
 ## Current Focus
 
+- **P2.8 goals (F-013) is implemented on `feature/goals` (unmerged; awaiting review), based on
+  current `develop` after Phase 2 Waves A/B.** It adds the production Drift `GoalRepository`, the
+  D-08 goals domain (natural day/week/month periods, one-active-goal writes, progress, periodic
+  rollover without history, once complete/archive, explicit legacy multi-active handling), the
+  P2.10/D-06 metric adapter and read-only `M-GOAL-01` delegate, an embeddable
+  `GoalsModuleView`/`GoalEditorPage` with weekly/monthly summaries, and production Home/coordinator
+  wiring; see [P2.8_GOALS.md](../../P2.8_GOALS.md). No schema, migration, seeding, or schema v2
+  change was needed. P2.11 insights UI, import exception, and body-atlas/tap-a-body filtering remain
+  follow-ups.
 - **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
   `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
   merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
   approved domain-output composition, explicit approved-quote boot seeding, and source-event
   coordinator; see [P2_WAVE_B_INTEGRATION.md](../../P2_WAVE_B_INTEGRATION.md). Owner-required Zen
   Coin points/scoreboard and muscle-group visualizations are visible on Home. Feature branches
-  remain unmerged; P2.8 goals, P2.11 insights UI, import exception, and body-atlas/tap-a-body
-  filtering remain follow-ups.
+  remain unmerged; P2.11 insights UI, import exception, and body-atlas/tap-a-body filtering remain
+  follow-ups.
 - **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
   review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
   analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
@@ -67,6 +76,46 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 6 (P2.8 goals)
+
+- **Task:** P2.8 / F-013 — goal definitions, progress views, and weekly/monthly summaries on
+  `feature/goals`, based on current `develop` after Phase 2 Waves A/B (`e4268b3`).
+- **What I did:** Added `DriftGoalRepository` over schema v2 `goals` (v2 field round-trip, `active`
+  mirror, one-active transactional write rule, period/completion validation, UTC timestamps, legacy
+  multi-active preservation). Added the D-08 goals domain: natural day/Monday–Sunday week/calendar
+  month periods, progress clamp/unknown semantics, `GoalService` creation/update/archive/delete and
+  `reconcile` rollover/lifecycle (periodic direct advance without replay/history; once completion at
+  period end/current evaluation or archive; no silent legacy reconciliation), read-only active
+  progress, weekly/monthly summaries, and the `GoalMetricCatalog`/`AnalyticsGoalMetricEvaluator` +
+  `GoalAnalyticsOutputs` adapter boundaries consuming P2.10 metrics and D-06 avatar outputs. Added
+  `GoalsModuleView`/`GoalEditorPage`/`GoalsModulePage` with neutral states, accessible progress and
+  actions, Zen tokens, local-only copy, and weekly/monthly summaries; wired Home via
+  `ZenMonkeyIntegrations`/`AppShell`, and wired `ProductionSourceCoordinator` to reconcile goals on
+  open/resume/source changes. Added repository, domain, evaluator/M-GOAL-01, and widget tests;
+  added a production integration test for Home goals and M-GOAL-01. Wrote
+  `docs/P2.8_GOALS.md` and updated this memory; no schema/migration/generated Drift/dependency/
+  manifest/network/review/seeding changes, not pushed or merged.
+- **What I learned:** D-08 goal progress should consume `AnalyticsEngine` for habit/trend metrics
+  (using goal period grain for habit and default grain for trend anchored at the evaluation date)
+  and the persisted D-06 avatar output for avatar keys; `M-GOAL-01` should read a read-only domain
+  snapshot, with `rollover_pending` until reconciliation rather than letting analytics mutate goals.
+  Keep rollover writes idempotent (only write changed current/status/period) so a goals-table
+  stream listener does not self-trigger. Because `monkey_state` stores only the latest derived
+  avatar output, historical D-06 level evaluation must report `historical_state_unavailable` when
+  the stored `as_of_local_date` is newer than the period end; once goals then archive honestly.
+  Legacy v1 multiple-active rows are preserved and surfaced for explicit user archiving rather
+  than silently reconciled.
+- **Mistake made:** Initially wrote a widget test fixture with a completed goal lacking
+  `completed_at` and an invalid period (correctly rejected by the repository contract), and a
+  legacy archived-goal summary test expected one archived row to count in both weekly and monthly
+  summaries; fixed the fixtures/expectations rather than weakening the one-active/lifecycle
+  validation. Also briefly needed a `hide FixedLocalDayService` import because analytics and
+  database test supports both export that class name.
+- **Lesson:** For goal UI tests, seed with valid lifecycle/dates and test the real Drift
+  repository/domain path; keep summary expectations aligned with the documented archived
+  period-overlap rule. Keep goal state reads read-only and trigger reconciliation only from open/
+  resume/source changes or explicit actions.
 
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
@@ -410,6 +459,14 @@
   use one accessibility summary per card. In fake-async widget tests, create a fresh preloaded
   `AssetExerciseDataSource` inside the test rather than reusing a source whose `_loadFuture` was
   cached in `setUpAll`.
+- [L-018] D-08 goals own period rollover/lifecycle in the domain, not the repository or analytics:
+  natural day/Monday–Sunday week/calendar month periods, one active goal overall enforced on
+  repository writes (legacy multi-active rows preserved and surfaced), periodic goals advance
+  directly to the current period without replay/history, and once goals complete/archive without
+  reopening. Consume P2.10 metrics/D-06 outputs through adapter boundaries and keep unknown as
+  `null` with a stable reason. `M-GOAL-01` reads a read-only domain snapshot; elapsed active goals
+  report `rollover_pending` until reconciliation. Persisted avatar state is latest-only, so
+  historical D-06 evaluation may be `historical_state_unavailable`.
 
 ## Entry template (required fields)
 

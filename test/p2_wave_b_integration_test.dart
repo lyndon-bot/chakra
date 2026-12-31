@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zen_monkey/analytics/analytics.dart';
 import 'package:zen_monkey/app/app_screens.dart';
 import 'package:zen_monkey/app/zen_monkey_app.dart';
 import 'package:zen_monkey/app/zen_monkey_integrations.dart';
@@ -16,6 +17,7 @@ import 'package:zen_monkey/data/repositories/drift_workout_plan_repository.dart'
 import 'package:zen_monkey/data/repositories/drift_workout_session_repository.dart';
 import 'package:zen_monkey/data/repositories/exercise_reference_catalog.dart';
 import 'package:zen_monkey/data/repositories/exercise_taxonomy_repository.dart';
+import 'package:zen_monkey/data/repositories/goal_repository.dart';
 import 'package:zen_monkey/data/repositories/local_day.dart';
 import 'package:zen_monkey/data/repositories/localization_repository.dart';
 import 'package:zen_monkey/data/repositories/meal_repository.dart';
@@ -23,6 +25,7 @@ import 'package:zen_monkey/data/repositories/milestone_repository.dart';
 import 'package:zen_monkey/data/repositories/repository_types.dart';
 import 'package:zen_monkey/data/repositories/workout_session_repository.dart';
 import 'package:zen_monkey/data/repositories/workout_types.dart';
+import 'package:zen_monkey/domain/goals/goals.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/quote_test_support.dart';
@@ -217,6 +220,7 @@ void main() {
     expect(find.byKey(const Key('avatar-refresh')), findsOneWidget);
     expect(find.text('Monkey avatar'), findsOneWidget);
 
+    expect(find.byKey(const Key('home-goals-section')), findsOneWidget);
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
     expect(find.byKey(const Key('economy-balance-card')), findsOneWidget);
     expect(
@@ -237,6 +241,65 @@ void main() {
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
+
+  testWidgets(
+    'Home shows goals and M-GOAL-01 reads production domain progress',
+    (tester) async {
+      await profileRepository.saveProfile(testSettings(timeZone: 'UTC'));
+      final now = DateTime.utc(2026, 12, 30, 12);
+      await database.batch((batch) {
+        batch.insertAll(database.waterLogs, [
+          for (var day = 28; day <= 30; day++)
+            WaterLogsCompanion.insert(
+              cups: 8,
+              localDate: '2026-12-$day',
+              occurredAt: DateTime.utc(2026, 12, day, 12),
+              origin: const Value('manual'),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+        ]);
+      });
+      final snapshot = await integrations.goalService.createGoal(
+        GoalDefinition(
+          type: GoalType.habit,
+          title: 'Hydration week',
+          metricKey: 'M-HYD-01',
+          targetValue: 5,
+          unit: 'days',
+          period: GoalPeriodType.week,
+          recurrence: GoalRecurrence.periodic,
+        ),
+      );
+      expect(snapshot.progressRatio, closeTo(0.6, 1e-9));
+      expect(
+        (await integrations.goalRepository.readGoals(
+          activeOnly: true,
+        )).single.id,
+        snapshot.goal.id,
+      );
+
+      final insight = await integrations.engine.queryMetric(
+        metricId: 'M-GOAL-01',
+        today: LocalDate(2026, 12, 30),
+      );
+      expect(insight.displayState, AnalyticsDisplayState.ready);
+      expect(insight.value, closeTo(0.6, 1e-9));
+      expect(insight.window.grain, AnalyticsGrain.week);
+      expect(insight.window.start, LocalDate(2026, 12, 28));
+      expect(insight.window.end, LocalDate(2026, 12, 30));
+      expect(insight.window.partial, isTrue);
+
+      await pumpShell(tester);
+      expect(find.byKey(const Key('home-goals-section')), findsOneWidget);
+      expect(find.byKey(const Key('goals-module')), findsOneWidget);
+      expect(find.text('Hydration week'), findsWidgets);
+      expect(find.byKey(const Key('goal-active-title')), findsOneWidget);
+      expect(find.byKey(const Key('goal-progress-bar')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await disposeApp(tester);
+    },
+  );
 
   testWidgets(
     'Profile shows Zen Awakening milestone and quote content and tabs navigate',

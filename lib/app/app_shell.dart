@@ -198,6 +198,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         localDayService: widget.localDayService,
         analyticsEngine: widget.integrations.engine,
         exerciseTaxonomy: widget.exerciseTaxonomy,
+        goalRepository: widget.integrations.goalRepository,
+        goalService: widget.integrations.goalService,
       ),
       WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,
