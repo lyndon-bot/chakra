@@ -44,6 +44,14 @@ class WeightLogs extends Table {
   TextColumn get localDate => text()();
   RealColumn get weightValue => real()();
   TextColumn get weightUnit => text().withDefault(const Constant('kg'))();
+
+  /// Optional body-fat percentage (0-80). Self-entered; never a medical
+  /// measurement or a prediction.
+  RealColumn get bodyFatPct => real().nullable()();
+
+  /// Optional self-rated muscle definition/density (1-5). This is a subjective
+  /// local rating, not a scale or medical measurement.
+  IntColumn get muscleDensityRating => integer().nullable()();
   TextColumn get origin => text().withDefault(const Constant('manual'))();
   DateTimeColumn get occurredAt => dateTime()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -53,6 +61,8 @@ class WeightLogs extends Table {
   List<String> get customConstraints => [
     'CHECK (weight_value > 0)',
     "CHECK (weight_unit IN ('kg','lb'))",
+    'CHECK (body_fat_pct IS NULL OR (body_fat_pct >= 0 AND body_fat_pct <= 80))',
+    'CHECK (muscle_density_rating IS NULL OR (muscle_density_rating >= 1 AND muscle_density_rating <= 5))',
     "CHECK (origin IN ('manual','imported'))",
   ];
 }
@@ -827,7 +837,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openProductionDatabase());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -849,6 +859,10 @@ class AppDatabase extends _$AppDatabase {
         if (version < 3) {
           await _migrateV2ToV3(m);
           version = 3;
+        }
+        if (version < 4) {
+          await _migrateV3ToV4(m);
+          version = 4;
         }
         if (version != to) {
           throw StateError('No migration registered for schema $from -> $to.');
@@ -910,6 +924,20 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _migrateV2ToV3(Migrator m) async {
     await m.createTable(ownerImportEntries);
     await m.createIndex(idxOwnerImportEntriesNameKey);
+  }
+
+  /// Schema v3 -> v4: add optional body-fat and self-rated muscle-density
+  /// columns to the existing local weight trend table. Existing weight rows
+  /// keep their values and the new fields start NULL (unknown).
+  Future<void> _migrateV3ToV4(Migrator m) async {
+    await m.alterTable(
+      // Drift's SQLite table-rebuild helper is experimental in drift 2.31.
+      // ignore: experimental_member_use
+      TableMigration(
+        weightLogs,
+        newColumns: [weightLogs.bodyFatPct, weightLogs.muscleDensityRating],
+      ),
+    );
   }
 }
 

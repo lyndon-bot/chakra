@@ -196,7 +196,7 @@ void main() {
     );
 
     test(
-      'imported workout and nutrition rows are excluded and labelled separately',
+      'imported workout rows count; imported nutrition rows are labelled separately',
       () async {
         source.workoutSessions = [
           workoutSession(id: 1, localDate: LocalDate(2026, 12, 25)),
@@ -241,13 +241,15 @@ void main() {
           today: analyticsAnchor,
         );
         expect(workout.displayState, AnalyticsDisplayState.ready);
-        expect(workout.value, 4);
-        expect(workout.importedSourceRowCount, 2);
+        expect(workout.value, 6);
+        expect(workout.importedSourceRowCount, 0);
         expect(workout.actionRefs.map((ref) => ref.sourceId).toList(), [
           1,
           2,
           3,
           4,
+          21,
+          22,
         ]);
 
         source.meals = [

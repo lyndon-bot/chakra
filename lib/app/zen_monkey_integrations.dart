@@ -33,6 +33,8 @@ import '../data/repositories/profile_repository.dart';
 import '../data/repositories/quote_repository.dart';
 import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
+import '../data/repositories/weight_repository.dart';
+import '../data/repositories/drift_weight_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
 import '../data/repositories/zen_analytics_domain_outputs.dart';
 import '../domain/avatar/avatar_domain_service.dart';
@@ -75,6 +77,7 @@ final class ZenMonkeyIntegrations {
        goalRepository = DriftGoalRepository(database, localDayService),
        quoteRepository = DriftQuoteRepository(database, localDayService),
        milestoneRepository = DriftMilestoneRepository(database),
+       weightRepository = DriftWeightRepository(database, localDayService),
        _quoteSeeder = DriftQuoteLibrarySeeder(
          database: database,
          localDay: localDayService,
@@ -179,6 +182,9 @@ final class ZenMonkeyIntegrations {
 
   /// Local milestone repository.
   final MilestoneRepository milestoneRepository;
+
+  /// Local weight/body-composition repository (Phase 6).
+  final WeightRepository weightRepository;
 
   final DriftQuoteLibrarySeeder _quoteSeeder;
   late final AvatarDomainService avatarService;

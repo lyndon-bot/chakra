@@ -1,11 +1,13 @@
-# Local Data Schema — P1.4 Accepted; P1.9 Schema v2; Owner-Import Schema v3
+# Local Data Schema — P1.4 Accepted; P1.9 Schema v2; Owner-Import Schema v3; Body-Composition Schema v4
 
 **Status:** P1.4 accepted 2026-12-30 and merged as `cd47a5d` (release `review-5a69780`); D-48 is
 confirmed. The accepted P1.9 schema migrations (`sleep_logs.recovery_feeling` and goal
 metric/lifecycle fields) are applied at **schema version 2** and were accepted and merged as
-`3f3fce4`. **Schema v3 is current** (2026-12-31, Phase 5 P5.5): it adds only
-`owner_import_entries` for the owner-approved imported-exercise mapping/remap feature and changes
-no v2 table or ledger trigger. The matching P1.5 repository contracts are aligned (see
+`3f3fce4`. **Schema v4 is current** (2026-12-31, Phase 6): it extends only local `weight_logs` with optional
+body-fat percentage and self-rated muscle density for the owner-requested trackable body metrics.
+It changes no v3 table, index, or ledger trigger. Schema v3 (Phase 5 P5.5) added only
+`owner_import_entries` for the owner-approved imported-exercise mapping/remap feature. The
+matching P1.5 repository contracts are aligned (see
 [REPOSITORIES.md](REPOSITORIES.md)). D-06/D-08 are confirmed in [SCORING.md](SCORING.md). The
 Phase 1 Approver checkpoint was signed off on 2026-12-30; Phase 2 is authorized.
 **Owner:** Infra (schema/migrations). Contracts consumed: [ANALYTICS.md](ANALYTICS.md) (P1.10,
@@ -14,9 +16,10 @@ v1.0), [EXERCISE_WIKI.md](EXERCISE_WIKI.md) (P1.11), [ECONOMY.md](ECONOMY.md) (D
 **Source of truth in code:** `lib/data/app_database.dart`, the included
 `lib/data/ledger_triggers.drift`, and generated `lib/data/app_database.g.dart`.
 **Snapshots:** `test/drift_schemas/zen_monkey_v1.json` (frozen v1),
-`test/drift_schemas/zen_monkey_v2.json` (P1.9 v2), and
-`test/drift_schemas/zen_monkey_v3.json` (current v3). v1/v2 contain 34 tables, 27 indexes, and 2
-triggers; v3 contains **35 tables, 28 indexes, and 2 triggers**.
+`test/drift_schemas/zen_monkey_v2.json` (P1.9 v2), `test/drift_schemas/zen_monkey_v3.json` (P5.5
+v3), and `test/drift_schemas/zen_monkey_v4.json` (current v4). v1/v2 contain 34 tables, 27
+indexes, and 2 triggers; v3/v4 contain **35 tables, 28 indexes, and 2 triggers**. v4 adds two
+columns, not tables or indexes.
 **Next dependent work:** P2 production repository/domain implementations (recovery and goals
 services). P1.12 wiki content is accepted (merged as `9d3a18d`); P2.12 runtime UI and production
 seeding remain pending and do not alter schema v2.
@@ -28,11 +31,12 @@ seeding remain pending and do not alter schema v2.
 - **Class:** `AppDatabase` in `lib/data/app_database.dart`. `AppDatabase.open()` opens
   `zen_monkey.sqlite` in the app-support directory through
   `NativeDatabase.createInBackground`; tests use `NativeDatabase.memory()`.
-- **Schema version:** **3**. Version 1 is the frozen initial schema
+- **Schema version:** **4**. Version 1 is the frozen initial schema
   (`test/drift_schemas/zen_monkey_v1.json`); version 2 applies the accepted P1.9 migrations (see
-  §4); version 3 adds the owner-import mapping table without rebuilding v2 tables. Future changes
-  must add ordered `onUpgrade` steps and new schema snapshots. `onUpgrade` deliberately throws for
-  an unregistered transition rather than silently opening a mismatched database.
+  §4); version 3 adds the owner-import mapping table without rebuilding v2 tables; version 4 adds
+  optional body-composition columns to `weight_logs`. Future changes must add ordered `onUpgrade`
+  steps and new schema snapshots. `onUpgrade` deliberately throws for an unregistered transition
+  rather than silently opening a mismatched database.
 - **Foreign keys:** enabled for every connection in `beforeOpen` with
   `PRAGMA foreign_keys = ON`. `beforeOpen` also enables `PRAGMA recursive_triggers = ON` so an
   `INSERT OR REPLACE` cannot bypass the append-only ledger paths.
@@ -65,7 +69,7 @@ seeding remain pending and do not alter schema v2.
 | Table | Purpose and key constraints |
 |---|---|
 | `user_profiles` | Single local profile: name, weight unit (`kg`/`lb`), optional height and sleep target min/max, water target cups, cup ml, timezone (`local` or IANA), usage-events opt-in (default false), timestamps. Checks target ordering and positive cup volume. |
-| `weight_logs` | Local body-weight trend records only: local date, value, unit, origin, timestamp. Never part of training volume or calorie logic; UI must not show a decimal body weight. |
+| `weight_logs` | Local body-weight trend records: local date, value, unit, origin, timestamp. v4 adds optional `body_fat_pct` (0–80, self-entered) and `muscle_density_rating` (1–5, self-rated definition/density); both may be NULL and lean mass is derived in the repository/UI, not stored. Never part of training volume or calorie logic; UI must not show a decimal body weight in the trend quick readout. |
 | `meal_logs` | Meal type, five-color JSON array, processing level, whole-food ratio, optional P1.10 nutrition dimensions (`fiber_richness` low/medium/high, `protein_source_quality` low/mixed/high, `water_content` low/medium/high), notes, captured local date, timestamp, origin. Unknown quality values stay null. |
 | `sleep_logs` | Sleep start/end, local wake date (night bucket), optional duration/quality/recovery feeling/recovery score, notes, origin, timestamps. Duration, when present, is non-negative; quality and recovery feeling are 1–5 when present; recovery score is 0–100 when present. Recovery feeling is a logging input; recovery score is a D-08 domain output/cache. Null means unknown, never zero. |
 | `water_logs` | Cups for a local day, captured date, timestamp, origin. Cups are positive. Target-hit days use the current personal target. |
@@ -123,7 +127,8 @@ seeding remain pending and do not alter schema v2.
 ## 3. Indexes
 
 Schema v2 keeps the same **27 indexes** as v1; **v3 adds one** (`idx_owner_import_entries_name_key`
-on `name_key`) for 28 total. `idx_goals_active` remains on
+on `name_key`) for 28 total. **v4 adds no index**; the 28 indexes and two ledger triggers are
+unchanged. `idx_goals_active` remains on
 `(active, goal_type)` and continues to serve active-goal reads through the mirror flag. The list
 includes:
 
@@ -170,39 +175,46 @@ domain/repository invariant, not a partial unique index in v2.
     (including `idx_goals_active`) remain and are checked after migration.
   - Unregistered transitions, including downgrades, still throw `StateError` instead of opening a
     mismatched database.
-- **v3 (current):** `schemaVersion` is **3**. `onUpgrade` adds only `owner_import_entries` and its
+- **v3:** `schemaVersion` was **3**. `onUpgrade` adds only `owner_import_entries` and its
   `name_key` index. Existing v2 tables, indexes, rows, and both ledger triggers are untouched. A
   v1 database upgrades through v2 to v3 in one ordered sequence. Imported sessions created by
   v1.0.1 have no owner-import rows until the owner re-runs the import; that first re-import stores
   their source entries/muscle groups and rebuilds only their imported sets, leaving rewards,
   manual sets, and other sessions alone.
+- **v4 (current):** `schemaVersion` is **4**. `onUpgrade` rebuilds only `weight_logs` through
+  Drift's `TableMigration` path to add nullable `body_fat_pct` (CHECK 0–80 when present) and
+  nullable `muscle_density_rating` (CHECK 1–5 when present). All existing weight rows, timestamps,
+  units, origin values, the other tables, both ledger triggers, and all 28 indexes survive. No
+  existing row gets a fabricated composition value: both new fields remain NULL until the user
+  logs them. A v1/v2/v3 database upgrades through the ordered steps to v4.
 - **Future versions:** each version transition must be an explicit ordered `from < N` step in
   `onUpgrade`, with a matching `test/drift_schemas/zen_monkey_v<N>.json` snapshot and migration
   tests. Keep the fail-fast transition guard.
 - **Generated code:** run `fvm dart run build_runner build` after table, index, or trigger
   changes. Do not hand-edit `app_database.g.dart`.
-- **Schema snapshots:** keep `zen_monkey_v1.json`, `zen_monkey_v2.json`, and
-  `zen_monkey_v3.json` (current). Regenerate the current snapshot with `fvm dart run drift_dev
-  schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v3.json`.
-- **Migration tests (v1 -> v3 and v2 -> v3):** `test/database_migration_test.dart` instantiates a real v1
+- **Schema snapshots:** keep `zen_monkey_v1.json`, `zen_monkey_v2.json`, `zen_monkey_v3.json`, and
+  `zen_monkey_v4.json` (current). Regenerate the current snapshot with `fvm dart run drift_dev
+  schema dump lib/data/app_database.dart test/drift_schemas/zen_monkey_v4.json`.
+- **Migration tests (v1 -> v4, v2 -> v4, and v3 -> v4):** `test/database_migration_test.dart` instantiates a real v1
   database from the tracked v1 snapshot's DDL, inserts synthetic v1 sleep/goal/ledger rows (two
   sleep rows including one with an out-of-range recovery cache, one active and one inactive goal,
-  and one append-only ledger entry), then opens `AppDatabase` at v3 through Drift's
+  and one append-only ledger entry), then opens `AppDatabase` at v4 through Drift's
   `SchemaVerifier.migrateAndValidate(db, 3)`. It asserts the resulting schema matches the committed
-  v3 snapshot, all existing data/timestamps survive, `owner_import_entries` starts empty, `recovery_feeling` is NULL, the invalid
+  v4 snapshot, all existing data/timestamps survive, `owner_import_entries` starts empty, `recovery_feeling` is NULL, the invalid
   recovery cache is cleared, migrated goal defaults/active-to-archived mapping are correct, the
   new CHECK constraints apply, both ledger triggers still exist, and the append-only update
   trigger still rejects updates. The test uses a small snapshot-backed `SchemaInstantiationHelper`
   instead of drift_dev's
   generated schema classes because the generated classes currently fail to compile for
   `localized_text.text` (conflicts with Drift's `Table.text`); the verifier still compares
-  against the real tracked v3 snapshot JSON. A separate v2 -> v3 test inserts a synthetic v2
-  profile row, verifies the migration preserves it, adds `owner_import_entries`, and keeps the
-  ledger triggers.
-- **Schema tests:** `test/app_database_test.dart` (7 tests) verifies:
-  - all 34 tables, 27 indexes, and 2 triggers exist; foreign keys and recursive triggers are
-    enabled; schema is v2; and the live sqlite_master table/index/trigger names match the v2
-    snapshot;
+  against the real tracked v4 snapshot JSON. A separate v2 -> v4 test preserves a synthetic profile and weight row, adds
+  `owner_import_entries` and the two composition columns, and keeps the ledger triggers; a v3 ->
+  v4 test verifies weight rows survive with NULL body composition and that the new CHECKs reject
+  out-of-range values.
+- **Schema tests:** `test/app_database_test.dart` verifies:
+  - all 35 tables, 28 indexes, and 2 triggers exist; foreign keys and recursive triggers are
+    enabled; schema is v4; and the live sqlite_master table/index/trigger names match the v4
+    snapshot (v1-v3 snapshots remain frozen migration inputs);
   - unregistered transitions (downgrade, v0 start, future target) fail fast with `StateError`;
   - workout/session/set/load and nutrition-quality fields round-trip;
   - P1.9 recovery-feeling and goal lifecycle fields round-trip, defaults apply, and CHECKs reject

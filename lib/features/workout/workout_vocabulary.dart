@@ -770,6 +770,42 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Matched by normalized name',
     'es': 'Coincidencia por nombre normalizado',
   },
+  'workout.log.shared': {
+    'en': 'Shared workout',
+    'es': 'Entrenamiento compartido',
+  },
+  'workout.detail.video_title': {
+    'en': 'Watch a form tutorial',
+    'es': 'Ver un tutorial de técnica',
+  },
+  'workout.detail.video_search_title': {
+    'en': 'Video guidance',
+    'es': 'Guía en video',
+  },
+  'workout.detail.video_search_body': {
+    'en': 'Open YouTube search for this exercise.',
+    'es': 'Abre una búsqueda de YouTube para este ejercicio.',
+  },
+  'workout.detail.video_watch': {
+    'en': 'Watch on YouTube',
+    'es': 'Ver en YouTube',
+  },
+  'workout.detail.video_search': {
+    'en': 'Search YouTube',
+    'es': 'Buscar en YouTube',
+  },
+  'workout.detail.video_note': {
+    'en':
+        'Opens YouTube in your browser or YouTube app. Zen Monkey itself stays offline and sends no workout data.',
+    'es':
+        'Abre YouTube en tu navegador o en la app de YouTube. Zen Monkey sigue sin conexión y no envía datos de entrenamiento.',
+  },
+  'workout.detail.video_failed': {
+    'en':
+        'Could not open YouTube. Check that a browser or YouTube app is available.',
+    'es':
+        'No se pudo abrir YouTube. Comprueba que haya un navegador o la app de YouTube.',
+  },
   'workout.session.imported_exercises': {
     'en': 'Imported source exercises',
     'es': 'Ejercicios de origen importados',

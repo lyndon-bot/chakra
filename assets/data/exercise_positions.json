@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "dataset_id": "zen-monkey-exercise-position-guide",
+  "title": "Zen Monkey positional emphasis guide",
+  "status": "owner-requested setup guidance; derived from approved catalog mappings",
+  "last_reviewed": "2026-12-31",
+  "scope": "Curated families compare approved exercise variants that differ by angle, grip, stance, or body position. Target regions are read from the approved exercise catalog at runtime; this file adds no new clinical claims and does not promise muscle growth.",
+  "families": [
+    {
+      "id": "bench_press",
+      "title": "Bench press: angle and grip",
+      "variants": [
+        {"exercise_id": "Barbell_Bench_Press_-_Medium_Grip", "position": "Flat · medium grip"},
+        {"exercise_id": "Barbell_Incline_Bench_Press_-_Medium_Grip", "position": "Incline · medium grip"},
+        {"exercise_id": "Decline_Barbell_Bench_Press", "position": "Decline"},
+        {"exercise_id": "Close-Grip_Barbell_Bench_Press", "position": "Flat · close grip"},
+        {"exercise_id": "Dumbbell_Bench_Press", "position": "Flat · dumbbells"},
+        {"exercise_id": "Incline_Dumbbell_Press", "position": "Incline · dumbbells"}
+      ]
+    },
+    {
+      "id": "deadlift",
+      "title": "Deadlift: stance and range",
+      "variants": [
+        {"exercise_id": "Barbell_Deadlift", "position": "Conventional · from the floor"},
+        {"exercise_id": "Sumo_Deadlift", "position": "Sumo stance"},
+        {"exercise_id": "Romanian_Deadlift", "position": "Romanian · hip hinge"},
+        {"exercise_id": "Stiff-Legged_Barbell_Deadlift", "position": "Stiff-legged"},
+        {"exercise_id": "Deficit_Deadlift", "position": "Deficit · increased range"}
+      ]
+    },
+    {
+      "id": "squat",
+      "title": "Squat: stance and load position",
+      "variants": [
+        {"exercise_id": "Barbell_Full_Squat", "position": "Back squat · full depth"},
+        {"exercise_id": "Front_Barbell_Squat", "position": "Front-loaded"},
+        {"exercise_id": "Narrow_Stance_Squats", "position": "Narrow stance"},
+        {"exercise_id": "Barbell_Hack_Squat", "position": "Hack machine · supported"}
+      ]
+    },
+    {
+      "id": "row",
+      "title": "Row: torso angle and support",
+      "variants": [
+        {"exercise_id": "Bent_Over_Barbell_Row", "position": "Bent over · barbell"},
+        {"exercise_id": "Seated_Cable_Rows", "position": "Seated · cable"},
+        {"exercise_id": "One-Arm_Dumbbell_Row", "position": "Supported · one arm"},
+        {"exercise_id": "Inverted_Row", "position": "Bodyweight · horizontal"}
+      ]
+    },
+    {
+      "id": "pulldown",
+      "title": "Pulldown: grip and body position",
+      "variants": [
+        {"exercise_id": "Wide-Grip_Lat_Pulldown", "position": "Wide grip · seated"},
+        {"exercise_id": "Close-Grip_Front_Lat_Pulldown", "position": "Close grip · front"},
+        {"exercise_id": "Underhand_Cable_Pulldowns", "position": "Underhand grip"},
+        {"exercise_id": "Pullups", "position": "Bodyweight · vertical pull"}
+      ]
+    },
+    {
+      "id": "shoulder_press",
+      "title": "Shoulder press: stance and support",
+      "variants": [
+        {"exercise_id": "Standing_Military_Press", "position": "Standing · barbell"},
+        {"exercise_id": "Seated_Barbell_Military_Press", "position": "Seated · barbell"},
+        {"exercise_id": "Dumbbell_Shoulder_Press", "position": "Seated or standing · dumbbells"},
+        {"exercise_id": "Leverage_Shoulder_Press", "position": "Machine · supported"}
+      ]
+    },
+    {
+      "id": "curl",
+      "title": "Curl: arm angle and load",
+      "variants": [
+        {"exercise_id": "Barbell_Curl", "position": "Standing · barbell"},
+        {"exercise_id": "Incline_Dumbbell_Curl", "position": "Incline bench · arm behind torso"},
+        {"exercise_id": "Preacher_Curl", "position": "Preacher pad · supported"},
+        {"exercise_id": "Hammer_Curls", "position": "Neutral grip"}
+      ]
+    },
+    {
+      "id": "dip",
+      "title": "Dip: torso angle",
+      "variants": [
+        {"exercise_id": "Dips_-_Chest_Version", "position": "Chest-leaning version"},
+        {"exercise_id": "Dips_-_Triceps_Version", "position": "Upright triceps version"}
+      ]
+    },
+    {
+      "id": "calf_raise",
+      "title": "Calf raise: knee position",
+      "variants": [
+        {"exercise_id": "Standing_Calf_Raises", "position": "Standing · knee extended"},
+        {"exercise_id": "Seated_Calf_Raise", "position": "Seated · knee flexed"},
+        {"exercise_id": "Donkey_Calf_Raises", "position": "Donkey · hip flexed"}
+      ]
+    },
+    {
+      "id": "leg_press",
+      "title": "Leg press: stance width",
+      "variants": [
+        {"exercise_id": "Leg_Press", "position": "Standard stance"},
+        {"exercise_id": "Narrow_Stance_Leg_Press", "position": "Narrow stance"}
+      ]
+    },
+    {
+      "id": "lunge",
+      "title": "Lunge: load and travel",
+      "variants": [
+        {"exercise_id": "Dumbbell_Lunges", "position": "Dumbbell"},
+        {"exercise_id": "Bodyweight_Walking_Lunge", "position": "Bodyweight · walking"},
+        {"exercise_id": "Barbell_Lunge", "position": "Barbell"}
+      ]
+    },
+    {
+      "id": "core",
+      "title": "Core: body position",
+      "variants": [
+        {"exercise_id": "Crunches", "position": "Floor crunch"},
+        {"exercise_id": "Reverse_Crunch", "position": "Reverse · pelvis lift"},
+        {"exercise_id": "Hanging_Leg_Raise", "position": "Hanging"},
+        {"exercise_id": "Cable_Crunch", "position": "Kneeling · cable"}
+      ]
+    }
+  ]
+}

@@ -967,6 +967,43 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — Phase 6 Owner-Directed Expansion Candidate (1.1.0+4)
+
+- [D-53 imported analytics] Owner-imported workout sessions now count in `M-WRK-01`–`M-WRK-04`;
+  imported meals/sleep/water remain excluded. On `emulator-5554`, Home encouragement showed
+  "2 strength sessions in the last 7 days" from imported owner history; Home muscle definition
+  showed 66.7 / Level 4 while other D-06 dimensions remained missing — Coder/device verification — ✅
+- [D-54 body composition] Schema **v4** extends `weight_logs` with optional body-fat percentage and
+  self-rated muscle density; the v3 → v4 migration preserves all owner rows. Progress > Body logs
+  and charts entries and derives lean mass; a test entry (82.4 kg, 18.5%, density 4/5 → lean mass
+  67.2 kg) rendered correctly and was removed by restoring the pre-upgrade backup. Owner database
+  preserved at 103 logs / 2,545 sets / 957 mapping entries / 2,060 coins. The owner-directed
+  self-tracking view intentionally shows weight/lean mass numerically (D-54 exception recorded in
+  DESIGN/SCORING/SPEC/REPOSITORIES) — Coder/device verification — ✅
+- [D-55 cardio] Cardio points, 7-day comparison, daily/weekly chart structure, and logging render;
+  points are local and explicitly not medical advice or Zen Coins. Owner-imported cardio with
+  duration would count — Coder/tests — ✅
+- [D-56 videos] 14 direct YouTube tutorials verified via oEmbed on 2026-12-31 with search fallback;
+  production APK opens links externally and has zero `INTERNET`. Direct link and bench-page video
+  card verified — Coder/device verification — ✅
+- [D-57 positions] Bench detail shows the positional family card with approved target regions
+  (flat/incline/decline/close-grip etc.); 12 curated families bundled — Coder/device verification — ✅
+- [D-58 Bluetooth] Paired-phone RFCOMM room implemented with scoped permissions; lobby, permission
+  request, host waiting room (adapter name), and paired-phone list verified on emulator. Real
+  two-phone pairing/transfer remains untested because no second physical phone is available —
+  Coder — 🔄
+- [D-59 encouragement/motion/icon] Home encouragement card, shared page transitions, interactive
+  chart touch, animated progress surfaces, onboarding brand mark, adaptive/legacy launcher icon,
+  and splash artwork added. Splash/icon visible on emulator — Coder/device verification — ✅
+- [Candidate checks] `fvm flutter analyze` clean; **648 tests passed**; production-signed candidate
+  **1.1.0+4** (78,634,717 bytes, SHA-256 `8f0a207…efa4d9`, production cert) audit: zero `INTERNET`,
+  only `BLUETOOTH`/`BLUETOOTH_ADMIN` (maxSdk 30) + `BLUETOOTH_CONNECT`, Bluetooth feature optional.
+  Installed in place over official v1.0.2; schema migrated v3 → v4 with owner data intact. No
+  v1.1.0 tag, `main` merge, or public release; both-phone test and Approver approval remain gates
+  [PHASE6_EVIDENCE.md](../PHASE6_EVIDENCE.md) — Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

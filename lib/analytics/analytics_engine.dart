@@ -519,37 +519,24 @@ class AnalyticsEngine {
   Future<_WindowMetric> _wrk01(_MetricInput input) async {
     final range = _range(input.window);
     final sessions = await input.session.workoutSessions(range);
-    final manualSessions = sessions
+    final strengthSessions = sessions
         .where(
           (row) =>
-              row.origin == RecordOrigin.manual &&
-              range.contains(row.localDate),
+              range.contains(row.localDate) && row.kind == WorkoutKind.strength,
         )
-        .toList();
-    final importedCount = sessions
-        .where(
-          (row) =>
-              row.origin == RecordOrigin.imported &&
-              range.contains(row.localDate) &&
-              row.kind == WorkoutKind.strength,
-        )
-        .length;
-    final strengthSessions = manualSessions
-        .where((row) => row.kind == WorkoutKind.strength)
         .toList();
     final strengthIds = strengthSessions.map((row) => row.id).toSet();
     final sets = await input.session.workoutSets(range);
-    final completedManualSets = sets
+    final completedSets = sets
         .where(
           (row) =>
-              row.origin == RecordOrigin.manual &&
               range.contains(row.localDate) &&
               row.completedAtUtc != null &&
               row.exerciseId.isNotEmpty &&
               strengthIds.contains(row.workoutLogId),
         )
         .toList();
-    final validSessionIds = completedManualSets
+    final validSessionIds = completedSets
         .map((row) => row.workoutLogId)
         .toSet();
     final expected = strengthSessions.length;
@@ -573,7 +560,7 @@ class AnalyticsEngine {
             ),
           )
           .toList(),
-      importedCount: importedCount,
+      importedCount: 0,
       hasSourceData: expected > 0,
       specialReason: null,
     );
@@ -585,19 +572,9 @@ class AnalyticsEngine {
     final cardio = sessions
         .where(
           (row) =>
-              row.origin == RecordOrigin.manual &&
-              range.contains(row.localDate) &&
-              row.kind == WorkoutKind.cardio,
+              range.contains(row.localDate) && row.kind == WorkoutKind.cardio,
         )
         .toList();
-    final importedCount = sessions
-        .where(
-          (row) =>
-              row.origin == RecordOrigin.imported &&
-              range.contains(row.localDate) &&
-              row.kind == WorkoutKind.cardio,
-        )
-        .length;
     final valid = cardio
         .where((row) => row.durationMin != null && row.durationMin! >= 0)
         .toList();
@@ -622,7 +599,7 @@ class AnalyticsEngine {
             ),
           )
           .toList(),
-      importedCount: importedCount,
+      importedCount: 0,
       hasSourceData: cardio.isNotEmpty,
       specialReason: null,
     );
@@ -638,26 +615,17 @@ class AnalyticsEngine {
           (row) => range.contains(row.localDate) && row.completedAtUtc != null,
         )
         .toList();
-    final manualStrengthSets = completedSets.where((row) {
+    final strengthSets = completedSets.where((row) {
       final parent = sessionById[row.workoutLogId];
-      return row.origin == RecordOrigin.manual &&
-          parent != null &&
-          parent.kind == WorkoutKind.strength &&
-          parent.origin == RecordOrigin.manual;
+      return parent != null && parent.kind == WorkoutKind.strength;
     }).toList();
-    final importedCount = completedSets.where((row) {
-      final parent = sessionById[row.workoutLogId];
-      return row.origin == RecordOrigin.imported &&
-          parent != null &&
-          parent.kind == WorkoutKind.strength;
-    }).length;
 
     final coveredGroups = <String>{};
     final targetGroups = <String>{};
     final supportingGroups = <String>{};
     var observedEntries = 0;
     final observedSessionIds = <int>{};
-    for (final set in manualStrengthSets) {
+    for (final set in strengthSets) {
       if (set.exerciseId.isEmpty) {
         continue;
       }
@@ -683,7 +651,7 @@ class AnalyticsEngine {
     }
     final supportingOnly = supportingGroups.difference(targetGroups);
     final validSessions = observedSessionIds.length;
-    final expected = manualStrengthSets.length;
+    final expected = strengthSets.length;
     final coverage = _recordsCoverage(
       expected: expected,
       observed: observedEntries,
@@ -709,7 +677,7 @@ class AnalyticsEngine {
       coverage: coverage,
       value: expected == 0 ? null : coveredGroups.length,
       components: components,
-      actionRefs: manualStrengthSets
+      actionRefs: strengthSets
           .map(
             (row) => AnalyticsSourceRef(
               type: AnalyticsRefType.workoutSet,
@@ -717,7 +685,7 @@ class AnalyticsEngine {
             ),
           )
           .toList(),
-      importedCount: importedCount,
+      importedCount: 0,
       hasSourceData: expected > 0,
       specialReason: null,
     );
@@ -733,19 +701,10 @@ class AnalyticsEngine {
           (row) => range.contains(row.localDate) && row.completedAtUtc != null,
         )
         .toList();
-    final manualStrengthSets = completedSets.where((row) {
+    final strengthSets = completedSets.where((row) {
       final parent = sessionById[row.workoutLogId];
-      return row.origin == RecordOrigin.manual &&
-          parent != null &&
-          parent.kind == WorkoutKind.strength &&
-          parent.origin == RecordOrigin.manual;
+      return parent != null && parent.kind == WorkoutKind.strength;
     }).toList();
-    final importedCount = completedSets.where((row) {
-      final parent = sessionById[row.workoutLogId];
-      return row.origin == RecordOrigin.imported &&
-          parent != null &&
-          parent.kind == WorkoutKind.strength;
-    }).length;
 
     final loadBearing = <AnalyticsWorkoutSetRow>[];
     final observedLoadBearing = <AnalyticsWorkoutSetRow>[];
@@ -753,7 +712,7 @@ class AnalyticsEngine {
     var bodyweightCount = 0;
     var bandCount = 0;
     var noneCount = 0;
-    for (final set in manualStrengthSets) {
+    for (final set in strengthSets) {
       switch (set.load.mode) {
         case LoadMode.external:
         case LoadMode.addedBodyweight:
@@ -791,7 +750,7 @@ class AnalyticsEngine {
       observed: observedLoadBearing.length,
       minimumEvidenceMet: validSessions >= 2 && observedLoadBearing.isNotEmpty,
     );
-    final components = manualStrengthSets.isEmpty
+    final components = strengthSets.isEmpty
         ? null
         : <String, Object?>{
             'sets': observedLoadBearing.length,
@@ -807,12 +766,12 @@ class AnalyticsEngine {
                 loadBearing.length - observedLoadBearing.length,
             'valid_sessions': validSessions,
           };
-    final noLoadedSets = manualStrengthSets.isNotEmpty && loadBearing.isEmpty;
+    final noLoadedSets = strengthSets.isNotEmpty && loadBearing.isEmpty;
     return _WindowMetric(
       coverage: coverage,
       value: observedLoadBearing.isEmpty ? null : _roundHalfUpInt(volumeKg),
       components: components,
-      actionRefs: manualStrengthSets
+      actionRefs: strengthSets
           .map(
             (row) => AnalyticsSourceRef(
               type: AnalyticsRefType.workoutSet,
@@ -820,8 +779,8 @@ class AnalyticsEngine {
             ),
           )
           .toList(),
-      importedCount: importedCount,
-      hasSourceData: manualStrengthSets.isNotEmpty,
+      importedCount: 0,
+      hasSourceData: strengthSets.isNotEmpty,
       specialReason: noLoadedSets ? 'no_loaded_sets' : null,
     );
   }

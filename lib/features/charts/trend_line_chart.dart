@@ -186,7 +186,7 @@ class TrendLineChartCard extends StatelessWidget {
           ),
         ),
       ),
-      lineTouchData: const LineTouchData(enabled: false),
+      lineTouchData: const LineTouchData(enabled: true),
       lineBarsData: [
         LineChartBarData(
           spots: spots,

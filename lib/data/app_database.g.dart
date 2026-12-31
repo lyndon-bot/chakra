@@ -1429,6 +1429,27 @@ class $WeightLogsTable extends WeightLogs
     requiredDuringInsert: false,
     defaultValue: const Constant('kg'),
   );
+  static const VerificationMeta _bodyFatPctMeta = const VerificationMeta(
+    'bodyFatPct',
+  );
+  @override
+  late final GeneratedColumn<double> bodyFatPct = GeneratedColumn<double>(
+    'body_fat_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _muscleDensityRatingMeta =
+      const VerificationMeta('muscleDensityRating');
+  @override
+  late final GeneratedColumn<int> muscleDensityRating = GeneratedColumn<int>(
+    'muscle_density_rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _originMeta = const VerificationMeta('origin');
   @override
   late final GeneratedColumn<String> origin = GeneratedColumn<String>(
@@ -1480,6 +1501,8 @@ class $WeightLogsTable extends WeightLogs
     localDate,
     weightValue,
     weightUnit,
+    bodyFatPct,
+    muscleDensityRating,
     origin,
     occurredAt,
     createdAt,
@@ -1523,6 +1546,24 @@ class $WeightLogsTable extends WeightLogs
       context.handle(
         _weightUnitMeta,
         weightUnit.isAcceptableOrUnknown(data['weight_unit']!, _weightUnitMeta),
+      );
+    }
+    if (data.containsKey('body_fat_pct')) {
+      context.handle(
+        _bodyFatPctMeta,
+        bodyFatPct.isAcceptableOrUnknown(
+          data['body_fat_pct']!,
+          _bodyFatPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('muscle_density_rating')) {
+      context.handle(
+        _muscleDensityRatingMeta,
+        muscleDensityRating.isAcceptableOrUnknown(
+          data['muscle_density_rating']!,
+          _muscleDensityRatingMeta,
+        ),
       );
     }
     if (data.containsKey('origin')) {
@@ -1576,6 +1617,14 @@ class $WeightLogsTable extends WeightLogs
         DriftSqlType.string,
         data['${effectivePrefix}weight_unit'],
       )!,
+      bodyFatPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}body_fat_pct'],
+      ),
+      muscleDensityRating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}muscle_density_rating'],
+      ),
       origin: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}origin'],
@@ -1606,6 +1655,14 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
   final String localDate;
   final double weightValue;
   final String weightUnit;
+
+  /// Optional body-fat percentage (0-80). Self-entered; never a medical
+  /// measurement or a prediction.
+  final double? bodyFatPct;
+
+  /// Optional self-rated muscle definition/density (1-5). This is a subjective
+  /// local rating, not a scale or medical measurement.
+  final int? muscleDensityRating;
   final String origin;
   final DateTime occurredAt;
   final DateTime createdAt;
@@ -1615,6 +1672,8 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
     required this.localDate,
     required this.weightValue,
     required this.weightUnit,
+    this.bodyFatPct,
+    this.muscleDensityRating,
     required this.origin,
     required this.occurredAt,
     required this.createdAt,
@@ -1627,6 +1686,12 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
     map['local_date'] = Variable<String>(localDate);
     map['weight_value'] = Variable<double>(weightValue);
     map['weight_unit'] = Variable<String>(weightUnit);
+    if (!nullToAbsent || bodyFatPct != null) {
+      map['body_fat_pct'] = Variable<double>(bodyFatPct);
+    }
+    if (!nullToAbsent || muscleDensityRating != null) {
+      map['muscle_density_rating'] = Variable<int>(muscleDensityRating);
+    }
     map['origin'] = Variable<String>(origin);
     map['occurred_at'] = Variable<DateTime>(occurredAt);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -1640,6 +1705,12 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
       localDate: Value(localDate),
       weightValue: Value(weightValue),
       weightUnit: Value(weightUnit),
+      bodyFatPct: bodyFatPct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyFatPct),
+      muscleDensityRating: muscleDensityRating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(muscleDensityRating),
       origin: Value(origin),
       occurredAt: Value(occurredAt),
       createdAt: Value(createdAt),
@@ -1657,6 +1728,10 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
       localDate: serializer.fromJson<String>(json['localDate']),
       weightValue: serializer.fromJson<double>(json['weightValue']),
       weightUnit: serializer.fromJson<String>(json['weightUnit']),
+      bodyFatPct: serializer.fromJson<double?>(json['bodyFatPct']),
+      muscleDensityRating: serializer.fromJson<int?>(
+        json['muscleDensityRating'],
+      ),
       origin: serializer.fromJson<String>(json['origin']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -1671,6 +1746,8 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
       'localDate': serializer.toJson<String>(localDate),
       'weightValue': serializer.toJson<double>(weightValue),
       'weightUnit': serializer.toJson<String>(weightUnit),
+      'bodyFatPct': serializer.toJson<double?>(bodyFatPct),
+      'muscleDensityRating': serializer.toJson<int?>(muscleDensityRating),
       'origin': serializer.toJson<String>(origin),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -1683,6 +1760,8 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
     String? localDate,
     double? weightValue,
     String? weightUnit,
+    Value<double?> bodyFatPct = const Value.absent(),
+    Value<int?> muscleDensityRating = const Value.absent(),
     String? origin,
     DateTime? occurredAt,
     DateTime? createdAt,
@@ -1692,6 +1771,10 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
     localDate: localDate ?? this.localDate,
     weightValue: weightValue ?? this.weightValue,
     weightUnit: weightUnit ?? this.weightUnit,
+    bodyFatPct: bodyFatPct.present ? bodyFatPct.value : this.bodyFatPct,
+    muscleDensityRating: muscleDensityRating.present
+        ? muscleDensityRating.value
+        : this.muscleDensityRating,
     origin: origin ?? this.origin,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt ?? this.createdAt,
@@ -1707,6 +1790,12 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
       weightUnit: data.weightUnit.present
           ? data.weightUnit.value
           : this.weightUnit,
+      bodyFatPct: data.bodyFatPct.present
+          ? data.bodyFatPct.value
+          : this.bodyFatPct,
+      muscleDensityRating: data.muscleDensityRating.present
+          ? data.muscleDensityRating.value
+          : this.muscleDensityRating,
       origin: data.origin.present ? data.origin.value : this.origin,
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
@@ -1723,6 +1812,8 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
           ..write('localDate: $localDate, ')
           ..write('weightValue: $weightValue, ')
           ..write('weightUnit: $weightUnit, ')
+          ..write('bodyFatPct: $bodyFatPct, ')
+          ..write('muscleDensityRating: $muscleDensityRating, ')
           ..write('origin: $origin, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
@@ -1737,6 +1828,8 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
     localDate,
     weightValue,
     weightUnit,
+    bodyFatPct,
+    muscleDensityRating,
     origin,
     occurredAt,
     createdAt,
@@ -1750,6 +1843,8 @@ class WeightLog extends DataClass implements Insertable<WeightLog> {
           other.localDate == this.localDate &&
           other.weightValue == this.weightValue &&
           other.weightUnit == this.weightUnit &&
+          other.bodyFatPct == this.bodyFatPct &&
+          other.muscleDensityRating == this.muscleDensityRating &&
           other.origin == this.origin &&
           other.occurredAt == this.occurredAt &&
           other.createdAt == this.createdAt &&
@@ -1761,6 +1856,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
   final Value<String> localDate;
   final Value<double> weightValue;
   final Value<String> weightUnit;
+  final Value<double?> bodyFatPct;
+  final Value<int?> muscleDensityRating;
   final Value<String> origin;
   final Value<DateTime> occurredAt;
   final Value<DateTime> createdAt;
@@ -1770,6 +1867,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
     this.localDate = const Value.absent(),
     this.weightValue = const Value.absent(),
     this.weightUnit = const Value.absent(),
+    this.bodyFatPct = const Value.absent(),
+    this.muscleDensityRating = const Value.absent(),
     this.origin = const Value.absent(),
     this.occurredAt = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1780,6 +1879,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
     required String localDate,
     required double weightValue,
     this.weightUnit = const Value.absent(),
+    this.bodyFatPct = const Value.absent(),
+    this.muscleDensityRating = const Value.absent(),
     this.origin = const Value.absent(),
     required DateTime occurredAt,
     this.createdAt = const Value.absent(),
@@ -1792,6 +1893,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
     Expression<String>? localDate,
     Expression<double>? weightValue,
     Expression<String>? weightUnit,
+    Expression<double>? bodyFatPct,
+    Expression<int>? muscleDensityRating,
     Expression<String>? origin,
     Expression<DateTime>? occurredAt,
     Expression<DateTime>? createdAt,
@@ -1802,6 +1905,9 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
       if (localDate != null) 'local_date': localDate,
       if (weightValue != null) 'weight_value': weightValue,
       if (weightUnit != null) 'weight_unit': weightUnit,
+      if (bodyFatPct != null) 'body_fat_pct': bodyFatPct,
+      if (muscleDensityRating != null)
+        'muscle_density_rating': muscleDensityRating,
       if (origin != null) 'origin': origin,
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (createdAt != null) 'created_at': createdAt,
@@ -1814,6 +1920,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
     Value<String>? localDate,
     Value<double>? weightValue,
     Value<String>? weightUnit,
+    Value<double?>? bodyFatPct,
+    Value<int?>? muscleDensityRating,
     Value<String>? origin,
     Value<DateTime>? occurredAt,
     Value<DateTime>? createdAt,
@@ -1824,6 +1932,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
       localDate: localDate ?? this.localDate,
       weightValue: weightValue ?? this.weightValue,
       weightUnit: weightUnit ?? this.weightUnit,
+      bodyFatPct: bodyFatPct ?? this.bodyFatPct,
+      muscleDensityRating: muscleDensityRating ?? this.muscleDensityRating,
       origin: origin ?? this.origin,
       occurredAt: occurredAt ?? this.occurredAt,
       createdAt: createdAt ?? this.createdAt,
@@ -1845,6 +1955,12 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
     }
     if (weightUnit.present) {
       map['weight_unit'] = Variable<String>(weightUnit.value);
+    }
+    if (bodyFatPct.present) {
+      map['body_fat_pct'] = Variable<double>(bodyFatPct.value);
+    }
+    if (muscleDensityRating.present) {
+      map['muscle_density_rating'] = Variable<int>(muscleDensityRating.value);
     }
     if (origin.present) {
       map['origin'] = Variable<String>(origin.value);
@@ -1868,6 +1984,8 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
           ..write('localDate: $localDate, ')
           ..write('weightValue: $weightValue, ')
           ..write('weightUnit: $weightUnit, ')
+          ..write('bodyFatPct: $bodyFatPct, ')
+          ..write('muscleDensityRating: $muscleDensityRating, ')
           ..write('origin: $origin, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
@@ -19664,6 +19782,8 @@ typedef $$WeightLogsTableCreateCompanionBuilder =
       required String localDate,
       required double weightValue,
       Value<String> weightUnit,
+      Value<double?> bodyFatPct,
+      Value<int?> muscleDensityRating,
       Value<String> origin,
       required DateTime occurredAt,
       Value<DateTime> createdAt,
@@ -19675,6 +19795,8 @@ typedef $$WeightLogsTableUpdateCompanionBuilder =
       Value<String> localDate,
       Value<double> weightValue,
       Value<String> weightUnit,
+      Value<double?> bodyFatPct,
+      Value<int?> muscleDensityRating,
       Value<String> origin,
       Value<DateTime> occurredAt,
       Value<DateTime> createdAt,
@@ -19707,6 +19829,16 @@ class $$WeightLogsTableFilterComposer
 
   ColumnFilters<String> get weightUnit => $composableBuilder(
     column: $table.weightUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get bodyFatPct => $composableBuilder(
+    column: $table.bodyFatPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get muscleDensityRating => $composableBuilder(
+    column: $table.muscleDensityRating,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19760,6 +19892,16 @@ class $$WeightLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get bodyFatPct => $composableBuilder(
+    column: $table.bodyFatPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get muscleDensityRating => $composableBuilder(
+    column: $table.muscleDensityRating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get origin => $composableBuilder(
     column: $table.origin,
     builder: (column) => ColumnOrderings(column),
@@ -19803,6 +19945,16 @@ class $$WeightLogsTableAnnotationComposer
 
   GeneratedColumn<String> get weightUnit => $composableBuilder(
     column: $table.weightUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get bodyFatPct => $composableBuilder(
+    column: $table.bodyFatPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get muscleDensityRating => $composableBuilder(
+    column: $table.muscleDensityRating,
     builder: (column) => column,
   );
 
@@ -19856,6 +20008,8 @@ class $$WeightLogsTableTableManager
                 Value<String> localDate = const Value.absent(),
                 Value<double> weightValue = const Value.absent(),
                 Value<String> weightUnit = const Value.absent(),
+                Value<double?> bodyFatPct = const Value.absent(),
+                Value<int?> muscleDensityRating = const Value.absent(),
                 Value<String> origin = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -19865,6 +20019,8 @@ class $$WeightLogsTableTableManager
                 localDate: localDate,
                 weightValue: weightValue,
                 weightUnit: weightUnit,
+                bodyFatPct: bodyFatPct,
+                muscleDensityRating: muscleDensityRating,
                 origin: origin,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
@@ -19876,6 +20032,8 @@ class $$WeightLogsTableTableManager
                 required String localDate,
                 required double weightValue,
                 Value<String> weightUnit = const Value.absent(),
+                Value<double?> bodyFatPct = const Value.absent(),
+                Value<int?> muscleDensityRating = const Value.absent(),
                 Value<String> origin = const Value.absent(),
                 required DateTime occurredAt,
                 Value<DateTime> createdAt = const Value.absent(),
@@ -19885,6 +20043,8 @@ class $$WeightLogsTableTableManager
                 localDate: localDate,
                 weightValue: weightValue,
                 weightUnit: weightUnit,
+                bodyFatPct: bodyFatPct,
+                muscleDensityRating: muscleDensityRating,
                 origin: origin,
                 occurredAt: occurredAt,
                 createdAt: createdAt,

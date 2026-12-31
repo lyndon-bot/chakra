@@ -87,7 +87,7 @@ void main() {
     }
   });
 
-  test('schema v3 creates all tables, indexes, and append-only triggers', () async {
+  test('schema v4 creates all tables, indexes, and append-only triggers', () async {
     final db = _memoryDatabase();
     addTearDown(db.close);
 
@@ -152,7 +152,7 @@ void main() {
       triggers,
       containsAll(['zen_transactions_no_update', 'zen_transactions_no_delete']),
     );
-    expect(db.schemaVersion, 3);
+    expect(db.schemaVersion, 4);
 
     final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(fk.data.values.first, 1);
@@ -163,7 +163,7 @@ void main() {
 
     final snapshot =
         jsonDecode(
-              File('test/drift_schemas/zen_monkey_v3.json').readAsStringSync(),
+              File('test/drift_schemas/zen_monkey_v4.json').readAsStringSync(),
             )
             as Map<String, dynamic>;
     final entities = (snapshot['entities'] as List)
@@ -477,7 +477,7 @@ void main() {
       throwsA(isA<StateError>()),
     );
     await expectLater(
-      db.migration.onUpgrade(Migrator(db), 3, 4),
+      db.migration.onUpgrade(Migrator(db), 4, 5),
       throwsA(isA<StateError>()),
     );
   });

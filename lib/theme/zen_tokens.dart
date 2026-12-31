@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'zen_motion.dart';
+
 /// Core light-theme tokens from docs/DESIGN.md.
 class ZenColors {
   const ZenColors._();
@@ -104,5 +106,6 @@ ThemeData buildZenTheme() {
       elevation: 0,
       surfaceTintColor: Colors.transparent,
     ),
+    pageTransitionsTheme: zenPageTransitionsTheme,
   );
 }

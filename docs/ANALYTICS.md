@@ -4,6 +4,12 @@
 (review `review-78a99fc`). The Approver confirmed the scope in D-13–D-21 and D-24 on 2026-12-29
 and the technical details in D-47 on 2026-12-30. This document is now the normative analytics
 contract.
+**2026-12-31 amendment (D-53):** the owner directed that imported sessions count toward
+analytics. `M-WRK-01`–`M-WRK-04` now include owner-imported workout sessions and sets in their
+primary values and coverage. Imported meals, sleep, water, and usage context remain excluded and
+continue to be reported separately; the D-50 owner import's explicit reward/streak path is
+unchanged. The avatar's exercise/posture dimensions consume the updated workout metrics, but a
+stage still requires all D-06 dimensions (which imported-only meal/sleep/water cannot supply).
 **Owner:** Data Analyst (user analytics) with Planner/Router. Canonical exercise, muscle,
 equipment, and evidence taxonomy comes from the **Exercise Scientist**
 ([EXERCISE_WIKI.md](EXERCISE_WIKI.md)).
@@ -160,9 +166,10 @@ dimensions, and usage events.
   outcome. Their cap is **20 references** per insight. Use of context refs is all-or-nothing with
   the user's local usage-event consent.
 - The source rows remain authoritative; an insight is only a view.
-- Imported history, if ever allowed, carries an origin flag. It is excluded from in-app economy,
-  streak, and milestone calculation; analytics may include it only as a separately labeled
-  origin segment after the import feature is approved (D-09).
+- Imported history carries an origin flag. The owner-import workout exception (D-50/D-53) is
+  explicit: owner-imported dated sessions earn the D-07 reward and their sessions/sets count in
+  `M-WRK-01`–`M-WRK-04`; ordinary imported/starter history remains excluded. Imported meals,
+  sleep, and water are not counted unless a separate owner decision activates them.
 - Local navigation/screen events are permitted only under D-19/D-24: local-only, minimal fields
   (screen ID/time; no notes or text inputs), no network/third party, user opt-in/disable/purge.
   They are supporting context only and do not replace health logs, goals, or economy actions.
@@ -170,8 +177,9 @@ dimensions, and usage events.
 - Source edits/deletions must invalidate derived values and caches; an insight may never reference
   a deleted or unauthorized record. Disabling/purging usage events must remove their analytics
   influence and references immediately.
-- Imported or manually logged history must be labeled when both origins are present; imported
-  history cannot inflate streaks, coins, or weekly attendance rewards.
+- General imported history remains labelled and excluded from economy/streak/milestones in
+  ordinary paths. The D-50 owner import is the explicit exception for workout rewards/streak and,
+  under D-53, workout analytics; it remains local and source-key idempotent.
 
 ### 3.2 Local UI-event model (D-24 final detail proposal)
 
@@ -209,10 +217,10 @@ Coverage modes:
 
 | ID | Primary value and components | Unit / precision | Default grain | Coverage mode | Improvement sign | Minimum data / notes |
 |---|---|---|---|---|---|---|
-| **M-WRK-01** | Count of completed strength sessions; no components | sessions, integer | rolling-7 (week for recap) | records: expected strength sessions, observed sessions with valid date and ≥1 completed set | up (toward personal target when present) | At least 2 valid strength sessions in current and baseline; ratio ≥0.8 |
-| **M-WRK-02** | Sum of cardio `duration_min`; components: session count | minutes, integer | rolling-7 (week for recap) | records: expected cardio sessions, observed sessions with valid duration | up (toward target when present) | At least 2 valid cardio sessions in current and baseline; ratio ≥0.8 |
-| **M-WRK-03** | Number of distinct canonical muscle groups receiving at least one completed strength exercise in the window; limit 24; components: group IDs, target/supporting split | groups, integer | rolling-7 (week for recap) | records: expected strength exercise entries, observed entries resolving to canonical exercise/group | up (toward coverage; no medical target) | At least 2 sessions; ratio ≥0.8. Coverage uses target and supporting source mappings; no duplicate group count |
-| **M-WRK-04** | Strength training volume: sum over completed load-bearing sets of `reps × effective_load_kg`; components: sets, reps, total load, excluded/assisted set counts | kg, nearest whole kg | week (also month) | records: expected load-eligible completed sets, observed sets with valid reps and load | up (training volume) | At least 2 valid sessions and 1 valid load-bearing set; ratio ≥0.8. Excludes assisted, bodyweight-only, band, and none-load sets from volume; never converts to calories |
+| **M-WRK-01** | Count of completed strength sessions; no components | sessions, integer | rolling-7 (week for recap) | records: expected strength sessions, observed sessions with valid date and ≥1 completed set | up (toward personal target when present) | At least 2 valid strength sessions in current and baseline; ratio ≥0.8. Includes D-50/D-53 owner-imported strength sessions |
+| **M-WRK-02** | Sum of cardio `duration_min`; components: session count | minutes, integer | rolling-7 (week for recap) | records: expected cardio sessions, observed sessions with valid duration | up (toward target when present) | At least 2 valid cardio sessions in current and baseline; ratio ≥0.8. Includes owner-imported cardio sessions when they carry duration |
+| **M-WRK-03** | Number of distinct canonical muscle groups receiving at least one completed strength exercise in the window; limit 24; components: group IDs, target/supporting split | groups, integer | rolling-7 (week for recap) | records: expected strength exercise entries, observed entries resolving to canonical exercise/group | up (toward coverage; no medical target) | At least 2 sessions; ratio ≥0.8. Coverage uses target and supporting source mappings; no duplicate group count. Includes owner-imported completed sets |
+| **M-WRK-04** | Strength training volume: sum over completed load-bearing sets of `reps × effective_load_kg`; components: sets, reps, total load, excluded/assisted set counts | kg, nearest whole kg | week (also month) | records: expected load-eligible completed sets, observed sets with valid reps and load | up (training volume) | At least 2 valid sessions and 1 valid load-bearing set; ratio ≥0.8. Excludes assisted, bodyweight-only, band, and none-load sets from volume; never converts to calories. Includes owner-imported load-bearing sets |
 
 ### 4.2 Sleep
 
@@ -242,8 +250,8 @@ Coverage modes:
 
 | ID | Primary value and components | Unit / precision | Default grain | Coverage mode | Improvement sign | Minimum data / notes |
 |---|---|---|---|---|---|---|
-| **M-ECO-01** | Zen Coin balance at window end (sum of append-only ledger); components: earned and spent in window | coins, integer | week (also month) | authoritative: local ledger readable; no calendar imputation | neutral (balance; spending can be intentional) | Imported history never adds entries; if ledger unreadable, `insufficient_data` |
-| **M-ECO-02** | Current workout streak at window end, per D-07 (consecutive local days with at least one completed workout event); components: last workout local date | days, integer | week | authoritative: approved scoreboard/ledger state | up (attendance continuity; not a medical measure) | No data = `empty`; imported history excluded |
+| **M-ECO-01** | Zen Coin balance at window end (sum of append-only ledger); components: earned and spent in window | coins, integer | week (also month) | authoritative: local ledger readable; no calendar imputation | neutral (balance; spending can be intentional) | General imported history never adds entries; the explicit D-50 owner import has its own stable reward keys. If the ledger is unreadable, `insufficient_data` |
+| **M-ECO-02** | Current workout streak at window end, per D-07 (consecutive local days with at least one completed workout event); components: last workout local date | days, integer | week | authoritative: approved scoreboard/ledger state | up (attendance continuity; not a medical measure) | General imported history excluded; D-50 owner-import rewards can contribute through the ledger |
 | **M-GOAL-01** | Progress ratio toward the active goal; components: goal type, current, target, period | ratio 0–1, 1 decimal / percent for copy | active goal period | authoritative: goal record and period readable | toward target; no target/period = `insufficient_data` reason `no_goal` | Goals are read from the approved goal domain; analytics does not change goal state |
 
 ### 4.6 Avatar and meta
@@ -271,8 +279,9 @@ Coverage modes:
 - **Nutrition quality ratings:** per meal, optional ordinal ratings; `fiber_richness` and
   `water_content` use low/medium/high; `protein_source_quality` uses low/mixed/high. Unknown is
   null, not zero. Ratings are user-entered or feature-supplied; analytics never fabricates them.
-- **Origin:** `manual` vs `imported`. Imported data cannot produce retroactive economy/streak/
-  milestone awards (D-09).
+- **Origin:** `manual` vs `imported`. General imported data cannot produce retroactive
+  economy/streak/milestone awards (D-09). The owner-authorized import is the narrow D-50 reward
+  exception and, under D-53, its workout rows count in `M-WRK-01`–`M-WRK-04`.
 
 ### 4.7 Exercise wiki and taxonomy dependency
 
@@ -320,8 +329,9 @@ contributions rather than redefining or reassigning them. The muscle-citation ap
   exists; use “up/down/stable” plus context.
 - **Minimum data:** below gate = `insufficient_data` or `no_baseline` as appropriate, never a
   zero-valued trend. Missing data must never be silently treated as zero.
-- **Mixed imported/manual history:** labeled by origin; imported history cannot inflate streaks or
-  coins. D-09 remains the authority on import activation.
+- **Mixed imported/manual history:** the owner-import workout path is included under D-50/D-53;
+  ordinary imported history remains excluded from economy/streak and other analytics domains.
+  Imported meals/sleep/water are still labelled separately and excluded.
 - **Unit normalization:** explicit per metric. Training load uses kg; lb converts to kg for
   training volume only. No calorie conversion. Body weight stays trend/range only and is never a
   metric in this contract.
@@ -673,8 +683,9 @@ Open dependencies (not analytics open questions):
   (merged as `9d3a18d`; review states approved, citations reviewed, evidence grades/caveats
   unchanged) but not seeded; P2.12 runtime search/hotlink UI and production seeding remain
   pending. Canonical IDs and source mapping are available for analytics queries.
-- **F-014/D-09:** runtime history import remains inactive; imported rows may exist in a future
-  schema with origin labels but never produce retroactive rewards.
+- **F-014/D-09:** runtime history import remains inactive except the explicit D-50 owner-import
+  file picker. Owner-imported workout rows count in workout analytics under D-53; general
+  imported rows remain excluded from all other domain analytics/economy paths.
 
 ---
 
@@ -686,7 +697,7 @@ Open dependencies (not analytics open questions):
   percentiles, or prescriptive claims.
 - Remote or local LLM-generated narrative.
 - Calorie/calorie-burn metrics and decimal body-weight displays.
-- Automatic retroactive rewards/milestones from imported history.
+- Automatic retroactive rewards/milestones from general imported history (the explicit D-50/D-53 owner import is documented separately).
 - Any UI that exposes raw personal profile logs.
 - Fabricated/unverifiable citations, placeholder links, or medical claims in exercise/muscle wiki
   content (Exercise Scientist ownership).

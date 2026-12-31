@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "dataset_id": "zen-monkey-exercise-video-links",
+  "title": "Zen Monkey exercise video links",
+  "status": "owner-requested external resources",
+  "review_state": "verified_links_owner_preview",
+  "last_verified": "2026-12-31",
+  "scope": "Direct YouTube tutorial links verified by oEmbed title/channel on 2026-12-31; every other approved exercise opens a YouTube search. External video content is not bundled and no video is required for the app to work offline.",
+  "note": "Opening a video leaves the app for the device browser or YouTube app. The Zen Monkey app itself remains zero-INTERNET and does not send exercise data; only the generated search query (for fallback links) is passed to YouTube.",
+  "videos": [
+    {
+      "exercise_id": "Barbell_Bench_Press_-_Medium_Grip",
+      "url": "https://www.youtube.com/watch?v=ukDEXCXJxdM",
+      "title": "Barbell Bench Press Medium-Grip | Exercise Guide",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Barbell_Deadlift",
+      "url": "https://www.youtube.com/watch?v=a5zhnubunoE",
+      "title": "Barbell Deadlift - Leg & Back Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Barbell_Full_Squat",
+      "url": "https://www.youtube.com/watch?v=SW_C1A-rejs",
+      "title": "How To: Deep Barbell Back Squat",
+      "channel": "ScottHermanFitness"
+    },
+    {
+      "exercise_id": "Leg_Press",
+      "url": "https://www.youtube.com/watch?v=3R0SOJ3alTA",
+      "title": "Leg Press - Leg Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Wide-Grip_Lat_Pulldown",
+      "url": "https://www.youtube.com/watch?v=lueEJGjTuPQ",
+      "title": "Wide-Grip Lat Pulldown | Back Exercise Guide",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Seated_Cable_Rows",
+      "url": "https://www.youtube.com/watch?v=IzoCF_b3cIY",
+      "title": "Seated Cable Rows - Back Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Dumbbell_Shoulder_Press",
+      "url": "https://www.youtube.com/watch?v=qEwKCR5JCog",
+      "title": "How To: Dumbbell Shoulder Press",
+      "channel": "ScottHermanFitness"
+    },
+    {
+      "exercise_id": "Barbell_Curl",
+      "url": "https://www.youtube.com/watch?v=dDI8ClxRS04",
+      "title": "Barbell Curl - Biceps Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Dips_-_Chest_Version",
+      "url": "https://www.youtube.com/watch?v=4la6BkUBLgo",
+      "title": "Dips - Chest Version - Chest Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Plank",
+      "url": "https://www.youtube.com/watch?v=pSHjTRCQxIw",
+      "title": "How To: Plank",
+      "channel": "ScottHermanFitness"
+    },
+    {
+      "exercise_id": "Pullups",
+      "url": "https://www.youtube.com/watch?v=WXMKjV11lAk",
+      "title": "Pullups - Back Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Romanian_Deadlift",
+      "url": "https://www.youtube.com/watch?v=e1pFg9Rz55k",
+      "title": "Romanian Deadlift - Leg Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Hanging_Leg_Raise",
+      "url": "https://www.youtube.com/watch?v=Nw0LOKe3_l8",
+      "title": "Hanging Leg Raise - Ab Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    },
+    {
+      "exercise_id": "Standing_Calf_Raises",
+      "url": "https://www.youtube.com/watch?v=MAMzF7iZNkc",
+      "title": "Standing Calf Raises - Calves Exercise - Bodybuilding.com",
+      "channel": "Bodybuilding.com"
+    }
+  ]
+}

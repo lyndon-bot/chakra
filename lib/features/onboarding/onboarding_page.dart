@@ -72,10 +72,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
             children: [
               Row(
                 children: [
-                  const Icon(
-                    Icons.spa_outlined,
-                    size: 22,
-                    color: ZenColors.brand,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      'assets/branding/zen_monkey_icon.png',
+                      width: 28,
+                      height: 28,
+                      semanticLabel: 'Zen Monkey app icon',
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Text(

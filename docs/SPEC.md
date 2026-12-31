@@ -55,8 +55,9 @@ Constraints:
   readable educational summary, equipment/body-area labels, and verified **educational/
   medical-journal citations** with provenance (PF-007/PF-008; [EXERCISE_WIKI.md](EXERCISE_WIKI.md),
   [MUSCLE_EVIDENCE.md](MUSCLE_EVIDENCE.md)). No fabricated links, placeholders, or medical advice.
-- **What the app does not do:** show calorie-burn numbers, display decimal body weight, or shame
-  the user for missing data. Body weight is represented only by trend arrows (↑ ↓ →) and range
+- **What the app does not do:** show calorie-burn numbers, display decimal body weight outside
+  the Phase 6 owner-directed self-tracking Progress > Body view (D-54), or shame the user for
+  missing data. Elsewhere body weight is represented only by trend arrows (↑ ↓ →) and range
   color bands.
 
 The initial profile extract supplied by the Approver is a workout log only. It can partially
@@ -445,9 +446,9 @@ Required implementation notes:
 Requirements:
 
 - Android-only for v1.0; target/compile SDK per plan (D-02); AVD `Pixel_8_API_34`.
-- Local-only: Drift + `shared_preferences`; no network, no cloud, no account, no analytics.
+- Local-only: Drift + `shared_preferences`; no network, no cloud, no account, no analytics. The D-58 Bluetooth room is local peer-to-peer and creates no account or internet flow.
 - No `android.permission.INTERNET` in the merged release manifest/APK. Flutter debug/profile tooling manifests retain the standard development-only permission for hot reload/VM service (D-34); these are not shipped.
-- No calorie numbers; no decimal body weight display; no calorie-burn numbers.
+- No calorie numbers; no decimal body weight display outside the D-54 self-tracking view; no calorie-burn numbers.
 - No medical claims, diagnosis, or treatment; this is a habit simulator.
 - Respect privacy: personal health history is local and is not committed or sent anywhere.
 
@@ -455,9 +456,9 @@ Non-goals for v1.0 unless separately approved:
 
 - iOS, web, desktop targets.
 - Health Connect or any device-health integration (D-10).
-- Cloud sync, backup/export, multi-user accounts, social features.
+- Cloud sync, backup/export, multi-user accounts, or social features. **D-58 separately approves paired-phone Bluetooth shared-workout rooms**; these remain local peer-to-peer and never add accounts, cloud sync, or `INTERNET`.
 - Calorie databases, macro gram counting, calorie-burn estimates.
-- Weight display in decimals or weight-loss prescriptions.
+- Weight display in decimals (except D-54's self-tracking view) or weight-loss prescriptions.
 - The pelvic-floor reference screenshot found on page 1 of the supplied PDF. It is reference
   material, not a logged session or an approved feature.
 - Remote/LLM-generated narratives, causal claims, labeled association statistics, medical advice,

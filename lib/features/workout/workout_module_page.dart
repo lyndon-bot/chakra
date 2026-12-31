@@ -16,11 +16,13 @@ import '../../data/repositories/localization_repository.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/workout_plan_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
+import '../../domain/avatar/avatar_domain_service.dart';
 import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../theme/zen_tokens.dart';
 import 'exercise_library_page.dart';
 import 'owner_import_mapping_page.dart';
 import 'plan_editor_page.dart';
+import '../shared_workout/shared_workout_page.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_session_page.dart';
 import 'workout_vocabulary.dart';
@@ -43,6 +45,7 @@ class WorkoutModulePage extends StatefulWidget {
     this.catalog,
     this.wikiRepository,
     this.ownerImporter,
+    this.avatarService,
     this.initialSection = WorkoutSection.plans,
   });
 
@@ -76,6 +79,9 @@ class WorkoutModulePage extends StatefulWidget {
 
   /// Optional owner-import service for source muscle groups and remapping.
   final OwnerJournalImporter? ownerImporter;
+
+  /// Optional avatar service for the shared workout room.
+  final AvatarDomainService? avatarService;
 
   /// Initial selected section.
   final WorkoutSection initialSection;
@@ -240,6 +246,7 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
                 vocabulary: vocabulary,
                 locale: locale,
                 ownerImporter: widget.ownerImporter,
+                avatarService: widget.avatarService,
               ),
             ],
           ),
@@ -571,6 +578,7 @@ class WorkoutLogTab extends StatefulWidget {
     required this.vocabulary,
     required this.locale,
     this.ownerImporter,
+    this.avatarService,
   });
 
   /// Session repository.
@@ -596,6 +604,9 @@ class WorkoutLogTab extends StatefulWidget {
 
   /// Optional owner-import service for source muscle groups and remapping.
   final OwnerJournalImporter? ownerImporter;
+
+  /// Optional avatar service for the shared workout room.
+  final AvatarDomainService? avatarService;
 
   @override
   State<WorkoutLogTab> createState() => _WorkoutLogTabState();
@@ -661,6 +672,24 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
           catalog: widget.catalog,
           vocabulary: widget.vocabulary,
           locale: widget.locale,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openSharedWorkout() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => SharedWorkoutPage(
+          sessionRepository: widget.sessionRepository,
+          planRepository: widget.planRepository,
+          library: widget.library,
+          catalog: widget.catalog,
+          localDayService: widget.localDayService,
+          vocabulary: widget.vocabulary,
+          locale: widget.locale,
+          avatarService: widget.avatarService,
+          ownerImporter: widget.ownerImporter,
         ),
       ),
     );
@@ -763,6 +792,12 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                   icon: const Icon(Icons.link, size: 18),
                   label: Text(vocab.text('workout.log.mappings', locale)),
                 ),
+              TextButton.icon(
+                key: const ValueKey('workout.log.shared'),
+                onPressed: _openSharedWorkout,
+                icon: const Icon(Icons.people_alt_outlined, size: 18),
+                label: Text(vocab.text('workout.log.shared', locale)),
+              ),
             ],
           ),
         ),

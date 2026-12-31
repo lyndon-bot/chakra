@@ -207,6 +207,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         goalRepository: widget.integrations.goalRepository,
         goalService: widget.integrations.goalService,
         exerciseWiki: widget.exerciseWiki,
+        weightRepository: widget.integrations.weightRepository,
+        workoutSessionRepository: widget.workoutSessionRepository,
+        weightUnit: widget.profile.weightUnit,
       ),
       WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,
@@ -218,6 +221,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         catalog: widget.workoutCatalog,
         wikiRepository: widget.exerciseWiki,
         ownerImporter: widget.integrations.ownerJournalImporter,
+        avatarService: widget.integrations.avatar,
       ),
       NutritionModulePage(
         mealRepository: widget.mealRepository,

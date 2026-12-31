@@ -14,7 +14,8 @@ import 'package:zen_monkey/data/app_database.dart';
 /// for this schema because the generated `localized_text` table defines a
 /// `text` column that clashes with Drift's `Table.text`. Instead of modifying
 /// generated code, this helper executes the `fixed_sql` DDL stored in the
-/// committed `zen_monkey_v1.json` / `zen_monkey_v2.json` / `zen_monkey_v3.json` snapshots. The
+/// committed `zen_monkey_v1.json` / `zen_monkey_v2.json` / `zen_monkey_v3.json` /
+/// `zen_monkey_v4.json` snapshots. The
 /// verifier therefore still compares the migrated database against the real v2
 /// schema snapshot.
 final class _SnapshotSchemaHelper implements SchemaInstantiationHelper {
@@ -77,13 +78,14 @@ void main() {
   });
 
   test(
-    'schema v1 migrates to v3 preserving data, defaults, and ledger triggers',
+    'schema v1 migrates to v4 preserving data, defaults, and ledger triggers',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
           1: _snapshotStatements('test/drift_schemas/zen_monkey_v1.json'),
           2: _snapshotStatements('test/drift_schemas/zen_monkey_v2.json'),
           3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
+          4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
         }),
       );
       final schema = await verifier.schemaAt(1);
@@ -187,8 +189,8 @@ void main() {
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 3);
-      expect(db.schemaVersion, 3);
+      await verifier.migrateAndValidate(db, 4);
+      expect(db.schemaVersion, 4);
 
       final sleeps = await db.select(db.sleepLogs).get();
       expect(sleeps, hasLength(2));
@@ -296,29 +298,41 @@ void main() {
   );
 
   test(
-    'schema v2 migrates to v3 adding owner import entries and preserving data',
+    'schema v2 migrates to v4 preserving profile, weight, and owner-import state',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
           2: _snapshotStatements('test/drift_schemas/zen_monkey_v2.json'),
           3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
+          4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
         }),
       );
       final schema = await verifier.schemaAt(2);
       addTearDown(schema.close);
 
+      final when = DateTime.utc(2026, 12, 30, 9).millisecondsSinceEpoch ~/ 1000;
       schema.rawDatabase.execute(
         "INSERT INTO user_profiles (name) VALUES ('Synthetic v2 profile')",
+      );
+      schema.rawDatabase.execute(
+        'INSERT INTO weight_logs '
+        '(local_date, weight_value, weight_unit, origin, occurred_at, '
+        'created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ['2026-12-30', 82.4, 'kg', 'manual', when, when, when],
       );
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 3);
-      expect(db.schemaVersion, 3);
+      await verifier.migrateAndValidate(db, 4);
+      expect(db.schemaVersion, 4);
 
       final profiles = await db.select(db.userProfiles).get();
       expect(profiles.map((row) => row.name), ['Synthetic v2 profile']);
+      final weights = await db.select(db.weightLogs).get();
+      expect(weights.single.weightValue, 82.4);
+      expect(weights.single.bodyFatPct, isNull);
+      expect(weights.single.muscleDensityRating, isNull);
       expect(await db.select(db.ownerImportEntries).get(), isEmpty);
 
       final ledgerTriggers =
@@ -335,6 +349,53 @@ void main() {
           'zen_transactions_no_update',
           'zen_transactions_no_delete',
         ]),
+      );
+    },
+  );
+
+  test(
+    'schema v3 migrates to v4 adding body-composition columns and checks',
+    () async {
+      final verifier = SchemaVerifier(
+        _SnapshotSchemaHelper({
+          3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
+          4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
+        }),
+      );
+      final schema = await verifier.schemaAt(3);
+      addTearDown(schema.close);
+
+      final when = DateTime.utc(2026, 12, 30, 9).millisecondsSinceEpoch ~/ 1000;
+      schema.rawDatabase.execute(
+        'INSERT INTO weight_logs '
+        '(local_date, weight_value, weight_unit, origin, occurred_at, '
+        'created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ['2026-12-30', 82.4, 'kg', 'manual', when, when, when],
+      );
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      await verifier.migrateAndValidate(db, 4);
+      expect(db.schemaVersion, 4);
+
+      final weights = await db.select(db.weightLogs).get();
+      expect(weights.single.weightValue, 82.4);
+      expect(weights.single.bodyFatPct, isNull);
+      expect(weights.single.muscleDensityRating, isNull);
+
+      var threw = false;
+      try {
+        await (db.update(db.weightLogs)
+              ..where((table) => table.id.equals(weights.single.id)))
+            .write(const WeightLogsCompanion(bodyFatPct: Value(81)));
+      } catch (_) {
+        threw = true;
+      }
+      expect(
+        threw,
+        isTrue,
+        reason: 'body-fat CHECK must apply after migration',
       );
     },
   );

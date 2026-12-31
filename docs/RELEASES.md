@@ -1,6 +1,6 @@
 # Release channels
 
-**Status:** Unstable review channel active; **stable production v1.0.2 published 2026-12-31** (D-36/D-37, P-018/P-019). v1.0.0 was the initial stable release on 2026-12-30; v1.0.1 was the owner-import crash hotfix; v1.0.2 is the owner-approved imported-exercise mapping, source muscle-group, and in-app remap follow-up. All three production versions share the production key and update in place.
+**Status:** Unstable review channel active; **stable production v1.0.2 published 2026-12-31**; a local **Phase 6 candidate 1.1.0+4** is built and emulator-verified but is **not tagged or published** (D-36/D-37, P-018/P-019). v1.0.0 was the initial stable release on 2026-12-30; v1.0.1 was the owner-import crash hotfix; v1.0.2 is the owner-approved imported-exercise mapping, source muscle-group, and in-app remap follow-up. All three production versions share the production key and update in place.
 **Workflows:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml),
 [`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml)  
 **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
@@ -28,6 +28,13 @@ mapping, source muscle groups, and in-app remap) was published from `main` merge
 over v1.0.0, `7447c5c`, run `53012496776`) remains available, as does the initial stable release
 [v1.0.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0) at `adef190` (run
 `52903572499`, 2026-12-30); see [PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
+
+A local **Phase 6 candidate** (`versionName=1.1.0`, `versionCode=4`) is documented in
+[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md). It is production-signed locally, not committed to a
+release tag, and not published. If approved, its merged manifest adds only the scoped Bluetooth
+permissions described in D-58 (legacy `BLUETOOTH`/`BLUETOOTH_ADMIN` up to API 30 plus
+`BLUETOOTH_CONNECT`) and still has zero `INTERNET`; the hardware Bluetooth feature is optional. A
+v1.1.0 tag remains subject to explicit Approver approval.
 
 Both workflows explicitly reject release assets that contain a profile file, seed, or raw journal.
 

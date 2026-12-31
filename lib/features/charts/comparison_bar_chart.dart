@@ -177,7 +177,7 @@ class ComparisonBarChartCard extends StatelessWidget {
       minY: 0,
       maxY: scale.maxY,
       alignment: BarChartAlignment.spaceEvenly,
-      barTouchData: BarTouchData(enabled: false),
+      barTouchData: const BarTouchData(enabled: true),
       gridData: FlGridData(
         show: true,
         drawVerticalLine: false,

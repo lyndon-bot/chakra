@@ -21,15 +21,21 @@ import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/goal_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/localization_repository.dart';
+import '../data/repositories/repository_types.dart';
+import '../data/repositories/weight_repository.dart';
+import '../data/repositories/workout_session_repository.dart';
 import '../domain/avatar/avatar_domain_service.dart';
 import '../domain/avatar/avatar_types.dart';
 import '../domain/economy/zen_economy_service.dart';
+import '../domain/cardio/cardio_points.dart';
 import '../domain/goals/goal_service.dart';
 import '../features/avatar/monkey_avatar_module_page.dart';
 import '../features/charts/charts_module_view.dart';
 import '../features/economy/economy_scoreboard_page.dart';
+import '../features/encouragement/encouragement_card.dart';
 import '../features/goals/goals_module_view.dart';
 import '../features/insights/insights.dart';
+import '../features/progress/progress_page.dart';
 import '../features/wiki/wiki_views.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
@@ -48,6 +54,9 @@ class HomePage extends StatefulWidget {
     required this.goalRepository,
     required this.goalService,
     this.exerciseWiki,
+    this.weightRepository,
+    this.workoutSessionRepository,
+    this.weightUnit = WeightUnit.kg,
   });
 
   /// P2.4 avatar domain service.
@@ -77,6 +86,15 @@ class HomePage extends StatefulWidget {
   /// Optional local exercise/muscle wiki repository (P2.12). When present,
   /// heatmap cells open canonical muscle-group wiki sheets.
   final ExerciseWikiRepository? exerciseWiki;
+
+  /// Optional local weight/body-composition repository (Phase 6).
+  final WeightRepository? weightRepository;
+
+  /// Optional workout session repository for cardio progress (Phase 6).
+  final WorkoutSessionRepository? workoutSessionRepository;
+
+  /// User's preferred weight display unit.
+  final WeightUnit weightUnit;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -152,7 +170,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'A calm companion shaped by recent manual logs. Missing data '
+            'A calm companion shaped by your recent logs. Missing data '
             'stays visible as not enough data.',
             style: textTheme.bodySmall?.copyWith(
               color: ZenColors.muted,
@@ -173,6 +191,22 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
+          ),
+          if (widget.weightRepository != null &&
+              widget.workoutSessionRepository != null) ...[
+            const SizedBox(height: 20),
+            _ProgressQuickCard(
+              weightRepository: widget.weightRepository!,
+              sessionRepository: widget.workoutSessionRepository!,
+              localDayService: widget.localDayService,
+              weightUnit: widget.weightUnit,
+            ),
+          ],
+          const SizedBox(height: 16),
+          EncouragementCard(
+            engine: widget.analyticsEngine,
+            localDayService: widget.localDayService,
+            refreshToken: _chartsGeneration,
           ),
           const SizedBox(height: 28),
           const Divider(height: 1, color: ZenColors.line),
@@ -245,4 +279,193 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+}
+
+class _ProgressQuickCard extends StatefulWidget {
+  const _ProgressQuickCard({
+    required this.weightRepository,
+    required this.sessionRepository,
+    required this.localDayService,
+    required this.weightUnit,
+  });
+
+  final WeightRepository weightRepository;
+  final WorkoutSessionRepository sessionRepository;
+  final LocalDayService localDayService;
+  final WeightUnit weightUnit;
+
+  @override
+  State<_ProgressQuickCard> createState() => _ProgressQuickCardState();
+}
+
+class _ProgressQuickCardState extends State<_ProgressQuickCard> {
+  late final LocalDate _today;
+  late final Stream<List<WeightEntry>> _weightStream;
+  late final Stream<List<WorkoutSession>> _sessionStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _today = widget.localDayService.localDateAt(
+      widget.localDayService.nowUtc(),
+    );
+    _weightStream = widget.weightRepository.watchEntries();
+    _sessionStream = widget.sessionRepository.watchSessions(
+      dateRange: LocalDateRange(start: _homeAddDays(_today, -6), end: _today),
+    );
+  }
+
+  Future<void> _open() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ProgressPage(
+          weightRepository: widget.weightRepository,
+          sessionRepository: widget.sessionRepository,
+          localDayService: widget.localDayService,
+          preferredWeightUnit: widget.weightUnit,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return ZenCard(
+      key: const ValueKey('home.progress.card'),
+      padding: EdgeInsets.zero,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('home.progress.open'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: _open,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.monitor_heart_outlined,
+                      color: ZenColors.brand,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Body & cardio progress',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Weight, body fat, muscle density, lean mass, and cardio points.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: ZenColors.muted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StreamBuilder<List<WeightEntry>>(
+                        stream: _weightStream,
+                        builder: (context, snapshot) {
+                          final entries = snapshot.data;
+                          final latest = entries == null || entries.isEmpty
+                              ? null
+                              : entries.last;
+                          return _MiniStat(
+                            label: 'Latest weight',
+                            value: latest == null
+                                ? '—'
+                                : '${latest.weightIn(widget.weightUnit).toStringAsFixed(1)} '
+                                      '${widget.weightUnit.name}',
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StreamBuilder<List<WorkoutSession>>(
+                        stream: _sessionStream,
+                        builder: (context, snapshot) {
+                          final sessions = snapshot.data;
+                          if (sessions == null) {
+                            return const _MiniStat(
+                              label: 'Cardio · 7 days',
+                              value: '…',
+                            );
+                          }
+                          final summary = buildCardioPointsSummary(
+                            sessions: sessions,
+                            today: _today,
+                          );
+                          return _MiniStat(
+                            label: 'Cardio · 7 days',
+                            value:
+                                '${summary.last7Points.round()} pts · '
+                                '${summary.last7Minutes} min',
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: Column(
+        key: ValueKey(value),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: textTheme.labelLarge?.copyWith(
+              color: ZenColors.brandDeep,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+LocalDate _homeAddDays(LocalDate date, int days) {
+  final shifted = DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+  ).add(Duration(days: days));
+  return LocalDate(shifted.year, shifted.month, shifted.day);
 }

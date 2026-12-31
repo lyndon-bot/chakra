@@ -261,63 +261,66 @@ void main() {
     },
   );
 
-  test('imported-only history never seeds avatar scores or a stage', () async {
-    final source = FakeAnalyticsSource();
-    _seedHistory(source, origin: RecordOrigin.imported);
-    final engine = buildAnalyticsEngine(
-      source,
-      domain: _mappingOutputs(),
-      today: analyticsAnchor,
-      nowUtc: analyticsNowUtc,
-    );
-    final wrk01 = await engine.queryMetric(
-      metricId: 'M-WRK-01',
-      grain: AnalyticsGrain.rolling7,
-      today: analyticsAnchor,
-    );
-    expect(wrk01.value, isNull);
-    expect(wrk01.importedSourceRowCount, 3);
+  test(
+    'imported-only workout history contributes but cannot seed a stage',
+    () async {
+      final source = FakeAnalyticsSource();
+      _seedHistory(source, origin: RecordOrigin.imported);
+      final engine = buildAnalyticsEngine(
+        source,
+        domain: _mappingOutputs(),
+        today: analyticsAnchor,
+        nowUtc: analyticsNowUtc,
+      );
+      final wrk01 = await engine.queryMetric(
+        metricId: 'M-WRK-01',
+        grain: AnalyticsGrain.rolling7,
+        today: analyticsAnchor,
+      );
+      expect(wrk01.value, 3);
+      expect(wrk01.importedSourceRowCount, 0);
 
-    final stateRepository = FakeAvatarStateRepository();
-    final service = AvatarDomainService(
-      metricReader: AnalyticsEngineAvatarMetricReader(engine: engine),
-      profileRepository: FakeAvatarProfileRepository(
-        testAvatarProfile(
-          sleepTargetMin: 420,
-          sleepTargetMax: 540,
-          waterTargetCups: 2,
+      final stateRepository = FakeAvatarStateRepository();
+      final service = AvatarDomainService(
+        metricReader: AnalyticsEngineAvatarMetricReader(engine: engine),
+        profileRepository: FakeAvatarProfileRepository(
+          testAvatarProfile(
+            sleepTargetMin: 420,
+            sleepTargetMax: 540,
+            waterTargetCups: 2,
+          ),
         ),
-      ),
-      workoutPlanRepository: FakeWorkoutPlanRepository(),
-      avatarStateRepository: stateRepository,
-      localDayService: FixedLocalDayService(
-        instantUtc: analyticsNowUtc,
-        localDate: analyticsAnchor,
-      ),
-    );
-    addTearDown(stateRepository.dispose);
+        workoutPlanRepository: FakeWorkoutPlanRepository(),
+        avatarStateRepository: stateRepository,
+        localDayService: FixedLocalDayService(
+          instantUtc: analyticsNowUtc,
+          localDate: analyticsAnchor,
+        ),
+      );
+      addTearDown(stateRepository.dispose);
 
-    final state = await service.recompute();
-    for (final score in [
-      state.muscleDefinition,
-      state.postureLightness,
-      state.coatLuster,
-      state.mentalVitality,
-      state.hydration,
-      state.exercise,
-      state.zenAura,
-      state.zenStability,
-    ]) {
-      expect(score.isKnown, isFalse);
-      expect(score.score, isNull);
-    }
-    expect(state.stage.confirmed, isNull);
-    expect(state.visualLevels.isEmpty, isTrue);
-    expect(state.muscleGroupCoverage, isEmpty);
-    expect(stateRepository.state!.stage, isNull);
-    expect(stateRepository.state!.zenStability, isNull);
-    expect(stateRepository.state!.dimensionState['schema_version'], 1);
-  });
+      final state = await service.recompute();
+      expect(state.muscleDefinition.isKnown, isTrue);
+      expect(state.postureLightness.isKnown, isTrue);
+      expect(state.exercise.isKnown, isTrue);
+      for (final score in [
+        state.coatLuster,
+        state.mentalVitality,
+        state.hydration,
+        state.zenAura,
+        state.zenStability,
+      ]) {
+        expect(score.isKnown, isFalse);
+        expect(score.score, isNull);
+      }
+      expect(state.stage.confirmed, isNull);
+      expect(state.visualLevels.isEmpty, isFalse);
+      expect(state.muscleGroupCoverage, isNotEmpty);
+      expect(stateRepository.state!.stage, isNull);
+      expect(stateRepository.state!.zenStability, isNull);
+      expect(stateRepository.state!.dimensionState['schema_version'], 1);
+    },
+  );
 
   test(
     'target removal through engine keeps last stage then clears on deletion',

@@ -1,6 +1,6 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 4.1 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, and v1.0.2 stable releases published; Phase 5 post-release hardening underway)
+**Queue version:** 4.2 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, and v1.0.2 stable releases published; Phase 5 hardening and Phase 6 owner-directed expansion underway)
 
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
@@ -49,6 +49,20 @@ Exercise mappings. Local checks: analyzer clean, 629 tests; emulator re-import s
 75,867,624 bytes, SHA-256 `3a0cd47…e0535a`, zero `INTERNET`, production certificate, checksum
 verified. Owner phone confirmation for v1.0.2 is still pending; B-010 remains open. API 36 full
 P5.1 validation and the other Phase 5 workstreams remain.
+
+**Current state update (2026-12-31, Phase 6 candidate):** The owner directed the Phase 6
+expansion recorded in D-53–D-59: imported sessions count in workout analytics; schema v4 body
+composition (weight/body-fat %/self-rated density/derived lean mass); cardio points and
+visualizations; exercise video hand-off and positional guidance; paired-phone Bluetooth shared
+workout; encouragement, motion, and app icon. The production-signed local candidate is
+**1.1.0+4** (not tagged, not merged to `main`, not published). Automated evidence: analyzer clean,
+**648 tests passed**; candidate APK audit (78,634,717 bytes, SHA-256 `8f0a207…efa4d9`, production
+certificate, zero `INTERNET`, only Bluetooth legacy+connect permissions) passed. On
+`emulator-5554`, the candidate installed in place over official v1.0.2, migrated the owner
+database schema v3 → v4, preserved 103 logs / 2,545 sets / 957 owner entries / 2,060 coins, and
+passed Home/encouragement/Progress body+cardio/exercise video+position/shared-room lobby UI checks.
+The two-phone Bluetooth transfer remains the main unverified item; no v1.1.0 release is authorized.
+See [PHASE6_PLAN.md](PHASE6_PLAN.md) and [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md).
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the

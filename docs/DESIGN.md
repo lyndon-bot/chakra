@@ -247,6 +247,10 @@ Always pair with dimension names and a distinct shape/line pattern in charts.
 - **Never** show calorie counts, calorie-burn numbers, or macro gram prescriptions.
 - **Never** show decimal body weight. Body weight appears only as trend arrow (↑ / ↓ / →) and
   range-band color/label; the exact band labels are D-08.
+  **Phase 6 owner-directed exception (D-54):** the Progress > Body self-tracking tab may display
+  the local weight and derived lean mass values it records (one decimal). No other surface,
+  analytics output, insight, goal, avatar, or economy path may show exact body weight; weight
+  still never influences avatar/rewards/goals.
 - Missing data is shown as "not logged" / "not enough data", never zero or failure.
 - No diagnoses, treatment instructions, or guaranteed outcomes.
 - No shaming/“bad food” language; food colors describe composition, not moral quality.

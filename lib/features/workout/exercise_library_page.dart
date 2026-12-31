@@ -19,6 +19,8 @@ import '../wiki/wiki_copy.dart';
 import '../wiki/wiki_linked_text.dart';
 import '../wiki/wiki_views.dart';
 import 'muscle_group_visuals.dart';
+import 'widgets/exercise_position_card.dart';
+import 'widgets/exercise_video_card.dart';
 import 'widgets/muscle_visuals.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_vocabulary.dart';
@@ -914,8 +916,9 @@ class ExerciseDetailPage extends StatelessWidget {
     required this.vocabulary,
     required this.locale,
     this.wikiRepository,
+    ExerciseLibraryRepository? library,
   }) : _detail = detail,
-       _library = null,
+       _library = library,
        _exerciseId = null;
 
   /// Creates a detail page that loads [exerciseId] first.
@@ -1063,6 +1066,23 @@ class ExerciseDetailPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            ExerciseVideoCard(
+              exerciseId: summary.id,
+              exerciseName: summary.name.text,
+              vocabulary: vocabulary,
+              locale: locale,
+            ),
+            const SizedBox(height: 12),
+            if (_library != null) ...[
+              ExercisePositionCard(
+                key: ValueKey('positions-${summary.id}'),
+                exerciseId: summary.id,
+                library: _library,
+                catalog: catalog,
+                locale: locale,
+              ),
+              const SizedBox(height: 12),
+            ],
             if (summary.summary != null && summary.summary!.text.isNotEmpty)
               WorkoutCard(
                 child: Column(

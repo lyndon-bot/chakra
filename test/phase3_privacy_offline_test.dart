@@ -55,7 +55,6 @@ void main() {
       'web_socket_channel',
       'firebase_core',
       'firebase_analytics',
-      'url_launcher',
       'connectivity_plus',
       'sentry_flutter',
     ]) {
@@ -90,7 +89,7 @@ void main() {
       r'(\bHttpClient\b|\bHttpServer\b|\bRawSocket\b|\bSocket\.connect\b|'
       r'\bWebSocket\b|\bInternetAddress\b|\bNetworkInterface\b|'
       r'\bRawDatagramSocket\b|\bHttpOverrides\b|package:http/|package:dio/|'
-      r'web_socket_channel|url_launcher|dart:html|dart:js)',
+      r'web_socket_channel|dart:html|dart:js)',
     );
     final productionDartFiles = _productionDartFiles();
     for (final file in productionDartFiles) {
@@ -100,6 +99,35 @@ void main() {
         reason: 'network API in ${file.path}',
       );
     }
+
+    // D-56 allows only one narrow external-link hand-off: the exercise video
+    // card may hand an https YouTube URL to the user's browser/YouTube app.
+    // The app itself must not use url_launcher for any other flow, and each
+    // launch must remain an external application launch (no in-app web view).
+    final launcherFiles = productionDartFiles
+        .where(
+          (file) => file.readAsStringSync().contains('package:url_launcher/'),
+        )
+        .map((file) => file.path.replaceAll('\\', '/'))
+        .toList();
+    expect(launcherFiles, [
+      'lib/features/workout/widgets/exercise_video_card.dart',
+    ], reason: 'only exercise video hand-off may use url_launcher');
+    for (final path in launcherFiles) {
+      final source = File(path).readAsStringSync();
+      expect(
+        source,
+        contains('LaunchMode.externalApplication'),
+        reason: 'video hand-off must leave the app',
+      );
+    }
+    expect(
+      File(
+        'lib/data/repositories/exercise_video_links.dart',
+      ).readAsStringSync(),
+      contains('www.youtube.com'),
+      reason: 'link resolver is limited to YouTube',
+    );
 
     final ioImporters = productionDartFiles
         .where((file) => file.readAsStringSync().contains("import 'dart:io';"))

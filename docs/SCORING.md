@@ -530,6 +530,9 @@ the window and an earliest-to-latest span ≥ **14 days**. Sort values and compu
 
 - Never display decimal body weight, an exact weight value, or a numeric rate. Show only the arrow
   (↑/↓/→), a neutral text label, and the range-band label (plus optional "last updated" date).
+  **Phase 6 owner-directed exception (D-54):** the Progress > Body self-tracking tab may display
+  the local weight and derived lean mass values it records (one decimal). All other surfaces and
+  all avatar/economy/goal paths remain numeric-body-weight-free.
 - The avatar must **not** reward weight loss: no weight value/direction/band enters any D-06
   dimension, Aura, Stability, stage, goal default, coin, streak, or milestone. The display exists
   only for body-respectful trend context.
