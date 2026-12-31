@@ -10,6 +10,12 @@
 
 ## Current Focus
 
+- **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
+  review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
+  analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
+  layered `MonkeyAvatarModuleView`/`MonkeyAvatarView` UI with canonical muscle-group labels; see
+  [P2.4_MONKEY_AVATAR.md](../../P2.4_MONKEY_AVATAR.md). Shell wiring and a production
+  `AnalyticsSourceRepository` remain integration dependencies; no schema, shell, or seeding changes.
 - **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
   review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
   library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
@@ -36,6 +42,41 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 4 (P2.4 avatar)
+
+- **Task:** P2.4 / F-001 (P2.4 monkey avatar) on `feature/monkey-avatar` based on Wave A `develop`.
+- **What I did:** Implemented the pure D-06 calculator with exact half-up formulas, Aura/Stability
+  geometric means, 20/40/60/80 bands, ±2 hysteresis, one-step-per-local-day cadence, unknown/null
+  reasons, retained visuals, and explicit evidence-removal clearing. Added the P2.10
+  `AvatarMetricReader`/`AnalyticsEngineAvatarMetricReader` boundary, `AvatarDomainService` target
+  resolution (`T_s` active-plan deterministic choice/default 3, profile sleep/water targets),
+  `AvatarAnalyticsDomainOutputs` (M-AV-01 state + taxonomy mapping for M-WRK-03),
+  `DriftAvatarStateRepository` over `monkey_state` (single logical row, JSON validation, no schema
+  change), and the layered avatar UI (`MonkeyAvatarView`, `MonkeyAvatarModuleView/Page`, stage
+  metadata, canonical 24-group/body-area labels) using approved stage SVGs and Zen tokens. Added 46
+  tests across formulas, service retention/cadence/deletion, P2.10 engine integration, Drift
+  repository, widget states/accessibility, and taxonomy/stage contracts; wrote
+  `docs/P2.4_MONKEY_AVATAR.md` and updated this memory. `fvm flutter analyze` clean; full
+  `fvm flutter test` 339 passed. `main.dart`/`app_shell.dart` untouched; no schema/assets/review
+  code/network/permissions/dependencies changed; not pushed or merged.
+- **What I learned:** D-06 must consume P2.10's current-reportable rolling-7 readings (including
+  `no_baseline` display state) and never re-derive windows; the same state feeds M-AV-01 through
+  the persisted bridge. Stage retention on ordinary gaps vs clearing on deleted evidence needs an
+  explicit `evidenceRemoved` flag from the caller—metrics alone cannot distinguish them. The
+  approved stage SVGs are composite illustrations without per-part SVG IDs, so production overlays
+  use token-colored Flutter vector layers instead of invented IDs. `Exercise`/`Hydration` rounding
+  before the Stability geometric mean and the color-tagged share for Coat Luster are documented
+  interpreter decisions tied to "scores and composites rounded" and D-06's untagged-meal note.
+- **Mistake made:** First repository test imported all of `drift.dart` and collided with matcher
+  names (`isNull`); first widget tests left semantics handles undisposed and used
+  `pumpAndSettle` on an indeterminate loading spinner, and one integration assertion expected
+  `ready` where the rolling-7 baseline correctly yielded `noBaseline`. Fixed with a scoped import,
+  explicit `semantics.dispose()`, plain `pump()` for loading, and accepting both reportable display
+  states.
+- **Lesson:** Keep the avatar domain pure and adapter-driven; test the P2.10 engine path with a
+  real engine plus fake source, leave the production `AnalyticsSourceRepository` gap explicit, and
+  surface shell wiring only as an injection snippet until the integration branch provides it.
 
 ### 2026-12-30 — Session 3 (P2 Wave A integration)
 
