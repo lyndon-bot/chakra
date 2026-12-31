@@ -935,6 +935,38 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — v1.0.2 Owner-Import Mapping, Muscle Groups, and In-App Remap
+
+- [B-009 closed] The Approver confirmed after installing v1.0.1: "my import works now". The
+  owner-import crash is closed; phone logcat was unavailable, so the exact Pixel 8 failure path
+  remains unconfirmed, while the known locked `file_selector` native crash path was removed —
+  Approver confirmation — ✅
+- [D-52 owner direction] The Approver reported imported exercises did not map to the approved
+  catalog or show affected body parts and directed: "show their muscle groups and match
+  everything allow me to remap in app as well". Implemented source muscle-group capture, schema
+  v3 `owner_import_entries` (35 tables/28 indexes), deterministic name + muscle-group similarity
+  matching for every exercise, session-level source/muscle/body-part cards, and a global
+  Training → Log → Exercise mappings manager. Owner private file analysis: 957 exercise entries
+  (37 canonical, 665 normalized/curated, 255 similarity-labelled, 0 unresolved); 103 sessions,
+  2,545 sets. Remapping a source label updates all occurrences, rebuilds imported sets, and
+  preserves manual sets and the append-only reward ledger — Coder — ✅
+- [v1.0.2 release] Feature commit `0cdbcb2`, main merge/tag `5d661b8`; production run
+  [53025938682](https://github.com/lyndon-bot/chakra/actions/runs/53025938682) succeeded and
+  published <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.2> — asset 75,867,624 bytes,
+  SHA-256 `3a0cd47…e0535a`, checksum OK, zero `INTERNET`, production certificate, private-data
+  scan clean. Analyzer clean; **629 tests passed** — Coder/device verification — ✅
+- [Owner data continuity] Local v1.0.2 production installed over v1.0.1; schema migrated to v3;
+  owner re-import produced 103 sessions already present, 2,545 sets rebuilt, 103 rewards already
+  recorded, 957 stored entries, 2,060 coins. Official v1.0.2 asset then installed over the local
+  v1.0.2 build; counts remained unchanged. Pre-upgrade DB backed up under gitignored
+  `private/backups/`; no private data entered Git or the APK — Coder/device verification — ✅
+- [Open] B-010 remains in_progress pending the owner's phone confirmation of v1.0.2 mapping/remap
+  UI. API 36 full P5.1 validation, P5.2 production wiki seeding, P5.3 63-region mapping, P5.4
+  credits/legal/Spanish review, and P5.6 v1.1.0 readiness remain; no v1.1.0 tag is authorized —
+  Planner/Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

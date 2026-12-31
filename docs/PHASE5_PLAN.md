@@ -2,7 +2,8 @@
 
 **Started:** 2026-12-31 (America/Mexico_City), after the v1.0.0 stable release and the owner's
 "proceed with the next phase" direction. The original v1.0 plan ended at Phase 4; this phase is a
-new, explicitly gated post-release hardening phase. Public artifacts remain zero-`INTERNET` and
+new, explicitly gated post-release hardening phase. v1.0.1 was the owner-import crash hotfix;
+v1.0.2 is the owner-approved imported-exercise mapping, muscle-group display, and remap follow-up. Public artifacts remain zero-`INTERNET` and
 data-free; the owner's journal remains local under D-51.
 
 ## Objective
@@ -21,14 +22,15 @@ Phase 5 gate evidence.
 | **P5.2** | Production wiki-table seeding/search | Coder | Approved asset data (174 muscle / 2,691 exercise / 120 term claims, citations, terms, aliases) seeded idempotently into schema v2 tables; tests/audit; no fabricated content; public APK remains data-free |
 | **P5.3** | 63-region visual-ID mapping | Design/Coder | Exact 63-region mapping where approved artwork exists; unresolved regions explicitly marked; no invented anatomical visuals |
 | **P5.4** | Credits, legal and Spanish localization follow-up | Design/Coder | Visible credits/attributions screen; EN/ES chrome audit; native-Spanish and legal review explicitly handed to the Approver (not self-approved) |
-| **P5.5** | Owner-import follow-ups | Coder/Approver | Decide and implement only owner-approved improvements (for example update/undo or mapping review); 860 unresolved entries and 239 undated entries remain honest limitations until then |
+| **P5.5** | Owner-import follow-ups | Coder/Approver | **Owner-approved 2026-12-31:** show source muscle groups, match every imported exercise (with similarity fallback labelled), and allow in-app remapping. Implemented as schema v3 + `owner_import_entries`, session muscle-group cards, and Training -> Log -> Exercise mappings in **v1.0.2**; owner phone confirmation pending. Undated entries (239 for the owner) remain intentionally skipped; further follow-ups only as directed |
 | **P5.6** | v1.1.0 readiness | Approver | Release candidate, tests/coverage, manifest/private-data audit, known-gates decision, explicit tag approval |
 
 ## Rules
 
 - Do not cut a v1.1.0 tag without an explicit Approver decision.
-- Patch releases for confirmed v1.0 defects may be made under normal release workflow with evidence
-  and the release audit; the v1.0.1 hotfix is recorded in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+- Patch releases for confirmed v1.0 defects/owner-approved follow-ups may be made under normal
+  release workflow with evidence and the release audit; v1.0.1 (crash hotfix) and v1.0.2 (owner
+  mapping/muscle-group/remap) are recorded in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 - Keep owner journal data out of Git and public release assets (D-51); preserve it locally.
 - Preserve the v1.0 privacy boundary: zero `INTERNET` in production release APKs, no network
   dependency, no private-file bundling.

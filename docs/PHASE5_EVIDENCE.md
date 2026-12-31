@@ -3,7 +3,8 @@
 **Date:** 2026-12-31 (America/Mexico_City)  
 **Plan:** [PHASE5_PLAN.md](PHASE5_PLAN.md)  
 **Owner choices in force:** keep the owner journal local (D-51); public artifacts remain data-free
-and zero-`INTERNET`; no v1.1.0 tag without a separate Approver decision.
+and zero-`INTERNET`; no v1.1.0 tag without a separate Approver decision. v1.0.2 implements the owner-approved
+owner-import mapping/remap follow-up.
 
 ## 1. P5.0 — Owner-import crash hotfix (v1.0.1)
 
@@ -53,8 +54,9 @@ merged to `develop` at `5eb1beb` and released as `v1.0.1`. Version `1.0.1+2`.
   extension filtering; the app rejects wrong extension/size metadata before parsing. This guard is
   covered by the new unit test; device testing of the rejection behavior remains part of the
   phone retest.
-- **Phone retest pending:** the fix is released as v1.0.1 and the Approver's Pixel 8 retest is the
-  remaining verification for closing B-009.
+- **Phone retest:** the Approver later confirmed on 2026-12-31: "my import works now" after
+  installing v1.0.1. B-009 is closed; the exact Pixel 8 logcat was unavailable, so the root cause
+  remains the known locked `file_selector` native path rather than a log-confirmed diagnosis.
 
 ### v1.0.1 release audit
 
@@ -81,13 +83,101 @@ merged to `develop` at `5eb1beb` and released as `v1.0.1`. Version `1.0.1+2`.
   following `main` docs commit `1a5b168` completed **success**, confirming the failure was a
   runner-level flake.
 
-## 2. Remaining Phase 5 work
+## 2. P5.5 — Owner-approved imported-exercise mapping, muscle groups, and remap (v1.0.2)
+
+### Owner direction
+
+After confirming v1.0.1's import worked, the Approver reported that imported entries did not map
+to approved exercises or show affected body parts. Asked to choose between approximation and
+manual review, the Approver directed: **"show their muscle groups and match everything allow me
+to remap in app as well"**. The owner explicitly accepted automatic best-effort matching plus
+in-app remapping.
+
+### Implementation
+
+- **Schema v3:** new local `owner_import_entries` table (35th table, 28th index) stores per-session
+  source exercise entries, source names/keys, the journal's own muscle-group JSON, the mapped
+  canonical exercise ID, mapping method (`canonical_id`/`normalized_name`/`similarity`/`manual`/
+  `unresolved`), reported sets/reps/load, and timestamps. The v2->v3 migration adds only this
+  table and its index; existing v2 tables, rows, indexes, and ledger triggers are untouched.
+- **Source muscle groups:** `OwnerJournalEntry.groups` captures each entry's journal muscle tags.
+  The importer stores them; the session UI shows them as “Journal muscle groups” chips.
+- **Mapping:** the existing canonical-ID/normalized-name path remains first. A deterministic
+  fallback then scores every approved exercise by journal muscle-group overlap and name tokens;
+  curated common aliases (for example deadlift, pull-down, hip-abduction, curls) improve defaults.
+  Lower-confidence results are labelled “Auto-matched by name and muscle groups” and can be
+  remapped. A name with no group or name signal stays unresolved honestly.
+- **UI:** imported sessions now show an “Imported source exercises” section with each source
+  label, its source muscle groups, the mapped exercise, its target/supporting body-part chips,
+  an **Affected body parts** action that opens the existing body map/detail, and **Remap**.
+  `WorkoutSessionPage` loads stored entries per session through the importer; manual sessions are
+  unchanged.
+- **In-app remap:** each source label has a stable normalized key. Remapping updates every stored
+  entry with that key (across all imported sessions), persists `mapping_method='manual'`, rebuilds
+  only imported sets for affected sessions, preserves manual sets and the append-only reward
+  ledger, and is reused by future imports. `Training -> Log -> Exercise mappings`
+  (`OwnerImportMappingPage`) lists unique source labels with counts, journal muscle groups,
+  current mapping/body parts, search, and the same Remap action.
+- **Existing imports:** sessions imported by v1.0.1 have no stored source entries. Re-running the
+  owner import adds the entries and rebuilds their imported sets; existing rewards are not
+  duplicated. The session page shows a re-import hint until this is done.
+
+### Local verification
+
+- Owner private file (read-only analysis; no raw content committed): **957 exercise entries** —
+  **37** by approved `canonical_id`, **665** by normalized name/curated alias, **255** by
+  name + muscle-group similarity, **0 unresolved**. This is 255 entries the owner can review and
+  remap; no exercise was fabricated as an exact source canonical ID.
+- Full owner import in an in-memory test database: **103 sessions**, **957** stored entries,
+  **2,545** sets; **101** sessions have sets, **2** contain only non-exercise/cardio entries.
+  Rewards remain 103.
+- Emulator (API 34, official chain): local production v1.0.2 built, installed over v1.0.1, and
+  re-imported in place. The import report showed sessions created 0, sessions already imported
+  103, sets created 2,545, rewards awarded 0, rewards already recorded 103. The live DB after
+  re-import: schema user_version 3; workout_logs 103; workout_set_logs 2,545;
+  owner_import_entries 957; zen_transactions 103; total 2,060 coins. Existing owner data was
+  preserved; a backup of the pre-upgrade v1.0.1 database is in gitignored
+  `private/backups/zen_monkey_production_v101_2026-12-31.sqlite`.
+- Emulator UI check: the imported session displayed source names, journal muscle-group chips,
+  mapped exercise/body-part chips, and the Affected body parts/Remap actions. Training -> Log
+  displayed the Exercise mappings entry; the global mapping manager listed source labels with
+  entry/session counts, journal muscle groups, mapped exercise/body parts, and Remap. Remap
+  behavior (update all matching entries, rebuild sets, preserve rewards) is covered by
+  `test/owner_journal_importer_test.dart`; the UI flow (pick a remap, update persistence, and
+  manager filtering) is covered by `test/owner_import_ui_test.dart`.
+- Automated checks: `fvm flutter analyze` clean; full suite **629 tests passed**, including new
+  parser/mapper/importer/schema-migration/UI mapping tests.
+- API 36: v1.0.2 was not re-run on the API 36 AVD; P5.1 full validation remains open.
+
+### v1.0.2 release audit
+
+- Release: <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.2> (stable, not draft/pre-release)
+- Source: `main` merge commit `5d661b8`; tag `v1.0.2`
+- Production workflow run:
+  [53025938682](https://github.com/lyndon-bot/chakra/actions/runs/53025938682) — **success**
+- Asset: `zen-monkey-production-v1.0.2.apk`, **75,867,624 bytes**
+- SHA-256: `3a0cd47a99fcc148f8e094d6d43bd00d29b8530d03a18c37ce3cc274e2e0535a`; downloaded
+  checksum verified (`sha256sum -c` OK)
+- Package/version: `com.lyndonbot.zen_monkey`, `versionName=1.0.2`, `versionCode=3`
+- Permissions: only `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; **zero `android.permission.INTERNET`**
+- Signing certificate:
+  `3446dedd5f3af11a81338ead1713767a3f3302db1c374b3ee8f68b503e27eef0` (production key)
+- Private-data scan: no `review_profile.json`, `Workout.pdf`, `owner_journal`, or `zen_monkey.sqlite`
+  bundled; approved `starter_profile.json` remains the only profile-shaped public asset.
+- CI: `main`/`develop` commit `5d661b8` CI passed (analyze/test + release-manifest audit) before
+  the tag. The official asset was installed in place over the emulator's local v1.0.2 build;
+  version 1.0.2 remained and the schema v3/owner row/set/coin counts above were unchanged.
+- Phone confirmation is still needed for the new mapping/remap UI; B-010 remains `in_progress`
+  until then.
+
+## 3. Remaining Phase 5 work
 
 - P5.1 API 36 full smoke/confirm pass and evidence.
 - P5.2 production wiki-table seeding/search.
 - P5.3 63-region visual-ID mapping.
 - P5.4 visible credits + EN/ES chrome audit and human legal/native-Spanish review handoff.
-- P5.5 owner-import follow-ups only after explicit owner direction.
+- P5.5 continued owner-import feedback only as directed; v1.0.2 mapping/remap is implemented and
+  awaiting owner phone confirmation.
 - P5.6 v1.1.0 release candidate and explicit Approver tag decision.
 
 Known gates from [PLAN.md](PLAN.md) remain open: P1.6 remote branch protection, P1.8 legal/credit

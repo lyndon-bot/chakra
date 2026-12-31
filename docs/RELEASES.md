@@ -1,6 +1,6 @@
 # Release channels
 
-**Status:** Unstable review channel active; **stable production v1.0.1 published 2026-12-31** (D-36/D-37, P-018/P-019). v1.0.0 was the initial stable release on 2026-12-30; v1.0.1 is the owner-import crash hotfix and updates over it in place.
+**Status:** Unstable review channel active; **stable production v1.0.2 published 2026-12-31** (D-36/D-37, P-018/P-019). v1.0.0 was the initial stable release on 2026-12-30; v1.0.1 was the owner-import crash hotfix; v1.0.2 is the owner-approved imported-exercise mapping, source muscle-group, and in-app remap follow-up. All three production versions share the production key and update in place.
 **Workflows:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml),
 [`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml)  
 **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
@@ -20,11 +20,14 @@ The production workflow only runs for a semver tag whose commit is on `main` and
 the `version` name in `pubspec.yaml`. It builds the release-mode production APK with the production
 key, audits zero `INTERNET`, and publishes a normal GitHub Release. The production entrypoint is
 the full Zen Monkey app (`lib/main.dart`). **Stable release
-[v1.0.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.1)** (owner-import crash hotfix
-over v1.0.0) was published from `main` commit `7447c5c` by run `53012496776` on 2026-12-31; see
-[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). The initial stable release
-[v1.0.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0) remains available at `adef190`
-(run `52903572499`, 2026-12-30); see [PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
+[v1.0.2](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.2)** (schema v3 owner-import
+mapping, source muscle groups, and in-app remap) was published from `main` merge `5d661b8`
+(feature commit `0cdbcb2`) by run `53025938682` on 2026-12-31; see
+[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). Stable
+[v1.0.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.1) (owner-import crash hotfix
+over v1.0.0, `7447c5c`, run `53012496776`) remains available, as does the initial stable release
+[v1.0.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0) at `adef190` (run
+`52903572499`, 2026-12-30); see [PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
 
 Both workflows explicitly reject release assets that contain a profile file, seed, or raw journal.
 
@@ -125,9 +128,12 @@ preview containing owner journal import (D-50), body-image exercise search (P2.1
 workout structures, exercise/muscle wiki UI, avatar, economy/scoreboard, milestones/quotes, and
 charts. Phase 3 was accepted by the Approver on 2026-12-30; the B-008 library-scroll regression was
 fixed and verified before the release. **No production profile or journal data is seeded into
-public artifacts**; stable v1.0.0 and v1.0.1 were published data-free, and the owner's private
-journal continuity is local-only per D-51. v1.0.1 replaces v1.0.0's owner-import picker with
-`file_picker` and adds pre-read JSON/size guards; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+public artifacts**; stable v1.0.0, v1.0.1, and v1.0.2 were published data-free, and the owner's
+private journal continuity is local-only per D-51/D-52. v1.0.1 replaces v1.0.0's owner-import
+picker with `file_picker` and adds pre-read JSON/size guards. v1.0.2 adds schema v3
+`owner_import_entries`, deterministic name + source-muscle-group mapping (with similarity matches
+labelled), source muscle-group display per imported exercise, and remap from session detail and
+Training -> Log -> Exercise mappings. See [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 
 ## Download and verify
 
@@ -151,6 +157,16 @@ profile & settings → Owner journal import** after installation to re-import th
 file (D-51). Do not disable signature verification. The same rule applies on a phone and on an
 emulator; v1.0.0 was first installed on `emulator-5554` this way and the owner journal re-imported.
 v1.0.1 then updated in place over v1.0.0 (same production key), preserving that local data.
+
+**Updating from v1.0.1 to v1.0.2:** update in place (do not uninstall). After updating, re-run
+**Owner journal import** with the same private JSON once. That stores per-exercise source muscle
+groups and mappings for sessions imported by older builds, and rebuilds imported sets from the new
+mappings; existing sessions, manual sets, and the append-only reward ledger are preserved. In
+**Training -> Log**, an **Exercise mappings** button lists source labels with counts; **Remap**
+updates every occurrence and rebuilds imported sets. The same controls are available in each
+imported session. Similarity matches (255 of the owner's 957 exercise entries) are labelled
+approximate and are remappable; session notes keep the original text. Undated entries remain
+skipped by design.
 
 For the review APK, create a local display name and 4–8 digit passcode in **Account** on first
 launch. Use **Import local data file** to choose a local mapping JSON if the device does not already

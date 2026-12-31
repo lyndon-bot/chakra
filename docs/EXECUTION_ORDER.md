@@ -1,6 +1,6 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 4.0 (2026-12-31; Zen Monkey v1.0.0 and v1.0.1 stable releases published; Phase 5 post-release hardening underway)
+**Queue version:** 4.1 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, and v1.0.2 stable releases published; Phase 5 post-release hardening underway)
 
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
@@ -36,6 +36,19 @@ zero-`INTERNET`. Phase 5 post-release hardening is underway under
 [PHASE5_PLAN.md](PHASE5_PLAN.md) with evidence in [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md); no
 v1.1.0 tag is authorized. Outstanding gates remain P1.6 remote branch protection, P1.8
 legal/credit/native-Spanish, production wiki-table seeding, and 63-region visual-ID mapping.
+
+**Current state update (2026-12-31, later):** Stable **v1.0.2** was published from `main` merge
+`5d661b8` (feature commit `0cdbcb2`) by production run `53025938682`:
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.0.2>. The owner confirmed v1.0.1 import works (B-009 closed) and then
+directed that imported exercises show their journal muscle groups, match every exercise, and be
+remappable in the app (D-52). v1.0.2 adds schema v3 `owner_import_entries`, captures source
+muscle groups, maps **957/957** owner exercise entries (37 canonical, 665 normalized, 255
+similarity-labelled, 0 unresolved), and adds Remap in session detail plus Training -> Log ->
+Exercise mappings. Local checks: analyzer clean, 629 tests; emulator re-import showed 103 sessions,
+2,545 sets rebuilt, 103 rewards already recorded, 2,060 coins preserved. Release asset
+75,867,624 bytes, SHA-256 `3a0cd47…e0535a`, zero `INTERNET`, production certificate, checksum
+verified. Owner phone confirmation for v1.0.2 is still pending; B-010 remains open. API 36 full
+P5.1 validation and the other Phase 5 workstreams remain.
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the
