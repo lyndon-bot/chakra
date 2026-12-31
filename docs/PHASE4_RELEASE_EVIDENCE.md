@@ -13,7 +13,7 @@ replied “looks good proceed” (P3.6 acceptance); after the B-008 library-scro
 | P4.1 Phase 2 integration | done | Wave A/B/C merged; `92c1693` CI green; B-008 fix `c532f5a`, docs `fd86348`, version bump `78e3df6` |
 | P4.2 production release build | done locally | 75.5 MB signed APK from `1.0.0+1`; see §2 |
 | P4.3 release manifest/APK + static audit | done locally | zero `INTERNET`, no private data, production cert, offline test; see §3 |
-| P4.4 merge `develop` → `main`, tag `v1.0.0` | release run recorded in §5 | tag `v1.0.0`; production workflow publishes the stable GitHub Release |
+| P4.4 merge `develop` → `main`, tag `v1.0.0` | **complete** | merge commit `adef190` on `main`; tag `v1.0.0`; production run `52903572499` succeeded; stable release published |
 
 ## 2. P4.2 production build
 
@@ -48,12 +48,15 @@ Run against the locally built release APK before tagging:
 | Static network/offline test | `fvm flutter test test/phase3_privacy_offline_test.dart` — 3 tests passed; production inputs contain no network dependency/API and no private owner data path |
 | Analyzer | clean on the fixed tree (earlier `fd86348`/`c532f5a` run; version bump only afterwards) |
 | Full suite | **622 tests passed** after B-008 (`c532f5a`); no skips/weakened tests |
-| CI | `fd86348` (B-008 + sign-off docs) green; `78e3df6` version bump CI result recorded below |
+| CI | `fd86348` (B-008 + sign-off docs) green; `1188d52` (final develop docs) green; `adef190` (`main` release merge) green; production run `52903572499` green. `78e3df6` was cancelled when a newer develop push superseded it, so the final docs commit was re-run and passed. |
 
 No release or review APK contains the owner's private journal. Per the Approver's “Keep it local”
 choice and D-51, the owner's data remains on the emulator/private file and is preserved across
 same-key updates; a production install on the emulator would require an uninstall/signature switch
-and one local re-import from the private file.
+and one local re-import from the private file. The final emulator-facing build was updated in
+place to version **1.0.0** with the same stable review key; after the update the database still
+held **103 workout logs, 238 set logs, 104 ledger rows / 2,065 coins, one plan**, with
+`usage_events=0` and opt-in off. The published production v1.0.0 APK remains data-free.
 
 ## 4. Product scope included in v1.0.0
 
@@ -66,14 +69,28 @@ See [PLAN.md](PLAN.md), [P2_WAVE_A_INTEGRATION.md](P2_WAVE_A_INTEGRATION.md),
 [P2_WAVE_B_INTEGRATION.md](P2_WAVE_B_INTEGRATION.md), and
 [P2_WAVE_C_INTEGRATION.md](P2_WAVE_C_INTEGRATION.md).
 
-## 5. Stable release run
+## 5. Stable release run — complete
 
-Recorded after the `develop` → `main` merge and `v1.0.0` tag push:
+The `develop` → `main` merge commit is `adef190` on `main`; annotated tag `v1.0.0` was pushed
+2026-12-30 (America/Mexico_City). The production workflow run
+[`52903572499`](https://github.com/lyndon-bot/chakra/actions/runs/52903572499) completed
+**success**.
 
-- Source/tag: `v1.0.0` (see release URL and workflow run below)
-- Release URL: _pending workflow completion_
-- Production workflow: `.github/workflows/production-release.yml`
-- Asset: `zen-monkey-production-v1.0.0.apk` plus `SHA256SUMS-v1.0.0.txt`
+- Release URL: <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0>
+- Release title: `Zen Monkey v1.0.0 — production`
+- Channel: normal (stable) release, not a pre-release, not a draft
+- Target: `main`, tag `v1.0.0`
+- Assets: `zen-monkey-production-v1.0.0.apk` (75,505,316 bytes) and `SHA256SUMS-v1.0.0.txt`
+- Published APK SHA-256: `9894c8eeac9de4ac450cca8457bd6872c88d17f1f33679da3976f77450226219`
+  (matches the published checksum file; `sha256sum -c` OK)
+- Published APK verified after download: `versionName=1.0.0` / `versionCode=1`, package
+  `com.lyndonbot.zen_monkey`, label `Zen Monkey`, zero `INTERNET`, only the dynamic-receiver
+  export permission, production certificate
+  `3446dedd5f3af11a81338ead1713767a3f3302db1c374b3ee8f68b503e27eef0`, no private journal/PDF
+  files (private-data scan clean). The GitHub-hosted build hash differs from the local P4.2 build
+  (`16cc934d…96c2`) because signing/build metadata is not byte-for-byte reproducible; both are
+  production-signed and both passed the same audit, and the published asset is the one verified
+  above.
 
 ## 6. Known gates not waived
 

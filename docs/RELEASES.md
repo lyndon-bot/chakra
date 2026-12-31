@@ -1,6 +1,6 @@
 # Release channels
 
-**Status:** Unstable review channel active; production channel staged for `main` (D-36/D-37, P-018/P-019).  
+**Status:** Unstable review channel active; **stable production v1.0.0 published 2026-12-30** (D-36/D-37, P-018/P-019).
 **Workflows:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml),
 [`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml)  
 **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
@@ -18,10 +18,11 @@ attaches a production APK (D-37).
 
 The production workflow only runs for a semver tag whose commit is on `main` and whose tag matches
 the `version` name in `pubspec.yaml`. It builds the release-mode production APK with the production
-key, audits zero `INTERNET`, and publishes a normal GitHub Release. The current production
-entrypoint is still the Phase 1 scaffold, so no stable production release has been cut yet. The
-production workflow is staged on the review line and becomes available for tags once that workflow
-file is merged to `main` as part of the release gate.
+key, audits zero `INTERNET`, and publishes a normal GitHub Release. The production entrypoint is
+the full Zen Monkey app (`lib/main.dart`, version 1.0.0). **Stable release
+[v1.0.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0)** was published from `main`
+commit `adef190` by run `52903572499` on 2026-12-30; see
+[PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
 
 Both workflows explicitly reject release assets that contain a profile file, seed, or raw journal.
 
@@ -117,11 +118,13 @@ search/hotlink UI and production seeding remain pending. Spanish prose/aliases a
 machine-assisted and remain a localization caveat.
 
 The full Phase 2 production feature set (P2.0–P2.8 and P2.10–P2.15) was integrated and merged to
-`develop` in Wave A/B/C. The latest signed review build is `review-8b6e842`, a production-app
+`develop` in Wave A/B/C. The latest published review build is `review-8b6e842`, a production-app
 preview containing owner journal import (D-50), body-image exercise search (P2.15), goals, insights,
 workout structures, exercise/muscle wiki UI, avatar, economy/scoreboard, milestones/quotes, and
-charts. Phase 3 testing is underway. No production profile or journal data is seeded, and no
-stable production release exists.
+charts. Phase 3 was accepted by the Approver on 2026-12-30; the B-008 library-scroll regression was
+fixed and verified before the release. **No production profile or journal data is seeded into
+public artifacts**; stable v1.0.0 was published data-free, and the owner's private journal
+continuity is local-only per D-51.
 
 ## Download and verify
 

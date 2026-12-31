@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.3 (2026-12-30; Phase 3 checkpoint accepted by the Approver; Phase 4 release preparation underway)
+**Plan version:** 3.4 (2026-12-30; Phase 3 checkpoint accepted; Zen Monkey v1.0.0 stable production release published)
 **Plan date:** 2026-12-30 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -20,12 +20,16 @@ milestones/quotes, and charts, are in the production app. The latest published s
 accepted by the Approver on 2026-12-30** after review of the evidence and emulator build, with
 direction to proceed to Phase 4. A post-sign-off regression, B-008 (Training → Library fixed
 header hid exercise cards), was fixed in `c532f5a`; the analyzer is clean, 622 tests pass, and the
-fix is installed on the emulator while preserving the owner's imported data. Phase 4 release
-preparation is underway; no stable production release has been tagged.
+fix is installed on the emulator while preserving the owner's imported data. **Phase 4 is
+complete:** `develop` was merged to `main` at `adef190`, tag `v1.0.0` was pushed, and the
+production workflow published the stable release at
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0> (run `52903572499`). See
+[PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
 F-006/commercial use; production wiki-table seeding and the 63-region visual-ID mapping remain
-pending. No production profile/journal data is seeded and no stable production release exists.
+pending. No owner profile/journal data is seeded into public artifacts; public APKs remain
+data-free (D-51).
 
 **Accepted Phase 1 deliverables (through 2026-12-30):** P1.0 scaffold and P1.1–P1.3 design
 foundation merged to `develop`; P1.6 CI/PR template and P1.11 contract merged to `develop`; P1.13
@@ -325,19 +329,22 @@ before any Phase 2 PR merges to `develop`. No open blocking bugs.
 
 **Approver acceptance (2026-12-30):** the Approver reviewed the Phase 3 package and signed review
 build and accepted P3.6 with “looks good proceed.” Post-sign-off regression B-008 was fixed in
-`c532f5a`; the fix remains subject to normal verification (analyzer, 622 tests, device scroll
-check) before the Phase 4 release tag.
+`c532f5a` and verified (analyzer clean, 622 tests, device scroll check) before the Phase 4 release
+tag. The Approver then authorized the stable tag and chose to keep the private journal local
+(D-51).
 
 ### Phase 4 — Integration and Release
 
 | ID | Owner | Depends on | Deliverable |
 |---|---|---|---|
 | **P4.1** | Approver | P3.6 sign-off | Merge Phase 2 feature branches into `develop`; rerun full CI on `develop` — **done** (`92c1693`, CI green; B-008 fix `c532f5a` subsequent) |
-| **P4.2** | Coder | P4.1; D-04 | `fvm flutter build apk --release`; APK artifact and build log |
-| **P4.3** | Tester | P4.2 | Inspect merged **release** manifest/APK and static imports; confirm zero `android.permission.INTERNET`, zero runtime network dependency; verify D-34 release-only audit |
-| **P4.4** | Approver | P4.2, P4.3 | Merge `develop` to `main`; tag `v1.0.0` |
+| **P4.2** | Coder | P4.1; D-04 | `fvm flutter build apk --release`; APK artifact and build log — **done** (local 75.5 MB signed build; production workflow build succeeded) |
+| **P4.3** | Tester | P4.2 | Inspect merged **release** manifest/APK and static imports; confirm zero `android.permission.INTERNET`, zero runtime network dependency; verify D-34 release-only audit — **done** (local and published APK audited, zero INTERNET, data-free, production certificate) |
+| **P4.4** | Approver | P4.2, P4.3 | Merge `develop` to `main`; tag `v1.0.0` — **done** (`adef190`, tag `v1.0.0`, workflow `52903572499`) |
 
 Release is from `main`, after P4.3. A tagged artifact without P4.3 evidence is not accepted.
+**Release:** <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0> (stable, production-signed,
+data-free; evidence in [PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md)).
 
 ---
 

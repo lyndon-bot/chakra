@@ -1,6 +1,6 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 3.8 (2026-12-30; Phase 2 completed and merged; Phase 3 checkpoint accepted by the Approver; Phase 4 release preparation underway)
+**Queue version:** 3.9 (2026-12-30; Phase 4 complete; Zen Monkey v1.0.0 stable production release published)
 
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
@@ -13,12 +13,16 @@ P3.6 checkpoint with “looks good proceed” and directed Phase 4 to proceed. P
 the viewport; exercise cards hidden); fix `c532f5a` makes the whole library browser one scroll
 view, adds a short-viewport regression test, passes `fvm flutter analyze` and **622 tests**, and
 was installed in place on `emulator-5554` with review signing while preserving the owner's 103
-workout logs/238 set logs/2,065 coins and purged usage events. Phase 4 release preparation is
-underway; no `v1.0.0` tag or stable production release exists yet. D-51 records the owner's
-request for future-version data continuity: the private journal remains out of public Git/APKs,
-the local emulator data is preserved across same-signing updates, and the private file is
-re-imported after a signing/device change. Outstanding gates: P1.6 remote branch protection,
-P1.8 legal/credit/Spanish, production wiki-table seeding, and 63-region visual-ID mapping.
+workout logs/238 set logs/2,065 coins and purged usage events. **Phase 4 is complete:** the
+production build was audited (75.5 MB, zero `INTERNET`, production certificate, no private data),
+`develop` was merged to `main` at `adef190`, tag `v1.0.0` was pushed, and production run
+`52903572499` succeeded. Stable release:
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0>; evidence in
+[PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md). D-51 records the owner's choice to keep
+the journal local: the private journal remains out of public Git/APKs, the local emulator data is
+preserved across same-signing updates, and the private file is re-imported after a signing/device
+change. Outstanding gates: P1.6 remote branch protection, P1.8 legal/credit/Spanish, production
+wiki-table seeding, and 63-region visual-ID mapping.
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the
@@ -122,11 +126,11 @@ Analyst/Exercise Scientist and repeat the relevant tests. Do not merge to `devel
 
 | Step | Dispatch | Owner | Precondition | Exit evidence |
 |---:|---|---|---|---|
-| **32** | **P4.1** — merge Phase 2 branches into `develop`; rerun CI | Approver | Step 31 | `develop` clean; CI green |
-| **33** | **P4.2** — release APK build (resolve D-04 signing first) | Coder | Step 32 | APK path, build log, version metadata |
-| **34** | **P4.3** — merged-manifest/APK + static network audit | Tester | Step 33 | Zero `android.permission.INTERNET`; no runtime network dependency |
-| **35** | **P4.4** — merge `develop` to `main`; tag `v1.0.0` | Approver | Steps 33–34 | Release tag, final commit, artifact linked |
-| **36** | Close the loop: update PROGRESS, final risk review, archive test evidence | Planner + Tester | Step 35 | Completion entry; no open blocking bugs |
+| **32** | **P4.1** — merge Phase 2 branches into `develop`; rerun CI | Approver | Step 31 | `develop` clean; CI green — **done** (`92c1693`) |
+| **33** | **P4.2** — release APK build (resolve D-04 signing first) | Coder | Step 32 | APK path, build log, version metadata — **done** (local 75.5 MB signed build; production workflow build succeeded) |
+| **34** | **P4.3** — merged-manifest/APK + static network audit | Tester | Step 33 | Zero `android.permission.INTERNET`; no runtime network dependency — **done** (local + published APK, zero INTERNET, data-free, production certificate) |
+| **35** | **P4.4** — merge `develop` to `main`; tag `v1.0.0` | Approver | Steps 33–34 | Release tag, final commit, artifact linked — **done** (`adef190`, tag `v1.0.0`, run `52903572499`, stable release URL) |
+| **36** | Close the loop: update PROGRESS, final risk review, archive test evidence | Planner + Tester | Step 35 | Completion entry; no open blocking bugs — **in progress** (docs/release evidence update) |
 
 ---
 

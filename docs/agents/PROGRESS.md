@@ -878,6 +878,29 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-30 — Phase 4 Complete: Zen Monkey v1.0.0 Stable Production Release
+
+- [P4.2/P4.3] Built and audited the production release candidate locally (75.5 MB,
+  `versionName=1.0.0`, production cert `3446…eef0`, zero `INTERNET`, no private journal/PDF files,
+  starter profile present, `phase3_privacy_offline_test` passed). Evidence:
+  [PHASE4_RELEASE_EVIDENCE.md](../PHASE4_RELEASE_EVIDENCE.md) — Coder/Tester-side verification — ✅
+- [P4.4] Merged `develop` to `main` at `adef190`; pushed annotated tag `v1.0.0`. Production
+  workflow run [52903572499](https://github.com/lyndon-bot/chakra/actions/runs/52903572499)
+  completed success and published stable
+  [Zen Monkey v1.0.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0) — published APK
+  75,505,316 bytes, SHA-256 `9894c8ee…26219`, checksum OK, zero `INTERNET`, production
+  certificate, private-data scan clean. CI on `main` (`adef190`) and final `develop` (`1188d52`)
+  green — Approver-authorized release — ✅
+- [Owner data] Approver chose **Keep it local**: no private journal data in the public release;
+  the emulator retains the review-signed build and imported data (`103` logs/`238` sets/`2,065`
+  coins); the private file is used for any signing/device re-import (D-51) — Approver choice — ✅
+- [Follow-up] Known gates remain: P1.6 remote branch protection, P1.8 legal/credit/Spanish,
+  production wiki-table seeding, 63-region visual-ID mapping, plus owner-import and release
+  limitations recorded in the evidence docs. The B-008 fix is in v1.0.0 and the emulator review
+  build; the latest published review build remains `review-8b6e842` (pre-fix) — Planner — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
