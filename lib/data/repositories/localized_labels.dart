@@ -67,6 +67,29 @@ final class LocalizedLabels {
     return buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
+  /// Normalizes an alias or phrase for local alias search/matching.
+  ///
+  /// Lower-cases, strips common diacritics, replaces non-alphanumeric
+  /// separators with single spaces, and collapses whitespace. This mirrors the
+  /// accepted `wiki_terms.json` alias normalization and is display/search only.
+  static String normalizeSearchPhrase(String value) {
+    final folded = normalizeSearch(value);
+    final buffer = StringBuffer();
+    var pendingSpace = false;
+    for (final rune in folded.runes) {
+      final character = String.fromCharCode(rune);
+      final isToken = RegExp(r'[a-z0-9]').hasMatch(character);
+      if (isToken) {
+        if (pendingSpace && buffer.isNotEmpty) buffer.write(' ');
+        pendingSpace = false;
+        buffer.write(character);
+      } else {
+        pendingSpace = true;
+      }
+    }
+    return buffer.toString().trim();
+  }
+
   static String _languageSubtag(String locale) {
     final separator = locale.indexOf(RegExp(r'[-_]'));
     return separator < 0 ? locale : locale.substring(0, separator);

@@ -23,13 +23,21 @@ import 'chart_visuals.dart';
 /// Card showing the M-WRK-03 muscle-group heatmap.
 class MuscleHeatmapCard extends StatelessWidget {
   /// Creates a muscle heatmap card.
-  const MuscleHeatmapCard({super.key, required this.data, required this.copy});
+  const MuscleHeatmapCard({
+    super.key,
+    required this.data,
+    required this.copy,
+    this.onOpenMuscleGroup,
+  });
 
   /// Heatmap mapping built from an M-WRK-03 insight.
   final MuscleHeatmapData data;
 
   /// Localized chart copy.
   final ChartCopy copy;
+
+  /// Optional local callback to open the canonical group wiki entry.
+  final ValueChanged<String>? onOpenMuscleGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +100,11 @@ class MuscleHeatmapCard extends StatelessWidget {
                 ),
               for (final area in data.areas) ...[
                 const SizedBox(height: 16),
-                _BodyAreaSection(area: area, copy: copy),
+                _BodyAreaSection(
+                  area: area,
+                  copy: copy,
+                  onOpenMuscleGroup: onOpenMuscleGroup,
+                ),
               ],
               const SizedBox(height: 18),
               _HeatLegend(copy: copy),
@@ -141,10 +153,15 @@ class MuscleHeatmapCard extends StatelessWidget {
 }
 
 class _BodyAreaSection extends StatelessWidget {
-  const _BodyAreaSection({required this.area, required this.copy});
+  const _BodyAreaSection({
+    required this.area,
+    required this.copy,
+    this.onOpenMuscleGroup,
+  });
 
   final MuscleHeatmapAreaData area;
   final ChartCopy copy;
+  final ValueChanged<String>? onOpenMuscleGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +194,13 @@ class _BodyAreaSection extends StatelessWidget {
                 for (final group in area.groups)
                   SizedBox(
                     width: cellWidth,
-                    child: _MuscleHeatmapCell(group: group, copy: copy),
+                    child: _MuscleHeatmapCell(
+                      group: group,
+                      copy: copy,
+                      onTap: onOpenMuscleGroup == null
+                          ? null
+                          : () => onOpenMuscleGroup!(group.id),
+                    ),
                   ),
               ],
             );
@@ -189,58 +212,75 @@ class _BodyAreaSection extends StatelessWidget {
 }
 
 class _MuscleHeatmapCell extends StatelessWidget {
-  const _MuscleHeatmapCell({required this.group, required this.copy});
+  const _MuscleHeatmapCell({
+    required this.group,
+    required this.copy,
+    this.onTap,
+  });
 
   final MuscleHeatmapGroupData group;
   final ChartCopy copy;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final visual = heatStateVisual(group.state);
     final stateLabel = copy.heatmapStateLabel(group.state);
     final textTheme = Theme.of(context).textTheme;
-    return Semantics(
-      container: true,
-      label: '${group.displayName}. $stateLabel',
-      child: ExcludeSemantics(
-        child: CustomPaint(
-          painter: _HeatCellPainter(group.state),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(visual.icon, size: 16, color: visual.iconColor),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        group.displayName,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: visual.ink,
-                          fontWeight: FontWeight.w700,
-                          height: 1.25,
-                        ),
+    final content = ExcludeSemantics(
+      child: CustomPaint(
+        painter: _HeatCellPainter(group.state),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(visual.icon, size: 16, color: visual.iconColor),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      group.displayName,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: visual.ink,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  stateLabel,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: visual.ink,
-                    height: 1.25,
                   ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                stateLabel,
+                style: textTheme.labelSmall?.copyWith(
+                  color: visual.ink,
+                  height: 1.25,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+    final keyed = KeyedSubtree(
+      key: ValueKey('charts.heatmap.group.${group.id}'),
+      child: content,
+    );
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      label: '${group.displayName}. $stateLabel',
+      child: onTap == null
+          ? keyed
+          : InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTap,
+              child: keyed,
+            ),
     );
   }
 }

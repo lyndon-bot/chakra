@@ -51,6 +51,13 @@ enum WikiSearchResultType {
   term,
 }
 
+/// Kinds of target a curated hotlink alias may resolve to.
+///
+/// The accepted `wiki_terms.json` registry contains `wiki_term`, `muscle_group`,
+/// and `muscle_region` targets. Only single-target, `hotlink_enabled` aliases
+/// become hotlinks; multi-target aliases remain search-only.
+enum HotlinkTargetKind { wikiTerm, muscleGroup, muscleRegion }
+
 /// A displayable claim for a subject.
 final class WikiClaim {
   /// Creates a claim read model.
@@ -63,10 +70,18 @@ final class WikiClaim {
     required this.evidenceGrade,
     required this.caveat,
     required this.lastReviewed,
+    this.stableId,
+    this.reviewState,
   });
 
   /// Stable claim ID.
   final int id;
+
+  /// Stable string claim ID from the accepted asset when not database-backed.
+  final String? stableId;
+
+  /// Review state (`reviewed`/`approved` for displayable content).
+  final String? reviewState;
 
   /// Subject kind.
   final WikiSubjectKind subjectKind;
@@ -105,10 +120,14 @@ final class WikiCitation {
     required this.language,
     required this.takeaway,
     required this.lastVerified,
+    this.stableId,
   });
 
   /// Stable citation ID.
   final int id;
+
+  /// Stable string citation ID from the accepted asset when not database-backed.
+  final String? stableId;
 
   /// Citation title in its source language.
   final String title;
@@ -144,25 +163,51 @@ final class WikiCitation {
 /// A claim with its linked citations.
 final class WikiEvidenceClaim {
   /// Creates an evidence claim bundle.
-  const WikiEvidenceClaim({required this.claim, required this.citations});
+  const WikiEvidenceClaim({
+    required this.claim,
+    required this.citations,
+    this.indirectCitations = const <WikiCitation>[],
+    this.indirectCitationNote,
+  });
 
   /// Claim.
   final WikiClaim claim;
 
-  /// Citations supporting this claim (may be empty only for E4).
+  /// Direct citations supporting this claim (may be empty only for E4).
   final List<WikiCitation> citations;
+
+  /// Optional general-context citations that are not claim-specific evidence.
+  final List<WikiCitation> indirectCitations;
+
+  /// Localized note explaining the indirect-citation limitation.
+  final LocalizedValue? indirectCitationNote;
 }
 
 /// Full exercise wiki entry: library detail plus evidence claims.
 final class ExerciseWikiEntry {
   /// Creates an exercise wiki entry.
-  const ExerciseWikiEntry({required this.exercise, required this.claims});
+  const ExerciseWikiEntry({
+    required this.exercise,
+    required this.claims,
+    this.sourceName,
+    this.sourceRef,
+    this.reviewState,
+  });
 
   /// Localized exercise detail from the library contract.
   final ExerciseDetail exercise;
 
   /// Displayable claim-level evidence.
   final List<WikiEvidenceClaim> claims;
+
+  /// Original source exercise name, when the displayable wiki row carries it.
+  final String? sourceName;
+
+  /// Source provenance reference, when the displayable wiki row carries it.
+  final String? sourceRef;
+
+  /// Exercise wiki review state (`reviewed`/`approved`).
+  final String? reviewState;
 }
 
 /// A localized wiki term alias row.
@@ -206,6 +251,12 @@ final class WikiTerm {
     required this.summary,
     required this.aliases,
     required this.lastReviewed,
+    this.relatedTermIds = const <String>[],
+    this.claimIds = const <String>[],
+    this.claims = const <WikiEvidenceClaim>[],
+    this.equipmentFamilyId,
+    this.equipmentSubtypeId,
+    this.reviewState,
   });
 
   /// Stable `term.*` ID.
@@ -225,6 +276,24 @@ final class WikiTerm {
 
   /// Review date.
   final LocalDate? lastReviewed;
+
+  /// Related term IDs, when the accepted registry provides them.
+  final List<String> relatedTermIds;
+
+  /// Stable claim IDs for this term.
+  final List<String> claimIds;
+
+  /// Displayable claim-level evidence attached to this term.
+  final List<WikiEvidenceClaim> claims;
+
+  /// Canonical equipment family ID for equipment terms.
+  final String? equipmentFamilyId;
+
+  /// Canonical equipment subtype ID for equipment subtype terms.
+  final String? equipmentSubtypeId;
+
+  /// Term review state (`reviewed`/`approved`).
+  final String? reviewState;
 }
 
 /// A hotlink-enabled alias resolved for the requested locale.
@@ -239,10 +308,18 @@ final class HotlinkAlias {
     required this.sourceLocale,
     required this.usedFallback,
     required this.sortOrder,
-  });
+    this.targetKind = HotlinkTargetKind.wikiTerm,
+    String? targetId,
+  }) : targetId = targetId ?? termId;
 
-  /// Owning term ID.
+  /// Owning term ID (for muscle targets this mirrors [targetId]).
   final String termId;
+
+  /// Canonical target kind resolved by this alias.
+  final HotlinkTargetKind targetKind;
+
+  /// Canonical target ID (term ID, group ID, or region ID).
+  final String targetId;
 
   /// Localized term label for display.
   final LocalizedValue label;
@@ -313,6 +390,143 @@ final class WikiSearchQuery {
   final int? limit;
 }
 
+/// A canonical muscle-group wiki entry.
+final class MuscleGroupWikiEntry {
+  /// Creates a muscle-group wiki entry.
+  const MuscleGroupWikiEntry({
+    required this.id,
+    required this.name,
+    required this.anatomicalName,
+    required this.commonNames,
+    required this.summary,
+    required this.members,
+    required this.bodyAreaIds,
+    required this.claims,
+    required this.lastReviewed,
+    required this.reviewState,
+  });
+
+  /// Canonical group ID.
+  final String id;
+
+  /// Localized display name.
+  final LocalizedValue name;
+
+  /// Localized anatomical name, when available.
+  final LocalizedValue? anatomicalName;
+
+  /// Recognized common names for the requested locale.
+  final List<String> commonNames;
+
+  /// Localized readable summary; null when unavailable.
+  final LocalizedValue? summary;
+
+  /// Canonical member regions with localized display names.
+  final List<WikiMuscleRegionRef> members;
+
+  /// Derived body-area IDs.
+  final List<String> bodyAreaIds;
+
+  /// Displayable claim-level evidence.
+  final List<WikiEvidenceClaim> claims;
+
+  /// Review date.
+  final LocalDate? lastReviewed;
+
+  /// Review state (`reviewed`/`approved`).
+  final String reviewState;
+}
+
+/// A lightweight canonical muscle-region reference.
+final class WikiMuscleRegionRef {
+  /// Creates a region reference.
+  const WikiMuscleRegionRef({
+    required this.id,
+    required this.name,
+    required this.tissueType,
+  });
+
+  /// Canonical region ID.
+  final String id;
+
+  /// Localized short name (or ID fallback when the row is unavailable).
+  final LocalizedValue name;
+
+  /// Muscle or tendon.
+  final MuscleTissueType tissueType;
+}
+
+/// A lightweight canonical muscle-group reference.
+final class WikiMuscleGroupRef {
+  /// Creates a group reference.
+  const WikiMuscleGroupRef({required this.id, required this.name});
+
+  /// Canonical group ID.
+  final String id;
+
+  /// Localized display name (or ID fallback when the row is unavailable).
+  final LocalizedValue name;
+}
+
+/// A canonical muscle/tendon region wiki entry.
+final class MuscleRegionWikiEntry {
+  /// Creates a muscle-region wiki entry.
+  const MuscleRegionWikiEntry({
+    required this.id,
+    required this.tissueType,
+    required this.canonicalName,
+    required this.shortName,
+    required this.anatomicalName,
+    required this.commonNames,
+    required this.summary,
+    required this.primaryGroupId,
+    required this.groups,
+    required this.bodyAreaIds,
+    required this.claims,
+    required this.lastReviewed,
+    required this.reviewState,
+  });
+
+  /// Canonical region ID.
+  final String id;
+
+  /// Muscle or tendon; tendons are never muscles.
+  final MuscleTissueType tissueType;
+
+  /// Localized anatomical canonical name.
+  final LocalizedValue canonicalName;
+
+  /// Localized short/common name.
+  final LocalizedValue shortName;
+
+  /// Localized anatomical name, when available.
+  final LocalizedValue? anatomicalName;
+
+  /// Recognized common names for the requested locale.
+  final List<String> commonNames;
+
+  /// Localized readable summary; null when unavailable.
+  final LocalizedValue? summary;
+
+  /// Primary group ID.
+  final String primaryGroupId;
+
+  /// All groups that include this region.
+  final List<WikiMuscleGroupRef> groups;
+
+  /// Derived body-area IDs.
+  final List<String> bodyAreaIds;
+
+  /// Displayable claim-level evidence.
+  final List<WikiEvidenceClaim> claims;
+
+  /// Review date.
+  final LocalDate? lastReviewed;
+
+  /// Review state (`reviewed`/`approved`).
+  final String reviewState;
+}
+
 /// One local wiki search result.
 final class WikiSearchResult {
   /// Creates a search result.
@@ -371,6 +585,18 @@ abstract interface class ExerciseWikiRepository {
 
   /// Reads hotlink-enabled aliases for [locale] with EN fallback markers.
   Future<List<HotlinkAlias>> readHotlinkAliases({required String locale});
+
+  /// Reads one canonical muscle-group wiki entry with claims/citations.
+  Future<MuscleGroupWikiEntry?> readMuscleGroup(
+    String groupId, {
+    required String locale,
+  });
+
+  /// Reads one canonical muscle/tendon-region wiki entry with claims.
+  Future<MuscleRegionWikiEntry?> readMuscleRegion(
+    String regionId, {
+    required String locale,
+  });
 
   /// Searches and filters exercises, taxonomy entities, equipment, and terms.
   Future<List<WikiSearchResult>> search(WikiSearchQuery query);
