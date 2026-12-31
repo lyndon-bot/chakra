@@ -898,6 +898,17 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   production wiki-table seeding, 63-region visual-ID mapping, plus owner-import and release
   limitations recorded in the evidence docs. The B-008 fix is in v1.0.0 and the emulator review
   build; the latest published review build remains `review-8b6e842` (pre-fix) — Planner — 🔄
+- [Install support] The Approver reported the production APK failed to install on their phone and
+  requested the emulator be switched to production. Reproduced the expected
+  `INSTALL_FAILED_UPDATE_INCOMPATIBLE` signature mismatch on the emulator, backed up the gitignored
+  review DB and private file, uninstalled the review app, installed official production v1.0.0,
+  created the local profile, and re-imported the journal at Steady. Home confirms 103 completed
+  practices and 2,060 coins; future production-signed updates can now preserve this data.
+  Documentation now spells out the review→production uninstall/re-import requirement
+  ([RELEASES.md](../RELEASES.md)) — Coder/device verification — ✅
+- [Phone open] The phone-side install error message has not been provided or inspected; the phone
+  has no ADB connection here. Likely causes are the same review→production signature mismatch or
+  Android's unknown-app install permission; exact error needed to narrow further — Coder — 🔄
 
 ---
 
