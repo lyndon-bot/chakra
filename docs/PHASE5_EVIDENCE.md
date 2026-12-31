@@ -77,8 +77,9 @@ merged to `develop` at `5eb1beb` and released as `v1.0.1`. Version `1.0.1+2`.
 - CI: `develop` commit `5eb1beb` passed analyze/test and release-manifest-audit. The `main` commit
   `7447c5c` CI run failed at its release-manifest-audit "Build release APK" step while the
   production release workflow built and audited the same source successfully; the identical tree
-  on `develop` and a local unsigned `flutter build apk --release` both build. This was treated as
-  a CI-runner flake and the next docs commit on `main` provides a fresh CI run.
+  on `develop` and a local unsigned `flutter build apk --release` both build. A fresh CI run on the
+  following `main` docs commit `1a5b168` completed **success**, confirming the failure was a
+  runner-level flake.
 
 ## 2. Remaining Phase 5 work
 
