@@ -797,6 +797,36 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-30 — Phase 3 Testing Evidence (Not Signed)
+
+- [P3.0] Wrote [TEST_PLAN.md](../TEST_PLAN.md) covering scope, synthetic fixtures, core-logic
+  coverage method, citation/evidence/wiki and hotlink validation, color+label accessibility,
+  workout-block rules, local UI-event privacy, owner-import privacy/no-private-file checks,
+  image-search offline checks, device matrix, defect/severity process, and exit criteria — Tester — ✅
+- [P3.1–P3.3/P3.5] Executed `fvm flutter analyze` (clean), full `fvm flutter test` (**621 tests
+  passed**, 79 test files, no skips), and `fvm flutter test --coverage`. Core-logic line coverage
+  measured **95.31%** (3,560/3,735) over the defined 36 files, meeting the ≥70% target; overall lcov
+  61.57% includes generated/review code (89.21% excluding those). Added 6 deterministic tests:
+  D-24/offline/owner-import privacy guards, a real-Drift analytics action/context consent+purge
+  join, and equipment/wiki/evidence table CRUD/join/constraint checks — Tester — ✅
+- [P3.4] **Blocked/partial:** the required airplane-mode `Pixel_8_API_34` E2E journey was not
+  executed or attributed to a candidate build. Emulator `emulator-5554` is available and package
+  `com.lyndonbot.zen_monkey` 0.1.0/1 is installed (last update 2026-12-30 21:02, likely profile
+  review build `review-8b6e842`), but its `INTERNET` permission comes from the debug/profile
+  manifest overlay; the main production manifest has none. No app/user data was cleared,
+  uninstalled, or mutated. P4.2/P4.3 still must audit the release APK/manifest — Tester — ⏳
+- [P3.6] Prepared [PHASE3_TEST_EVIDENCE.md](../PHASE3_TEST_EVIDENCE.md) with commands, results,
+  coverage, P3 status, feature evidence, known limitations, and sign-off requirements. **The gate
+  is not signed**; Tester recommends holding for the P3.4 device run and Approver decision on the
+  outstanding gates: P1.6 remote protection, P1.8 legal/credit/Spanish, 63-region mapping,
+  production wiki-table seeding, owner-import 860 unresolved entries, and no system-browser handoff.
+  No new B-IDs opened; existing B-002/B-003/B-005–B-007 need status reconciliation — Tester — 🔄
+- [State] Branch `test/phase3-testing` is based on develop `5d296a3`; later docs-only develop
+  commit `d6189d8` was not merged. Nothing was pushed or merged; no production code, schema,
+  migration, asset, permission, or private data changed — Tester — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
