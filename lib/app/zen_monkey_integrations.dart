@@ -37,6 +37,7 @@ import '../domain/avatar/avatar_metrics.dart';
 import '../domain/economy/zen_economy_observer.dart';
 import '../domain/economy/zen_economy_service.dart';
 import '../domain/milestones/milestone_service.dart';
+import '../domain/owner_import/owner_journal_importer.dart';
 import '../domain/recovery/sleep_recovery_service.dart';
 import 'production_source_coordinator.dart';
 
@@ -125,6 +126,12 @@ final class ZenMonkeyIntegrations {
       profileRepository: profileRepository,
       localDayService: localDayService,
     );
+    _ownerImport = OwnerJournalImporter(
+      database: database,
+      sessionRepository: workoutSessionRepository,
+      economyService: economyService,
+      exerciseCatalog: exerciseReferenceCatalog,
+    );
     _coordinator = ProductionSourceCoordinator(
       database: database,
       localDayService: localDayService,
@@ -150,6 +157,7 @@ final class ZenMonkeyIntegrations {
 
   final DriftQuoteLibrarySeeder _quoteSeeder;
   late final AvatarDomainService avatarService;
+  late final OwnerJournalImporter _ownerImport;
   late final AnalyticsEngine analyticsEngine;
   late final ZenEconomyService economyService;
   late final ZenEconomyObserver economyObserver;
@@ -164,6 +172,9 @@ final class ZenMonkeyIntegrations {
 
   /// P2.5 economy service.
   ZenEconomyService get economy => economyService;
+
+  /// Owner-authorized journal import (F-014 reactivation, D-50).
+  OwnerJournalImporter get ownerJournalImporter => _ownerImport;
 
   /// P2.6 milestone trigger service.
   MilestoneTriggerService get milestones => milestoneService;

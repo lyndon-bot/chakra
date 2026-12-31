@@ -754,6 +754,25 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 - [Open] P1.6 remote protection; P1.7/P1.8/P1.9/P1.12; Phase 1 checkpoint — Planner — ⏳
 
 ---
+## 2026-12-30 — P2.14 Owner Journal Import (F-014 reactivation, D-50)
+
+- [P2.14] Implemented the production Profile/Settings owner journal import on
+  `feature/owner-journal-import`: strict preview-shape parser, conservative canonical-ID/name
+  mapper, idempotent imported sessions/sets with preserved dates and raw/focus notes, explicit
+  preview + effort-tier choice (default Steady) + confirm UI via `file_selector`, and a scoped
+  owner-authorized D-07 workout reward/ledger-streak path using stable `owner_import:` source keys.
+  No schema/migration, asset, permission, network, dependency, or private-file commit — Coder — 🔄
+- [D-50] Owner chose `private/profile/review_profile.json` (local-only) and approved rewarding this
+  imported history; the exception is scoped strictly to this explicit owner import path and leaves
+  ordinary imported/starter exclusion, weekly/blind-spot bonuses, milestones, avatar, and analytics
+  rules unchanged. Documented in PLAN/ECONOMY/P2.14 — Approver + Coder — ✅
+- [Verification] `fvm flutter analyze` clean; full `fvm flutter test` 491 passed (473 baseline + 18
+  new synthetic-fixture tests); aggregate-only dry run on the local owner file reported 103 dated
+  sessions, 37 canonical-ID + 60 name mappings, 860 unresolved, 238 sets, 103 rewards, and
+  idempotent re-import — Coder — ✅
+- [Open] Branch remains unmerged and unpushed pending review/Phase 3 — Coder — ⏳
+
+---
 
 ## Standing rules
 

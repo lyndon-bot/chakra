@@ -182,6 +182,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             profileRepository: widget.profileRepository,
             usageEventRepository: widget.usageEventRepository,
             profileReset: widget.profileReset,
+            ownerJournalImporter: widget.integrations.ownerJournalImporter,
           ),
         ),
       ),
