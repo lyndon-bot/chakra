@@ -275,6 +275,53 @@ void main() {
     },
   );
 
+  testWidgets('library header scrolls with results on a short phone viewport', (
+    tester,
+  ) async {
+    configureView(tester);
+    tester.view.physicalSize = const Size(1080, 1800);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildZenTheme(),
+        home: Scaffold(
+          body: ExerciseBrowser(
+            library: exerciseData,
+            catalog: catalogEn,
+            vocabulary: vocabulary,
+            locale: 'en',
+            wikiRepository: wiki,
+            onSelect: (_) {},
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    expect(
+      find.byKey(const ValueKey('workout.library.scroll')),
+      findsOneWidget,
+    );
+    final search = find.byKey(const ValueKey('workout.library.search'));
+    final before = tester.getTopLeft(search).dy;
+    await tester.drag(
+      find.byKey(const ValueKey('workout.library.result_count')),
+      const Offset(0, -400),
+    );
+    await settle(tester);
+    final after = tester.getTopLeft(search).dy;
+    expect(after, lessThan(before - 100));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget.key is ValueKey<String> &&
+            (widget.key! as ValueKey<String>).value.startsWith(
+              'workout.exercise.',
+            ),
+      ),
+      findsWidgets,
+    );
+  });
+
   testWidgets(
     'exercise detail integrates wiki evidence and muscle navigation',
     (tester) async {
