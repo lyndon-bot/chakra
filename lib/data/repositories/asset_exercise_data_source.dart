@@ -161,6 +161,19 @@ final class AssetExerciseDataSource
         return false;
       }
     }
+    if (query.muscleGroupIds.isNotEmpty) {
+      final targets = data.targetGroupIdsFor(record);
+      final matches = switch (query.muscleGroupMatch) {
+        MuscleGroupMatch.targetsOnly =>
+          targets.intersection(query.muscleGroupIds).isNotEmpty,
+        MuscleGroupMatch.targetsAndSupporting =>
+          targets
+              .union(data.supportingGroupIdsFor(record))
+              .intersection(query.muscleGroupIds)
+              .isNotEmpty,
+      };
+      if (!matches) return false;
+    }
     return true;
   }
 

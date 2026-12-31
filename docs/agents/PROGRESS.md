@@ -1,5 +1,28 @@
 # Progress Log
 
+## 2026-12-30 — P2.15 Body-Image Exercise Search (F-018 extension)
+
+- [P2.15] On `feature/body-image-search` based on `develop` after Wave B (`e4268b3`), added the
+  owner-clarified offline “search by image”: Training → Library now has a visible **Search by
+  muscle** action with a result count and active-filter chip; its local sheet presents the 24
+  canonical group illustrations as tappable targets, a **Targets only** default plus explicit
+  **Targets + supporting** mode, clear actions, and a pending-layer note. Muscle filters compose
+  with existing search/class/category/body-area/equipment filters and return graceful
+  group-specific no-match states. Exercise detail now shows an **Affected muscle groups**
+  front/back body map using the approved group layers (`lower-back`, `ribs`, `serratus` remain
+  layer-pending). No network, camera, ML, new dependency, schema/migration, asset, shell, review
+  code, or seeding changes — Coder — ✅ feature implemented; unmerged/unpushed
+- [Verification] `fvm flutter analyze` clean; full `fvm flutter test` **484 passed** (473
+  pre-existing + 11 new P2.15 tests: canonical query/filter source tests, 24-group asset metadata
+  checks, visual sheet tap/semantics/clear/no-match/widget tests, body-map semantics and 200% text
+  scale). See `docs/P2.15_BODY_IMAGE_SEARCH.md` — Coder — ✅
+- [Limits] 63-region visual-ID mapping remains pending; the three layer-pending groups are filterable
+  by name only; group map shows target/supporting roles while exact region contributions remain in
+  the existing list; no photo upload/recognition (by design); P2.12 wiki/seeding, P2.13, goals,
+  insights UI, import, economy, and release/APK verification remain out of scope — Planner/Coder — ⏳
+
+---
+
 ## 2026-12-30 — Phase 2 Wave A Integration Test Branch (not Phase 3 acceptance)
 
 - [P2 Wave A integration] On throwaway `test/integration-phase-2` based on `develop` at `91b0661`,
@@ -752,6 +775,25 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 - [Next] P1.4 Drift schema/migrations (D-21 fields, exercise/wiki tables, workout blocks/sets,
   usage events), then P1.5 repository interfaces — Infra — 🔄
 - [Open] P1.6 remote protection; P1.7/P1.8/P1.9/P1.12; Phase 1 checkpoint — Planner — ⏳
+
+---
+## 2026-12-30 — P2.14 Owner Journal Import (F-014 reactivation, D-50)
+
+- [P2.14] Implemented the production Profile/Settings owner journal import on
+  `feature/owner-journal-import`: strict preview-shape parser, conservative canonical-ID/name
+  mapper, idempotent imported sessions/sets with preserved dates and raw/focus notes, explicit
+  preview + effort-tier choice (default Steady) + confirm UI via `file_selector`, and a scoped
+  owner-authorized D-07 workout reward/ledger-streak path using stable `owner_import:` source keys.
+  No schema/migration, asset, permission, network, dependency, or private-file commit — Coder — 🔄
+- [D-50] Owner chose `private/profile/review_profile.json` (local-only) and approved rewarding this
+  imported history; the exception is scoped strictly to this explicit owner import path and leaves
+  ordinary imported/starter exclusion, weekly/blind-spot bonuses, milestones, avatar, and analytics
+  rules unchanged. Documented in PLAN/ECONOMY/P2.14 — Approver + Coder — ✅
+- [Verification] `fvm flutter analyze` clean; full `fvm flutter test` 491 passed (473 baseline + 18
+  new synthetic-fixture tests); aggregate-only dry run on the local owner file reported 103 dated
+  sessions, 37 canonical-ID + 60 name mappings, 860 unresolved, 238 sets, 103 rewards, and
+  idempotent re-import — Coder — ✅
+- [Open] Branch remains unmerged and unpushed pending review/Phase 3 — Coder — ⏳
 
 ---
 

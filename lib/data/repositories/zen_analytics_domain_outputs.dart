@@ -7,13 +7,15 @@
 ///   [AvatarAnalyticsDomainOutputs];
 /// - canonical exercise mappings from [ExerciseTaxonomyRepository];
 /// - stored D-08 recovery scores (the default engine adapter, never
-///   recomputed here).
+///   recomputed here);
+/// - P2.8 goals-domain progress supplied by the injected
+///   [`readGoalProgress`] delegate (the goals domain owns rollover, current,
+///   and lifecycle; this adapter only forwards its read model).
 ///
-/// P2.8 goals-domain progress is not implemented in production yet, so
-/// [readActiveGoal] intentionally remains the default `null` result and
-/// `M-GOAL-01` reports an honest `source_unreadable`/`no_goal` state rather
-/// than inventing progress. No metric, avatar, recovery, goal, or economy
-/// formula is duplicated here.
+/// When no goals delegate is injected, [readActiveGoal] keeps the default
+/// `null` result and `M-GOAL-01` reports an honest
+/// `source_unreadable`/`no_goal` state rather than inventing progress. No
+/// metric, avatar, recovery, goal, or economy formula is duplicated here.
 library;
 
 import '../../analytics/analytics.dart';
@@ -30,14 +32,18 @@ final class ZenAnalyticsDomainOutputs extends AnalyticsDomainOutputs {
     required EconomyRepository economyRepository,
     required AvatarStateRepository avatarStateRepository,
     ExerciseTaxonomyRepository? exerciseTaxonomy,
+    Future<AnalyticsGoalProgress?> Function(LocalDate today)? readGoalProgress,
   }) : _economyRepository = economyRepository,
        _avatarOutputs = AvatarAnalyticsDomainOutputs(
          avatarStateRepository: avatarStateRepository,
          exerciseTaxonomy: exerciseTaxonomy,
-       );
+       ),
+       _readGoalProgress = readGoalProgress;
 
   final EconomyRepository _economyRepository;
   final AvatarAnalyticsDomainOutputs _avatarOutputs;
+  final Future<AnalyticsGoalProgress?> Function(LocalDate today)?
+  _readGoalProgress;
 
   @override
   Future<ZenLedgerBalance?> readBalance({required LocalDate through}) async {
@@ -67,5 +73,20 @@ final class ZenAnalyticsDomainOutputs extends AnalyticsDomainOutputs {
   @override
   Future<AnalyticsExerciseMapping?> readExerciseMapping(String exerciseId) {
     return _avatarOutputs.readExerciseMapping(exerciseId);
+  }
+
+  @override
+  Future<AnalyticsGoalProgress?> readActiveGoal({
+    required LocalDate today,
+  }) async {
+    final reader = _readGoalProgress;
+    if (reader == null) return null;
+    try {
+      return await reader(today);
+    } catch (_) {
+      // The engine turns a missing domain output into an honest
+      // `source_unreadable` state; it never invents goal progress.
+      return null;
+    }
   }
 }

@@ -167,6 +167,8 @@ void main() {
     expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
     for (final label in [
       'Home',
       'Training',
@@ -189,7 +191,9 @@ void main() {
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('Log'), findsOneWidget);
     expect(
-      find.text('No plans yet. Create a simple straight-set plan to begin.'),
+      find.text(
+        'No plans yet. Create a plan with straight sets, a superset, or a circuit.',
+      ),
       findsOneWidget,
     );
 

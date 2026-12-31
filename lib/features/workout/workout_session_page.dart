@@ -16,6 +16,7 @@ import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
 import '../../theme/zen_tokens.dart';
 import 'set_editor_page.dart';
+import 'widgets/workout_block_widgets.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
 import 'workout_vocabulary.dart';
@@ -83,11 +84,13 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
   Stream<WorkoutSessionDetail?>? _sessionStream;
   bool _loading = true;
   bool _saving = false;
+  bool _createdHere = false;
   String? _errorText;
 
   @override
   void initState() {
     super.initState();
+    _createdHere = widget.sessionId == null;
     _initialize();
   }
 
@@ -234,15 +237,34 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     }
   }
 
+  ({WorkoutBlock block, WorkoutBlockItem item})? _locateBlockItem(
+    int blockItemId,
+  ) {
+    final plan = _plan;
+    if (plan == null) return null;
+    for (final block in plan.blocks) {
+      for (final item in block.items) {
+        if (item.id == blockItemId) return (block: block, item: item);
+      }
+    }
+    return null;
+  }
+
   Future<void> _openSetEditor({
     WorkoutSet? existingSet,
     WorkoutBlockItem? plannedItem,
+    int? roundIndex,
     required int suggestedSetIndex,
   }) async {
     final sessionId = _sessionId;
     if (sessionId == null) return;
     final now = widget.localDayService.nowUtc().toUtc();
     final capturedDate = widget.localDayService.localDateAt(now);
+    final placed = plannedItem != null
+        ? _locateBlockItem(plannedItem.id)
+        : existingSet?.blockItemId != null
+        ? _locateBlockItem(existingSet!.blockItemId!)
+        : null;
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => SetEditorPage(
@@ -257,10 +279,32 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
           existingSet: existingSet,
           fixedExerciseId: plannedItem?.exerciseId,
           blockItemId: plannedItem?.id,
+          roundIndex: roundIndex ?? existingSet?.roundIndex,
+          blockType: placed?.block.type,
+          blockRounds: placed?.block.rounds,
           suggestedSetIndex: suggestedSetIndex,
         ),
       ),
     );
+  }
+
+  Future<void> _restoreSet(WorkoutSetDraft draft) async {
+    try {
+      await widget.sessionRepository.logSet(draft);
+    } on RepositoryInvariantException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = widget.vocabulary.errorFor(error.code, widget.locale);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = widget.vocabulary.text(
+          'workout.error.generic',
+          widget.locale,
+        );
+      });
+    }
   }
 
   Future<void> _deleteSet(WorkoutSet set) async {
@@ -274,8 +318,57 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       confirmLabel: vocab.text('workout.delete', locale),
     );
     if (!confirmed) return;
+    final draft = WorkoutSetDraft(
+      workoutLogId: set.workoutLogId,
+      blockItemId: set.blockItemId,
+      roundIndex: set.roundIndex,
+      exerciseId: set.exerciseId,
+      setIndex: set.setIndex,
+      localDate: set.localDate,
+      reps: set.reps,
+      durationSeconds: set.durationSeconds,
+      load: set.load,
+      rpe: set.rpe,
+      completedAtUtc: set.completedAtUtc,
+      origin: set.origin,
+    );
     try {
       await widget.sessionRepository.deleteSet(set.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(vocab.text('workout.set.deleted', locale)),
+          action: SnackBarAction(
+            label: vocab.text('workout.undo', locale),
+            onPressed: () => _restoreSet(draft),
+          ),
+        ),
+      );
+    } on RepositoryInvariantException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = vocab.errorFor(error.code, locale);
+      });
+    }
+  }
+
+  Future<void> _discardSession() async {
+    final sessionId = _sessionId;
+    if (sessionId == null) return;
+    final vocab = widget.vocabulary;
+    final locale = widget.locale;
+    final confirmed = await showWorkoutConfirmDialog(
+      context,
+      title: vocab.text('workout.session.discard_title', locale),
+      body: vocab.text('workout.session.discard_body', locale),
+      cancelLabel: vocab.text('workout.plan.keep_editing', locale),
+      confirmLabel: vocab.text('workout.session.discard', locale),
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await widget.sessionRepository.deleteSession(sessionId);
+      if (!mounted) return;
+      Navigator.of(context).pop(false);
     } on RepositoryInvariantException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -301,6 +394,151 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     return maximum + 1;
   }
 
+  Widget _buildPlannedBlock(
+    BuildContext context,
+    WorkoutBlock block,
+    List<WorkoutSet> sets,
+  ) {
+    final vocab = widget.vocabulary;
+    final locale = widget.locale;
+    final structured = block.type != WorkoutBlockType.straight;
+    final rounds = block.rounds ?? 0;
+    return WorkoutCard(
+      key: ValueKey('workout.planned.block.${block.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              WorkoutChip(
+                label: vocab.blockTypeLabel(block.type, locale),
+                icon: _sessionBlockIcon(block.type),
+              ),
+              if (block.rounds != null)
+                WorkoutChip(
+                  label: '×${block.rounds} ${vocab.text('term.round', locale)}',
+                  icon: Icons.repeat,
+                ),
+            ],
+          ),
+          if (block.notes != null && block.notes!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              block.notes!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+            ),
+          ],
+          const SizedBox(height: 10),
+          WorkoutBlockFrame(
+            blockType: block.type,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var index = 0; index < block.items.length; index++) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WorkoutExerciseMeta(
+                          library: widget.library,
+                          exerciseId: block.items[index].exerciseId,
+                          catalog: widget.catalog,
+                          vocabulary: vocab,
+                          locale: locale,
+                          nameStyle: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${vocab.text('workout.session.target', locale)}: '
+                          '${formatWorkoutTarget(block.items[index], vocab, locale)}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: ZenColors.muted),
+                        ),
+                        if (!structured) ...[
+                          const SizedBox(height: 6),
+                          OutlinedButton.icon(
+                            key: ValueKey(
+                              'workout.session.log_planned.${block.items[index].id}',
+                            ),
+                            onPressed: () => _openSetEditor(
+                              plannedItem: block.items[index],
+                              suggestedSetIndex: _nextSetIndex(
+                                sets,
+                                blockItemId: block.items[index].id,
+                              ),
+                            ),
+                            icon: const Icon(Icons.add_task_outlined),
+                            label: Text(
+                              vocab.text(
+                                'workout.session.add_planned_set',
+                                locale,
+                              ),
+                            ),
+                          ),
+                        ] else ...[
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (var round = 0; round < rounds; round++)
+                                _buildRoundButton(
+                                  block: block,
+                                  item: block.items[index],
+                                  round: round,
+                                  sets: sets,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (index != block.items.length - 1)
+                    const Divider(height: 16, color: ZenColors.line),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundButton({
+    required WorkoutBlock block,
+    required WorkoutBlockItem item,
+    required int round,
+    required List<WorkoutSet> sets,
+  }) {
+    final vocab = widget.vocabulary;
+    final locale = widget.locale;
+    final roundSets = sets
+        .where((s) => s.blockItemId == item.id && s.roundIndex == round)
+        .toList(growable: false);
+    final existing = roundSets.isEmpty ? null : roundSets.first;
+    final completed = existing?.isCompleted ?? false;
+    return OutlinedButton.icon(
+      key: ValueKey('workout.session.log_planned.${item.id}.round.$round'),
+      onPressed: () => _openSetEditor(
+        existingSet: existing,
+        plannedItem: existing == null ? item : null,
+        roundIndex: round,
+        suggestedSetIndex: round,
+      ),
+      icon: Icon(
+        completed ? Icons.check_circle_outline : Icons.circle_outlined,
+      ),
+      label: Text('${vocab.text('term.round', locale)} ${round + 1}'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vocab = widget.vocabulary;
@@ -315,6 +553,14 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
             locale,
           ),
         ),
+        actions: [
+          if (_createdHere && !_loading && _sessionId != null)
+            TextButton(
+              key: const ValueKey('workout.session.discard'),
+              onPressed: _discardSession,
+              child: Text(vocab.text('workout.session.discard', locale)),
+            ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -477,94 +723,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
                           ),
                           const SizedBox(height: 8),
                           for (final block in plan.blocks) ...[
-                            WorkoutCard(
-                              key: ValueKey(
-                                'workout.planned.block.${block.id}',
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
-                                    children: [
-                                      WorkoutChip(
-                                        label: vocab.blockTypeLabel(
-                                          block.type,
-                                          locale,
-                                        ),
-                                      ),
-                                      if (block.rounds != null)
-                                        WorkoutChip(
-                                          label:
-                                              '×${block.rounds} ${vocab.text('term.round', locale)}',
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  for (final item in block.items)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 6,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          WorkoutExerciseName(
-                                            library: widget.library,
-                                            exerciseId: item.exerciseId,
-                                            locale: locale,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleSmall
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            '${vocab.text('workout.session.target', locale)}: '
-                                            '${formatWorkoutTarget(item, vocab, locale)}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.copyWith(
-                                                  color: ZenColors.muted,
-                                                ),
-                                          ),
-                                          if (block.type ==
-                                              WorkoutBlockType.straight) ...[
-                                            const SizedBox(height: 4),
-                                            OutlinedButton.icon(
-                                              key: ValueKey(
-                                                'workout.session.log_planned.${item.id}',
-                                              ),
-                                              onPressed: () => _openSetEditor(
-                                                plannedItem: item,
-                                                suggestedSetIndex:
-                                                    _nextSetIndex(
-                                                      sets,
-                                                      blockItemId: item.id,
-                                                    ),
-                                              ),
-                                              icon: const Icon(
-                                                Icons.add_task_outlined,
-                                              ),
-                                              label: Text(
-                                                vocab.text(
-                                                  'workout.session.add_planned_set',
-                                                  locale,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
+                            _buildPlannedBlock(context, block, sets),
                             const SizedBox(height: 10),
                           ],
                         ],
@@ -621,6 +780,14 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
             ),
     );
   }
+}
+
+IconData _sessionBlockIcon(WorkoutBlockType type) {
+  return switch (type) {
+    WorkoutBlockType.straight => Icons.format_list_numbered,
+    WorkoutBlockType.superset => Icons.link,
+    WorkoutBlockType.circuit => Icons.all_inclusive,
+  };
 }
 
 class _SessionFormException implements Exception {
@@ -710,6 +877,12 @@ class _SetCard extends StatelessWidget {
                 label: set.localDate.iso8601,
                 icon: Icons.event_outlined,
               ),
+              if (set.roundIndex != null)
+                WorkoutChip(
+                  label:
+                      '${vocabulary.text('term.round', locale)} ${set.roundIndex! + 1}',
+                  icon: Icons.repeat,
+                ),
               if (set.origin == RecordOrigin.imported)
                 WorkoutChip(
                   label: vocabulary.originLabel(set.origin, locale),

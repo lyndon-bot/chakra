@@ -10,14 +10,71 @@
 
 ## Current Focus
 
+- **Phase 2 Wave C integration is verified on `test/integration-phase-2-wave-c` (unmerged to
+  `develop`).** P2.14 owner import, P2.15 body-image search, P2.8 goals, P2.11 insights UI,
+  P2.13 workout structures, and P2.12 exercise wiki UI are merged and wired into the production
+  app; see [P2_WAVE_C_INTEGRATION.md](../../P2_WAVE_C_INTEGRATION.md). Home hosts avatar, Zen Coin
+  scoreboard, goals, charts/heatmap (with wiki group sheets), weekly recap, and insight cards;
+  Profile settings opens the D-50 owner import; Training combines body-image search, affected
+  muscle maps, wiki sheets/glossary, and structured blocks. `fvm flutter analyze` clean; full
+  `fvm flutter test` 615 passed. Feature branches remain unmerged; P1.8 gates, 63-region mapping,
+  wiki seeding, and small-height library responsiveness remain follow-ups.
+- **P2.14 owner journal import (F-014 reactivation, D-50) is implemented on
+  `feature/owner-journal-import` (unmerged; awaiting review).** The production Profile/Settings
+  entry lets the owner choose `private/profile/review_profile.json` locally, preview
+  counts/mappings/warnings, choose Light/Steady/Hard (default Steady), and confirm an idempotent
+  import of recorded + inferred dated sessions with imported origin, canonical exercise mapping,
+  preserved notes, and the scoped owner-authorized D-07 workout rewards/streak via
+  `ZenEconomyService.recordWorkoutCompletion`; see
+  [P2.14_OWNER_IMPORT.md](../../P2.14_OWNER_IMPORT.md). No schema, asset, permission, network, or
+  private data was added; feature branch remains unmerged.
+- **P2.15 body-image exercise search (F-018 extension) is implemented on
+  `feature/body-image-search` (unmerged; based on `develop` `e4268b3` after Wave B).** It adds
+  offline tap-a-muscle-group filtering to Training → Library (canonical 24-group query filter,
+  target-only default with explicit targets+supporting mode, visual group-illustration sheet,
+  result count, active-filter chip/clear actions, no-match states) and an approved-asset
+  affected-area body map in exercise detail; see
+  [P2.15_BODY_IMAGE_SEARCH.md](../../P2.15_BODY_IMAGE_SEARCH.md). No network, camera, ML, new
+  dependency, schema, asset, or shell change. The 63-region visual mapping and direct layers for
+  `lower-back`, `ribs`, and `serratus` remain pending.
+- **P2.8 goals (F-013) is implemented on `feature/goals` (unmerged; awaiting review), based on
+  current `develop` after Phase 2 Waves A/B.** It adds the production Drift `GoalRepository`, the
+  D-08 goals domain (natural day/week/month periods, one-active-goal writes, progress, periodic
+  rollover without history, once complete/archive, explicit legacy multi-active handling), the
+  P2.10/D-06 metric adapter and read-only `M-GOAL-01` delegate, an embeddable
+  `GoalsModuleView`/`GoalEditorPage` with weekly/monthly summaries, and production Home/coordinator
+  wiring; see [P2.8_GOALS.md](../../P2.8_GOALS.md). No schema, migration, seeding, or schema v2
+  change was needed.
+- **P2.13 workout structures (F-019) is implemented on `feature/workout-structures` (unmerged;
+  awaiting review).** It extends the production Training module with straight-set, superset, and
+  circuit block building/editing plus per-position round logging, canonical muscle chips, set
+  deletion undo, and in-progress session discard over existing schema v2 tables; see
+  [P2.13_WORKOUT_STRUCTURES.md](../../P2.13_WORKOUT_STRUCTURES.md). No schema/migration, shell,
+  reward, analytics, or seeding changes. `fvm flutter analyze` clean; full `fvm flutter test`
+  482 passed.
+- **P2.12 exercise wiki UI (F-018) is implemented on `feature/exercise-wiki` (unmerged; awaiting
+  review).** It adds the asset-backed `AssetExerciseWikiRepository`, production exercise/muscle/
+  term/glossary sheets, curated local hotlinks, claim-level E1–E4 citation UI, P1.13 badges,
+  search/filter wiring, and optional shell/Training/detail/heatmap integration over the accepted
+  P1.12 assets; see [P2.12_EXERCISE_WIKI_UI.md](../../P2.12_EXERCISE_WIKI_UI.md). No schema,
+  seeding, network, permission, dependency, or review-code changes; P1.8 legal/Spanish,
+  63-region visual IDs, citation browser hand-off, and production wiki seeding remain follow-ups.
 - **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
   `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
   merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
   approved domain-output composition, explicit approved-quote boot seeding, and source-event
   coordinator; see [P2_WAVE_B_INTEGRATION.md](../../P2_WAVE_B_INTEGRATION.md). Owner-required Zen
   Coin points/scoreboard and muscle-group visualizations are visible on Home. Feature branches
-  remain unmerged; P2.8 goals, P2.11 insights UI, import exception, and body-atlas/tap-a-body
-  filtering remain follow-ups.
+  remain unmerged; import exception, P2.11 insights UI, and body-atlas/tap-a-body filtering
+  remain follow-ups.
+- **P2.11 insights UI (F-016) is implemented on `feature/insights-ui` (unmerged; awaiting review).**
+  It adds the production insight presentation service/loader over P2.10 `AnalyticsEngine`, EN/ES
+  copy-key resolution with EN fallback, inline `InsightCardView`/`InsightCardsView`, the
+  `WeeklyRecapView`, a contributor/provenance detail sheet, consent-gated local usage context, and
+  Home wiring for the weekly recap + inline cards; see
+  [P2.11_INSIGHTS_UI.md](../../P2.11_INSIGHTS_UI.md). No schema/network/dependency/seeding changes;
+  action refs open contributor detail (host deep-link callback seam), and P2.8 goals remain
+  honest-empty.
 - **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
   review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
   analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
@@ -68,6 +125,268 @@
 
 ## Session Log (most recent first, max 50 entries)
 
+### 2026-12-30 — Session 7 (P2 Wave C integration)
+
+- **Task:** Phase 2 Wave C integration on `test/integration-phase-2-wave-c` (P2.14 + P2.15 + P2.8 +
+  P2.11 + P2.13 + P2.12; throwaway integration branch, not a Phase 3 sign-off).
+- **What I did:** Merged `feature/owner-journal-import` (`29f5435`), `feature/body-image-search`
+  (`d81fef0`), `feature/goals` (`30bb86e`), `feature/insights-ui` (`8cdcc43`),
+  `feature/workout-structures` (`bac4130`), and the follow-up `feature/exercise-wiki` (`c4da6e5`)
+  in dependency order with `--no-ff`. Resolved `home_page.dart`/`app_shell.dart` wiring conflicts
+  (goals + insights + wiki + owner importer all preserved), combined the P2.15 muscle-search
+  library UI with the P2.12 wiki intro/glossary/chips/detail section in
+  `exercise_library_page.dart`, and preserved all `MEMORY.md`/`PLAN.md` history (sessions 6a–6f,
+  learnings L-018–L-022). Added `test/p2_wave_c_integration_test.dart` covering Home sections,
+  active goal/editor, D-50 owner-import rewards/streak plus ordinary-import exclusion, Profile
+  settings owner-import reachability, body-image filtering/affected-muscle map/wiki detail, and
+  structured superset plan/round logging on the production shell. Wrote
+  `docs/P2_WAVE_C_INTEGRATION.md`. `fvm flutter analyze` clean; full `fvm flutter test` 615 passed.
+  No schema/migration/dependency/permission/network/review-code/private-data changes; not pushed
+  or merged to develop.
+- **What I learned:** Mirror the production wiki repository in integration test harnesses (an
+  omitted optional `exerciseWiki` silently hides P2.12 UI), keep Drift-backed owner-import/ledger
+  checks in a plain `test` rather than fake-async `testWidgets`, and use an explicitly larger test
+  surface when verifying the combined library header on the Production shell. Resolve paired
+  library branches by keeping P2.15's `StreamBuilder`/filter query path and P2.12's optional wiki
+  hooks, not by dropping either.
+- **Mistake made:** Initially built the integration test without passing `exerciseWiki` into the
+  test app and with owner-import DB work inside `testWidgets` fake async, causing pump timeouts;
+  split pure data-hook assertions into a plain test, wired the wiki repository, and raised the
+  library test surface. Also had to re-apply the goal test clock fix after `dart format` changed
+  the text I was matching; verified with targeted reruns before the full suite.
+- **Lesson:** After merging optional-wiring features, verify the production shell test harness
+  passes every new dependency exactly as `main.dart` does; separate fake-async widget tests from
+  direct Drift/domain assertions; and rerun each new integration test individually before the full
+  suite when debugging hangs.
+
+### 2026-12-30 — Session 6a (P2.14 owner journal import)
+- **Task:** P2.14 / F-014 reactivation under the owner-authorized D-50 exception on
+  `feature/owner-journal-import` (based on current `develop` with Wave B integrated).
+- **What I did:** Added a production local owner-journal import under
+  `lib/domain/owner_import/` (strict parser, conservative canonical-ID/normalized-name mapper,
+  idempotent importer) and `lib/features/profile/owner_journal_import_page.dart`, reachable from
+  Profile settings. The flow uses the existing `file_selector` dependency, validates the preview
+  shape, shows dated/inferred session, entry, resolved/unresolved mapping and set counts plus
+  warnings, defaults effort to Steady, and imports only after an explicit confirmation. Recorded
+  and `date_iso`-carrying inferred sessions are written through P2.1 repositories with
+  `origin=imported` and preserved local dates; resolved entries with reps create sets; focus/raw
+  lines and a stable source marker live in `workout_logs.notes`. Each dated session earns the D-07
+  workout reward through the existing `ZenEconomyService.recordWorkoutCompletion` seam with stable
+  `owner_import:session|inferred:<date>` source IDs, so the existing ledger/scoreboard/streak
+  includes them; default imported exclusion, weekly/blind-spot processors, and milestones remain
+  unchanged. Added synthetic-fixture tests for parser, mapper/preview, importer/idempotency/
+  self-heal/default exclusion, and widget flow/settings access. Ran an aggregate-only in-memory
+  dry run against the owner's local file and deleted the temporary test. Wrote
+  `docs/P2.14_OWNER_IMPORT.md`, D-50 in `docs/PLAN.md`, ECONOMY cross-reference, and status notes.
+  `fvm flutter analyze` clean; full `fvm flutter test` 491 passed (473 baseline + 18 new). No
+  schema/migration, asset, permission, network, dependency, review-code, or private-data commit;
+  not pushed or merged.
+- **What I learned:** Schema v2 has no import-source column, but the existing notes field plus the
+  ledger's unique source event ID provide durable idempotency (detect session markers, self-heal a
+  missing ledger entry, skip a markerless ledger key). The owner exception can be implemented
+  without relaxing any default `RecordOrigin.imported` processor: write imported rows through the
+  normal repositories and call the direct reward seam with an explicit source key. Mapping must be
+  conservative: honor approved `canonical_id` or a unique normalized alias; ambiguous shorthand
+  stays unresolved and remains in notes. A per-session database transaction atomically covers
+  session, sets, and nested ledger append (Drift savepoint).
+- **Mistake made:** First importer assertion expected the mapped exercise name in notes, but the
+  implementation preserves the source raw line (correct); fixed the assertion. The widget test
+  initially tapped the effort/confirm controls while off-screen in the scroll view; fixed with
+  `ensureVisible`. The dry-run counts for sessions with sets initially looked inconsistent with a
+  rough Python estimate because resolved entries without reps create no sets; verified the
+  importer's 47 with-set / 56 without-set split and documented it.
+- **Lesson:** Keep owner-scoped reward exceptions explicit and narrow: scope them by source key
+  prefix/note marker, leave all other imported-history filters untouched, and verify aggregate
+  counts without committing private file content. Prefer honest unresolved mappings over guessed
+  canonical exercises, and preserve raw/focus context in local notes.
+
+### 2026-12-30 — Session 6b (P2.15 body-image search)
+
+- **Task:** P2.15 / F-018 extension — offline tap-a-body/muscle-image exercise filtering and
+  affected-area body map on `feature/body-image-search` based on `develop` after Wave B
+  (`e4268b3`); no push/merge.
+- **What I did:** Added `MuscleGroupMatch` and `muscleGroupIds` to `ExerciseLibraryQuery`, applied
+  target/supporting matching in `AssetExerciseDataSource` against the approved P1.12 roll-up, and
+  added production group visual metadata for the canonical 24 groups. Added a visible
+  `Search by muscle` header action with result count and active-filter chip; its modal sheet shows
+  the 24 approved group illustrations as tappable targets, target-only/supporting mode chips,
+  pending-layer note, and clear action. Added group-specific empty states and an **Affected muscle
+  groups** front/back body map with approved layers to `ExerciseDetailPage`. Added EN/ES copy,
+  `test/exercise_muscle_filter_test.dart` (synthetic canonical fixture + real 897-exercise assets +
+  asset/metadata checks) and `test/body_image_search_widget_test.dart` (tap/filter/semantics/clear/
+  no-match/body-map/200% text scale), plus `docs/P2.15_BODY_IMAGE_SEARCH.md`, this memory, PLAN.md,
+  and PROGRESS.md. `fvm flutter analyze` clean; full `fvm flutter test` passed (484 tests: 473 pre-existing + 11 new).
+  No schema, migration, generated Drift, asset, dependency, manifest, shell/`main.dart`, review
+  code, or production seeding changes.
+- **What I learned:** Existing P2.1 widget tests depend on the picker result list rendering the
+  next card in a short (600 px) viewport; adding a fifth horizontal filter row inline made the
+  second search result unbuildable/tappable. Keeping the visual surface as a header action + modal
+  sheet preserves the result viewport and keeps the visual search discoverable. The sheet body
+  needed an `Expanded` wrapper for its `Expanded` scroll child (a non-flex child of a `Column`
+  gets unbounded height). Synthetic target/supporting fixtures must include a real supporting region
+  contribution (0.3/0.6), not just the target group, or the supporting-mode test proves nothing.
+- **Mistake made:** First built the 24-group visual filter as another inline filter row (and later
+  tried a cacheExtent workaround), which broke existing P2.1 session/plan picker tests because
+  `Leg_Press` (second search result) was no longer built; moved the grid into a bottom sheet opened
+  from the header. Also first wrote the sheet with a nested non-flex `Column` containing an
+  `Expanded` scroll area, causing an unbounded-height layout assertion; wrapped the body in
+  `Expanded`. The synthetic fixture initially omitted the forearm supporting contribution, so the
+  supporting-semantics tests returned empty until the fixture was corrected.
+- **Lesson:** Prefer height-neutral header actions/dialogs for new filter surfaces when downstream
+  P2.1 tests and small viewports depend on list visibility; test modal/bottom-sheet layout
+  constraints explicitly. Keep P2.15 strictly on canonical 24-group IDs and approved group-level
+  assets, with target-only default and supporting opt-in; never invent region mappings, and list
+  the three pending-layer groups honestly.
+
+### 2026-12-30 — Session 6c (P2.8 goals)
+
+- **Task:** P2.8 / F-013 — goal definitions, progress views, and weekly/monthly summaries on
+  `feature/goals`, based on current `develop` after Phase 2 Waves A/B (`e4268b3`).
+- **What I did:** Added `DriftGoalRepository` over schema v2 `goals` (v2 field round-trip, `active`
+  mirror, one-active transactional write rule, period/completion validation, UTC timestamps, legacy
+  multi-active preservation). Added the D-08 goals domain: natural day/Monday–Sunday week/calendar
+  month periods, progress clamp/unknown semantics, `GoalService` creation/update/archive/delete and
+  `reconcile` rollover/lifecycle (periodic direct advance without replay/history; once completion at
+  period end/current evaluation or archive; no silent legacy reconciliation), read-only active
+  progress, weekly/monthly summaries, and the `GoalMetricCatalog`/`AnalyticsGoalMetricEvaluator` +
+  `GoalAnalyticsOutputs` adapter boundaries consuming P2.10 metrics and D-06 avatar outputs. Added
+  `GoalsModuleView`/`GoalEditorPage`/`GoalsModulePage` with neutral states, accessible progress and
+  actions, Zen tokens, local-only copy, and weekly/monthly summaries; wired Home via
+  `ZenMonkeyIntegrations`/`AppShell`, and wired `ProductionSourceCoordinator` to reconcile goals on
+  open/resume/source changes. Added repository, domain, evaluator/M-GOAL-01, and widget tests;
+  added a production integration test for Home goals and M-GOAL-01. Wrote
+  `docs/P2.8_GOALS.md` and updated this memory; no schema/migration/generated Drift/dependency/
+  manifest/network/review/seeding changes, not pushed or merged.
+- **What I learned:** D-08 goal progress should consume `AnalyticsEngine` for habit/trend metrics
+  (using goal period grain for habit and default grain for trend anchored at the evaluation date)
+  and the persisted D-06 avatar output for avatar keys; `M-GOAL-01` should read a read-only domain
+  snapshot, with `rollover_pending` until reconciliation rather than letting analytics mutate goals.
+  Keep rollover writes idempotent (only write changed current/status/period) so a goals-table
+  stream listener does not self-trigger. Because `monkey_state` stores only the latest derived
+  avatar output, historical D-06 level evaluation must report `historical_state_unavailable` when
+  the stored `as_of_local_date` is newer than the period end; once goals then archive honestly.
+  Legacy v1 multiple-active rows are preserved and surfaced for explicit user archiving rather
+  than silently reconciled.
+- **Mistake made:** Initially wrote a widget test fixture with a completed goal lacking
+  `completed_at` and an invalid period (correctly rejected by the repository contract), and a
+  legacy archived-goal summary test expected one archived row to count in both weekly and monthly
+  summaries; fixed the fixtures/expectations rather than weakening the one-active/lifecycle
+  validation. Also briefly needed a `hide FixedLocalDayService` import because analytics and
+  database test supports both export that class name.
+- **Lesson:** For goal UI tests, seed with valid lifecycle/dates and test the real Drift
+  repository/domain path; keep summary expectations aligned with the documented archived
+  period-overlap rule. Keep goal state reads read-only and trigger reconciliation only from open/
+  resume/source changes or explicit actions.
+
+### 2026-12-30 — Session 6d (P2.11 insights UI)
+
+- **Task:** P2.11 / F-016 (inline localized insight cards + weekly recap) on
+  `feature/insights-ui` based on `develop` after the Wave A/B integration (`e4268b3`).
+- **What I did:** Added `lib/features/insights/` with pure `InsightCardData`/config/recap/
+  contributor models copied verbatim from P2.10 `AnalyticsInsight` outputs,
+  `InsightPresentationService` (inline cards, engine-selected weekly recap with current-week
+  window label, provenance contributor detail, consent/window/allowlist context filtering),
+  EN/ES `InsightCopy` resolving every engine `insight.<metric>.<kind>` key with explicit EN
+  fallback, formatters/accessible summaries, Zen-token visuals, `InsightCardView`,
+  `InsightCardsView`, `WeeklyRecapView`, and a contributor detail bottom sheet (method/provenance,
+  resolved actions, separate local usage-context section). Wired the weekly recap and inline cards
+  into the production Home scroll with invalidation-generation keys. Added 38 tests across copy,
+  presentation, and widget files plus Home section assertions in the three production tests;
+  wrote `docs/P2.11_INSIGHTS_UI.md` and updated this memory. `fvm flutter analyze` clean; full
+  `fvm flutter test` 511 passed (473 baseline + 38 new). No schema/migration, new dependency,
+  network, permission, seeding, review-code import, or `main.dart`/`app_shell.dart` change; not
+  pushed or merged.
+- **What I learned:** P2.10's `copy_key` should be resolved as structured metric + state copy
+  (`insight.<metric>.<kind>`) rather than duplicated prose, and the engine's `queryWeeklyRecap`
+  already owns priority/readiness selection; only the current-week window label needs an anchor
+  query when no insight is ready. Consent must be re-read at contributor-detail time and context
+  refs re-filtered to the insight window + `AppScreens.allowed` even though the production source
+  adapter already gates them. `AnalyticsSourceRef`/`AnalyticsContextRef` live in the data
+  repository contract, not the analytics barrel. Action refs are capped at 50 and context at 20;
+  the UI reports `action_ref_count` and caps honestly rather than padding.
+- **Mistake made:** Initially wrote a copy string containing “because” (caught by the forbidden-copy
+  test), treated engine-insufficient insights as having no action refs (the engine can attach
+  current-window refs even when coverage/targets are missing), assumed a non-ready workout covered
+  all recap metrics (the engine also considers meta/level metrics), and tapped an off-screen retry
+  button in the bottom sheet without `ensureVisible`. Fixed all four and kept tests deterministic
+  with synthetic fixtures.
+- **Lesson:** Scan all UI copy (including dynamic/detail-sheet text) for forbidden terms in both
+  locales; assert copied fields against a fresh engine query instead of guessing which refs/states
+  the engine returns; and use `ensureVisible` for controls inside modal bottom-sheet scroll views
+  in widget tests. Keep card widgets purely presentation; never recompute engine metrics or
+  invent actions/context.
+### 2026-12-30 — Session 6e (P2.13 workout structures)
+
+- **Task:** P2.13 / F-019 workout block builder and load logging UI on `feature/workout-structures`
+  (based on current `develop` after Waves A/B).
+- **What I did:** Replaced the P2.1 straight-only plan editor with a full block builder for
+  straight sets, supersets, and circuits (format, rounds, ordered blocks/positions with
+  up/down controls, block notes, duplicate-exercise guard, synced/disabled target sets for
+  non-straight blocks, per-position targets/reps/duration/load/RPE/rest, discard-on-back
+  confirmation). Extended the session page with structured block framing, per-position round
+  buttons (1-based UI / 0-based stored), edit-or-log behavior for a logged round, a round
+  selector in the set editor, set-deletion Undo, and confirmed Discard for newly created
+  sessions. Added shared bracket/loop structure widgets and canonical P1.12 muscle-group chips.
+  Added the `set_round_required` repository invariant for non-straight planned sets. Added
+  `test/workout_structures_repository_test.dart` (4) and
+  `test/workout_structures_widget_test.dart` (5), updated the existing P2 integration empty-plan
+  copy expectation, wrote `docs/P2.13_WORKOUT_STRUCTURES.md`, and updated this memory. No schema,
+  migration, generated Drift, pubspec, asset, shell/main, review-code, or seeding changes;
+  no push/merge.
+- **What I learned:** Non-straight actual sets need an explicit valid round to preserve the
+  position/round contract, while straight/ad-hoc sets must reject rounds. The schema still
+  allows multiple actual rows for one position/round; the UI presents one editable set per
+  round. In Drift widget tests, loading/updating existing aggregates in fake async can require
+  several `runAsync` + `pump` turns (a `settleDrift` helper) so multi-step real-loop writes
+  complete; assert from plain reads after the UI frame settles. Round controls need enough width
+  for localized labels (180 px dense dropdown worked).
+- **Mistake made:** First draft of the new block widgets accidentally redeclared a private
+  shadow block enum (`_WorkoutBlockType`) instead of importing the real `WorkoutBlockType`;
+  fixed by importing the repository enum. Initial widget tests hung/failed because save/load
+  Drift futures were incomplete in the fake-async zone and a round dropdown overflowed at 150 px;
+  fixed with the `settleDrift` helper and a wider dropdown. Initially changed the Training
+  empty-plan copy without updating the existing P2 integration assertion; full-suite run caught
+  it and the expectation was updated.
+- **Lesson:** Keep block structure and exercise class in separate types/controls, reuse the
+  shared validator for shape/load/RPE invariants, and keep P2.1 tests' copy/keys stable (update
+  only the intentional copy expectation). For multi-step Drift widget tests, use explicit
+  real-async turns and verify the production widget suite with a captured full-suite log.
+
+### 2026-12-30 — Session 6f (P2.12 exercise wiki UI)
+
+- **Task:** P2.12 / F-018 exercise wiki sheets, curated hotlinks, badges, filters, citations,
+  attribution, and review dates on `feature/exercise-wiki` (based on develop after Waves A/B).
+- **What I did:** Added the production `AssetExerciseWikiRepository` over accepted
+  `exercise_wiki.json`/`muscle_wiki.json`/`wiki_terms.json` + approved library reads, with
+  displayable-only filtering, D-23 E1–E3 citation guard, EN fallback markers, indirect citation
+  notes, 24-group/63-region/120-term reads, locale-aware single-target hotlink registry, and
+  accent-insensitive local search/filters (exercise search delegated to the library). Added
+  `lib/features/wiki/` UI (exercise/muscle/term/glossary sheets, evidence badges, citation tiles
+  with local URL copy, attribution/review disclosure, accessible chips, explicit app-copy
+  hotlinks with whole-token/longest-first/case-accent-insensitive matcher and stacked back path).
+  Extended `ExerciseWikiRepository` models/interface additively (stable IDs, indirect citations,
+  hotlink target kind/ID, muscle reads, term metadata) and wired optional `wikiRepository`
+  through library/detail/Training/Home shell + heatmap callback; `main.dart` constructs the
+  production repository. Added 20 tests across repository/hotlink/widget suites, docs
+  `P2.12_EXERCISE_WIKI_UI.md`, and this memory entry. `fvm flutter analyze` clean; full
+  `fvm flutter test` 493 passed. Not pushed/merged.
+- **What I learned:** Production P1.12 claim reads must be guarded at E1–E3 for the D-23
+  journal+institutional pair even though the asset is validated; E4 exercise/term claims remain
+  E4 and exercise-wide grades must never be derived. Hotlink safety belongs in two layers: the
+  asset adapter excludes non-single-target/search-only rows, and the matcher skips ambiguous
+  same-surface multi-target matches while matching whole tokens/longest phrases. Explicit app
+  copy (not arbitrary prose/citations) is the safe hotlink surface. Keeping wiki parameters
+  optional preserves P2.1 behavior/tests when no repository is injected.
+- **Mistake made:** First widget-test drafts awaited cached asset futures directly in the
+  fake-async zone / used `pumpAndSettle` while a spinner waited on real async asset chains,
+  causing timeouts; localized tests also looked for the English sheet title in Spanish mode.
+  Fixed by warming repository futures in `setUpAll`, using a settle helper with a real-async
+  turn, and matching localized titles. Also added a `Flexible` label to shared `WorkoutChip`
+  after long metadata chips overflowed narrow wraps.
+- **Lesson:** For asset-backed widget tests, warm futures in `setUpAll` and allow a real-async
+  turn for nested async chains; assert localized titles per locale; make chip labels flexible
+  so long P1.12 metadata never overflows. Keep wiki integration optional/null-preserving so
+  parallel library/image-search branches can merge focused hooks.
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
 - **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
@@ -410,6 +729,45 @@
   use one accessibility summary per card. In fake-async widget tests, create a fresh preloaded
   `AssetExerciseDataSource` inside the test rather than reusing a source whose `_loadFuture` was
   cached in `setUpAll`.
+- [L-018] Owner journal import (D-50/P2.14) is a narrow exception: imported sessions keep
+  `origin=imported` but earn D-07 workout rewards only through the explicit importer's stable
+  `owner_import:` ledger keys, while default processors, weekly/blind-spot bonuses, and milestones
+  stay excluded. Keep source identity in the notes marker + ledger source ID (no schema change),
+  map exercises only by approved canonical ID or a unique normalized alias, and never commit or
+  test with the private journal file.
+- [L-019] Tap-a-body/muscle-image exercise search (P2.15) uses only canonical 24-group IDs and the
+  approved `body_*`/`group_*`/`layer_*` assets. Default matching is target-only (at least one 1.0
+  member region); supporting matches (0.6/0.3) are explicit opt-in. Group roll-up is the maximum
+  member-region contribution, never a sum, and widgets read the P2.1 target/supporting sets rather
+  than recomputing. `lower-back`, `ribs`, and `serratus` have no direct body layer yet and the
+  63-region visual mapping is still pending; list them honestly instead of inventing art or
+  mappings. Keep new library filter surfaces height-neutral (header action + modal sheet) so
+  P2.1 picker result visibility and tests stay intact.
+- [L-020] D-08 goals own period rollover/lifecycle in the domain, not the repository or analytics:
+  natural day/Monday–Sunday week/calendar month periods, one active goal overall enforced on
+  repository writes (legacy multi-active rows preserved and surfaced), periodic goals advance
+  directly to the current period without replay/history, and once goals complete/archive without
+  reopening. Consume P2.10 metrics/D-06 outputs through adapter boundaries and keep unknown as
+  `null` with a stable reason. `M-GOAL-01` reads a read-only domain snapshot; elapsed active goals
+  report `rollover_pending` until reconciliation. Persisted avatar state is latest-only, so
+  historical D-06 evaluation may be `historical_state_unavailable`.
+- [L-021] P2.11 insight cards/recap consume P2.10 `AnalyticsInsight` fields verbatim and resolve
+  the engine's `insight.<metric>.<kind>` copy keys through a localized metric-label + state-phrase
+  table (EN fallback); widgets never recompute metrics/coverage/baselines or synthesize actions.
+  Re-read usage-event consent at contributor-detail time and filter context refs to the insight
+  window + allowlisted screen IDs (context is separate from actions and never metric evidence).
+  Respect the 50-action/20-context caps and report `action_ref_count` honestly; contributor detail
+  is the tappable ref destination unless a host supplies a source deep-link callback.
+- [L-022] Workout blocks: straight = one exercise/no rounds; superset/circuit = 2+ distinct
+  exercises, positive rounds, target sets equal to rounds; non-straight planned actual sets require
+  a 0-based round within rounds while straight/ad-hoc sets reject rounds. Exercise class
+  (compound/isolation) is never a block type. Multi-step Drift aggregate loads/saves in fake-async
+  widget tests may need repeated `runAsync` + `pump` turns before asserting.
+- [L-023] Wave C optional-wiring integration: mirror `main.dart` in shell test harnesses
+  (pass `exerciseWiki`, goal/integration bundle) or new UI silently disappears; combine the P2.15
+  body-image query/StreamBuilder path with P2.12 optional wiki hooks rather than choosing one;
+  keep owner-import/Drift assertions in plain tests, not fake-async widget tests; and set a larger
+  test surface for the combined Training library header until responsive header work lands.
 
 ## Entry template (required fields)
 

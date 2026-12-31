@@ -3,9 +3,10 @@
 /// This is the single construction point for the production analytics source
 /// adapter, P2.10 engine, approved domain-output adapters, P2.4 avatar domain,
 /// P2.5 economy domain/observer, P2.6 milestone/quote repositories and trigger
-/// service, and the source-event coordinator that connects them. It creates no
-/// schema, network, permission, or profile-seeding changes; the only seeding
-/// entry point is the explicit approved quote-library seeder.
+/// service, P2.8 goals repository/domain, and the source-event coordinator
+/// that connects them. It creates no schema, network, permission, or
+/// profile-seeding changes; the only seeding entry point is the explicit
+/// approved quote-library seeder.
 library;
 
 import '../analytics/analytics.dart';
@@ -15,6 +16,7 @@ import '../data/repositories/approved_quote_library.dart';
 import '../data/repositories/drift_analytics_source_repository.dart';
 import '../data/repositories/drift_avatar_state_repository.dart';
 import '../data/repositories/drift_economy_repository.dart';
+import '../data/repositories/drift_goal_repository.dart';
 import '../data/repositories/drift_milestone_repository.dart';
 import '../data/repositories/drift_milestone_source_reader.dart';
 import '../data/repositories/drift_quote_library_seeder.dart';
@@ -22,6 +24,7 @@ import '../data/repositories/drift_quote_repository.dart';
 import '../data/repositories/economy_repository.dart';
 import '../data/repositories/exercise_reference_catalog.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
+import '../data/repositories/goal_repository.dart';
 import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/meal_repository.dart';
@@ -36,7 +39,11 @@ import '../domain/avatar/avatar_domain_service.dart';
 import '../domain/avatar/avatar_metrics.dart';
 import '../domain/economy/zen_economy_observer.dart';
 import '../domain/economy/zen_economy_service.dart';
+import '../domain/goals/goal_analytics_outputs.dart';
+import '../domain/goals/goal_metric.dart';
+import '../domain/goals/goal_service.dart';
 import '../domain/milestones/milestone_service.dart';
+import '../domain/owner_import/owner_journal_importer.dart';
 import '../domain/recovery/sleep_recovery_service.dart';
 import 'production_source_coordinator.dart';
 
@@ -65,6 +72,7 @@ final class ZenMonkeyIntegrations {
          localDayService: localDayService,
        ),
        economyRepository = DriftEconomyRepository(database),
+       goalRepository = DriftGoalRepository(database, localDayService),
        quoteRepository = DriftQuoteRepository(database, localDayService),
        milestoneRepository = DriftMilestoneRepository(database),
        _quoteSeeder = DriftQuoteLibrarySeeder(
@@ -77,11 +85,22 @@ final class ZenMonkeyIntegrations {
       economyRepository: economyRepository,
       avatarStateRepository: avatarStateRepository,
       exerciseTaxonomy: exerciseTaxonomy,
+      readGoalProgress: (today) => GoalAnalyticsOutputs(
+        goalService: goalService,
+      ).readActiveGoal(today: today),
     );
     analyticsEngine = AnalyticsEngine(
       source: analyticsSource,
       localDayService: localDayService,
       domainOutputs: domainOutputs,
+    );
+    goalService = GoalService(
+      goalRepository: goalRepository,
+      localDayService: localDayService,
+      metricEvaluator: AnalyticsGoalMetricEvaluator(
+        engine: analyticsEngine,
+        avatarOutputs: domainOutputs,
+      ),
     );
     avatarService = AvatarDomainService(
       metricReader: AnalyticsEngineAvatarMetricReader(engine: analyticsEngine),
@@ -125,6 +144,12 @@ final class ZenMonkeyIntegrations {
       profileRepository: profileRepository,
       localDayService: localDayService,
     );
+    _ownerImport = OwnerJournalImporter(
+      database: database,
+      sessionRepository: workoutSessionRepository,
+      economyService: economyService,
+      exerciseCatalog: exerciseReferenceCatalog,
+    );
     _coordinator = ProductionSourceCoordinator(
       database: database,
       localDayService: localDayService,
@@ -133,6 +158,7 @@ final class ZenMonkeyIntegrations {
       economyObserver: economyObserver,
       milestoneService: milestoneService,
       sleepRecoveryService: sleepRecoveryService,
+      goalService: goalService,
     );
   }
 
@@ -142,6 +168,12 @@ final class ZenMonkeyIntegrations {
   /// Local append-only Zen Coin ledger repository.
   final EconomyRepository economyRepository;
 
+  /// P2.8 local goals repository.
+  final GoalRepository goalRepository;
+
+  /// P2.8 D-08 goals domain service (progress, rollover, lifecycle).
+  late final GoalService goalService;
+
   /// Localized quote repository over the seeded approved library.
   final QuoteRepository quoteRepository;
 
@@ -150,6 +182,7 @@ final class ZenMonkeyIntegrations {
 
   final DriftQuoteLibrarySeeder _quoteSeeder;
   late final AvatarDomainService avatarService;
+  late final OwnerJournalImporter _ownerImport;
   late final AnalyticsEngine analyticsEngine;
   late final ZenEconomyService economyService;
   late final ZenEconomyObserver economyObserver;
@@ -164,6 +197,9 @@ final class ZenMonkeyIntegrations {
 
   /// P2.5 economy service.
   ZenEconomyService get economy => economyService;
+
+  /// Owner-authorized journal import (F-014 reactivation, D-50).
+  OwnerJournalImporter get ownerJournalImporter => _ownerImport;
 
   /// P2.6 milestone trigger service.
   MilestoneTriggerService get milestones => milestoneService;

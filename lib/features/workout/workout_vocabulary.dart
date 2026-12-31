@@ -105,6 +105,10 @@ final class WorkoutVocabulary {
   String movementPatternLabel(MovementPattern value, String locale) =>
       text('term.pattern.${enumValueToken(value)}', locale);
 
+  /// Canonical joint-action label (UI copy for the contract vocabulary).
+  String jointActionLabel(JointAction value, String locale) =>
+      text('workout.joint_action.${enumValueToken(value)}', locale);
+
   /// Canonical equipment-family label.
   String equipmentFamilyLabel(String familyId, String locale) =>
       text('term.equipment.$familyId', locale);
@@ -225,6 +229,79 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Equipment family',
     'es': 'Familia de equipo',
   },
+  'workout.library.muscle_search.title': {
+    'en': 'Search by muscle group',
+    'es': 'Buscar por grupo muscular',
+  },
+  'workout.library.muscle_search.description': {
+    'en':
+        'Tap a body illustration to filter the approved exercise library. Everything stays on this device.',
+    'es':
+        'Toca una ilustración del cuerpo para filtrar la biblioteca aprobada de ejercicios. Todo permanece en este dispositivo.',
+  },
+  'workout.library.muscle_search.match_targets': {
+    'en': 'Targets only',
+    'es': 'Solo objetivos',
+  },
+  'workout.library.muscle_search.match_all': {
+    'en': 'Targets + supporting',
+    'es': 'Objetivos + apoyo',
+  },
+  'workout.library.muscle_search.match_help': {
+    'en':
+        'A group matches as a target when one member region has contribution 1.0; supporting groups use 0.6 or 0.3. Group values use the highest member region, never a sum.',
+    'es':
+        'Un grupo coincide como objetivo cuando una región miembro tiene contribución 1,0; los grupos de apoyo usan 0,6 o 0,3. El valor por grupo usa la región más alta, nunca una suma.',
+  },
+  'workout.library.muscle_search.group_semantics': {
+    'en': 'Filter exercises by {group}',
+    'es': 'Filtrar ejercicios por {group}',
+  },
+  'workout.library.muscle_search.pending_semantics': {
+    'en': 'Visual body layer pending',
+    'es': 'Capa corporal visual pendiente',
+  },
+  'workout.library.muscle_search.selected': {
+    'en': 'Selected',
+    'es': 'Seleccionado',
+  },
+  'workout.library.muscle_search.filtering': {
+    'en': 'Muscle filter: {group} · {mode}',
+    'es': 'Filtro muscular: {group} · {mode}',
+  },
+  'workout.library.muscle_search.clear': {
+    'en': 'Clear muscle filter',
+    'es': 'Quitar filtro muscular',
+  },
+  'workout.library.muscle_search.pending_layers': {
+    'en':
+        'No direct body layer yet: {groups}. Those tiles still filter by group name.',
+    'es':
+        'Aún no hay capa corporal directa: {groups}. Esas tarjetas siguen filtrando por nombre de grupo.',
+  },
+  'workout.library.muscle_search.open': {
+    'en': 'Search by muscle',
+    'es': 'Buscar por músculo',
+  },
+  'workout.library.muscle_search.open_tooltip': {
+    'en': 'Open the visual muscle body map',
+    'es': 'Abrir el mapa corporal de músculos',
+  },
+  'workout.library.result_count_short': {
+    'en': '{count} exercises',
+    'es': '{count} ejercicios',
+  },
+  'workout.library.muscle_empty_targets': {
+    'en': 'No approved exercises target {group} with the current filters.',
+    'es':
+        'Ningún ejercicio aprobado tiene como objetivo {group} con los filtros actuales.',
+  },
+  'workout.library.muscle_empty_any': {
+    'en':
+        'No approved exercises target or support {group} with the current filters.',
+    'es':
+        'Ningún ejercicio aprobado tiene como objetivo o apoyo {group} con los filtros actuales.',
+  },
   'workout.library.clear_filters': {
     'en': 'Clear filters',
     'es': 'Borrar filtros',
@@ -270,6 +347,34 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Region contributions',
     'es': 'Contribuciones por región',
   },
+  'workout.detail.affected_muscles': {
+    'en': 'Affected muscle groups',
+    'es': 'Grupos musculares afectados',
+  },
+  'workout.detail.body_map_description': {
+    'en':
+        'Front and back group-level map using the approved body layers. Color and icons show target and supporting groups; exact region contributions are listed below.',
+    'es':
+        'Mapa de grupos por delante y por detrás con las capas corporales aprobadas. El color y los iconos muestran grupos objetivo y de apoyo; las contribuciones exactas por región aparecen abajo.',
+  },
+  'workout.detail.body_map_front': {'en': 'Front', 'es': 'Frente'},
+  'workout.detail.body_map_back': {'en': 'Back', 'es': 'Espalda'},
+  'workout.detail.body_map_target': {'en': 'Target', 'es': 'Objetivo'},
+  'workout.detail.body_map_supporting': {'en': 'Supporting', 'es': 'Apoyo'},
+  'workout.detail.body_map_pending': {
+    'en': 'No direct body layer yet: {groups}.',
+    'es': 'Aún no hay capa corporal directa: {groups}.',
+  },
+  'workout.detail.body_map_no_groups': {
+    'en': 'No canonical muscle-group mapping is available for this exercise.',
+    'es': 'No hay un mapeo canónico de grupos musculares para este ejercicio.',
+  },
+  'workout.detail.body_map_note': {
+    'en':
+        'Group roll-up uses the highest member-region contribution, never a sum. This map is a training reference, not a measurement of activation.',
+    'es':
+        'El resumen por grupo usa la contribución más alta de sus regiones, nunca una suma. Este mapa es una referencia de entrenamiento, no una medición de activación.',
+  },
   'workout.detail.movement_pattern': {
     'en': 'Movement pattern',
     'es': 'Patrón de movimiento',
@@ -291,6 +396,168 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'This exercise is not available in the approved library.',
     'es': 'Este ejercicio no está disponible en la biblioteca aprobada.',
   },
+  'workout.joint_action.shoulder_flexion': {
+    'en': 'Shoulder flexion',
+    'es': 'Flexión de hombro',
+  },
+  'workout.joint_action.shoulder_extension': {
+    'en': 'Shoulder extension',
+    'es': 'Extensión de hombro',
+  },
+  'workout.joint_action.shoulder_abduction': {
+    'en': 'Shoulder abduction',
+    'es': 'Abducción de hombro',
+  },
+  'workout.joint_action.shoulder_adduction': {
+    'en': 'Shoulder adduction',
+    'es': 'Aducción de hombro',
+  },
+  'workout.joint_action.shoulder_horizontal_abduction': {
+    'en': 'Shoulder horizontal abduction',
+    'es': 'Abducción horizontal de hombro',
+  },
+  'workout.joint_action.shoulder_horizontal_adduction': {
+    'en': 'Shoulder horizontal adduction',
+    'es': 'Aducción horizontal de hombro',
+  },
+  'workout.joint_action.shoulder_external_rotation': {
+    'en': 'Shoulder external rotation',
+    'es': 'Rotación externa de hombro',
+  },
+  'workout.joint_action.shoulder_internal_rotation': {
+    'en': 'Shoulder internal rotation',
+    'es': 'Rotación interna de hombro',
+  },
+  'workout.joint_action.scapular_elevation': {
+    'en': 'Scapular elevation',
+    'es': 'Elevación escapular',
+  },
+  'workout.joint_action.scapular_depression': {
+    'en': 'Scapular depression',
+    'es': 'Depresión escapular',
+  },
+  'workout.joint_action.scapular_protraction': {
+    'en': 'Scapular protraction',
+    'es': 'Protracción escapular',
+  },
+  'workout.joint_action.scapular_retraction': {
+    'en': 'Scapular retraction',
+    'es': 'Retracción escapular',
+  },
+  'workout.joint_action.elbow_flexion': {
+    'en': 'Elbow flexion',
+    'es': 'Flexión de codo',
+  },
+  'workout.joint_action.elbow_extension': {
+    'en': 'Elbow extension',
+    'es': 'Extensión de codo',
+  },
+  'workout.joint_action.forearm_pronation': {
+    'en': 'Forearm pronation',
+    'es': 'Pronación del antebrazo',
+  },
+  'workout.joint_action.forearm_supination': {
+    'en': 'Forearm supination',
+    'es': 'Supinación del antebrazo',
+  },
+  'workout.joint_action.wrist_flexion': {
+    'en': 'Wrist flexion',
+    'es': 'Flexión de muñeca',
+  },
+  'workout.joint_action.wrist_extension': {
+    'en': 'Wrist extension',
+    'es': 'Extensión de muñeca',
+  },
+  'workout.joint_action.grip': {'en': 'Grip', 'es': 'Agarre'},
+  'workout.joint_action.neck_flexion': {
+    'en': 'Neck flexion',
+    'es': 'Flexión de cuello',
+  },
+  'workout.joint_action.neck_extension': {
+    'en': 'Neck extension',
+    'es': 'Extensión de cuello',
+  },
+  'workout.joint_action.neck_rotation': {
+    'en': 'Neck rotation',
+    'es': 'Rotación de cuello',
+  },
+  'workout.joint_action.neck_lateral_flexion': {
+    'en': 'Neck lateral flexion',
+    'es': 'Flexión lateral de cuello',
+  },
+  'workout.joint_action.trunk_flexion': {
+    'en': 'Trunk flexion',
+    'es': 'Flexión de tronco',
+  },
+  'workout.joint_action.trunk_extension': {
+    'en': 'Trunk extension',
+    'es': 'Extensión de tronco',
+  },
+  'workout.joint_action.trunk_lateral_flexion': {
+    'en': 'Trunk lateral flexion',
+    'es': 'Flexión lateral de tronco',
+  },
+  'workout.joint_action.trunk_rotation': {
+    'en': 'Trunk rotation',
+    'es': 'Rotación de tronco',
+  },
+  'workout.joint_action.hip_flexion': {
+    'en': 'Hip flexion',
+    'es': 'Flexión de cadera',
+  },
+  'workout.joint_action.hip_extension': {
+    'en': 'Hip extension',
+    'es': 'Extensión de cadera',
+  },
+  'workout.joint_action.hip_abduction': {
+    'en': 'Hip abduction',
+    'es': 'Abducción de cadera',
+  },
+  'workout.joint_action.hip_adduction': {
+    'en': 'Hip adduction',
+    'es': 'Aducción de cadera',
+  },
+  'workout.joint_action.hip_external_rotation': {
+    'en': 'Hip external rotation',
+    'es': 'Rotación externa de cadera',
+  },
+  'workout.joint_action.hip_internal_rotation': {
+    'en': 'Hip internal rotation',
+    'es': 'Rotación interna de cadera',
+  },
+  'workout.joint_action.knee_flexion': {
+    'en': 'Knee flexion',
+    'es': 'Flexión de rodilla',
+  },
+  'workout.joint_action.knee_extension': {
+    'en': 'Knee extension',
+    'es': 'Extensión de rodilla',
+  },
+  'workout.joint_action.ankle_dorsiflexion': {
+    'en': 'Ankle dorsiflexion',
+    'es': 'Dorsiflexión de tobillo',
+  },
+  'workout.joint_action.ankle_plantarflexion': {
+    'en': 'Ankle plantarflexion',
+    'es': 'Plantarflexión de tobillo',
+  },
+  'workout.joint_action.ankle_inversion': {
+    'en': 'Ankle inversion',
+    'es': 'Inversión de tobillo',
+  },
+  'workout.joint_action.ankle_eversion': {
+    'en': 'Ankle eversion',
+    'es': 'Eversión de tobillo',
+  },
+  'workout.joint_action.toe_flexion': {
+    'en': 'Toe flexion',
+    'es': 'Flexión de dedos del pie',
+  },
+  'workout.joint_action.toe_extension': {
+    'en': 'Toe extension',
+    'es': 'Extensión de dedos del pie',
+  },
+  'workout.joint_action.other': {'en': 'Other', 'es': 'Otro'},
   'workout.body_area.upper_body': {'en': 'Upper body', 'es': 'Tren superior'},
   'workout.body_area.lower_body': {'en': 'Lower body', 'es': 'Tren inferior'},
   'workout.body_area.core': {'en': 'Core', 'es': 'Core'},
@@ -300,14 +567,17 @@ const _uiLabels = <String, Map<String, String>>{
     'es': 'Planes de entrenamiento',
   },
   'workout.plans.subtitle': {
-    'en': 'Straight-set plans built from the approved exercise library',
-    'es': 'Planes de series rectas con la biblioteca aprobada',
+    'en':
+        'Straight sets, supersets, and circuits from the approved exercise library',
+    'es':
+        'Series rectas, superseries y circuitos con la biblioteca aprobada de ejercicios',
   },
   'workout.plans.new': {'en': 'New plan', 'es': 'Nuevo plan'},
   'workout.plans.empty': {
-    'en': 'No plans yet. Create a simple straight-set plan to begin.',
+    'en':
+        'No plans yet. Create a plan with straight sets, a superset, or a circuit.',
     'es':
-        'Aún no hay planes. Crea un plan simple de series rectas para empezar.',
+        'Aún no hay planes. Crea un plan con series rectas, una superserie o un circuito.',
   },
   'workout.plans.edit': {'en': 'Edit', 'es': 'Editar'},
   'workout.plans.delete': {'en': 'Delete plan', 'es': 'Eliminar plan'},
@@ -339,12 +609,70 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Target muscle groups',
     'es': 'Grupos musculares objetivo',
   },
-  'workout.plan.blocks': {'en': 'Exercises', 'es': 'Ejercicios'},
-  'workout.plan.add_exercise': {'en': 'Add exercise', 'es': 'Añadir ejercicio'},
+  'workout.plan.blocks': {
+    'en': 'Workout blocks',
+    'es': 'Bloques de entrenamiento',
+  },
+  'workout.plan.add_exercise': {
+    'en': 'Add straight set',
+    'es': 'Añadir serie recta',
+  },
+  'workout.plan.add_superset': {
+    'en': 'Add superset',
+    'es': 'Añadir superserie',
+  },
+  'workout.plan.add_circuit': {'en': 'Add circuit', 'es': 'Añadir circuito'},
   'workout.plan.remove_exercise': {
     'en': 'Remove exercise',
     'es': 'Quitar ejercicio',
   },
+  'workout.plan.remove_block': {'en': 'Remove block', 'es': 'Quitar bloque'},
+  'workout.plan.block_type': {'en': 'Block format', 'es': 'Formato del bloque'},
+  'workout.plan.rounds': {'en': 'Rounds', 'es': 'Rondas'},
+  'workout.plan.block_notes': {'en': 'Block notes', 'es': 'Notas del bloque'},
+  'workout.plan.position': {'en': 'Position', 'es': 'Posición'},
+  'workout.plan.add_position': {'en': 'Add position', 'es': 'Añadir posición'},
+  'workout.plan.remove_position': {
+    'en': 'Remove position',
+    'es': 'Quitar posición',
+  },
+  'workout.plan.move_block_up': {'en': 'Move block up', 'es': 'Subir bloque'},
+  'workout.plan.move_block_down': {
+    'en': 'Move block down',
+    'es': 'Bajar bloque',
+  },
+  'workout.plan.move_position_up': {
+    'en': 'Move position up',
+    'es': 'Subir posición',
+  },
+  'workout.plan.move_position_down': {
+    'en': 'Move position down',
+    'es': 'Bajar posición',
+  },
+  'workout.plan.target_sets_rounds': {
+    'en': 'Target sets (matches rounds)',
+    'es': 'Series objetivo (igual a rondas)',
+  },
+  'workout.plan.structured_min_positions': {
+    'en': 'Supersets and circuits need at least two distinct exercises.',
+    'es':
+        'Las superseries y circuitos necesitan al menos dos ejercicios distintos.',
+  },
+  'workout.plan.straight_single_position': {
+    'en': 'A straight-set block holds exactly one exercise and no rounds.',
+    'es':
+        'Un bloque de series rectas contiene exactamente un ejercicio y no usa rondas.',
+  },
+  'workout.plan.discard': {'en': 'Discard', 'es': 'Descartar'},
+  'workout.plan.discard_title': {
+    'en': 'Discard plan changes?',
+    'es': '¿Descartar los cambios del plan?',
+  },
+  'workout.plan.discard_body': {
+    'en': 'Unsaved changes to this plan will be lost.',
+    'es': 'Se perderán los cambios no guardados de este plan.',
+  },
+  'workout.plan.keep_editing': {'en': 'Keep editing', 'es': 'Seguir editando'},
   'workout.plan.equipment_variant': {
     'en': 'Equipment variant',
     'es': 'Variante de equipo',
@@ -362,12 +690,6 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.plan.no_blocks': {
     'en': 'No exercises yet. Add one from the approved library.',
     'es': 'Aún no hay ejercicios. Añade uno desde la biblioteca aprobada.',
-  },
-  'workout.plan.unsupported_blocks': {
-    'en':
-        'This plan contains superset or circuit blocks. Editing those structures belongs to the workout-structures module (P2.13).',
-    'es':
-        'Este plan contiene bloques de superserie o circuito. La edición de esas estructuras corresponde al módulo de estructuras de entrenamiento (P2.13).',
   },
   'workout.plan.target_summary_groups': {'en': 'Targets', 'es': 'Objetivos'},
   'workout.log.title': {'en': 'Session log', 'es': 'Registro de sesiones'},
@@ -406,6 +728,15 @@ const _uiLabels = <String, Map<String, String>>{
         'Sets and fields are saved as you log them. Completed sets record the completion time.',
     'es':
         'Las series y los campos se guardan al registrarlos. Las series completadas guardan la hora de finalización.',
+  },
+  'workout.session.discard': {'en': 'Discard', 'es': 'Descartar'},
+  'workout.session.discard_title': {
+    'en': 'Discard this workout?',
+    'es': '¿Descartar este entrenamiento?',
+  },
+  'workout.session.discard_body': {
+    'en': 'The in-progress session and its logged sets will be deleted.',
+    'es': 'La sesión en curso y sus series registradas se eliminarán.',
   },
   'workout.session.sets': {'en': 'Logged sets', 'es': 'Series registradas'},
   'workout.session.no_sets': {
@@ -470,6 +801,17 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.session.sets_short': {'en': 'sets', 'es': 'series'},
   'workout.set.new_title': {'en': 'Log set', 'es': 'Registrar serie'},
   'workout.set.edit_title': {'en': 'Edit set', 'es': 'Editar serie'},
+  'workout.set.round': {'en': 'Round', 'es': 'Ronda'},
+  'workout.set.round_hint': {
+    'en': 'This superset/circuit position must record a round.',
+    'es': 'Esta posición de superserie/circuito debe registrar una ronda.',
+  },
+  'workout.set.deleted': {'en': 'Set deleted.', 'es': 'Serie eliminada.'},
+  'workout.undo': {'en': 'Undo', 'es': 'Deshacer'},
+  'workout.session.undo_restore_hint': {
+    'en': 'Undo restores the deleted set as a new record.',
+    'es': 'Deshacer restaura la serie eliminada como un registro nuevo.',
+  },
   'workout.load_mode.external': {'en': 'External', 'es': 'Externa'},
   'workout.load_mode.added_bodyweight': {
     'en': 'Added bodyweight',
@@ -620,6 +962,10 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.error.set_round_index_invalid': {
     'en': 'Round index is outside the block rounds.',
     'es': 'El índice de ronda está fuera de las rondas del bloque.',
+  },
+  'workout.error.set_round_required': {
+    'en': 'Choose a round for this superset/circuit position.',
+    'es': 'Elige una ronda para esta posición de superserie/circuito.',
   },
   'workout.error.set_reps_invalid': {
     'en': 'Reps must be zero or more.',

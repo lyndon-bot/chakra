@@ -146,11 +146,14 @@ class WorkoutChip extends StatelessWidget {
             ExcludeSemantics(child: Icon(icon, size: 14, color: foreground)),
             const SizedBox(width: 5),
           ],
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              softWrap: true,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -178,21 +181,24 @@ class ExerciseClassBadge extends StatelessWidget {
   /// Requested locale.
   final String locale;
 
-  static const _icons = <ExerciseClass, IconData>{
-    ExerciseClass.compound: Icons.hexagon_outlined,
-    ExerciseClass.isolation: Icons.circle_outlined,
-    ExerciseClass.cardio: Icons.diamond_outlined,
-    ExerciseClass.mobility: Icons.square_outlined,
-    ExerciseClass.balance: Icons.change_history_rounded,
-  };
-
   @override
   Widget build(BuildContext context) {
     return WorkoutChip(
       label: vocabulary.exerciseClassLabel(exerciseClass, locale),
-      icon: _icons[exerciseClass],
+      icon: exerciseClassIcon(exerciseClass),
     );
   }
+}
+
+/// Fixed P1.13 shape/glyph icon for an exercise class.
+IconData exerciseClassIcon(ExerciseClass exerciseClass) {
+  return switch (exerciseClass) {
+    ExerciseClass.compound => Icons.hexagon_outlined,
+    ExerciseClass.isolation => Icons.circle_outlined,
+    ExerciseClass.cardio => Icons.diamond_outlined,
+    ExerciseClass.mobility => Icons.square_outlined,
+    ExerciseClass.balance => Icons.change_history_rounded,
+  };
 }
 
 /// Equipment family chip with the P1.13 family color, icon, and label.
@@ -216,7 +222,7 @@ class EquipmentFamilyChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visual = _familyVisual(familyId);
+    final visual = equipmentFamilyVisual(familyId);
     return WorkoutChip(
       label: vocabulary.equipmentFamilyLabel(familyId, locale),
       icon: visual.icon,
@@ -245,20 +251,24 @@ class BodyAreaChip extends StatelessWidget {
   /// Requested locale.
   final String locale;
 
-  static const _icons = <String, IconData>{
-    'upper_body': Icons.north_rounded,
-    'lower_body': Icons.south_rounded,
-    'core': Icons.center_focus_strong_outlined,
-    'full_body': Icons.all_inclusive_rounded,
-  };
-
   @override
   Widget build(BuildContext context) {
     return WorkoutChip(
       label: vocabulary.bodyAreaLabel(bodyAreaId, locale),
-      icon: _icons[bodyAreaId] ?? Icons.circle_outlined,
+      icon: bodyAreaIcon(bodyAreaId),
     );
   }
+}
+
+/// Fixed P1.13 body-area icon; text still names the category.
+IconData bodyAreaIcon(String bodyAreaId) {
+  return switch (bodyAreaId) {
+    'upper_body' => Icons.north_rounded,
+    'lower_body' => Icons.south_rounded,
+    'core' => Icons.center_focus_strong_outlined,
+    'full_body' => Icons.all_inclusive_rounded,
+    _ => Icons.circle_outlined,
+  };
 }
 
 /// Marks text/content shown in the English fallback language.
@@ -383,7 +393,10 @@ Future<bool> showWorkoutConfirmDialog(
   return result ?? false;
 }
 
-({IconData icon, Color base, Color soft}) _familyVisual(String familyId) {
+/// P1.13 equipment-family color/icon tokens.
+({IconData icon, Color base, Color soft}) equipmentFamilyVisual(
+  String familyId,
+) {
   return switch (familyId) {
     'machine' => (
       icon: Icons.precision_manufacturing_outlined,

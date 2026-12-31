@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/repositories/exercise_library_repository.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
+import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/local_profile_reset.dart';
@@ -51,6 +52,7 @@ class AppShell extends StatefulWidget {
     required this.integrations,
     this.workoutVocabulary,
     this.workoutCatalog,
+    this.exerciseWiki,
   });
 
   /// Current local profile (drives the Profile tab).
@@ -97,6 +99,9 @@ class AppShell extends StatefulWidget {
 
   /// Optional preloaded workout taxonomy catalog (tests/embedding).
   final TaxonomyCatalog? workoutCatalog;
+
+  /// Optional local exercise/muscle wiki repository (P2.12).
+  final ExerciseWikiRepository? exerciseWiki;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -182,6 +187,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             profileRepository: widget.profileRepository,
             usageEventRepository: widget.usageEventRepository,
             profileReset: widget.profileReset,
+            ownerJournalImporter: widget.integrations.ownerJournalImporter,
           ),
         ),
       ),
@@ -198,6 +204,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         localDayService: widget.localDayService,
         analyticsEngine: widget.integrations.engine,
         exerciseTaxonomy: widget.exerciseTaxonomy,
+        goalRepository: widget.integrations.goalRepository,
+        goalService: widget.integrations.goalService,
+        exerciseWiki: widget.exerciseWiki,
       ),
       WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,
@@ -207,6 +216,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         localDayService: widget.localDayService,
         vocabulary: widget.workoutVocabulary,
         catalog: widget.workoutCatalog,
+        wikiRepository: widget.exerciseWiki,
       ),
       NutritionModulePage(
         mealRepository: widget.mealRepository,
