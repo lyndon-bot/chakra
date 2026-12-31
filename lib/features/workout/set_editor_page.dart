@@ -35,6 +35,8 @@ class SetEditorPage extends StatefulWidget {
     this.fixedExerciseId,
     this.blockItemId,
     this.roundIndex,
+    this.blockType,
+    this.blockRounds,
     this.suggestedSetIndex = 0,
   });
 
@@ -71,8 +73,14 @@ class SetEditorPage extends StatefulWidget {
   /// Planned block item ID for a plan-linked set.
   final int? blockItemId;
 
-  /// Round index for a superset/circuit position (P2.13 UI).
+  /// Round index for a superset/circuit position.
   final int? roundIndex;
+
+  /// Block structure when logging a planned position; null for ad-hoc sets.
+  final WorkoutBlockType? blockType;
+
+  /// Positive round count for a structured block; null for straight/ad-hoc.
+  final int? blockRounds;
 
   /// Suggested zero-based set index for a new set.
   final int suggestedSetIndex;
@@ -105,6 +113,24 @@ class _SetEditorPageState extends State<SetEditorPage> {
       widget.fixedExerciseId == null &&
       widget.blockItemId == null;
 
+  bool get _structuredPosition {
+    final rounds = widget.blockRounds;
+    return widget.blockType != null &&
+        widget.blockType != WorkoutBlockType.straight &&
+        rounds != null &&
+        rounds > 0;
+  }
+
+  int? _initialRound() {
+    if (!_structuredPosition) {
+      return widget.existingSet?.roundIndex ?? widget.roundIndex;
+    }
+    final rounds = widget.blockRounds!;
+    final candidate = widget.existingSet?.roundIndex ?? widget.roundIndex ?? 0;
+    if (candidate >= 0 && candidate < rounds) return candidate;
+    return 0;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -133,7 +159,7 @@ class _SetEditorPageState extends State<SetEditorPage> {
     _origin = existing?.origin ?? RecordOrigin.manual;
     _exerciseId = existing?.exerciseId ?? widget.fixedExerciseId;
     _blockItemId = existing?.blockItemId ?? widget.blockItemId;
-    _roundIndex = existing?.roundIndex ?? widget.roundIndex;
+    _roundIndex = _initialRound();
   }
 
   @override
@@ -369,6 +395,35 @@ class _SetEditorPageState extends State<SetEditorPage> {
                     ),
                   ),
                 ),
+                if (_structuredPosition)
+                  SizedBox(
+                    width: 180,
+                    child: DropdownButtonFormField<int>(
+                      key: const ValueKey('workout.set.round'),
+                      initialValue: _roundIndex ?? 0,
+                      decoration: InputDecoration(
+                        labelText: vocab.text('workout.set.round', locale),
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: [
+                        for (
+                          var round = 0;
+                          round < widget.blockRounds!;
+                          round++
+                        )
+                          DropdownMenuItem(
+                            value: round,
+                            child: Text(
+                              '${vocab.text('term.round', locale)} ${round + 1}',
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _roundIndex = value);
+                      },
+                    ),
+                  ),
                 SizedBox(
                   width: 120,
                   child: TextField(
@@ -412,6 +467,15 @@ class _SetEditorPageState extends State<SetEditorPage> {
                 ),
               ],
             ),
+            if (_structuredPosition) ...[
+              const SizedBox(height: 8),
+              Text(
+                vocab.text('workout.set.round_hint', locale),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+              ),
+            ],
             const SizedBox(height: 12),
             DropdownButtonFormField<LoadMode>(
               key: const ValueKey('workout.set.load_mode'),

@@ -300,14 +300,17 @@ const _uiLabels = <String, Map<String, String>>{
     'es': 'Planes de entrenamiento',
   },
   'workout.plans.subtitle': {
-    'en': 'Straight-set plans built from the approved exercise library',
-    'es': 'Planes de series rectas con la biblioteca aprobada',
+    'en':
+        'Straight sets, supersets, and circuits from the approved exercise library',
+    'es':
+        'Series rectas, superseries y circuitos con la biblioteca aprobada de ejercicios',
   },
   'workout.plans.new': {'en': 'New plan', 'es': 'Nuevo plan'},
   'workout.plans.empty': {
-    'en': 'No plans yet. Create a simple straight-set plan to begin.',
+    'en':
+        'No plans yet. Create a plan with straight sets, a superset, or a circuit.',
     'es':
-        'Aún no hay planes. Crea un plan simple de series rectas para empezar.',
+        'Aún no hay planes. Crea un plan con series rectas, una superserie o un circuito.',
   },
   'workout.plans.edit': {'en': 'Edit', 'es': 'Editar'},
   'workout.plans.delete': {'en': 'Delete plan', 'es': 'Eliminar plan'},
@@ -339,12 +342,70 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Target muscle groups',
     'es': 'Grupos musculares objetivo',
   },
-  'workout.plan.blocks': {'en': 'Exercises', 'es': 'Ejercicios'},
-  'workout.plan.add_exercise': {'en': 'Add exercise', 'es': 'Añadir ejercicio'},
+  'workout.plan.blocks': {
+    'en': 'Workout blocks',
+    'es': 'Bloques de entrenamiento',
+  },
+  'workout.plan.add_exercise': {
+    'en': 'Add straight set',
+    'es': 'Añadir serie recta',
+  },
+  'workout.plan.add_superset': {
+    'en': 'Add superset',
+    'es': 'Añadir superserie',
+  },
+  'workout.plan.add_circuit': {'en': 'Add circuit', 'es': 'Añadir circuito'},
   'workout.plan.remove_exercise': {
     'en': 'Remove exercise',
     'es': 'Quitar ejercicio',
   },
+  'workout.plan.remove_block': {'en': 'Remove block', 'es': 'Quitar bloque'},
+  'workout.plan.block_type': {'en': 'Block format', 'es': 'Formato del bloque'},
+  'workout.plan.rounds': {'en': 'Rounds', 'es': 'Rondas'},
+  'workout.plan.block_notes': {'en': 'Block notes', 'es': 'Notas del bloque'},
+  'workout.plan.position': {'en': 'Position', 'es': 'Posición'},
+  'workout.plan.add_position': {'en': 'Add position', 'es': 'Añadir posición'},
+  'workout.plan.remove_position': {
+    'en': 'Remove position',
+    'es': 'Quitar posición',
+  },
+  'workout.plan.move_block_up': {'en': 'Move block up', 'es': 'Subir bloque'},
+  'workout.plan.move_block_down': {
+    'en': 'Move block down',
+    'es': 'Bajar bloque',
+  },
+  'workout.plan.move_position_up': {
+    'en': 'Move position up',
+    'es': 'Subir posición',
+  },
+  'workout.plan.move_position_down': {
+    'en': 'Move position down',
+    'es': 'Bajar posición',
+  },
+  'workout.plan.target_sets_rounds': {
+    'en': 'Target sets (matches rounds)',
+    'es': 'Series objetivo (igual a rondas)',
+  },
+  'workout.plan.structured_min_positions': {
+    'en': 'Supersets and circuits need at least two distinct exercises.',
+    'es':
+        'Las superseries y circuitos necesitan al menos dos ejercicios distintos.',
+  },
+  'workout.plan.straight_single_position': {
+    'en': 'A straight-set block holds exactly one exercise and no rounds.',
+    'es':
+        'Un bloque de series rectas contiene exactamente un ejercicio y no usa rondas.',
+  },
+  'workout.plan.discard': {'en': 'Discard', 'es': 'Descartar'},
+  'workout.plan.discard_title': {
+    'en': 'Discard plan changes?',
+    'es': '¿Descartar los cambios del plan?',
+  },
+  'workout.plan.discard_body': {
+    'en': 'Unsaved changes to this plan will be lost.',
+    'es': 'Se perderán los cambios no guardados de este plan.',
+  },
+  'workout.plan.keep_editing': {'en': 'Keep editing', 'es': 'Seguir editando'},
   'workout.plan.equipment_variant': {
     'en': 'Equipment variant',
     'es': 'Variante de equipo',
@@ -362,12 +423,6 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.plan.no_blocks': {
     'en': 'No exercises yet. Add one from the approved library.',
     'es': 'Aún no hay ejercicios. Añade uno desde la biblioteca aprobada.',
-  },
-  'workout.plan.unsupported_blocks': {
-    'en':
-        'This plan contains superset or circuit blocks. Editing those structures belongs to the workout-structures module (P2.13).',
-    'es':
-        'Este plan contiene bloques de superserie o circuito. La edición de esas estructuras corresponde al módulo de estructuras de entrenamiento (P2.13).',
   },
   'workout.plan.target_summary_groups': {'en': 'Targets', 'es': 'Objetivos'},
   'workout.log.title': {'en': 'Session log', 'es': 'Registro de sesiones'},
@@ -406,6 +461,15 @@ const _uiLabels = <String, Map<String, String>>{
         'Sets and fields are saved as you log them. Completed sets record the completion time.',
     'es':
         'Las series y los campos se guardan al registrarlos. Las series completadas guardan la hora de finalización.',
+  },
+  'workout.session.discard': {'en': 'Discard', 'es': 'Descartar'},
+  'workout.session.discard_title': {
+    'en': 'Discard this workout?',
+    'es': '¿Descartar este entrenamiento?',
+  },
+  'workout.session.discard_body': {
+    'en': 'The in-progress session and its logged sets will be deleted.',
+    'es': 'La sesión en curso y sus series registradas se eliminarán.',
   },
   'workout.session.sets': {'en': 'Logged sets', 'es': 'Series registradas'},
   'workout.session.no_sets': {
@@ -470,6 +534,17 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.session.sets_short': {'en': 'sets', 'es': 'series'},
   'workout.set.new_title': {'en': 'Log set', 'es': 'Registrar serie'},
   'workout.set.edit_title': {'en': 'Edit set', 'es': 'Editar serie'},
+  'workout.set.round': {'en': 'Round', 'es': 'Ronda'},
+  'workout.set.round_hint': {
+    'en': 'This superset/circuit position must record a round.',
+    'es': 'Esta posición de superserie/circuito debe registrar una ronda.',
+  },
+  'workout.set.deleted': {'en': 'Set deleted.', 'es': 'Serie eliminada.'},
+  'workout.undo': {'en': 'Undo', 'es': 'Deshacer'},
+  'workout.session.undo_restore_hint': {
+    'en': 'Undo restores the deleted set as a new record.',
+    'es': 'Deshacer restaura la serie eliminada como un registro nuevo.',
+  },
   'workout.load_mode.external': {'en': 'External', 'es': 'Externa'},
   'workout.load_mode.added_bodyweight': {
     'en': 'Added bodyweight',
@@ -620,6 +695,10 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.error.set_round_index_invalid': {
     'en': 'Round index is outside the block rounds.',
     'es': 'El índice de ronda está fuera de las rondas del bloque.',
+  },
+  'workout.error.set_round_required': {
+    'en': 'Choose a round for this superset/circuit position.',
+    'es': 'Elige una ronda para esta posición de superserie/circuito.',
   },
   'workout.error.set_reps_invalid': {
     'en': 'Reps must be zero or more.',

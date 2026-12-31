@@ -2,10 +2,12 @@
 ///
 /// Sessions and sets are explicit user actions. A completed set always resolves
 /// to one canonical exercise (including ad-hoc sets), records reps and/or
-/// duration, and carries a valid load mode/value/unit. The repository never
-/// reconstructs actuals from plan targets, never converts load to calories, and
-/// never awards coins/milestones/streaks; imported rows are excluded from those
-/// effects by the domain.
+/// duration, and carries a valid load mode/value/unit. A set for a planned
+/// straight-block position carries no round; a set for a planned superset or
+/// circuit position must carry a round index within the block rounds. The
+/// repository never reconstructs actuals from plan targets, never converts load
+/// to calories, and never awards coins/milestones/streaks; imported rows are
+/// excluded from those effects by the domain.
 library;
 
 import 'local_day.dart';

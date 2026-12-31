@@ -189,7 +189,9 @@ void main() {
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('Log'), findsOneWidget);
     expect(
-      find.text('No plans yet. Create a simple straight-set plan to begin.'),
+      find.text(
+        'No plans yet. Create a plan with straight sets, a superset, or a circuit.',
+      ),
       findsOneWidget,
     );
 
