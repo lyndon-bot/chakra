@@ -201,6 +201,8 @@ void main() {
     expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
 
     await tester.tap(find.text('Training'));
     await tester.pumpAndSettle();

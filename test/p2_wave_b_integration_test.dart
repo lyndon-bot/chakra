@@ -236,6 +236,8 @@ void main() {
     expect(find.text('Zen coins'), findsWidgets);
 
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
     expect(find.text('Muscle heatmap'), findsOneWidget);
     expect(find.text('Target group'), findsWidgets);
     expect(tester.takeException(), isNull);
