@@ -1,5 +1,22 @@
 # Progress Log
 
+## 2026-12-30 — Phase 2 Wave A Integration Test Branch (not Phase 3 acceptance)
+
+- [P2 Wave A integration] On throwaway `test/integration-phase-2` based on `develop` at `91b0661`,
+  merged P2.0 (`bec511d`), P2.1 (`3fec94f`), P2.2 (`d44951a`), P2.3 (`2768da8`), and P2.10
+  (`0df6cab`); feature branches remain unmerged to `develop` and nothing was pushed. Only
+  `docs/agents/coder/MEMORY.md` conflicted; all session entries/learnings were preserved. Wired
+  `main.dart`/`ZenMonkeyApp`/`AppShell` to construct and inject the Drift profile, usage-event,
+  workout plan/session, meal, sleep, and hydration repositories plus shared approved exercise
+  reference data and local-day service; Training/Nutrition/Wellbeing now host
+  `WorkoutModulePage`/`NutritionModulePage`/`SleepWaterModuleView`. P2.10 remains a pure unwired
+  engine; no insight cards/charts. `fvm flutter analyze` clean; full `fvm flutter test` 293 passed
+  (290 merged baseline + 3 integration tests). See `docs/P2_WAVE_A_INTEGRATION.md`. Remaining gaps:
+  P2.5 rewards, P2.11 insights, P2.12 wiki UI/seeding, P2.13 blocks, analytics production adapters,
+  release verification — Coder — ✅ integration only; not merged/pushed
+
+---
+
 ## 2026-12-30 — Phase 1 Checkpoint Signed; Phase 2 Authorized
 
 - [Phase 1 checkpoint] Approver accepted the P1.9 schema v2 migration and the full P1.12 wiki

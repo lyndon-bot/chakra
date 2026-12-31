@@ -10,6 +10,11 @@
 
 ## Current Focus
 
+- **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
+  review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
+  library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
+  [P2.1_WORKOUT.md](../../P2.1_WORKOUT.md). Shell embedding, P2.5 rewards, P2.10 metrics, P2.12
+  wiki UI/seeding, and P2.13 blocks remain follow-ups.
 - **Phase 2 is authorized (2026-12-30); awaiting dispatch.** The Phase 1 Approver checkpoint was
   signed off after the Approver accepted the P1.9 schema v2 migration and full P1.12 wiki dataset
   by instructing "merge and continue" (merged as `3f3fce4` and `9d3a18d`). No production code is
@@ -31,6 +36,130 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 3 (P2 Wave A integration)
+
+- **Task:** Phase 2 Wave A integration on `test/integration-phase-2` (P2.0 + P2.1 + P2.2 + P2.3 +
+  P2.10; throwaway integration branch, not a Phase 3 sign-off).
+- **What I did:** Merged all five feature branches in dependency order (`bec511d`, `3fec94f`,
+  `d44951a`, `2768da8`, `0df6cab`); only `MEMORY.md` conflicts occurred, resolved by preserving all
+  session entries/learnings (`2a`–`2d`; sleep/water stream-test guidance became `L-014`), with no
+  code conflicts and no files dropped. Wired `lib/main.dart`/`ZenMonkeyApp`/`AppShell` to construct
+  and inject the Drift profile, usage-event, workout plan/session, meal, sleep, and hydration
+  repositories plus one shared `AssetExerciseDataSource` and the shared `DeviceLocalDayService`/
+  profile; replaced the Training/Nutrition/Wellbeing placeholders with `WorkoutModulePage`/
+  `NutritionModulePage`/`SleepWaterModuleView`. Kept Home placeholder, profile/settings, consent,
+  five-tab allowlist, schema, dependencies, and review imports unchanged; P2.10 engine remains a
+  pure available service (no insight cards). Added optional preloaded workout vocabulary/catalog
+  forwarding for test embedding and `test/p2_integration_test.dart`. Wrote
+  `docs/P2_WAVE_A_INTEGRATION.md`; `flutter analyze` clean; full `flutter test` 293 passed (290
+  merged baseline + 3 integration). Branch/features remain unmerged to `develop`; nothing pushed.
+- **What I learned:** Drift-backed module streams resolve in fake-async widget tests after a short
+  pump, but `WorkoutModulePage`'s `rootBundle` vocabulary load can stay pending forever under fake
+  async; inject P2.1's preloaded vocabulary/catalog seam through the shell in tests while production
+  loads the approved local assets lazily. Sharing one `AssetExerciseDataSource` across the library/
+  taxonomy and plan/session repositories avoids duplicate approved-catalog parsing.
+- **Mistake made:** First shell widget-test run left the offstage Training tab spinning on asset
+  loading under fake async and every test timed out; fixed by preloading catalog/vocabulary in
+  `setUpAll` and forwarding them, not by weakening tests. Also briefly imported `TaxonomyCatalog`/
+  `kDefaultLocale` from the wrong libraries and used `const` with non-const `LocalDate` in the new
+  integration test; fixed at compile time.
+- **Lesson:** Integration tests should inject the same repository instances and preload asset-backed
+  content outside fake async; keep test-only seams optional and documented, and check hidden
+  offstage module spinners when the shell uses `IndexedStack`.
+
+### 2026-12-30 — Session 2a (P2.0)
+
+- **Task:** P2.0 / F-012 — local profile, onboarding, settings, and production app shell on
+  `feature/profile-onboarding` (based on current `develop` after the Phase 1 checkpoint).
+- **What I did:** Replaced the production scaffold with a Drift-backed profile gate, onboarding,
+  five-tab app shell, profile/settings UI, confirmed local reset, and a shared Zen form/card system.
+  Implemented `DriftProfileRepository` (validation, consent preserved, UTC timestamps, narrow
+  reset capability) and the full `DriftUsageEventRepository` consent/capture/purge/retention path
+  over schema v2 `user_profiles` and `usage_events` without schema/migration changes. Wrote
+  `docs/P2.0_PROFILE.md` and added repository/widget tests (in-memory Drift). `flutter analyze`
+  clean; full `flutter test` passed (89 tests).
+- **What I learned:** The accepted P1.5 `ProfileRepository` contract has no delete operation, so
+  the settings reset uses a narrow production `LocalProfileReset` capability paired with
+  `UsageEventRepository.disableAndPurge()` (consent single writer); reset clears profile + usage
+  events but keeps health logs. Drift `watch*` streams schedule a zero-duration timer on
+  cancellation, so widget tests must dispose the widget tree and pump inside the test body before
+  Flutter's pending-timer invariant runs; `addTearDown` runs too late for that check.
+- **Mistake made:** None.
+- **Lesson:** For P2.0 shell integration, use `SingleChildScrollView` + `Column` for form pages so
+  bottom actions are in the tree for tests/accessibility, and keep a small `ProfileFields` state
+  with `GlobalKey` validation shared by onboarding and settings to avoid divergent rules. Remember
+  the usage-event allowlist is intentionally limited to the five shell tabs until later modules
+  extend it.
+### 2026-12-30 — Session 2b (P2.1)
+
+- **Task:** P2.1 (F-002) workout module on `feature/workout-module`.
+- **What I did:** Completed and verified the exercise library/read data layer, on-demand approved
+  reference seeder, Drift plan/session repositories, pure workout validation, and the
+  self-contained Exercise library + custom straight-set plans + workout session/set logging +
+  canonical muscle-mapping UI. Fixed analyzer import issues, two widget-test expectations/harness
+  issues, unknown-exercise detail loading, and localized exercise-name display in the set editor.
+  Added `docs/P2.1_WORKOUT.md`; `fvm flutter analyze` clean and full `fvm flutter test` passed
+  (97 tests). No schema, migration, `pubspec`, `lib/main.dart`, app shell, or review changes; not
+  merged or pushed.
+- **What I learned:** P1.12's approved region short label is `Biceps, long head` (the colloquial
+  alias `Biceps long head` is not the display value); raw source tokens stay structural data, not
+  wiki evidence. Asset-backed reads are cached futures, so widget tests must keep repository setup
+  in the test zone and wrap direct Drift queries in `tester.runAsync`; otherwise `FutureBuilder`
+  names and Drift streams can stay pending under fake async.
+- **Mistake made:** First assumed a failing widget-test expectation was a UI naming bug and
+  changed the test to the colloquial alias before checking the approved P1.12 asset value; the UI
+  was already using the correct approved short name. Also initially set up a plan via
+  `runAsync` before pumping, which put the cached asset future in the real zone and left the set
+  editor showing a raw canonical ID; moved that flow to UI creation.
+- **Lesson:** Check the accepted dataset/short-name values before changing tests or UI copy;
+  keep asset-loading futures and widget interactions in the same async test zone, and reserve
+  `tester.runAsync` for direct Drift reads/writes.
+### 2026-12-30 — Session 2c (P2.2)
+
+- **Task:** P2.2 / F-003 — meal color logging + diversity/processing score on
+  `feature/nutrition-module`.
+- **What I did:** Added production `DriftMealRepository` over schema v2 `meal_logs` (color token
+  validation, nullable enums/ratings, whole-food ratio bounds, UTC/local date, origin),
+  local-day color/processing domain measures with documented formulas, and the self-contained
+  `NutritionModulePage`/`MealEditorPage` UI (day navigation, summary, add/edit/delete, approved
+  colors with label+shape, optional ratings, notes, neutral empty/unknown/imported states). Added
+  22 repository/domain/widget tests and `docs/P2.2_NUTRITION.md`. No schema, migration,
+  dependency, manifest, main.dart, app_shell, coin/analytics/avatar code changes.
+- **What I learned:** `meal_logs.color_tags_json` uses snake_case tokens
+  (`red`, `orange_yellow`, `green`, `blue_purple`, `white_brown`); empty colors are unknown, not
+  zero. `MealRepository`/P2.2 domain exclude imported rows from primary display measures (D-09)
+  while still serving them labelled. There is no approved numeric “processing score” — display
+  the M-NUT-03 processing mix with unknown separate and do not invent one. In Drift widget tests,
+  don’t await a separate cached query stream (`.first`) inside the fake-async test zone; its
+  stream-cache close timer can hang later pumps. Use plain reads (e.g. `readMeal`) and pump a
+  short duration after disposing the widget tree to flush Drift’s zero-duration close timer.
+- **Mistake made:** First widget-test draft awaited `watchMeals(...).first` and closed the
+  in-memory database inside the fake-async test zone, leaving Drift’s cache-close timer pending
+  and hanging the test; fixed by using plain reads and pumping after widget disposal (matching
+  the existing P2.0 widget-test cleanup pattern).
+- **Lesson:** Prefer plain repository reads for assertions in Flutter widget tests and let the
+  Drift timer flush with a post-disposal pump; keep reward/analytics/avatar formulas out of P2.2
+  and document the approved-measure boundary when a “score” is undefined.
+### 2026-12-30 — Session 2d (P2.3)
+
+- **Task:** P2.3 — F-004 sleep/recovery + F-011 one-tap hydration on `feature/sleep-water`.
+- **What I did:** Implemented production Drift `SleepRepository`/`HydrationRepository` over schema
+  v2; D-08 recovery score domain/service with exact 1-decimal half-up formula, current profile
+  sleep targets, shared local-day wake-date validation, imported exclusion, and range
+  reconciliation; F-011 hydration service/progress; self-contained `SleepWaterModulePage`/
+  `SleepWaterModuleView` UI with sleep editor and one-tap cup logging; in-memory repository,
+  domain, and widget tests; `docs/P2.3_SLEEP_WATER.md`. No schema, `main.dart`, or `app_shell.dart`
+  changes.
+- **What I learned:** Recovery score is a domain cache owned by the D-08 service; repositories only
+  persist it and must reject a captured wake date that disagrees with the shared local-day
+  projection. Target changes require re-evaluating the visible range rather than trusting cached
+  scores, while widgets consume domain output (never the formula). Drift stream queries inside
+  widget tests need `tester.runAsync`/pumped disposal so fake-async timers do not hang the test.
+- **Mistake made:** Ran a repo-wide `dart format` that touched unrelated review/Phase 2 files;
+  reverted all unrelated files before continuing and formatted only the P2.3 files.
+- **Lesson:** Format only files changed for the task; keep each Phase 2 branch scoped and verify
+  `git status` before committing.
 
 ### 2026-12-30 — Session 1
 
@@ -66,6 +195,17 @@
   (P1.11/P1.12) and Design (P1.13); widgets must not invent classifications, colors, or citations.
 - [L-011] Supersets/circuits are workout blocks; compound/isolation are exercise classes. Keep
   set/rep/load fields distinct from body-weight trend display.
+- [L-012] Meal color storage tokens are snake_case (`red`, `orange_yellow`, `green`,
+  `blue_purple`, `white_brown`). Empty color tags are unknown (never zero), unknown
+  processing/quality stays null, and imported meals are labelled but excluded from primary
+  nutrition summaries (D-09).
+- [L-013] No numeric processing score is approved; show the M-NUT-03 processing mix with unknown
+  separate. In Drift Flutter widget tests, avoid awaiting a separate cached query stream inside
+  the fake-async zone and pump after disposing the widget tree so Drift’s zero-duration
+  stream-cache close timer fires.
+- [L-014] Drift stream reads in widget tests can hang fake-async if awaited directly; await them
+  through `tester.runAsync` and pump an empty widget before test end to flush subscription-close
+  timers.
 
 ## Entry template (required fields)
 
