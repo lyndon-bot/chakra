@@ -8,13 +8,22 @@ import '../../theme/zen_widgets.dart';
 /// Profile tab showing the current local profile and an entry to settings.
 class ProfilePage extends StatelessWidget {
   /// Creates the profile summary page.
-  const ProfilePage({super.key, required this.profile, required this.onEdit});
+  const ProfilePage({
+    super.key,
+    required this.profile,
+    required this.onEdit,
+    this.extraSection,
+  });
 
   /// Current local profile.
   final UserProfile profile;
 
   /// Opens the profile/settings editor.
   final VoidCallback onEdit;
+
+  /// Optional host-provided section appended inside the Profile scroll view
+  /// (the production shell embeds the P2.6 milestone/quote cards here).
+  final Widget? extraSection;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +103,12 @@ class ProfilePage extends StatelessWidget {
               height: 1.4,
             ),
           ),
+          if (extraSection != null) ...[
+            const SizedBox(height: 20),
+            const Divider(height: 1, color: ZenColors.line),
+            const SizedBox(height: 20),
+            extraSection!,
+          ],
         ],
       ),
     );

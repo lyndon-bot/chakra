@@ -10,6 +10,37 @@
 
 ## Current Focus
 
+- **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
+  `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
+  merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
+  approved domain-output composition, explicit approved-quote boot seeding, and source-event
+  coordinator; see [P2_WAVE_B_INTEGRATION.md](../../P2_WAVE_B_INTEGRATION.md). Owner-required Zen
+  Coin points/scoreboard and muscle-group visualizations are visible on Home. Feature branches
+  remain unmerged; P2.8 goals, P2.11 insights UI, import exception, and body-atlas/tap-a-body
+  filtering remain follow-ups.
+- **P2.4 monkey avatar (F-001) is implemented on `feature/monkey-avatar` (unmerged; awaiting
+  review).** It adds the production D-06 domain service/calculator, P2.10 metric-reader and
+  analytics-output adapters, a Drift `AvatarStateRepository` over `monkey_state`, and the embeddable
+  layered `MonkeyAvatarModuleView`/`MonkeyAvatarView` UI with canonical muscle-group labels; see
+  [P2.4_MONKEY_AVATAR.md](../../P2.4_MONKEY_AVATAR.md). Shell wiring and a production
+  `AnalyticsSourceRepository` remain integration dependencies; no schema, shell, or seeding changes.
+- **P2.5 economy and scoreboard (F-005) is implemented on `feature/economy-scoreboard` (unmerged;
+  awaiting review).** It adds the production D-07 domain/service, Drift ledger repository,
+  source-event orchestration/observer, and embeddable scoreboard/spending UI over existing schema
+  v2 `zen_transactions`; see [P2.5_ECONOMY_SCOREBOARD.md](../../P2.5_ECONOMY_SCOREBOARD.md).
+  Shell/observer wiring is documented but not applied on the branch; milestones/quotes remain P2.6.
+- **P2.6 milestones/quotes (F-006) is implemented on `feature/milestones-quotes` (unmerged; awaiting
+  review).** It is self-contained (no `main.dart`/shell changes) and adds explicit local approved
+  quote seeding, a localized quote repository, deterministic milestone evaluation + source-event
+  orchestration, Drift milestone/source adapters, and an embeddable Zen Awakening card view with
+  legal/credit/Spanish gate notices; see
+  [P2.6_MILESTONES_QUOTES.md](../../P2.6_MILESTONES_QUOTES.md). Shell embedding, source-event hooks,
+  P2.5 economy integration, and P1.8 legal/credit/Spanish release gates remain follow-ups.
+- **P2.7 charts (F-007) is implemented on `feature/charts` (unmerged; awaiting review).** It is
+  self-contained (no `main.dart`/shell changes) and covers the M-WRK-03 muscle heatmap, M-AV-01
+  four-dimension radar, and weekly/monthly trend/comparison charts with `fl_chart` and custom
+  paint; see [P2.7_CHARTS.md](../../P2.7_CHARTS.md). Production analytics source/domain adapters
+  remain the runtime integration prerequisite.
 - **P2.1 workout module (F-002) is implemented on `feature/workout-module` (unmerged; awaiting
   review).** It is self-contained (no `main.dart`/shell changes) and covers the approved exercise
   library, custom straight-set plans, session/set logging, and canonical muscle mapping; see
@@ -36,6 +67,165 @@
   `review-0104c92`; the next signed review build is pending publication.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 5 (P2 Wave B integration)
+
+- **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
+  P2.7; throwaway integration branch, not a Phase 3 sign-off).
+- **What I did:** Merged `feature/monkey-avatar` (`8e17f02`), `feature/economy-scoreboard`
+  (`8eefd49`), `feature/milestones-quotes` (`7ea7d1b`), and `feature/charts` (`8b6ede2`) in
+  dependency order; resolved only `docs/agents/coder/MEMORY.md` conflicts, preserving all history
+  (sessions `4a`–`4d`, learnings `L-015`–`L-017`) and the P2.7 `fl_chart` pubspec addition. Added
+  `DriftAnalyticsSourceRepository` over existing schema v2 tables (sessions/sets/meals/sleep/water/
+  goals/ledger/profile/consent-gated usage/provenance/invalidation mappings), `ZenAnalyticsDomainOutputs`
+  (economy + avatar + taxonomy + default recovery; P2.8 goals honest null), and
+  `ZenMonkeyIntegrations`/`ProductionSourceCoordinator`. Wired `main.dart` async boot with explicit
+  approved P1.8 quote seeding (no profile seeding), converted `ZenMonkeyApp` to a stateful lifecycle
+  host, replaced the Home placeholder with the avatar + embedded economy scoreboard + charts
+  dashboard, appended the milestone/quote view to Profile via an optional `extraSection`, and added
+  optional `embedded` rendering to `EconomyModuleView`/`MilestonesQuotesView` while preserving
+  standalone behavior. Added `test/p2_wave_b_integration_test.dart` (Home/Profile visibility,
+  navigation, source-event reward/milestone hooks) and
+  `test/drift_analytics_source_repository_test.dart`; updated existing shell tests for the new
+  Home content. `fvm flutter analyze` clean; full `fvm flutter test` 473 passed. Wrote
+  `docs/P2_WAVE_B_INTEGRATION.md` and updated this memory; no schema/migration, network, permission,
+  new dependency, review-code, or production profile-seeding changes; not pushed or merged.
+- **What I learned:** The production `AnalyticsSourceRepository` can stay pure mapping over the
+  accepted schema with no metric formulas; P2.10/domain outputs (economy balance/scoreboard, avatar
+  state, taxonomy mapping) must be injected as approved domain adapters. A table-update coordinator
+  using public service seams connects set-only workout edits and source events without changing
+  P2.1–P2.3 module behavior, while the service-level idempotency keys/durable milestone keys keep
+  one-reward-per-source semantics. Avoid re-triggering recovery-cache writes from a table listener;
+  reconcile rolling-7 recovery on open/resume/profile changes and let the sleep editor own writes.
+  Embedded module views need a no-scroll mode to live inside the Home/Profile scroll views.
+- **Mistake made:** Initially left the coordinator reacting to `sleep_logs` table updates and
+  awaited Drift subscription cancellation in widget dispose, which caused fake-async widget tests
+  to hang/rebuild loops and database teardown to block; temporary `_debug_*` tests were used to
+  isolate it and were deleted. The fix made coordinator disposal fire-and-forget, limited recovery
+  reconciliation triggers, and stopped closing the in-memory Drift database in the fake-async
+  integration-test teardown (documented in the integration report). Also first ran the full suite
+  through a cold/piped invocation and misread a truncated log before re-running to a file.
+- **Lesson:** Keep derived-state observers out of self-triggering write loops, avoid awaiting Drift
+  stream cancellation from synchronous widget teardown, and verify full-suite results from a
+  captured log (counts/“All tests passed!”), not a truncated pipe. Preserve feature tests and
+  history while wiring; document test-only teardown workarounds honestly.
+
+### 2026-12-30 — Session 4a (P2.4 avatar)
+
+- **Task:** P2.4 / F-001 (P2.4 monkey avatar) on `feature/monkey-avatar` based on Wave A `develop`.
+- **What I did:** Implemented the pure D-06 calculator with exact half-up formulas, Aura/Stability
+  geometric means, 20/40/60/80 bands, ±2 hysteresis, one-step-per-local-day cadence, unknown/null
+  reasons, retained visuals, and explicit evidence-removal clearing. Added the P2.10
+  `AvatarMetricReader`/`AnalyticsEngineAvatarMetricReader` boundary, `AvatarDomainService` target
+  resolution (`T_s` active-plan deterministic choice/default 3, profile sleep/water targets),
+  `AvatarAnalyticsDomainOutputs` (M-AV-01 state + taxonomy mapping for M-WRK-03),
+  `DriftAvatarStateRepository` over `monkey_state` (single logical row, JSON validation, no schema
+  change), and the layered avatar UI (`MonkeyAvatarView`, `MonkeyAvatarModuleView/Page`, stage
+  metadata, canonical 24-group/body-area labels) using approved stage SVGs and Zen tokens. Added 46
+  tests across formulas, service retention/cadence/deletion, P2.10 engine integration, Drift
+  repository, widget states/accessibility, and taxonomy/stage contracts; wrote
+  `docs/P2.4_MONKEY_AVATAR.md` and updated this memory. `fvm flutter analyze` clean; full
+  `fvm flutter test` 339 passed. `main.dart`/`app_shell.dart` untouched; no schema/assets/review
+  code/network/permissions/dependencies changed; not pushed or merged.
+- **What I learned:** D-06 must consume P2.10's current-reportable rolling-7 readings (including
+  `no_baseline` display state) and never re-derive windows; the same state feeds M-AV-01 through
+  the persisted bridge. Stage retention on ordinary gaps vs clearing on deleted evidence needs an
+  explicit `evidenceRemoved` flag from the caller—metrics alone cannot distinguish them. The
+  approved stage SVGs are composite illustrations without per-part SVG IDs, so production overlays
+  use token-colored Flutter vector layers instead of invented IDs. `Exercise`/`Hydration` rounding
+  before the Stability geometric mean and the color-tagged share for Coat Luster are documented
+  interpreter decisions tied to "scores and composites rounded" and D-06's untagged-meal note.
+- **Mistake made:** First repository test imported all of `drift.dart` and collided with matcher
+  names (`isNull`); first widget tests left semantics handles undisposed and used
+  `pumpAndSettle` on an indeterminate loading spinner, and one integration assertion expected
+  `ready` where the rolling-7 baseline correctly yielded `noBaseline`. Fixed with a scoped import,
+  explicit `semantics.dispose()`, plain `pump()` for loading, and accepting both reportable display
+  states.
+- **Lesson:** Keep the avatar domain pure and adapter-driven; test the P2.10 engine path with a
+  real engine plus fake source, leave the production `AnalyticsSourceRepository` gap explicit, and
+  surface shell wiring only as an injection snippet until the integration branch provides it.
+### 2026-12-30 — Session 4b (P2.5)
+
+- **Task:** P2.5 / F-005 — append-only Zen Coin ledger, rewards, spending, and scoreboard on
+  `feature/economy-scoreboard` (based on current `develop` with Phase 2 Wave A merged).
+- **What I did:** Added `lib/domain/economy/` (final D-07 rules, scoreboard calculator,
+  source-event/spending service, observer), `DriftEconomyRepository` over existing schema v2
+  `zen_transactions`/triggers, and the embeddable `EconomyModuleView`/`EconomyScoreboardPage`
+  with balance, streak, recent history, rules, idempotent-state copy, and the 10-coin/2-per-week
+  retroactive control. Added 35 domain/repository/service/widget tests plus `P2.5` docs. No
+  schema, migration, generated Drift, dependency, `main.dart`, or `app_shell.dart` changes.
+  Documented shell/observer wiring, retroactive enforcement boundary, and the future owner-
+  authorized import rewards/streak hook (default D-09 exclusion remains).
+- **What I learned:** A future captured at service construction (e.g. a mutex tail initialized in
+  `setUp`) can move continuations outside a widget test's fake-async zone and make UI-triggered
+  Drift writes hang under `pumpAndSettle`; create/lock futures lazily inside the calling zone.
+  Running the full new suite and full repo analyze/test is required before commit.
+- **Mistake made:** Initially used `ensureSemantics()` + `addTearDown` and a pre-created mutex
+  future, repeatedly hanging widget tests; also left temporary debug test files/prints while
+  diagnosing. Removed all temporary files/prints, disposed semantics handles before test end, and
+  made the mutex lazy.
+- **Lesson:** Keep widget-test async future creation in the test zone; call `semantics.dispose()`
+  inside the test body; do not commit debug harnesses or let a branch's untracked debug files
+  survive cleanup.
+### 2026-12-30 — Session 4c (P2.6)
+
+- **Task:** P2.6 / F-006 — milestone triggers and Zen Awakening quote cards on
+  `feature/milestones-quotes` (based on current `develop` including Phase 2 Wave A and the accepted
+  P1.8 quote library).
+- **What I did:** Added strict validation/parsing of the accepted 62-quote asset, explicit local
+  `DriftQuoteLibrarySeeder` (idempotent; preserves `quotes.unlocked` spending state), localized
+  `DriftQuoteRepository`, pure milestone definitions/evaluator over manual local facts, bounded
+  source-event orchestration recording at most one new milestone per event, Drift milestone
+  repository + source reader/catalog group resolver, and embeddable `MilestonesQuotesView` /
+  `QuoteCardView` UI with EN/ES fallback, seen state, empty/error/retry states, and P1.8
+  legal/credit/Spanish gate notices. Added 37 tests and
+  `docs/P2.6_MILESTONES_QUOTES.md`. No schema, `main.dart`, `app_shell.dart`, dependency, review-code,
+  or economy-ledger changes. `fvm flutter analyze` clean; full `fvm flutter test` passed (330 tests).
+- **What I learned:** P1.8 provenance fields beyond schema v2 can be preserved without a migration by
+  mapping author→`attribution`, work/locator/source edition→`source`, and combined translation
+  status; milestone unlock must stay separate from `quotes.unlocked` spending state. Because
+  `milestones` has no source-event column, durable idempotency is the unique milestone key while
+  per-source-event dedupe is a bounded in-memory guard; document that boundary. Imported/starter
+  exclusion must filter every source query and be tested by seeding imported-only rows that would
+  otherwise satisfy all five triggers.
+- **Mistake made:** Initially mapped the accepted crosswalk’s old “food as medicine” direction into
+  milestone UI copy; corrected to the accepted D-49 “food, regimen, and attention” direction. Also
+  initially set widget gate-notice expectations to one match even though the page summary and each
+  card intentionally repeat the notice; fixed the assertions rather than removing the card-level
+  notice.
+- **Lesson:** Keep P1.8 gate language visible on each local card and never claim final legal or
+  Spanish approval; derive quote/milestone definitions from accepted assets and verify crosswalk
+  alignment in tests. Keep P2.6 shell integration and economy hooks as documented wiring seams so
+  parallel Wave B branches do not collide.
+### 2026-12-30 — Session 4d (P2.7 charts)
+
+- **Task:** P2.7 / F-007 — heatmap, radar, and trend charts on `feature/charts` (based on current
+  `develop` after the Phase 2 Wave A merge and P2.10 analytics engine).
+- **What I did:** Added the production `lib/features/charts/` module: pure insight→chart mappings
+  (`MuscleHeatmapData`, `DimensionRadarData`, `TrendChartData`, `ComparisonBarData`), EN/ES
+  `ChartCopy`, formatters/semantics, Zen-token visuals, a custom-painted 24-group/body-area muscle
+  heatmap, a four-dimension `fl_chart` radar, a gap-aware trend line, a current-vs-baseline bar
+  card, and an embeddable `ChartsModuleView` with an engine loader/default config. Added
+  `fl_chart: ^1.3.2` (lock resolved 1.3.2; transitive `equatable 3.0.0`) after checking Dart
+  `>=3.6.2`/Flutter `>=3.27.4` compatibility and no native/network additions; no manifest, schema,
+  `main.dart`, or `app_shell.dart` changes. Added 57 tests and `docs/P2.7_CHARTS.md`. `flutter
+  analyze` clean; full `flutter test` 350 passed (293 baseline + 57 new). Nothing pushed/merged.
+- **What I learned:** Trend history can be built without duplicating analytics math by querying
+  `AnalyticsEngine.queryMetric` at earlier `today` anchors derived from the previous result's
+  window start; calendar weeks/months then become complete and rolling windows stay contiguous.
+  Reusing an `AssetExerciseDataSource` (or its cached `_loadFuture`) created in `setUpAll` inside a
+  fake-async widget test can leave a pending future; instantiate a fresh preloaded source inside
+  the widget test. Outer card and inner chart `Semantics` wrappers with the same label create
+  duplicate accessibility nodes; keep one summary per card.
+- **Mistake made:** Initially wrapped both the trend/bar cards and their fl_chart children in the
+  same semantics label, causing duplicate nodes; also let the heatmap legend Row overflow on a
+  339 dp content width (Spanish labels), and used `Abs` instead of the approved catalog label
+  `Abdominals` in one widget test. Fixed with a single semantics wrapper, a 320 dp-constrained
+  Flexible legend row, and catalog names.
+- **Lesson:** Consume P2.10 insights as the only source of values/baselines/coverage and re-anchor
+  the engine for trend history; test chart states with explicit empty/insufficient/unknown fixtures,
+  fresh preloaded taxonomy sources in fake async, and one semantics summary per card. Do not
+  hardcode atlas/region mappings while the 63-region visual mapping is pending.
 
 ### 2026-12-30 — Session 3 (P2 Wave A integration)
 
@@ -206,6 +396,20 @@
 - [L-014] Drift stream reads in widget tests can hang fake-async if awaited directly; await them
   through `tester.runAsync` and pump an empty widget before test end to flush subscription-close
   timers.
+- [L-015] Avoid capturing futures (locks/queues) in service constructors when the service may be
+  constructed in test `setUp` outside fake async; lazily create the future inside the calling
+  zone so UI-triggered async Drift writes complete under `pumpAndSettle`.
+- [L-016] P1.8 quotes require explicit local seeding from the validated approved asset (no
+  unapproved/uncredited content); surface attribution/license plus open legal/credit/Spanish gates
+  and never claim final approval. Milestone unlock (`milestones.quote_id`) is separate from quote
+  spending state (`quotes.unlocked`); milestone keys are the durable idempotency guard, while
+  source-event dedupe is bounded in-memory because schema v2 has no milestone source-event column.
+- [L-017] F-007 charts consume P2.10 `AnalyticsInsight` values/windows/baselines/coverage and P1.12
+  taxonomy IDs; never recompute metric/coverage/avatar formulas in widgets. Build trend history by
+  re-anchoring the engine at earlier `today` values, keep unknown values as gaps (never zero), and
+  use one accessibility summary per card. In fake-async widget tests, create a fresh preloaded
+  `AssetExerciseDataSource` inside the test rather than reusing a source whose `_loadFuture` was
+  cached in `setUpAll`.
 
 ## Entry template (required fields)
 

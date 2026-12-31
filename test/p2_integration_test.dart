@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/app/app_screens.dart';
 import 'package:zen_monkey/app/zen_monkey_app.dart';
+import 'package:zen_monkey/app/zen_monkey_integrations.dart';
 import 'package:zen_monkey/data/app_database.dart';
+import 'package:zen_monkey/data/repositories/approved_quote_library.dart';
 import 'package:zen_monkey/data/repositories/asset_exercise_data_source.dart';
 import 'package:zen_monkey/data/repositories/drift_hydration_repository.dart';
 import 'package:zen_monkey/data/repositories/drift_meal_repository.dart';
@@ -22,6 +24,7 @@ import 'package:zen_monkey/data/repositories/sleep_repository.dart';
 import 'package:zen_monkey/data/repositories/workout_plan_repository.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
+import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
 
 /// Integration coverage for the combined P2.0 shell + P2.1/P2.2/P2.3 modules.
@@ -29,6 +32,7 @@ void main() {
   late ApprovedExerciseCatalogData catalogData;
   late WorkoutVocabulary workoutVocabulary;
   late TaxonomyCatalog workoutCatalog;
+  late ApprovedQuoteLibrary quoteLibrary;
 
   setUpAll(() async {
     configureTestSqlite();
@@ -36,6 +40,7 @@ void main() {
     catalogData = await loader.load();
     workoutVocabulary = await WorkoutVocabulary.load();
     workoutCatalog = await loader.readCatalog(locale: kDefaultLocale);
+    quoteLibrary = loadAcceptedQuoteLibrary();
   });
 
   late AppDatabase database;
@@ -48,6 +53,7 @@ void main() {
   late DriftMealRepository mealRepository;
   late DriftSleepRepository sleepRepository;
   late DriftHydrationRepository hydrationRepository;
+  late ZenMonkeyIntegrations integrations;
 
   setUp(() {
     database = memoryDatabase();
@@ -75,10 +81,26 @@ void main() {
     mealRepository = DriftMealRepository(database, localDay);
     sleepRepository = DriftSleepRepository(database, localDay);
     hydrationRepository = DriftHydrationRepository(database, localDay);
+    integrations = ZenMonkeyIntegrations(
+      database: database,
+      localDayService: localDay,
+      profileRepository: profileRepository,
+      workoutPlanRepository: workoutPlanRepository,
+      workoutSessionRepository: workoutSessionRepository,
+      mealRepository: mealRepository,
+      sleepRepository: sleepRepository,
+      hydrationRepository: hydrationRepository,
+      exerciseTaxonomy: exerciseData,
+      exerciseReferenceCatalog: exerciseData,
+      quoteLibrarySource: StaticQuoteLibrarySource(quoteLibrary),
+    );
   });
 
   tearDown(() async {
-    await database.close();
+    // The in-memory Drift database has active stream-query caches owned by
+    // the live widget shell until the test tree is disposed; closing it from
+    // this fake-async tear-down can wait forever, so the test process releases
+    // it instead (production always keeps one long-lived app database).
   });
 
   Widget buildApp() {
@@ -94,6 +116,7 @@ void main() {
       mealRepository: mealRepository,
       sleepRepository: sleepRepository,
       hydrationRepository: hydrationRepository,
+      integrations: integrations,
       workoutVocabulary: workoutVocabulary,
       workoutCatalog: workoutCatalog,
     );
@@ -140,7 +163,10 @@ void main() {
     await pumpShell(tester);
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Nothing logged here yet'), findsOneWidget);
+    expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
+    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
     for (final label in [
       'Home',
       'Training',

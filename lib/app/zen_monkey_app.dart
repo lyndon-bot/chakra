@@ -18,13 +18,14 @@ import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 import 'app_shell.dart';
+import 'zen_monkey_integrations.dart';
 
 /// Production Zen Monkey app.
 ///
 /// Opens directly into the local profile gate: onboarding when no profile row
 /// exists, the app shell once a profile is saved. There is no review gate and
 /// no network path.
-class ZenMonkeyApp extends StatelessWidget {
+class ZenMonkeyApp extends StatefulWidget {
   /// Creates the production app with injected local repositories.
   const ZenMonkeyApp({
     super.key,
@@ -39,6 +40,7 @@ class ZenMonkeyApp extends StatelessWidget {
     required this.mealRepository,
     required this.sleepRepository,
     required this.hydrationRepository,
+    required this.integrations,
     this.onTimeZoneChanged,
     this.workoutVocabulary,
     this.workoutCatalog,
@@ -77,6 +79,9 @@ class ZenMonkeyApp extends StatelessWidget {
   /// Hydration log repository (P2.3).
   final HydrationRepository hydrationRepository;
 
+  /// Production Wave B analytics/avatar/economy/milestone integrations.
+  final ZenMonkeyIntegrations integrations;
+
   /// Keeps a mutable local-day service in sync with the saved timezone.
   final ValueChanged<String>? onTimeZoneChanged;
 
@@ -89,26 +94,63 @@ class ZenMonkeyApp extends StatelessWidget {
   final TaxonomyCatalog? workoutCatalog;
 
   @override
+  State<ZenMonkeyApp> createState() => _ZenMonkeyAppState();
+}
+
+class _ZenMonkeyAppState extends State<ZenMonkeyApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(widget.integrations.start());
+  }
+
+  @override
+  void didUpdateWidget(covariant ZenMonkeyApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.integrations != widget.integrations) {
+      unawaited(oldWidget.integrations.dispose());
+      unawaited(widget.integrations.start());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(widget.integrations.refresh());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(widget.integrations.dispose());
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Zen Monkey',
       debugShowCheckedModeBanner: false,
       theme: _buildProductionTheme(),
       home: _ProfileGate(
-        profileRepository: profileRepository,
-        usageEventRepository: usageEventRepository,
-        profileReset: profileReset,
-        localDayService: localDayService,
-        exerciseLibrary: exerciseLibrary,
-        exerciseTaxonomy: exerciseTaxonomy,
-        workoutPlanRepository: workoutPlanRepository,
-        workoutSessionRepository: workoutSessionRepository,
-        mealRepository: mealRepository,
-        sleepRepository: sleepRepository,
-        hydrationRepository: hydrationRepository,
-        onTimeZoneChanged: onTimeZoneChanged,
-        workoutVocabulary: workoutVocabulary,
-        workoutCatalog: workoutCatalog,
+        profileRepository: widget.profileRepository,
+        usageEventRepository: widget.usageEventRepository,
+        profileReset: widget.profileReset,
+        localDayService: widget.localDayService,
+        exerciseLibrary: widget.exerciseLibrary,
+        exerciseTaxonomy: widget.exerciseTaxonomy,
+        workoutPlanRepository: widget.workoutPlanRepository,
+        workoutSessionRepository: widget.workoutSessionRepository,
+        mealRepository: widget.mealRepository,
+        sleepRepository: widget.sleepRepository,
+        hydrationRepository: widget.hydrationRepository,
+        integrations: widget.integrations,
+        onTimeZoneChanged: widget.onTimeZoneChanged,
+        workoutVocabulary: widget.workoutVocabulary,
+        workoutCatalog: widget.workoutCatalog,
       ),
     );
   }
@@ -163,6 +205,7 @@ class _ProfileGate extends StatefulWidget {
     required this.mealRepository,
     required this.sleepRepository,
     required this.hydrationRepository,
+    required this.integrations,
     required this.onTimeZoneChanged,
     required this.workoutVocabulary,
     required this.workoutCatalog,
@@ -179,6 +222,7 @@ class _ProfileGate extends StatefulWidget {
   final MealRepository mealRepository;
   final SleepRepository sleepRepository;
   final HydrationRepository hydrationRepository;
+  final ZenMonkeyIntegrations integrations;
   final ValueChanged<String>? onTimeZoneChanged;
   final WorkoutVocabulary? workoutVocabulary;
   final TaxonomyCatalog? workoutCatalog;
@@ -319,6 +363,7 @@ class _ProfileGateState extends State<_ProfileGate> {
       mealRepository: widget.mealRepository,
       sleepRepository: widget.sleepRepository,
       hydrationRepository: widget.hydrationRepository,
+      integrations: widget.integrations,
       workoutVocabulary: widget.workoutVocabulary,
       workoutCatalog: widget.workoutCatalog,
     );
