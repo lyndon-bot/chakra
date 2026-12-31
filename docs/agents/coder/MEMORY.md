@@ -36,6 +36,13 @@
   `GoalsModuleView`/`GoalEditorPage` with weekly/monthly summaries, and production Home/coordinator
   wiring; see [P2.8_GOALS.md](../../P2.8_GOALS.md). No schema, migration, seeding, or schema v2
   change was needed.
+- **P2.13 workout structures (F-019) is implemented on `feature/workout-structures` (unmerged;
+  awaiting review).** It extends the production Training module with straight-set, superset, and
+  circuit block building/editing plus per-position round logging, canonical muscle chips, set
+  deletion undo, and in-progress session discard over existing schema v2 tables; see
+  [P2.13_WORKOUT_STRUCTURES.md](../../P2.13_WORKOUT_STRUCTURES.md). No schema/migration, shell,
+  reward, analytics, or seeding changes. `fvm flutter analyze` clean; full `fvm flutter test`
+  482 passed.
 - **Phase 2 Wave B integration is verified on `test/integration-phase-2-wave-b` (unmerged to
   `develop`).** P2.4 avatar, P2.5 economy/scoreboard, P2.6 milestones/quotes, and P2.7 charts are
   merged and wired into the production Home/Profile UI, with a Drift `AnalyticsSourceRepository`,
@@ -258,6 +265,42 @@
   the engine returns; and use `ensureVisible` for controls inside modal bottom-sheet scroll views
   in widget tests. Keep card widgets purely presentation; never recompute engine metrics or
   invent actions/context.
+### 2026-12-30 — Session 6 (P2.13 workout structures)
+
+- **Task:** P2.13 / F-019 workout block builder and load logging UI on `feature/workout-structures`
+  (based on current `develop` after Waves A/B).
+- **What I did:** Replaced the P2.1 straight-only plan editor with a full block builder for
+  straight sets, supersets, and circuits (format, rounds, ordered blocks/positions with
+  up/down controls, block notes, duplicate-exercise guard, synced/disabled target sets for
+  non-straight blocks, per-position targets/reps/duration/load/RPE/rest, discard-on-back
+  confirmation). Extended the session page with structured block framing, per-position round
+  buttons (1-based UI / 0-based stored), edit-or-log behavior for a logged round, a round
+  selector in the set editor, set-deletion Undo, and confirmed Discard for newly created
+  sessions. Added shared bracket/loop structure widgets and canonical P1.12 muscle-group chips.
+  Added the `set_round_required` repository invariant for non-straight planned sets. Added
+  `test/workout_structures_repository_test.dart` (4) and
+  `test/workout_structures_widget_test.dart` (5), updated the existing P2 integration empty-plan
+  copy expectation, wrote `docs/P2.13_WORKOUT_STRUCTURES.md`, and updated this memory. No schema,
+  migration, generated Drift, pubspec, asset, shell/main, review-code, or seeding changes;
+  no push/merge.
+- **What I learned:** Non-straight actual sets need an explicit valid round to preserve the
+  position/round contract, while straight/ad-hoc sets must reject rounds. The schema still
+  allows multiple actual rows for one position/round; the UI presents one editable set per
+  round. In Drift widget tests, loading/updating existing aggregates in fake async can require
+  several `runAsync` + `pump` turns (a `settleDrift` helper) so multi-step real-loop writes
+  complete; assert from plain reads after the UI frame settles. Round controls need enough width
+  for localized labels (180 px dense dropdown worked).
+- **Mistake made:** First draft of the new block widgets accidentally redeclared a private
+  shadow block enum (`_WorkoutBlockType`) instead of importing the real `WorkoutBlockType`;
+  fixed by importing the repository enum. Initial widget tests hung/failed because save/load
+  Drift futures were incomplete in the fake-async zone and a round dropdown overflowed at 150 px;
+  fixed with the `settleDrift` helper and a wider dropdown. Initially changed the Training
+  empty-plan copy without updating the existing P2 integration assertion; full-suite run caught
+  it and the expectation was updated.
+- **Lesson:** Keep block structure and exercise class in separate types/controls, reuse the
+  shared validator for shape/load/RPE invariants, and keep P2.1 tests' copy/keys stable (update
+  only the intentional copy expectation). For multi-step Drift widget tests, use explicit
+  real-async turns and verify the production widget suite with a captured full-suite log.
 ### 2026-12-30 — Session 5 (P2 Wave B integration)
 
 - **Task:** Phase 2 Wave B integration on `test/integration-phase-2-wave-b` (P2.4 + P2.5 + P2.6 +
@@ -629,6 +672,11 @@
   window + allowlisted screen IDs (context is separate from actions and never metric evidence).
   Respect the 50-action/20-context caps and report `action_ref_count` honestly; contributor detail
   is the tappable ref destination unless a host supplies a source deep-link callback.
+- [L-022] Workout blocks: straight = one exercise/no rounds; superset/circuit = 2+ distinct
+  exercises, positive rounds, target sets equal to rounds; non-straight planned actual sets require
+  a 0-based round within rounds while straight/ad-hoc sets reject rounds. Exercise class
+  (compound/isolation) is never a block type. Multi-step Drift aggregate loads/saves in fake-async
+  widget tests may need repeated `runAsync` + `pump` turns before asserting.
 ## Entry template (required fields)
 
 ```markdown

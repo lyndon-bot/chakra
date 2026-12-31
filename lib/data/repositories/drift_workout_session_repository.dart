@@ -428,14 +428,18 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
       }
       return;
     }
-    if (roundIndex != null) {
-      final rounds = block.rounds;
-      if (rounds == null || roundIndex < 0 || roundIndex >= rounds) {
-        throw const RepositoryInvariantException(
-          'set_round_index_invalid',
-          'Round index must be within the block rounds.',
-        );
-      }
+    if (roundIndex == null) {
+      throw const RepositoryInvariantException(
+        'set_round_required',
+        'A superset/circuit set must record its round index.',
+      );
+    }
+    final rounds = block.rounds;
+    if (rounds == null || roundIndex < 0 || roundIndex >= rounds) {
+      throw const RepositoryInvariantException(
+        'set_round_index_invalid',
+        'Round index must be within the block rounds.',
+      );
     }
   }
 
