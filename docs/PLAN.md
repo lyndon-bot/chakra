@@ -277,6 +277,7 @@ follow-ups after the shell baseline. Every Phase 2 branch remains unmerged until
 | **P2.11** | Coder | P1.10, P2.0, P2.7, P2.10; F-016 approved | F-016 | `feature/insights-ui` | Inline localized insight cards + weekly recap; metric, window, current vs baseline, coverage, tappable source actions; no causal/medical language |
 | **P2.12** | Coder | P1.11, P1.12, P1.13, P2.1, P2.7; F-018 approved | F-018 | `feature/exercise-wiki` | Exercise/muscle wiki sheets, curated term hotlinks, equipment/body-area/compound/isolation/evidence badges, filters, citations/attribution/review dates; color+label accessible; local-only |
 | **P2.13** | Coder | P1.4, P1.11, P2.1; F-019 approved | F-019 | `feature/workout-structures` | Straight sets, supersets, and circuits with target/actual sets, reps, load/unit, RPE, and validation; exercise class and block format remain distinct |
+| **P2.15** | Coder | P1.12, P1.13, P2.1, P2.7; F-018 extension approved by owner clarification | F-018 (extension) | `feature/body-image-search` | Offline tap-a-body/muscle-image exercise filtering using canonical 24-group IDs and approved group-level body assets; target-only default with explicit supporting mode; affected-area body map in exercise detail; no network, camera, photo recognition, ML, or new taxonomy IDs |
 
 **Cross-cutting rule for P2.1–P2.3 and P2.5:** preserve stable source-row IDs and timestamps.
 Local navigation/screen events are allowed only under the approved D-19/D-24 policy; they must be

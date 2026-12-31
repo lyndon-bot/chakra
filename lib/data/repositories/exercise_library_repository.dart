@@ -12,6 +12,20 @@ import 'exercise_types.dart';
 import 'local_day.dart';
 import 'localization_repository.dart';
 
+/// How canonical muscle-group filters match an exercise's roll-up.
+///
+/// The default is [targetsOnly]: a group matches when at least one of its
+/// member regions has contribution 1.0. [targetsAndSupporting] also matches
+/// groups whose maximum member contribution is 0.6 or 0.3. Group values are
+/// the maximum member contribution, never a sum.
+enum MuscleGroupMatch {
+  /// Only groups with at least one 1.0 region contribution.
+  targetsOnly,
+
+  /// Groups that are targets or supporting (0.6/0.3) in the exercise mapping.
+  targetsAndSupporting,
+}
+
 /// Local search/filter request for the exercise library.
 ///
 /// Multiple values within one filter are OR; filters across categories are
@@ -27,6 +41,8 @@ final class ExerciseLibraryQuery {
     this.bodyAreaIds = const <String>{},
     this.equipmentFamilyIds = const <String>{},
     this.equipmentSubtypeIds = const <String>{},
+    this.muscleGroupIds = const <String>{},
+    this.muscleGroupMatch = MuscleGroupMatch.targetsOnly,
     this.limit,
   });
 
@@ -50,6 +66,17 @@ final class ExerciseLibraryQuery {
 
   /// Canonical equipment-subtype filters.
   final Set<String> equipmentSubtypeIds;
+
+  /// Canonical 24-group muscle filters (OR within this set).
+  ///
+  /// Matching uses the P1.12 group roll-up (maximum member-region
+  /// contribution). Unknown IDs simply match nothing; callers should only offer
+  /// group IDs from the taxonomy catalog.
+  final Set<String> muscleGroupIds;
+
+  /// Whether [muscleGroupIds] matches targets only (default) or also groups
+  /// whose roll-up is supporting (0.6/0.3).
+  final MuscleGroupMatch muscleGroupMatch;
 
   /// Optional result bound; implementations must not scan unbounded history.
   final int? limit;

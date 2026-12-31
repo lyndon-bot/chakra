@@ -1,5 +1,28 @@
 # Progress Log
 
+## 2026-12-30 — P2.15 Body-Image Exercise Search (F-018 extension)
+
+- [P2.15] On `feature/body-image-search` based on `develop` after Wave B (`e4268b3`), added the
+  owner-clarified offline “search by image”: Training → Library now has a visible **Search by
+  muscle** action with a result count and active-filter chip; its local sheet presents the 24
+  canonical group illustrations as tappable targets, a **Targets only** default plus explicit
+  **Targets + supporting** mode, clear actions, and a pending-layer note. Muscle filters compose
+  with existing search/class/category/body-area/equipment filters and return graceful
+  group-specific no-match states. Exercise detail now shows an **Affected muscle groups**
+  front/back body map using the approved group layers (`lower-back`, `ribs`, `serratus` remain
+  layer-pending). No network, camera, ML, new dependency, schema/migration, asset, shell, review
+  code, or seeding changes — Coder — ✅ feature implemented; unmerged/unpushed
+- [Verification] `fvm flutter analyze` clean; full `fvm flutter test` **484 passed** (473
+  pre-existing + 11 new P2.15 tests: canonical query/filter source tests, 24-group asset metadata
+  checks, visual sheet tap/semantics/clear/no-match/widget tests, body-map semantics and 200% text
+  scale). See `docs/P2.15_BODY_IMAGE_SEARCH.md` — Coder — ✅
+- [Limits] 63-region visual-ID mapping remains pending; the three layer-pending groups are filterable
+  by name only; group map shows target/supporting roles while exact region contributions remain in
+  the existing list; no photo upload/recognition (by design); P2.12 wiki/seeding, P2.13, goals,
+  insights UI, import, economy, and release/APK verification remain out of scope — Planner/Coder — ⏳
+
+---
+
 ## 2026-12-30 — Phase 2 Wave A Integration Test Branch (not Phase 3 acceptance)
 
 - [P2 Wave A integration] On throwaway `test/integration-phase-2` based on `develop` at `91b0661`,

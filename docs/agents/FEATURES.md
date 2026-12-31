@@ -46,6 +46,11 @@ Approved 2026-12-29. F-014/runtime import is inactive per D-09. See PLAN.md D-05
 
 Additional known gaps/decisions:
 
+- F-018 extension (P2.15 body-image exercise search) is implemented on
+  `feature/body-image-search` pending review: offline tap-a-body/muscle-group filtering and an
+  affected-area body map using canonical 24-group IDs and approved group-level assets; target-only
+  default with explicit supporting mode; no network/camera/photo-recognition/ML. See PLAN.md and
+  `P2.15_BODY_IMAGE_SEARCH.md`.
 - `quotes` content and tone are covered by F-006 and P1.8, but quote provenance/licensing must be
   documented and approved before they ship.
 - Health Connect is listed as optional in the handoff but deferred from v1.0 (D-10); it is not a
