@@ -11,27 +11,42 @@
 
 ## Current Focus
 
-- **Phase 3 testing gate is in progress on `test/phase3-testing` (based on `develop` at `5d296a3`
-  after the full Phase 2 merge; not signed).** Produced `docs/TEST_PLAN.md` (P3.0) and
-  `docs/PHASE3_TEST_EVIDENCE.md` (P3.6 evidence package, not a sign-off). Final tree: analyzer clean,
-  **621 tests pass** in 79 test files, core-logic coverage **95.31%** (3,560/3,735 lines; ≥70%
-  target met), overall lcov 61.57% including generated/review code (89.21% excluding generated and
-  review-only code). Added 6 deterministic Phase 3 tests (privacy/offline, real-Drift analytics
-  consent join, wiki/evidence table joins).
-- **P3.4 is blocked:** the required airplane-mode Pixel_8_API_34 device journey was not executed or
-  attributed to a candidate build. Emulator `emulator-5554` is available; installed package
-  `com.lyndonbot.zen_monkey` 0.1.0/1 (updated 2026-12-30 21:02) is likely the profile-mode
-  `review-8b6e842` build and declares `INTERNET` via the profile overlay; production main manifest
-  has 0 `INTERNET`. No app/user data was cleared or uninstalled. Do not treat the installed
-  profile build as release offline evidence; P4.2/P4.3 audit the release.
-- Outstanding gates/limitations: P1.6 remote branch protection, P1.8 legal/credit/Spanish,
-  63-region visual mapping, production wiki-table seeding, owner-import 860 unresolved entries, no
-  system-browser citation handoff, profile-build `INTERNET` overlay, API 36 runtime untested.
-  Existing BUGS entries B-002/B-003/B-005–B-007 still need status reconciliation.
-- Test against approved decision rules and synthetic data, not the raw personal profile. Approver
-  alone signs P3.6.
+- **Phase 3 evidence is complete through P3.5 on `test/phase3-device` (base `develop` `3455f96`),
+  pending Approver P3.6 sign-off.** P3.4 was executed on `emulator-5554` / Pixel_8_API_34 with
+  airplane mode ON and signed review build `review-8b6e842` (profile APK, owner-import data
+  preserved). Evidence: balance 2,065 / 104 ledger rows after +5 meal reward; M-ECO-01 contributor
+  detail; 3/4 Sit-Up wiki citation + `superset` → `term.superset` hotlink; one straight, one
+  superset, one circuit block saved; consent opt-in created 5 `usage_events`, disable purged them
+  to 0 with ledger unchanged. No private journal text/screenshots committed; app data was not
+  cleared or uninstalled.
+- **Automated evidence (merged at `3455f96`):** analyzer clean, **621 tests pass** in 79 test files,
+  core-logic coverage **95.31%** (3,560/3,735), overall lcov 61.57% (89.21% excluding generated and
+  review-only code). This branch is docs-only; no tests were added or rerun.
+- **BUGS reconciled:** B-002, B-003, B-005, B-006, and B-007 marked `done` with Tester/Phase 3
+  evidence; no B-ID remains open. This is Tester verification, not Approver sign-off.
+- Remaining Approver decisions: accept P3.4 evidence; treat profile-mode `INTERNET` overlay as
+  non-release evidence and require P4.3 release audit; decide known limitations (P1.6, P1.8,
+  63-region mapping, wiki-table seeding, 860 unresolved owner-import entries, no browser handoff,
+  missing separate device 200% capture, API 36 untested); sign P3.6. Tester does not self-approve.
 
 ## Session Log (most recent first, max 50 entries)
+
+### 2026-12-30 — Session 2
+- **Task**: P3.4 device evidence and B-002/B-003/B-005–B-007 reconciliation (F-002–F-019; D-50)
+- **What I did**: Updated `docs/PHASE3_TEST_EVIDENCE.md` to replace the P3.4 blocker with the
+  executed airplane-mode journey on `review-8b6e842` (meal/color, ledger/insight/contributor,
+  wiki citation/hotlink, three-block plan, consent opt-in/disable/purge), mark P3.0–P3.5 satisfied,
+  and keep P3.6 pending. Reconciled BUGS B-002, B-003, B-005, B-006, and B-007 to `done` using
+  repository/workflow/device evidence. Appended this record to Tester memory and PROGRESS. Docs-only
+  change on `test/phase3-device`; no code/test edits, no push/merge, no Approver sign-off claimed.
+- **What I learned**: The device journey can add synthetic meal/plan/usage rows while preserving
+  existing owner-import data; read-only `run-as` DB checks confirmed ledger invariants (104 rows /
+  2,065 coins) and consent purge (5 → 0 events, coins unchanged). Bug closures should cite concrete
+  evidence (tracked `pubspec.lock`, schema v2 fields/tests, v4 workflow actions, basename checksums,
+  stable-key certificate checks/in-place install).
+- **Mistake made**: None.
+- **Lesson**: For device E2E, record build/commit attribution, network state, and data handling
+  alongside DB invariants; do not commit private journal content or screenshots.
 
 ### 2026-12-30 — Session 1
 - **Task**: P3.0–P3.6 Phase 3 testing gate (F-002–F-019; P2.0–P2.15; P2.14 D-50; P2.15)
@@ -73,6 +88,9 @@
 - [L-009] Flutter debug/profile manifests add `INTERNET` for development; an installed review
   profile build declaring it is not a production defect or release evidence. Identify the build/commit
   for device E2E and audit the merged release manifest/APK for the zero-`INTERNET` release claim.
+- [L-010] Device E2E can preserve owner-import data: install in place, use airplane mode, pull the
+  DB read-only via `run-as`, and assert value invariants before/after consent purge. Never commit
+  private journal text or screenshots.
 
 ## Entry template (required fields)
 

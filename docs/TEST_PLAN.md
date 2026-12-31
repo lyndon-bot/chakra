@@ -324,11 +324,11 @@ checks are programmatic over accepted assets plus widget tests for every display
 
 | Target | Requirement | Status / intent |
 |---|---|---|
-| Pixel_8_API_34 AVD (Android 14, API 34, x86_64, 1080×2400) | Required P3.4 target per PLAN/D-02; latest review build installed; airplane mode on for the journey | Emulator `emulator-5554` is booted and the review app is installed; a Tester-run airplane-mode journey on the exact review build/commit is still required (see evidence doc) |
+| Pixel_8_API_34 AVD (Android 14, API 34, x86_64, 1080×2400) | Required P3.4 target per PLAN/D-02; latest review build installed; airplane mode on for the journey | Executed 2026-12-30 on `emulator-5554` with airplane mode ON and signed review build `review-8b6e842`, preserving owner-import data. The executed journey covers the required P3.4 items; see [PHASE3_TEST_EVIDENCE.md](PHASE3_TEST_EVIDENCE.md) §7 for evidence and remaining caveats |
 | API 36 runtime | `targetSdk 36` is compiled; no API 36 AVD exists in the environment (R-025) | Not claimed; optional follow-up if release requirements demand it |
 | Host Linux unit/widget/DB | FVM Flutter 3.41.9 / Dart 3.11.5; SQLite native | Required gate; run analyze/test/coverage |
 | Locale | EN/ES copy, fallback, and review-state disclosure | Covered by widget/copy tests; no locale selector in shell |
-| Accessibility | 200% text scaling, contrast, color+label, semantics | Covered by widget/token tests; device 200% check is part of P3.4 where feasible |
+| Accessibility | 200% text scaling, contrast, color+label, semantics | Covered by widget/token tests; device color+label check executed in P3.4; no separate device 200% text-scale capture recorded |
 
 **P3.4 device journey script (to execute on the signed review build, airplane mode ON, without
 clearing/erasing user data or uninstalling the app):**
