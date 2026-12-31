@@ -854,6 +854,30 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-30 — P3.6 Acceptance, B-008 Library Scroll Fix, and Owner Data Continuity
+
+- [P3.6] The Approver reviewed the Phase 3 evidence package and signed review build, replied
+  **“looks good proceed”**, and directed Phase 4 to proceed. P3.6 is recorded as accepted by the
+  Approver (not self-approved by the Tester) in
+  [PHASE3_TEST_EVIDENCE.md](../PHASE3_TEST_EVIDENCE.md) §11 — Approver direction — ✅
+- [B-008] During emulator testing the Approver reported the Training → Library header/filter area
+  hid exercise cards and the library would not scroll. Fixed in `c532f5a` by moving search, wiki
+  intro, filter rows, and results into one `CustomScrollView` with sliver results; added a
+  short-phone-viewport regression test. Verified with `fvm flutter analyze` (clean) and full
+  `fvm flutter test` (**622 tests passed**, up from 621); review-signed profile build installed in
+  place on `emulator-5554`; library scrolled to 3/4 Sit-Up and 90/90 Hamstring — Coder/device
+  verification — ✅
+- [Data continuity] Owner asked that future versions make their personal data available. D-51
+  records the local-first implementation: private journal stays out of Git/public APKs; emulator
+  database preserved across review-signed updates (`103` workout logs, `238` set logs, `104`
+  ledger rows / `2,065` coins, `usage_events=0`, opt-in off after reinstall); private file is
+  pushed/re-imported after any signing/device change. A private build with embedded/auto-imported
+  data is not implemented and remains an explicit follow-up decision — Approver request/Coder — ✅
+- [State] Bug fix `c532f5a` and docs updates are on `develop`; Phase 4 release candidate/tag has
+  not been produced yet. No private journal text, raw PDF, or screenshots committed — Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

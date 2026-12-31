@@ -1,23 +1,30 @@
-# Phase 3 Test Evidence — P3.0–P3.6 Evidence Package (Not Signed)
+# Phase 3 Test Evidence — P3.0–P3.6 (Approver accepted 2026-12-30)
 
 **Status:** P3.0–P3.5 evidence is complete, including the executed P3.4 airplane-mode device
-journey. **This is not a Phase 3 sign-off, not a pass/fail approval, and not a release claim.**
-The Approver owns P3.6 and the Phase 3 checkpoint. The Tester recommendation is: **the evidence
-supports proceeding to Approver P3.6 review**; no blocker/major code defect was found in the
-executed tests or the device journey. P3.6 remains an Approver decision.
+journey. **The Approver accepted the Phase 3 checkpoint (P3.6) on 2026-12-30** after reviewing
+this package and the emulator review build ("looks good proceed") and directed Phase 4 to proceed.
+This acceptance is recorded from the Approver's direction; it is not a Tester self-approval.
+Known limitations and gates recorded below remain visible for release decisions.
 
-**Device-evidence branch:** `test/phase3-device` (base `develop` `3455f96`, which merges the Phase 3
-test plan/evidence work). This branch is **docs-only**: it updates the evidence, bug statuses, and
-agent memory/progress; it adds no code or tests.
-**Automated-evidence branch:** `test/phase3-testing` (merged into `develop` at `3455f96`; based on
-`5d296a3` after the full Phase 2 merge).
+**Post-checkpoint regression (2026-12-30):** While testing the review build, the Approver reported
+that the Training → Library header/filter area filled the viewport and exercise cards were hidden
+with no scrolling. **B-008** was fixed in `c532f5a`: the whole library browser (header, filters,
+and results) is now one `CustomScrollView`, with a short-viewport regression test. The fix is
+verified by `fvm flutter test` (**622 tests passed**), `fvm flutter analyze` (clean), and an
+in-place review-signed profile build installed on `emulator-5554` while preserving the owner's
+imported data. This post-sign-off fix is part of the pending Phase 4 release candidate; the final
+stable release tag remains an Approver decision.
+
+**Evidence branches:** `test/phase3-device` (merged into `develop` at `92c1693`; docs plus Tester
+bug reconciliation) and `test/phase3-testing` (merged at `3455f96`; Phase 3 tests and test plan,
+based on `5d296a3` after the full Phase 2 merge).
 **Date:** 2026-12-30 (America/Mexico_City).
 **Plan:** [TEST_PLAN.md](TEST_PLAN.md) (P3.0).
 **Toolchain:** FVM 4.4.1, Flutter 3.41.9 (stable), Dart 3.11.5, Linux, SQLite in-memory tests.
-**Non-claims:** Nothing was pushed or merged by the Tester. The device journey added a synthetic
-meal, a test plan, and local usage events while preserving existing owner-import data; it did not
-clear or uninstall the app. No private journal text or device screenshots were committed. No final
-gate sign-off is claimed.
+**Non-claims:** The Tester did not self-approve; the acceptance above reflects the Approver's
+direction. The P3.4 device journey added a synthetic meal, a test plan, and local usage events
+while preserving existing owner-import data; it did not clear or uninstall the app. No private
+journal text or device screenshots were committed.
 
 ## 1. Commands and results
 
@@ -385,3 +392,36 @@ No production code, schema, migration, generated file, asset, dependency, permis
 data was changed by this device branch. No code/test commands were rerun on this docs-only branch;
 the 621-test/coverage results above are from the merged test tree at `3455f96`. The branch remains
 unpushed; the Approver owns the P3.6 decision.
+
+## 11. Post-checkpoint addendum — P3.6 acceptance and B-008 (2026-12-30)
+
+The Approver reviewed the signed review build and emulator data and replied **“looks good proceed”**
+on 2026-12-30 (America/Mexico_City), accepting the Phase 3 checkpoint and directing Phase 4
+preparation to continue. P4.1 Phase 2 integration had already landed on `develop` with green CI;
+no Phase 3 gate sign-off was self-issued by the Tester.
+
+During the same device session the Approver found **B-008** (Training → Library content fixed
+header consumed the viewport; exercise cards hidden/no scroll). Fix `c532f5a`:
+
+- `ExerciseBrowser` now uses a single `CustomScrollView`; the search field, wiki intro, filter
+  rows, and sliver exercise list share one scroll extent.
+- New regression coverage in `test/exercise_wiki_ui_widget_test.dart` verifies the header scrolls
+  on a short phone viewport and exercise cards enter the tree.
+- `fvm flutter analyze` — clean.
+- `fvm flutter test` — **622 tests passed** (up from 621; no tests weakened or skipped).
+- A review-signed profile APK was built with the stable review key (certificate
+  `1bdd8891…20cf48`) and installed in place on `emulator-5554`; the installed build retains
+  **103 workout logs, 238 set logs, 104 ledger rows / 2,065 coins, one plan**, and usage context
+  remains purged (`usage_events=0`, `usage_events_opt_in=0`). The library was scrolled on device
+  and exercise cards (3/4 Sit-Up, 90/90 Hamstring) became visible.
+- The profile review build retains the tooling `INTERNET` overlay; the production release APK
+  audit (P4.3) remains required before any stable tag.
+
+**Owner-data continuity request (same day):** the owner asked that future versions make their
+personal data available for use. D-50 remains in force: the private journal is not committed to
+Git and is not bundled into public release artifacts (the production workflow audits for
+`review_profile.json`/`Workout.pdf`). The local continuity path is to keep the private file,
+preserve the emulator app database across same-key review updates (as done here), and re-push/
+re-import it after any signing-key change. A separate non-public owner build with embedded data
+would require an explicit new decision; no private data was added to the repository or any
+public release by this work.

@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.2 (2026-12-30; Phase 1 checkpoint signed off; P2.0–P2.15 implemented and merged; Phase 3 testing underway)
+**Plan version:** 3.3 (2026-12-30; Phase 3 checkpoint accepted by the Approver; Phase 4 release preparation underway)
 **Plan date:** 2026-12-30 (America/Mexico_City)  
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -15,8 +15,13 @@ and caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all exercise/term claims 
 exercise/term claims and no fabricated citations). **Phase 2 is implemented and merged to `develop`.** Wave A/C production features (P2.0–P2.8,
 P2.10–P2.15), including the owner-authorized journal import (D-50), body/muscle-image search
 (P2.15), goals, insights, workout structures, exercise/muscle wiki UI, avatar, economy/scoreboard,
-milestones/quotes, and charts, are in the production app. The latest signed review build is
-`review-8b6e842` (full Phase 2 production-app preview); **Phase 3 testing is underway**.
+milestones/quotes, and charts, are in the production app. The latest published signed review build is
+`review-8b6e842` (full Phase 2 production-app preview). **The Phase 3 checkpoint (P3.6) was
+accepted by the Approver on 2026-12-30** after review of the evidence and emulator build, with
+direction to proceed to Phase 4. A post-sign-off regression, B-008 (Training → Library fixed
+header hid exercise cards), was fixed in `c532f5a`; the analyzer is clean, 622 tests pass, and the
+fix is installed on the emulator while preserving the owner's imported data. Phase 4 release
+preparation is underway; no stable production release has been tagged.
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
 F-006/commercial use; production wiki-table seeding and the 63-region visual-ID mapping remain
@@ -318,11 +323,16 @@ not line coverage.
 citation/veracity coverage, color+label accessibility, hotlink/block evidence, and defect status
 before any Phase 2 PR merges to `develop`. No open blocking bugs.
 
+**Approver acceptance (2026-12-30):** the Approver reviewed the Phase 3 package and signed review
+build and accepted P3.6 with “looks good proceed.” Post-sign-off regression B-008 was fixed in
+`c532f5a`; the fix remains subject to normal verification (analyzer, 622 tests, device scroll
+check) before the Phase 4 release tag.
+
 ### Phase 4 — Integration and Release
 
 | ID | Owner | Depends on | Deliverable |
 |---|---|---|---|
-| **P4.1** | Approver | P3.6 sign-off | Merge Phase 2 feature branches into `develop`; rerun full CI on `develop` |
+| **P4.1** | Approver | P3.6 sign-off | Merge Phase 2 feature branches into `develop`; rerun full CI on `develop` — **done** (`92c1693`, CI green; B-008 fix `c532f5a` subsequent) |
 | **P4.2** | Coder | P4.1; D-04 | `fvm flutter build apk --release`; APK artifact and build log |
 | **P4.3** | Tester | P4.2 | Inspect merged **release** manifest/APK and static imports; confirm zero `android.permission.INTERNET`, zero runtime network dependency; verify D-34 release-only audit |
 | **P4.4** | Approver | P4.2, P4.3 | Merge `develop` to `main`; tag `v1.0.0` |
@@ -389,6 +399,7 @@ before Phase 2 are explicitly gated.
 | **D-48** | P1.4 schema/migration details | **Confirmed 2026-12-30; P1.4 review accepted and merged as `cd47a5d` (release `review-5a69780`):** initial Drift schema v1 with 34 tables covering profile/daily logs, workout plans/blocks/items/logs/set logs, the append-only Zen ledger, milestones/quotes/monkey state, canonical muscle/body/equipment taxonomy, exercise reference/wiki/claims/citations/terms/localized text, and usage events. Analytics fields (captured local date/origin, workout sessions/sets/load, nutrition quality enums, usage events) and P1.11 wiki/equipment/evidence tables are present; `user_profiles.time_zone` and set-log local date/origin/timestamps support analytics; `workout_set_logs.exercise_id` is required for ad-hoc and planned sets; `weight_logs` is local trend-only; ledger UPDATE/DELETE and INSERT OR REPLACE are rejected by declared triggers plus `recursive_triggers`. Snapshot `test/drift_schemas/zen_monkey_v1.json` (34 tables/27 indexes/2 triggers) and 4 schema tests pass. Detailed mapping in [SCHEMA.md](SCHEMA.md). | P1.4; P1.5 | Infra + Data Analyst + Approver |
 | **D-49** | P1.8 quote library review | **Confirmed 2026-12-30; P1.8 review accepted and merged as `70959af` (release `review-c8a1305`):** 62 quotes across Zen/Buddhism 16, Greek philosophy 16, Stoicism 15, and pre-Qin Daoism 15; original-language excerpts with fresh EN/ES renderings and EN/ES commentary; source edition, license, and provenance per entry; themes/tone notes; apocryphal/misattributed quotes omitted (including "let food be thy medicine" and Will Durant's Aristotle paraphrase). Source families: SuttaCentral (8), Chinese Wikisource (23), Perseus (26), The Latin Library (5). Accepted for v1.0; Perseus CC BY-SA/legal authorization review, Wikisource/Latin Library attribution, Spanish localization review, and release credits remain gates before commercial/F-006 use. The SPEC §9 Hippocrates/milestone copy recommendation was adopted. F-006/P2.6 wiring and quote-table seeding/mapping remain separate work. Recorded in [QUOTES.md](QUOTES.md). | P1.8; P2.6; release credits | Design + Approver |
 | **D-50** | Owner journal import and rewards exception | **Confirmed 2026-12-30 (owner direction):** the owner chose `private/profile/review_profile.json` (kept outside Git/APKs) as the local import file and approved F-014 reactivation only through the production local file-picker import (P2.14). Owner-authorized imported dated sessions are stored with `origin=imported`; each confirmed dated session earns the D-07 workout reward (Light 10 / Steady 20 / Hard 30; effort chosen in the import UI, default Steady because the source has no effort tags) via `ZenEconomyService.recordWorkoutCompletion` with stable `owner_import:` source keys, and the existing ledger/scoreboard streak includes those workout entries. Inferred early sessions carrying `date_iso` are included and flagged; undated entries and entries without valid dates are skipped. Re-import is idempotent. **Scope is strictly this explicit owner import path:** ordinary imported/starter history, weekly attendance and blind-spot bonuses, milestones, avatar, and all other D-07/D-09 exclusions remain unchanged. No schema/migration, asset, permission, network, or private-file commit. See [P2.14_OWNER_IMPORT.md](P2.14_OWNER_IMPORT.md). | P2.14; F-014 reactivation | Approver + Coder |
+| **D-51** | Future-version owner data continuity | **Owner request 2026-12-30, implementation clarified by the owner's local-first constraints:** future versions must make the owner's journal data usable without re-entry. D-50 and the production audit keep the private journal and raw PDF out of public Git and public release APKs. The continuity implementation is local: retain `private/profile/review_profile.json`, preserve the emulator app database across same-signing-key updates (`adb install -r`, as verified for the B-008 build), and push/re-import the private file whenever the signing key or device changes. A non-public owner build that embeds/auto-imports the data is **not implemented** and would require an explicit separate owner decision; no private data was added to a public artifact. | Phase 4; future versions | Approver + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 
