@@ -94,6 +94,7 @@ Observed live UI:
 - D-54 intentionally displays local body weight and derived lean mass inside Progress > Body,
   changing the earlier no-decimal weight rule for that self-tracking view only; other surfaces
   remain trend/no-decimal. This exception is recorded in PLAN/DESIGN/SCORING/SPEC/REPOSITORIES.
-- API 36 (Android 16) was not re-run for this Phase 6 candidate; the earlier P5.1 validation gap
-  remains open.
+- API 36 (Android 16) P5.1 smoke was completed after the candidate build on a clean AVD; see
+  [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3. It confirmed profile creation, full owner import,
+  and core-tab loading, with no app crash.
 - No v1.1.0 tag/release or `main` merge is authorized by this evidence alone.

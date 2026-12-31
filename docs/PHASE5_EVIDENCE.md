@@ -170,9 +170,37 @@ in-app remapping.
 - Phone confirmation is still needed for the new mapping/remap UI; B-010 remains `in_progress`
   until then.
 
-## 3. Remaining Phase 5 work
+## 3. P5.1 — API 36 full smoke (Phase 6 1.1.0+4 candidate)
 
-- P5.1 API 36 full smoke/confirm pass and evidence.
+**Acknowledgment:** this was run after the Phase 6 candidate was built, not as a separate run of
+the official v1.0.2 artifact. It validates the current production-signed candidate on a clean
+Android 16 AVD and closes the previously partial P5.1 smoke for the candidate.
+
+- AVD: `Pixel_8_API_36`, Android 16, SDK 36, headless (`-no-window -gpu
+  swiftshader_indirect -port 5556`), cleanly booted with `-wipe-data`; clean boot took ~5 min
+  (headless/software rendering) and a transient System UI ANR appeared; it was dismissed with
+  "Wait". No `ANR in com.lyndonbot.zen_monkey` or `FATAL EXCEPTION` was observed in logcat.
+- Installed production-signed **1.1.0+4** (versionCode 4, normal install) — no crash.
+- Onboarding: created a local profile (synthetic display name; device timezone default; usage
+  events off); Home loaded with the new icon assets and monkey avatar.
+- Owner import: pushed the private `review_profile.json` to Download as
+  `zen_monkey_owner_journal.json`; the file picker opened; preview reported **85 recorded-date
+  sessions, 18 low-confidence inferred-date sessions, 0 skipped sessions, 0 duplicates**, plus
+  **2,545 sets across 101 sessions with resolved sets and 2 without**; warnings matched the API 34
+  import. Confirmed with the default Steady effort.
+- Import result: **103 sessions created, 0 already imported, 2,545 sets created, 103 workout
+  rewards awarded, 0 rewards already recorded, 0 not recorded, 0 duplicate sessions, 239 undated
+  entries skipped**. Database after import: `user_version=4`; `workout_logs=103`;
+  `workout_set_logs=2,545`; `owner_import_entries=957`; `zen_transactions=103`; sum 2,060 coins.
+- Core smoke: Training Plans loaded; Training → Log showed imported sessions and Exercise
+  mappings/Shared workout; Nutrition loaded meal colors; Wellbeing loaded Sleep & water; Profile
+  loaded settings. No app crash or fatal log entry.
+- Evidence storage: screenshots/log excerpts remain local test artifacts; the private journal
+  itself stays out of Git/APKs. The API 34 owner emulator was returned to its restored 1.1.0+4
+  Home state after this run.
+
+## 4. Remaining Phase 5 work
+
 - P5.2 production wiki-table seeding/search.
 - P5.3 63-region visual-ID mapping.
 - P5.4 visible credits + EN/ES chrome audit and human legal/native-Spanish review handoff.

@@ -41,7 +41,8 @@ source-group/remap decisions are D-52. **Phase 5 post-release hardening has star
 expansion under D-53–D-59) is implemented as a local **1.1.0+4** candidate: analyzer clean, 648
 tests passed, production-signed candidate APK audited and installed in place on the emulator with
 owner data preserved; two-phone Bluetooth transfer and explicit Approver release approval remain
-gates. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md).
+gates. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md). **P5.1 API 36 full smoke** was then completed for
+the candidate on a clean Android 16 AVD (full owner import, core tabs, no app crash).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
 F-006/commercial use; production wiki-table seeding and the 63-region visual-ID mapping remain

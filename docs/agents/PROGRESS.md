@@ -1004,6 +1004,24 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — P5.1 API 36 Full Smoke on the 1.1.0+4 Candidate
+
+- [P5.1 API 36] Clean booted `Pixel_8_API_36` (Android 16/SDK 36, headless, `-wipe-data`), installed
+  production-signed **1.1.0+4**, created a local profile, and smoke-tested all core tabs. A
+  transient System UI ANR on the clean emulator was dismissed with "Wait"; no app `FATAL EXCEPTION`
+  or `ANR in com.lyndonbot.zen_monkey` was observed — Coder/device verification — ✅
+- [Owner import on API 36] Pushed the private journal to Download, selected it through the system
+  picker, previewed **85 recorded + 18 inferred sessions / 0 skipped / 0 duplicates**, and
+  confirmed Steady. Import result: **103 sessions, 2,545 sets, 103 rewards, 0 reward failures,
+  239 undated entries skipped**; database settled at `user_version=4`, 957 mapping entries, 103
+  ledger rows and 2,060 coins. Core tabs showed imported sessions and loaded meal colors, sleep &
+  water, and profile settings — Coder/device verification — ✅
+- [Primary emulator restored] API 34 was stopped during the clean API 36 run to free resources,
+  then restarted; candidate 1.1.0+4 and restored owner data are again present and Home is open.
+  P5.1 is done for the candidate; P5.2/P5.3/P5.4 and the B-010 phone check remain — Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

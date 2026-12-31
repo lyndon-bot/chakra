@@ -47,8 +47,10 @@ similarity-labelled, 0 unresolved), and adds Remap in session detail plus Traini
 Exercise mappings. Local checks: analyzer clean, 629 tests; emulator re-import showed 103 sessions,
 2,545 sets rebuilt, 103 rewards already recorded, 2,060 coins preserved. Release asset
 75,867,624 bytes, SHA-256 `3a0cd47…e0535a`, zero `INTERNET`, production certificate, checksum
-verified. Owner phone confirmation for v1.0.2 is still pending; B-010 remains open. API 36 full
-P5.1 validation and the other Phase 5 workstreams remain.
+verified. Owner phone confirmation for v1.0.2 is still pending; B-010 remains open. **P5.1 API 36**
+was completed for the 1.1.0+4 candidate on 2026-12-31 (clean AVD, full owner import, core tabs, no
+app crash; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3). P5.2 production wiki seeding, P5.3
+63-region mapping, P5.4 credits/legal/Spanish review, and P5.6 release approval remain.
 
 **Current state update (2026-12-31, Phase 6 candidate):** The owner directed the Phase 6
 expansion recorded in D-53–D-59: imported sessions count in workout analytics; schema v4 body

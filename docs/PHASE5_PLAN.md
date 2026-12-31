@@ -18,7 +18,7 @@ Phase 5 gate evidence.
 | ID | Workstream | Owner | Acceptance |
 |---|---|---|---|
 | **P5.0** | Owner-import crash hotfix (v1.0.1) | Coder | Reproduce/identify the owner-import crash path, replace the locked picker where needed, guard file type/size before reading, add tests, audit, publish v1.0.1 |
-| **P5.1** | API 36 compatibility validation | Tester | Clean Pixel 8 API 36 AVD: install production APK, profile creation, owner import preview/confirm, core tab smoke, zero crash; record evidence and limitations |
+| **P5.1** | API 36 compatibility validation | Tester | Clean Pixel 8 API 36 AVD: install production APK, profile creation, owner import preview/confirm, core tab smoke, zero crash; record evidence and limitations. **Done for the 1.1.0+4 Phase 6 candidate on 2026-12-31:** clean Android 16 AVD, full owner import (103 sessions/2,545 sets/103 rewards), core tab smoke, no app crash; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3 |
 | **P5.2** | Production wiki-table seeding/search | Coder | Approved asset data (174 muscle / 2,691 exercise / 120 term claims, citations, terms, aliases) seeded idempotently into schema v2 tables; tests/audit; no fabricated content; public APK remains data-free |
 | **P5.3** | 63-region visual-ID mapping | Design/Coder | Exact 63-region mapping where approved artwork exists; unresolved regions explicitly marked; no invented anatomical visuals |
 | **P5.4** | Credits, legal and Spanish localization follow-up | Design/Coder | Visible credits/attributions screen; EN/ES chrome audit; native-Spanish and legal review explicitly handed to the Approver (not self-approved) |
