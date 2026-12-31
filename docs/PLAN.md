@@ -38,14 +38,16 @@ in the app. **v1.0.2** (commit `0cdbcb2`, main merge `5d661b8`, run `53025938682
 exercise, and in-app remapping from session detail and Training -> Log -> Exercise mappings;
 source-group/remap decisions are D-52. **Phase 5 post-release hardening has started** (see
 [PHASE5_PLAN.md](PHASE5_PLAN.md)); no v1.1.0 tag is authorized yet. **Phase 6** (owner-directed
-expansion under D-53–D-59) and **P5.1/P5.2** are implemented as a local **1.1.0+5** candidate:
+expansion under D-53–D-59) and **P5.1/P5.2** are implemented as a local **1.1.0+6** candidate:
 analyzer clean, **649 tests** passed, production-signed candidate APK
-(78,929,629 bytes, SHA-256 `5a69ac71…f6ffe20`) audited and installed in place on the emulator with
-owner data preserved. P5.1 API 36 full smoke passed on the 1.1.0+4 build; P5.2 now seeds the
+(78,929,749 bytes, SHA-256 `566f613f…6984abbd`) audited and installed in place on both emulators
+with owner data preserved. P5.1 API 36 full smoke passed on the 1.1.0+4 build; P5.2 seeds the
 accepted wiki tables (2,985 claims, 106 citations, 4,115 direct links, 120 terms, 748
-table-storable aliases, 12,402 localized rows) idempotently at startup. Two-phone Bluetooth
-transfer and explicit Approver release approval remain gates. See
-[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
+table-storable aliases, 12,402 localized rows) idempotently at startup. The Bluetooth room was
+verified end-to-end across a paired API 34 + API 36 emulator pair (host/guest, presence, cheers,
+and live session summary); physical two-phone confirmation is still recommended. Explicit
+Approver release approval remains the final gate. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md)
+and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
 GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
 F-006/commercial use; the 63-region visual-ID mapping and P5.4 credits/Spanish work remain
@@ -434,7 +436,7 @@ before Phase 2 are explicitly gated.
 | **D-55** | Cardio points and visual improvement | **Owner-directed 2026-12-31:** "add cardio as an aspect with point visualizations and improvements." Local deterministic cardio points use minutes × effort factor (Light 1.0 / Steady 1.5 / Hard 2.0; missing effort 1.0). They are a private movement-reflection score, not Zen Coins, calories, or medical advice. Progress > Cardio shows daily/weekly points, 7-day improvement, recent cardio, and logs cardio sessions; existing owner-imported cardio sessions with duration count under D-53. No schema change or economy ledger change. | Phase 6; v1.1 candidate | Approver + Coder |
 | **D-56** | Exercise video links | **Owner-directed 2026-12-31**, selection "vetted direct videos + search fallback": 14 curated direct YouTube tutorial links were verified via YouTube oEmbed on 2026-12-31; every other approved exercise gets a YouTube search link. Links open the user's external browser/YouTube app; videos are not bundled and the production app keeps zero `INTERNET`. The dataset is convenience metadata, not a new wiki claim, and links should be re-verified periodically. | Phase 6; v1.1 candidate | Approver + Coder |
 | **D-57** | Positional emphasis guidance | **Owner-directed 2026-12-31:** "include positional aspects to the exercises and how that effects muscle growth." A curated guide groups 12 exercise families by angle, grip, stance, or body position and compares each variant's approved catalog target regions at runtime. The UI labels this general setup information, not a promise of muscle growth or medical advice; no new anatomical claims or wiki review states were created. | Phase 6; v1.1 candidate | Approver + Coder |
-| **D-58** | Two-phone Bluetooth shared workout | **Owner-directed 2026-12-31**, selection "full two-phone synchronized workout": paired phones connect over authenticated Bluetooth Classic RFCOMM with a custom Zen Monkey service UUID. The room shares only monkey stage, workout kind, completed/total set counts, duration, and short cheers; each phone retains its own local workout log, and notes/profile details/raw logs are never sent. Runtime asks only for Bluetooth connect permission; the manifest removes scan/advertise/location contributions and marks Bluetooth hardware optional. App use works without Bluetooth. Both phones must be paired in Android settings first; physical two-phone confirmation is pending. | Phase 6; v1.1 candidate | Approver + Coder |
+| **D-58** | Two-phone Bluetooth shared workout | **Owner-directed 2026-12-31**, selection "full two-phone synchronized workout": paired phones connect over authenticated Bluetooth Classic RFCOMM with a custom Zen Monkey service UUID. The room shares only monkey stage, workout kind, completed/total set counts, duration, and short cheers; each phone retains its own local workout log, and notes/profile details/raw logs are never sent. Runtime uses Bluetooth connect for hosting and the paired list, and connect + scan for the guest RFCOMM connect because the plugin cancels discovery first; the scan grant is never-for-location on Android 12+, while Android 30 and below maps it to the plugin's capped legacy location declarations. Advertising remains removed and Bluetooth hardware optional. App use works without Bluetooth. Both phones must be paired in Android settings first. Verified end-to-end on a paired API 34 + API 36 emulator pair (presence, cheers, live session summary); physical two-phone confirmation is still recommended. | Phase 6; v1.1 candidate | Approver + Coder |
 | **D-59** | Encouragement, motion, and app icon | **Owner-directed 2026-12-31:** "build an encouragement system" and "improve the UI ... animated and interactive", plus "make icon for the application." Home adds a local data-aware encouragement card (existing analytics only, no network, no rewards) with user-cyclable messages. Shared page transitions, interactive chart tooltips, animated metric switches, and launcher/adaptive/splash icon artwork use the existing local SVG avatar. No schema or permission changes; no private data added. | Phase 6; v1.1 candidate | Approver + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)

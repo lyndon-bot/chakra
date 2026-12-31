@@ -5,9 +5,11 @@ owner-directed feature list quoted in D-53–D-59. Phase 6 is an owner-directed 
 local-first app; it is not a v1.1.0 release authorization. Public production artifacts remain
 zero-`INTERNET` and data-free under D-34/D-51. The owner journal stays local.
 
-**Candidate status (2026-12-31):** a production-signed local **1.1.0+4** candidate is built,
-analyzed, tested (**648 tests**), and emulator-verified with owner data preserved; it is **not
-tagged, merged to `main`, or published**. See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md).
+**Candidate status (2026-12-31):** a production-signed local **1.1.0+6** candidate is built,
+analyzed, tested (**649 tests**), and emulator-verified with owner data preserved; it is **not
+tagged, merged to `main`, or published**. The +6 build includes P5.2 wiki seeding and the Bluetooth
+scan-grant fix required for the paired-phone room; see [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md)
+and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md).
 
 ## Objective
 
@@ -33,7 +35,7 @@ boundary:
 | **P6.3** | Cardio aspect | Coder | Deterministic local cardio points, daily/weekly visualizations, 7-day improvement, logging; no economy/medical claims (D-55) |
 | **P6.4** | Exercise video links | Coder | 14 oEmbed-verified direct YouTube links + YouTube search fallback from the exercise detail page; external hand-off only; free of private data; zero-INTERNET production audit (D-56) |
 | **P6.5** | Positional guidance | Coder | Curated position families compare approved target regions at runtime; explicit non-medical/non-guarantee copy (D-57) |
-| **P6.6** | Shared workout over Bluetooth | Coder | Paired-phone host/guest room, live monkey stage + minimal workout summary + cheers; local logs stay local; scoped Bluetooth permissions; physical two-phone confirmation pending (D-58) |
+| **P6.6** | Shared workout over Bluetooth | Coder | Paired-phone host/guest room, live monkey stage + minimal workout summary + cheers; local logs stay local; scoped Bluetooth permissions. Verified across a paired API 34 + API 36 emulator pair on 1.1.0+6; physical two-phone confirmation still recommended (D-58) |
 | **P6.7** | Encouragement, motion, icon | Coder | Local encouragement card; shared page-transition/animations/tooltips; adaptive/legacy launcher icon and splash; tests/audit (D-59) |
 | **P6.8** | Evidence and candidate gate | Coder/Approver | Full analyze/test, release build/permission audit, emulator smoke, docs, known limitations; explicit approval before any v1.1.0 tag/release |
 
@@ -43,9 +45,11 @@ boundary:
   plan's evidence is reviewed.
 - Production release APKs must keep zero `android.permission.INTERNET`. `url_launcher` is allowed
   only for the D-56 external YouTube hand-off; there is no in-app web view or network client.
-- Bluetooth permissions are limited to connecting to already-paired phones; no scan, discoverable,
-  or location permission is requested. The manifest removes the plugin's broader permission
-  declarations and marks Bluetooth hardware optional.
+- Bluetooth permissions are limited to connecting to already-paired phones: connect for hosting
+  and the paired list, connect+scan for the guest RFCOMM path because the plugin calls
+  cancelDiscovery. Scan is never-for-location on API 31+; the plugin's legacy location
+  declarations capped at API 30 remain for older Android. Advertising is removed; Bluetooth
+  hardware is optional. No app-driven discovery/listing of unpaired devices is added.
 - Owner data stays local under D-51. The public artifact must not embed the owner journal, raw
   profile files, or the local database.
 - Two-phone Bluetooth behavior cannot be fully verified without a second physical phone; that

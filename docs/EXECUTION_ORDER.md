@@ -50,7 +50,7 @@ Exercise mappings. Local checks: analyzer clean, 629 tests; emulator re-import s
 verified. Owner phone confirmation for v1.0.2 is still pending; B-010 remains open. **P5.1 API 36**
 was completed for the 1.1.0+4 candidate on 2026-12-31 (clean AVD, full owner import, core tabs, no
 app crash; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md) §3). **P5.2 wiki-table seeding** is done on
-the 1.1.0+5 candidate (2026-12-31): accepted counts are seeded idempotently at startup (2,985
+the 1.1.0+5 candidate (2026-12-31; carried into 1.1.0+6): accepted counts are seeded idempotently at startup (2,985
 claims, 106 citations, 4,115 direct links, 120 terms, 748 table-storable aliases, 12,402
 localized rows), with the asset-backed search retained; see [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md)
 §4. P5.3 63-region mapping, P5.4 credits/legal/Spanish review, and P5.6 release approval remain.
@@ -60,15 +60,17 @@ expansion recorded in D-53–D-59: imported sessions count in workout analytics;
 composition (weight/body-fat %/self-rated density/derived lean mass); cardio points and
 visualizations; exercise video hand-off and positional guidance; paired-phone Bluetooth shared
 workout; encouragement, motion, and app icon. P5.2 then added idempotent production seeding of
-the accepted wiki tables. The production-signed local candidate is **1.1.0+5** (not tagged, not
+the accepted wiki tables. The production-signed local candidate is **1.1.0+6** (not tagged, not
 merged to `main`, not published). Automated evidence: analyzer clean, **649 tests passed**;
-candidate APK audit (78,929,629 bytes, SHA-256 `5a69ac71…f6ffe20`, production certificate, zero
-`INTERNET`, only Bluetooth legacy+connect permissions) passed. On `emulator-5554`, the candidate
-installed in place over 1.1.0+4, preserved 103 logs / 2,545 sets / 957 owner entries / 2,060 coins,
-seeded 2,985 claims / 106 citations / 4,115 direct links / 120 terms / 748 aliases / 12,402
-localized rows, and passed startup/UI checks. P5.1 API 36 full smoke passed on 1.1.0+4; the +5
-candidate has not yet been re-run on API 36. The two-phone Bluetooth transfer remains the main
-unverified item; no v1.1.0 release is authorized. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
+candidate APK audit (78,929,749 bytes, SHA-256 `566f613f…6984abbd`, production certificate, zero
+`INTERNET`, Bluetooth legacy/scan/connect plus capped legacy location permissions; advertising
+removed) passed. On `emulator-5554`, the candidate installed in place over 1.1.0+4/5, preserved
+103 logs / 2,545 sets / 957 owner entries / 2,060 coins, seeded 2,985 claims / 106 citations /
+4,115 direct links / 120 terms / 748 aliases / 12,402 localized rows, and passed startup/UI checks.
+A paired API 34 (guest) + API 36 (host) emulator test verified the Bluetooth room end-to-end:
+host/guest connection, both monkey cards, a cheer delivered across devices, and live session
+sync (`Strength · 1/1 sets`). P5.1 API 36 full smoke passed on 1.1.0+4. A physical two-phone check
+remains recommended; no v1.1.0 release is authorized. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
 [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md).
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,

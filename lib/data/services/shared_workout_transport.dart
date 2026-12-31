@@ -2,8 +2,10 @@
 ///
 /// The production implementation wraps `flutter_classic_bluetooth`; tests can
 /// inject a fake transport without Bluetooth hardware. Only paired phones are
-/// used, so the app asks for the Bluetooth connect permission, not scan or
-/// location permission.
+/// used. Hosting and the paired list need connect; opening the guest RFCOMM
+/// socket also needs the scan grant because the plugin cancels discovery before
+/// connecting (never-for-location on Android 12+; Android 30 and below maps
+/// that grant to the plugin's capped legacy location declarations).
 library;
 
 import 'dart:async';
@@ -101,22 +103,34 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
     if (!_links.isClosed) _links.add(state);
   }
 
-  Future<void> _prepare() async {
+  Future<void> _prepare({bool needsScan = false}) async {
     final capabilities = await _bluetooth.getPlatformCapabilities();
     if (!capabilities.canCreateServer || !capabilities.canGetPairedDevices) {
       throw StateError(
         'Bluetooth Classic shared workouts are not supported on this device.',
       );
     }
-    const needed = {BtcPermission.connect};
+    // RFCOMM service resolution on the client side calls Android's
+    // cancelDiscovery() before opening the socket. On API 31+ that requires
+    // the Bluetooth-scan grant; on API 30 and below Android maps it to the
+    // legacy scan/location grant. Hosting and pairing-list reads only need
+    // connect.
+    final needed = <BtcPermission>{
+      BtcPermission.connect,
+      if (needsScan) BtcPermission.scan,
+    };
     var status = await _bluetooth.checkPermissions(permissions: needed);
-    if (status == BtcPermissionStatus.denied) {
+    if (status != BtcPermissionStatus.granted &&
+        status != BtcPermissionStatus.notRequired) {
       status = await _bluetooth.requestPermissions(permissions: needed);
     }
     if (status != BtcPermissionStatus.granted &&
         status != BtcPermissionStatus.notRequired) {
       throw StateError(
-        'Bluetooth permission is needed to connect to a paired phone.',
+        needsScan
+            ? 'Bluetooth nearby-device permission is needed to connect to a '
+                  'paired phone.'
+            : 'Bluetooth permission is needed to connect to a paired phone.',
       );
     }
     if (!await _bluetooth.isEnabled()) {
@@ -172,7 +186,7 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
 
   @override
   Future<void> join(SharedWorkoutDevice device) async {
-    await _prepare();
+    await _prepare(needsScan: true);
     await disconnect(emitState: false);
     _emitState(SharedWorkoutLinkState.connecting);
     try {

@@ -199,7 +199,7 @@ Android 16 AVD and closes the previously partial P5.1 smoke for the candidate.
   itself stays out of Git/APKs. The API 34 owner emulator was returned to its restored 1.1.0+4
   Home state after this run.
 
-## 4. P5.2 — Production wiki-table seeding (Phase 6 1.1.0+5 candidate)
+## 4. P5.2 — Production wiki-table seeding (Phase 6 1.1.0+6 candidate)
 
 Implemented `DriftWikiSeeder` (`lib/data/repositories/drift_wiki_seeder.dart`) and wired it into
 the local boot path after the approved quote seed. It reads only the accepted local
@@ -235,15 +235,17 @@ Verification:
   direct journal + institutional pair, term/alias and hotlink lookups from seeded tables,
   localized term/exercise text, second-pass skip, forced-refresh repair, and preservation of
   non-wiki localized text. Full suite **649 tests passed**; analyzer clean.
-- Local candidate **1.1.0+5** (versionCode 5) production-signed: **78,929,629 bytes**, SHA-256
-  `5a69ac717417eb7e6248be165ce4fc1255c9668a893cafeecabc0409bf6ffe20`; production certificate,
-  zero `INTERNET`, same scoped Bluetooth permissions.
+- Current local candidate **1.1.0+6** (versionCode 6) production-signed: **78,929,749 bytes**,
+  SHA-256 `566f613f83e66133f2c94cf04c5b0ac4c2cb0652d112842d9e6bb9fc6984abbd`; production
+  certificate, zero `INTERNET`. P5.2 seeding was introduced on 1.1.0+5 (versionCode 5, 78,929,629
+  bytes) and carried into +6, which also fixes the Bluetooth guest scan grant. See
+  [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) §4.1 for the paired API 34 + API 36 room test.
 - API 34 production-signed update over 1.1.0+4 preserved owner data and seeded on first launch:
   cold start 5.9 s including seeding; second launch 4.1 s via the count fast path; no crash. DB
   after seeding: schema v4, `wiki_claims` 2,985, `wiki_citations` 106, claim links 4,115,
   `wiki_terms` 120, aliases 748, `localized_text` 12,402; owner data still 103 logs / 2,545 sets /
   957 mapping entries / 2,060 coins. A second launch left all counts unchanged (claim IDs 1–2,985).
-- API 36 was validated for the prior 1.1.0+4 candidate in §3; it was not re-run for 1.1.0+5.
+- API 36 was validated for the prior 1.1.0+4 candidate in §3; 1.1.0+5 was installed over that AVD's data and seeded the same wiki counts. 1.1.0+6 was then installed on both API 34 and API 36 for the paired Bluetooth room test.
 
 Known P5.2 limits: the DB schema has no claim/citation stable-ID columns (asset ids are mapped
 through deterministic key/ID conventions), no direct/indirect citation flag (only direct links

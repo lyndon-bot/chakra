@@ -1046,6 +1046,32 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — Bluetooth Scan-Grant Fix and Two-Emulator Room Verification (1.1.0+6)
+
+- [Bluetooth defect found on device] The first real guest connection failed with the generic
+  shared-workout error and no RFCOMM socket log. The plugin's native connect handler calls
+  Android `cancelDiscovery()` before opening the socket; the app had removed BLUETOOTH_SCAN and
+  requested only connect. That SecurityException occurs before the socket and was hidden by the
+  generic UI error. Restored BLUETOOTH_SCAN (`neverForLocation` on API 31+), retained the plugin's
+  legacy location declarations capped at API 30, removed only BLUETOOTH_ADVERTISE, and made the
+  guest join request connect + scan. Host/paired-list reads still request connect only —
+  Coder/device diagnosis — ✅
+- [Two-emulator verification] Paired `Pixel_8_API_34` and `Pixel_8_API_36` via Android Bluetooth
+  settings. Installed production 1.1.0+6 on both. Host API 36 → guest API 34 joined from the
+  paired list; both showed the connected two-monkey room. Guest cheer reached host
+  ("Partner: Keep going"); host logged a completed 3/4 Sit-Up set (10 reps) and guest's live
+  Partner card showed "Strength · 1/1 sets". Discarded the test session; both resynced to no
+  workout. No app crash/fatal — Coder/device verification — ✅
+- [Permission scope] Final merged APK includes BLUETOOTH, BLUETOOTH_ADMIN and
+  ACCESS_FINE/COARSE_LOCATION (all maxSdk 30), BLUETOOTH_SCAN (neverForLocation), BLUETOOTH_CONNECT;
+  BLUETOOTH_ADVERTISE removed; network INTERNET still absent; hardware Bluetooth optional. This
+  replaces the earlier no-scan/no-location claim in D-58 and related evidence — Coder — ✅
+- [Candidate] Production-signed **1.1.0+6** (versionCode 6): 78,929,749 bytes, SHA-256
+  `566f613f…6984abbd`, production certificate. Analyzer clean; full suite **649 tests passed** after the permission
+  fix. Physical two-phone confirmation remains recommended; no v1.1.0 tag/release — Coder — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
