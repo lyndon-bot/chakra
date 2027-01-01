@@ -45,6 +45,7 @@ class SetEditorPage extends StatefulWidget {
     this.blockType,
     this.blockRounds,
     this.suggestedSetIndex = 0,
+    this.setTimingClock,
   });
 
   /// Session repository.
@@ -92,6 +93,10 @@ class SetEditorPage extends StatefulWidget {
   /// Suggested zero-based set index for a new set.
   final int suggestedSetIndex;
 
+  /// Optional monotonic clock for the explicit Start set / Mark rep timing.
+  /// Defaults to a platform Stopwatch; tests inject a deterministic clock.
+  final SetTimingClock? setTimingClock;
+
   @override
   State<SetEditorPage> createState() => _SetEditorPageState();
 }
@@ -118,10 +123,10 @@ class _SetEditorPageState extends State<SetEditorPage>
   final ManualDurationStopwatchHandle _manualStopwatch =
       ManualDurationStopwatchHandle();
 
-  /// Automatic per-set timing (F-027). It is independent of the manual
-  /// duration stopwatch: the stopwatch only fills the logged duration field,
-  /// while this helper records active time for completed-set analytics.
-  late final SetTiming _autoTiming;
+  /// Explicit per-set timing (F-027). It is independent of the manual duration
+  /// stopwatch: the stopwatch only fills the logged duration field, while this
+  /// helper records active time and optional rep marks only after Start set.
+  late final SetTiming _setTiming;
 
   int _lookupGeneration = 0;
   WorkoutSet? _previousSet;
@@ -183,15 +188,7 @@ class _SetEditorPageState extends State<SetEditorPage>
     _exerciseId = existing?.exerciseId ?? widget.fixedExerciseId;
     _blockItemId = existing?.blockItemId ?? widget.blockItemId;
     _roundIndex = _initialRound();
-    _autoTiming = SetTiming(clock: () => widget.localDayService.nowUtc());
-    if (existing == null || !existing.isCompleted) {
-      _autoTiming.start();
-      final lifecycleState = WidgetsBinding.instance.lifecycleState;
-      if (lifecycleState != null &&
-          lifecycleState != AppLifecycleState.resumed) {
-        _autoTiming.pause();
-      }
-    }
+    _setTiming = SetTiming(clock: widget.setTimingClock);
     WidgetsBinding.instance.addObserver(this);
     if (widget.existingSet == null) {
       final exerciseId = _exerciseId;
@@ -205,12 +202,26 @@ class _SetEditorPageState extends State<SetEditorPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_autoTiming.hasStarted) return;
+    if (!_setTiming.hasStarted || _setTiming.isStopped) return;
     if (state == AppLifecycleState.resumed) {
-      _autoTiming.resume();
+      _setTiming.resume();
     } else {
-      _autoTiming.pause();
+      _setTiming.pause();
     }
+  }
+
+  void _startSetTiming() {
+    if (!_setTiming.start()) return;
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    if (lifecycleState != null && lifecycleState != AppLifecycleState.resumed) {
+      _setTiming.pause();
+    }
+    setState(() {});
+  }
+
+  void _markRep() {
+    if (!_setTiming.markRep()) return;
+    setState(() {});
   }
 
   @override
@@ -257,6 +268,8 @@ class _SetEditorPageState extends State<SetEditorPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Back/cancel discards unsaved timing; only a save copies it into a draft.
+    _setTiming.reset();
     _setIndexController.dispose();
     _repsController.dispose();
     _durationController.dispose();
@@ -463,26 +476,50 @@ class _SetEditorPageState extends State<SetEditorPage>
 
   /// Timing to persist with the current save (F-027).
   ///
-  /// Completed saves keep the original timing when editing an already
-  /// completed set, otherwise they capture the auto timing measured since the
-  /// editor opened. Incomplete saves always clear both fields.
-  ({DateTime? startedAtUtc, int? activeSeconds}) _timingForSave({
+  /// New sets capture explicit Start set timing and, only when the saved reps
+  /// match the number of Mark rep taps, those rep intervals. Existing sets
+  /// carry forward their stored timing only while still completed; completion
+  /// of a previously incomplete set never creates timing. Incomplete saves
+  /// clear both values.
+  ({int? timingActiveMs, List<WorkoutRepTimingDraft> repTimings})
+  _timingForSave({
     required WorkoutSet? existing,
     required bool completed,
+    required int? reps,
   }) {
     if (!completed) {
-      return (startedAtUtc: null, activeSeconds: null);
+      return (timingActiveMs: null, repTimings: const []);
     }
-    if (existing != null && existing.isCompleted) {
+    if (existing != null) {
+      if (!existing.isCompleted || existing.timingActiveMs == null) {
+        return (timingActiveMs: null, repTimings: const []);
+      }
       return (
-        startedAtUtc: existing.startedAtUtc,
-        activeSeconds: existing.activeSeconds,
+        timingActiveMs: existing.timingActiveMs,
+        repTimings: [
+          for (final rep in existing.repTimings)
+            WorkoutRepTimingDraft(
+              repIndex: rep.repIndex,
+              activeMs: rep.activeMs,
+            ),
+        ],
       );
     }
-    return (
-      startedAtUtc: _autoTiming.startedAtUtc,
-      activeSeconds: _autoTiming.activeSeconds,
-    );
+    final timingActiveMs = _setTiming.timingActiveMs;
+    if (timingActiveMs == null) {
+      return (timingActiveMs: null, repTimings: const []);
+    }
+    final marks = _setTiming.repMarks;
+    final repTimings = reps != null && reps > 0 && marks.length == reps
+        ? [
+            for (final mark in marks)
+              WorkoutRepTimingDraft(
+                repIndex: mark.repIndex,
+                activeMs: mark.activeMs,
+              ),
+          ]
+        : const <WorkoutRepTimingDraft>[];
+    return (timingActiveMs: timingActiveMs, repTimings: repTimings);
   }
 
   Future<void> _save() async {
@@ -515,7 +552,12 @@ class _SetEditorPageState extends State<SetEditorPage>
       final completedAtUtc = _completed
           ? (_existingCompletedAt ?? widget.localDayService.nowUtc().toUtc())
           : null;
-      final timing = _timingForSave(existing: existing, completed: _completed);
+      if (existing == null) _setTiming.stop();
+      final timing = _timingForSave(
+        existing: existing,
+        completed: _completed,
+        reps: reps,
+      );
       final draft = WorkoutSetDraft(
         workoutLogId: widget.sessionId,
         blockItemId: _blockItemId,
@@ -529,8 +571,8 @@ class _SetEditorPageState extends State<SetEditorPage>
         rpe: rpe,
         completedAtUtc: completedAtUtc,
         origin: _origin,
-        startedAtUtc: timing.startedAtUtc,
-        activeSeconds: timing.activeSeconds,
+        timingActiveMs: timing.timingActiveMs,
+        repTimings: timing.repTimings,
       );
       Future<void> persist() async {
         if (existing == null) {
@@ -825,14 +867,51 @@ class _SetEditorPageState extends State<SetEditorPage>
               onStopped: (seconds) => _durationController.text = '$seconds',
               onReset: _durationController.clear,
             ),
-            const SizedBox(height: 6),
-            Text(
-              vocab.text('workout.set.auto_timing_hint', locale),
-              key: const ValueKey('workout.set.auto_timing_hint'),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: ZenColors.muted),
-            ),
+            if (widget.existingSet == null) ...[
+              const SizedBox(height: 8),
+              Text(
+                vocab.text('workout.set.timing.helper', locale),
+                key: const ValueKey('workout.set.timing.helper'),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    key: const ValueKey('workout.set.timing.start'),
+                    onPressed: _setTiming.hasStarted ? null : _startSetTiming,
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(vocab.text('workout.set.timing.start', locale)),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('workout.set.timing.mark_rep'),
+                    onPressed: _setTiming.hasStarted && !_setTiming.isStopped
+                        ? _markRep
+                        : null,
+                    icon: const Icon(Icons.flag_outlined),
+                    label: Text(
+                      vocab.text('workout.set.timing.mark_rep', locale),
+                    ),
+                  ),
+                ],
+              ),
+              if (_setTiming.hasStarted) ...[
+                const SizedBox(height: 6),
+                Text(
+                  '${vocab.text('workout.set.timing.marks', locale)}: '
+                  '${_setTiming.markedReps}',
+                  key: const ValueKey('workout.set.timing.marks'),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+                ),
+              ],
+            ],
             if (_structuredPosition) ...[
               const SizedBox(height: 8),
               Text(

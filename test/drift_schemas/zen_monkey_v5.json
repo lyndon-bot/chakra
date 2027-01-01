@@ -2210,18 +2210,8 @@
             "dsl_features": []
           },
           {
-            "name": "started_at",
-            "getter_name": "startedAt",
-            "moor_type": "dateTime",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "active_seconds",
-            "getter_name": "activeSeconds",
+            "name": "timing_active_ms",
+            "getter_name": "timingActiveMs",
             "moor_type": "int",
             "nullable": true,
             "customConstraints": null,
@@ -2271,9 +2261,8 @@
           "CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none'))",
           "CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL))",
           "CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10))",
-          "CHECK (active_seconds IS NULL OR active_seconds >= 0)",
-          "CHECK ((started_at IS NULL) = (active_seconds IS NULL))",
-          "CHECK (completed_at IS NOT NULL OR (started_at IS NULL AND active_seconds IS NULL))",
+          "CHECK (timing_active_ms IS NULL OR timing_active_ms >= 0)",
+          "CHECK (completed_at IS NOT NULL OR timing_active_ms IS NULL)",
           "CHECK (origin IN ('manual','imported'))",
           "CHECK (length(local_date) = 10)"
         ]
@@ -2281,6 +2270,93 @@
     },
     {
       "id": 17,
+      "references": [
+        16
+      ],
+      "type": "table",
+      "data": {
+        "name": "workout_rep_timings",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "set_log_id",
+            "getter_name": "setLogId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES workout_set_logs (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES workout_set_logs (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "workout_set_logs",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "rep_index",
+            "getter_name": "repIndex",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "active_ms",
+            "getter_name": "activeMs",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "CHECK (rep_index >= 0)",
+          "CHECK (active_ms >= 0)"
+        ],
+        "unique_keys": [
+          [
+            "set_log_id",
+            "rep_index"
+          ]
+        ]
+      }
+    },
+    {
+      "id": 18,
       "references": [
         10
       ],
@@ -2460,7 +2536,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "references": [],
       "type": "table",
       "data": {
@@ -2663,9 +2739,9 @@
       }
     },
     {
-      "id": 19,
+      "id": 20,
       "references": [
-        18
+        19
       ],
       "type": "table",
       "data": {
@@ -2761,7 +2837,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 21,
       "references": [],
       "type": "table",
       "data": {
@@ -2873,7 +2949,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 22,
       "references": [],
       "type": "table",
       "data": {
@@ -2920,9 +2996,9 @@
       }
     },
     {
-      "id": 22,
+      "id": 23,
       "references": [
-        21
+        22
       ],
       "type": "table",
       "data": {
@@ -3017,10 +3093,10 @@
       }
     },
     {
-      "id": 23,
+      "id": 24,
       "references": [
-        21,
-        22
+        22,
+        23
       ],
       "type": "table",
       "data": {
@@ -3114,7 +3190,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 25,
       "references": [],
       "type": "table",
       "data": {
@@ -3161,10 +3237,10 @@
       }
     },
     {
-      "id": 25,
+      "id": 26,
       "references": [
-        21,
-        24
+        22,
+        25
       ],
       "type": "table",
       "data": {
@@ -3234,10 +3310,10 @@
       }
     },
     {
-      "id": 26,
+      "id": 27,
       "references": [
         14,
-        22
+        23
       ],
       "type": "table",
       "data": {
@@ -3319,7 +3395,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 28,
       "references": [
         14,
         13
@@ -3416,10 +3492,10 @@
       }
     },
     {
-      "id": 28,
+      "id": 29,
       "references": [
         14,
-        24
+        25
       ],
       "type": "table",
       "data": {
@@ -3489,7 +3565,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 30,
       "references": [
         14
       ],
@@ -3583,7 +3659,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 31,
       "references": [],
       "type": "table",
       "data": {
@@ -3700,7 +3776,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 32,
       "references": [],
       "type": "table",
       "data": {
@@ -3844,10 +3920,10 @@
       }
     },
     {
-      "id": 32,
+      "id": 33,
       "references": [
-        30,
-        31
+        31,
+        32
       ],
       "type": "table",
       "data": {
@@ -3917,7 +3993,7 @@
       }
     },
     {
-      "id": 33,
+      "id": 34,
       "references": [],
       "type": "table",
       "data": {
@@ -3996,9 +4072,9 @@
       }
     },
     {
-      "id": 34,
+      "id": 35,
       "references": [
-        33
+        34
       ],
       "type": "table",
       "data": {
@@ -4103,7 +4179,7 @@
       }
     },
     {
-      "id": 35,
+      "id": 36,
       "references": [],
       "type": "table",
       "data": {
@@ -4175,7 +4251,7 @@
       }
     },
     {
-      "id": 36,
+      "id": 37,
       "references": [],
       "type": "table",
       "data": {
@@ -4259,7 +4335,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 38,
       "references": [
         4
       ],
@@ -4278,7 +4354,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 39,
       "references": [
         5
       ],
@@ -4297,7 +4373,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 40,
       "references": [
         6
       ],
@@ -4316,7 +4392,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 41,
       "references": [
         7
       ],
@@ -4335,7 +4411,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 42,
       "references": [
         8
       ],
@@ -4358,7 +4434,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 43,
       "references": [
         9
       ],
@@ -4377,7 +4453,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 44,
       "references": [
         10
       ],
@@ -4400,7 +4476,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 45,
       "references": [
         11
       ],
@@ -4423,7 +4499,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 46,
       "references": [
         15
       ],
@@ -4446,7 +4522,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 47,
       "references": [
         16
       ],
@@ -4469,7 +4545,7 @@
       }
     },
     {
-      "id": 47,
+      "id": 48,
       "references": [
         16
       ],
@@ -4488,7 +4564,7 @@
       }
     },
     {
-      "id": 48,
+      "id": 49,
       "references": [
         16
       ],
@@ -4507,13 +4583,13 @@
       }
     },
     {
-      "id": 49,
+      "id": 50,
       "references": [
-        17
+        18
       ],
       "type": "index",
       "data": {
-        "on": 17,
+        "on": 18,
         "name": "idx_owner_import_entries_name_key",
         "sql": null,
         "unique": false,
@@ -4526,7 +4602,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 51,
       "references": [
         0
       ],
@@ -4545,13 +4621,13 @@
       }
     },
     {
-      "id": 51,
+      "id": 52,
       "references": [
-        19
+        20
       ],
       "type": "index",
       "data": {
-        "on": 19,
+        "on": 20,
         "name": "idx_milestones_triggered",
         "sql": null,
         "unique": false,
@@ -4564,13 +4640,13 @@
       }
     },
     {
-      "id": 52,
+      "id": 53,
       "references": [
-        23
+        24
       ],
       "type": "index",
       "data": {
-        "on": 23,
+        "on": 24,
         "name": "idx_group_memberships_region",
         "sql": null,
         "unique": false,
@@ -4583,7 +4659,7 @@
       }
     },
     {
-      "id": 53,
+      "id": 54,
       "references": [
         14
       ],
@@ -4602,7 +4678,7 @@
       }
     },
     {
-      "id": 54,
+      "id": 55,
       "references": [
         14
       ],
@@ -4621,7 +4697,7 @@
       }
     },
     {
-      "id": 55,
+      "id": 56,
       "references": [
         14
       ],
@@ -4640,7 +4716,7 @@
       }
     },
     {
-      "id": 56,
+      "id": 57,
       "references": [
         14
       ],
@@ -4659,13 +4735,13 @@
       }
     },
     {
-      "id": 57,
+      "id": 58,
       "references": [
-        26
+        27
       ],
       "type": "index",
       "data": {
-        "on": 26,
+        "on": 27,
         "name": "idx_exercise_contributions_region",
         "sql": null,
         "unique": false,
@@ -4678,20 +4754,6 @@
       }
     },
     {
-      "id": 58,
-      "references": [
-        27
-      ],
-      "type": "index",
-      "data": {
-        "on": 27,
-        "name": "uq_exercise_variants_primary",
-        "sql": "CREATE UNIQUE INDEX uq_exercise_variants_primary ON exercise_equipment_variants (exercise_id) WHERE is_primary = 1",
-        "unique": true,
-        "columns": []
-      }
-    },
-    {
       "id": 59,
       "references": [
         28
@@ -4699,6 +4761,20 @@
       "type": "index",
       "data": {
         "on": 28,
+        "name": "uq_exercise_variants_primary",
+        "sql": "CREATE UNIQUE INDEX uq_exercise_variants_primary ON exercise_equipment_variants (exercise_id) WHERE is_primary = 1",
+        "unique": true,
+        "columns": []
+      }
+    },
+    {
+      "id": 60,
+      "references": [
+        29
+      ],
+      "type": "index",
+      "data": {
+        "on": 29,
         "name": "idx_exercise_body_areas_area",
         "sql": null,
         "unique": false,
@@ -4711,13 +4787,13 @@
       }
     },
     {
-      "id": 60,
+      "id": 61,
       "references": [
-        30
+        31
       ],
       "type": "index",
       "data": {
-        "on": 30,
+        "on": 31,
         "name": "idx_wiki_claims_subject",
         "sql": null,
         "unique": false,
@@ -4734,13 +4810,13 @@
       }
     },
     {
-      "id": 61,
+      "id": 62,
       "references": [
-        31
+        32
       ],
       "type": "index",
       "data": {
-        "on": 31,
+        "on": 32,
         "name": "idx_wiki_citations_year",
         "sql": null,
         "unique": false,
@@ -4753,13 +4829,13 @@
       }
     },
     {
-      "id": 62,
+      "id": 63,
       "references": [
-        32
+        33
       ],
       "type": "index",
       "data": {
-        "on": 32,
+        "on": 33,
         "name": "idx_claim_citations_citation",
         "sql": null,
         "unique": false,
@@ -4772,13 +4848,13 @@
       }
     },
     {
-      "id": 63,
+      "id": 64,
       "references": [
-        34
+        35
       ],
       "type": "index",
       "data": {
-        "on": 34,
+        "on": 35,
         "name": "idx_term_aliases_lookup",
         "sql": null,
         "unique": false,
@@ -4795,13 +4871,13 @@
       }
     },
     {
-      "id": 64,
+      "id": 65,
       "references": [
-        36
+        37
       ],
       "type": "index",
       "data": {
-        "on": 36,
+        "on": 37,
         "name": "idx_usage_events_date",
         "sql": null,
         "unique": false,
@@ -4964,7 +5040,16 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"workout_set_logs\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"workout_log_id\" INTEGER NOT NULL REFERENCES workout_logs (id) ON DELETE CASCADE, \"block_item_id\" INTEGER NULL REFERENCES workout_block_items (id) ON DELETE SET NULL, \"round_index\" INTEGER NULL, \"exercise_id\" TEXT NOT NULL REFERENCES exercise_entries (id) ON DELETE RESTRICT, \"set_index\" INTEGER NOT NULL, \"local_date\" TEXT NOT NULL, \"reps\" INTEGER NULL, \"duration_seconds\" INTEGER NULL, \"load_mode\" TEXT NOT NULL DEFAULT 'none', \"load_value\" REAL NULL, \"load_unit\" TEXT NULL, \"rpe\" REAL NULL, \"completed_at\" INTEGER NULL, \"started_at\" INTEGER NULL, \"active_seconds\" INTEGER NULL, \"origin\" TEXT NOT NULL DEFAULT 'manual', \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"updated_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), CHECK (set_index >= 0), CHECK (round_index IS NULL OR round_index >= 0), CHECK (reps IS NULL OR reps >= 0), CHECK (duration_seconds IS NULL OR duration_seconds >= 0), CHECK (reps IS NOT NULL OR duration_seconds IS NOT NULL), CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none')), CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL)), CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10)), CHECK (active_seconds IS NULL OR active_seconds >= 0), CHECK ((started_at IS NULL) = (active_seconds IS NULL)), CHECK (completed_at IS NOT NULL OR (started_at IS NULL AND active_seconds IS NULL)), CHECK (origin IN ('manual','imported')), CHECK (length(local_date) = 10));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"workout_set_logs\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"workout_log_id\" INTEGER NOT NULL REFERENCES workout_logs (id) ON DELETE CASCADE, \"block_item_id\" INTEGER NULL REFERENCES workout_block_items (id) ON DELETE SET NULL, \"round_index\" INTEGER NULL, \"exercise_id\" TEXT NOT NULL REFERENCES exercise_entries (id) ON DELETE RESTRICT, \"set_index\" INTEGER NOT NULL, \"local_date\" TEXT NOT NULL, \"reps\" INTEGER NULL, \"duration_seconds\" INTEGER NULL, \"load_mode\" TEXT NOT NULL DEFAULT 'none', \"load_value\" REAL NULL, \"load_unit\" TEXT NULL, \"rpe\" REAL NULL, \"completed_at\" INTEGER NULL, \"timing_active_ms\" INTEGER NULL, \"origin\" TEXT NOT NULL DEFAULT 'manual', \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"updated_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), CHECK (set_index >= 0), CHECK (round_index IS NULL OR round_index >= 0), CHECK (reps IS NULL OR reps >= 0), CHECK (duration_seconds IS NULL OR duration_seconds >= 0), CHECK (reps IS NOT NULL OR duration_seconds IS NOT NULL), CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none')), CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL)), CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10)), CHECK (timing_active_ms IS NULL OR timing_active_ms >= 0), CHECK (completed_at IS NOT NULL OR timing_active_ms IS NULL), CHECK (origin IN ('manual','imported')), CHECK (length(local_date) = 10));"
+        }
+      ]
+    },
+    {
+      "name": "workout_rep_timings",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"workout_rep_timings\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"set_log_id\" INTEGER NOT NULL REFERENCES workout_set_logs (id) ON DELETE CASCADE, \"rep_index\" INTEGER NOT NULL, \"active_ms\" INTEGER NOT NULL, UNIQUE (\"set_log_id\", \"rep_index\"), CHECK (rep_index >= 0), CHECK (active_ms >= 0));"
         }
       ]
     },

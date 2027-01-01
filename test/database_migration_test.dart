@@ -356,7 +356,7 @@ void main() {
   );
 
   test(
-    'schema v3 migrates to v5 adding body-composition and timing columns and checks',
+    'schema v3 migrates to v5 adding body-composition, timing, and rep tables',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
@@ -403,7 +403,7 @@ void main() {
     },
   );
 
-  test('schema v4 migrates to v5 adding optional set timing and checks while '
+  test('schema v4 migrates to v5 adding set timing and rep timings while '
       'preserving workout rows', () async {
     final verifier = SchemaVerifier(
       _SnapshotSchemaHelper({
@@ -467,53 +467,31 @@ void main() {
     expect(preserved.reps, 8);
     expect(preserved.completedAt?.toUtc(), DateTime.utc(2026, 12, 30, 9, 30));
     expect(
-      preserved.startedAt,
+      preserved.timingActiveMs,
       isNull,
-      reason: 'pre-v5 rows migrate without fabricated automatic timing',
+      reason: 'pre-v5 rows migrate without fabricated timing',
     );
-    expect(preserved.activeSeconds, isNull);
     expect(preserved.origin, 'manual');
 
     final sessions = await db.select(db.workoutLogs).get();
     expect(sessions.single.durationMin, 45);
 
-    // The new completed-only, both-or-neither and >= 0 checks apply.
+    // The new rep-timing table starts empty; existing data is not backfilled.
+    expect(await db.select(db.workoutRepTimings).get(), isEmpty);
+
+    // The new >= 0 and completed-only timing checks apply after migration.
     var threw = false;
     try {
-      await (db.update(
-        db.workoutSetLogs,
-      )..where((table) => table.id.equals(preserved.id))).write(
-        WorkoutSetLogsCompanion(
-          startedAt: Value(DateTime.utc(2026, 12, 30, 9)),
-          activeSeconds: const Value(-1),
-        ),
-      );
+      await (db.update(db.workoutSetLogs)
+            ..where((table) => table.id.equals(preserved.id)))
+          .write(const WorkoutSetLogsCompanion(timingActiveMs: Value(-1)));
     } catch (_) {
       threw = true;
     }
     expect(
       threw,
       isTrue,
-      reason: 'active_seconds >= 0 CHECK must apply after migration',
-    );
-
-    threw = false;
-    try {
-      await (db.update(
-        db.workoutSetLogs,
-      )..where((table) => table.id.equals(preserved.id))).write(
-        const WorkoutSetLogsCompanion(
-          startedAt: Value(null),
-          activeSeconds: Value(12),
-        ),
-      );
-    } catch (_) {
-      threw = true;
-    }
-    expect(
-      threw,
-      isTrue,
-      reason: 'both-or-neither timing CHECK must apply after migration',
+      reason: 'timing_active_ms >= 0 CHECK must apply after migration',
     );
 
     threw = false;
@@ -527,8 +505,7 @@ void main() {
               setIndex: 1,
               localDate: '2026-12-30',
               reps: const Value(8),
-              startedAt: Value(DateTime.utc(2026, 12, 30, 9)),
-              activeSeconds: const Value(30),
+              timingActiveMs: const Value(500),
             ),
           );
     } catch (_) {
@@ -540,8 +517,8 @@ void main() {
       reason: 'completed-only timing CHECK must apply after migration',
     );
 
-    // Valid timing can be stored after the migration.
-    await db
+    // Valid timing (including recorded zero) and rep rows can be stored.
+    final timedId = await db
         .into(db.workoutSetLogs)
         .insert(
           WorkoutSetLogsCompanion.insert(
@@ -549,16 +526,85 @@ void main() {
             exerciseId: 'Barbell_Bench_Press',
             setIndex: 2,
             localDate: '2026-12-30',
-            reps: const Value(8),
+            reps: const Value(2),
             completedAt: Value(DateTime.utc(2026, 12, 30, 9, 35)),
-            startedAt: Value(DateTime.utc(2026, 12, 30, 9, 34)),
-            activeSeconds: const Value(60),
+            timingActiveMs: const Value(0),
           ),
         );
     final timed = await (db.select(
       db.workoutSetLogs,
     )..where((table) => table.setIndex.equals(2))).getSingle();
-    expect(timed.startedAt?.toUtc(), DateTime.utc(2026, 12, 30, 9, 34));
-    expect(timed.activeSeconds, 60);
+    expect(timed.timingActiveMs, 0);
+
+    await db
+        .into(db.workoutRepTimings)
+        .insert(
+          WorkoutRepTimingsCompanion.insert(
+            setLogId: timedId,
+            repIndex: 0,
+            activeMs: 0,
+          ),
+        );
+    await db
+        .into(db.workoutRepTimings)
+        .insert(
+          WorkoutRepTimingsCompanion.insert(
+            setLogId: timedId,
+            repIndex: 1,
+            activeMs: 650,
+          ),
+        );
+    final reps = await (db.select(
+      db.workoutRepTimings,
+    )..orderBy([(table) => OrderingTerm.asc(table.repIndex)])).get();
+    expect(reps, hasLength(2));
+    expect(reps.first.activeMs, 0);
+    expect(reps.last.activeMs, 650);
+
+    threw = false;
+    try {
+      await db
+          .into(db.workoutRepTimings)
+          .insert(
+            WorkoutRepTimingsCompanion.insert(
+              setLogId: timedId,
+              repIndex: 0,
+              activeMs: 100,
+            ),
+          );
+    } catch (_) {
+      threw = true;
+    }
+    expect(
+      threw,
+      isTrue,
+      reason: 'unique (set_log_id, rep_index) must apply after migration',
+    );
+
+    threw = false;
+    try {
+      await db
+          .into(db.workoutRepTimings)
+          .insert(
+            WorkoutRepTimingsCompanion.insert(
+              setLogId: timedId,
+              repIndex: 2,
+              activeMs: -1,
+            ),
+          );
+    } catch (_) {
+      threw = true;
+    }
+    expect(
+      threw,
+      isTrue,
+      reason: 'rep active_ms >= 0 CHECK must apply after migration',
+    );
+
+    // Deleting the set cascades to rep rows.
+    await (db.delete(
+      db.workoutSetLogs,
+    )..where((table) => table.id.equals(timedId))).go();
+    expect(await db.select(db.workoutRepTimings).get(), isEmpty);
   });
 }

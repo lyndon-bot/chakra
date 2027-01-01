@@ -1,93 +1,172 @@
-/// Pure automatic per-set timing helper (F-027).
+/// Pure per-set timing helper for explicit Start set / Mark rep taps (F-027).
 ///
-/// The helper tracks active wall-clock time for one set editor session and is
-/// deliberately free of Flutter and database dependencies so it can be tested
-/// deterministically with an injected clock. It reuses [WorkoutTimer] for the
-/// established timer semantics:
+/// The helper is deliberately free of Flutter and database dependencies. It
+/// measures active time from an injected monotonic clock, never from wall-clock
+/// timestamps or tick counts:
 ///
-/// * active time is derived from wall-clock timestamps, never tick counts;
-/// * [pause] freezes time and [resume] excludes the paused interval;
-/// * backwards clock jumps never make elapsed time negative or regress below
-///   the highest value already observed in the run;
-/// * [activeSeconds] rounds up to whole seconds and clamps to a minimum of `1`
-///   once a run has started, matching the manual stopwatch's copy rule.
+/// * active time is only accumulated between an explicit [start] and [stop],
+///   with [pause]/[resume] excluding foreground-inactive intervals;
+/// * [timingActiveMs] is `null` before [start] (untimed), `0` when a timed set
+///   has recorded zero active milliseconds, and otherwise the active elapsed
+///   milliseconds;
+/// * [markRep] records the active interval since the previous mark (or since
+///   [start] for the first mark) as one rep row, not a tempo or sensor value;
+/// * set total and rep intervals are derived from the same monotonic active
+///   clock and exclude paused (background) intervals.
 ///
-/// The caller owns app-lifecycle integration. In the set editor, every
-/// non-resumed lifecycle state pauses the helper and `resumed` resumes it, so
-/// background time is excluded. Unsaved draft timing is intentionally in
-/// memory only: leaving the editor discards it, and completed sets persist it
-/// through `WorkoutSetDraft`.
+/// The caller owns app-lifecycle integration: the set editor pauses this
+/// helper on every non-resumed lifecycle state and resumes it only if it was
+/// running when resumed. Back/cancel discards the in-memory timing; a save
+/// stops it and only completed new sets persist the result. There is no
+/// automatic start on editor open and no manual pause control.
 library;
 
-import '../../features/workout/workout_timers.dart';
+/// Monotonic elapsed-time source, injectable for deterministic tests.
+typedef SetTimingClock = Duration Function();
 
-/// Automatic timing state for one new or incomplete set editor session.
+/// One recorded rep interval from [SetTiming.markRep].
+final class SetTimingRep {
+  /// Creates a recorded rep interval.
+  const SetTimingRep({required this.repIndex, required this.activeMs});
+
+  /// Zero-based rep index, in tap order.
+  final int repIndex;
+
+  /// Active milliseconds between the previous mark (or Start) and this mark.
+  final int activeMs;
+}
+
+/// Active timing state for one new set editor session.
 ///
-/// Before [start], [startedAtUtc] and [activeSeconds] are null. Once started,
-/// both are non-null for the lifetime of the run: [startedAtUtc] is the UTC
-/// instant of the first start, and [activeSeconds] is the current active time
-/// rounded up to whole seconds with a minimum of `1`.
+/// The helper stays idle until [start]. [pause] and [resume] are lifecycle
+/// controls (there is no manual pause UI). [stop] freezes the result on save.
 class SetTiming {
-  /// Creates an idle tracker using [clock] (defaults to [DateTime.now]).
-  SetTiming({WorkoutClock? clock}) : _clock = clock ?? DateTime.now {
-    _timer = WorkoutTimer(now: _clock);
+  /// Creates an idle tracker using [clock] (defaults to a monotonic
+  /// [Stopwatch]).
+  SetTiming({SetTimingClock? clock}) : _now = clock ?? _systemClock();
+
+  static SetTimingClock _systemClock() {
+    final stopwatch = Stopwatch()..start();
+    return () => stopwatch.elapsed;
   }
 
-  final WorkoutClock _clock;
-  late final WorkoutTimer _timer;
+  final SetTimingClock _now;
 
-  DateTime? _startedAtUtc;
+  bool _started = false;
+  bool _stopped = false;
+  Duration _banked = Duration.zero;
+  Duration? _segmentStartedAt;
+  final List<SetTimingRep> _repMarks = [];
+  int _lastMarkCumulativeMs = 0;
 
-  /// Whether a run has been started and not reset since.
-  bool get hasStarted => _timer.hasStarted;
+  /// Whether [start] has been called and [reset] has not cleared it.
+  bool get hasStarted => _started;
 
   /// Whether active time is currently accumulating.
-  bool get isRunning => _timer.isRunning;
+  bool get isRunning => _started && !_stopped && _segmentStartedAt != null;
 
-  /// Whether the run is paused and active time is frozen.
-  bool get isPaused => _timer.isPaused;
+  /// Whether the run was started and is currently paused by the lifecycle.
+  bool get isPaused => _started && !_stopped && _segmentStartedAt == null;
 
-  /// Whether no run has been started (or the run was reset).
-  bool get isIdle => _timer.isIdle;
+  /// Whether [stop] froze the run.
+  bool get isStopped => _stopped;
 
-  /// UTC instant at which the run started, or null before [start]/after
-  /// [reset]. Pause and resume never change this value.
-  DateTime? get startedAtUtc => _startedAtUtc;
+  /// Whether no run has been started (or [reset] returned to idle).
+  bool get isIdle => !_started;
 
-  /// Active seconds to persist with a completed set, or null before start.
-  ///
-  /// The value rounds up to whole seconds and is at least `1` once started,
-  /// matching [WorkoutTimer.ceilSeconds]. Paused time and time while the app
-  /// is not resumed are excluded by the caller pausing the run.
-  int? get activeSeconds => _timer.hasStarted ? _timer.ceilSeconds : null;
-
-  /// Exact active wall-clock time, excluding paused intervals.
-  Duration get elapsed => _timer.elapsed;
-
-  /// Starts a fresh run. Returns whether state changed.
-  ///
-  /// This is a no-op while already running or paused; the original
-  /// [startedAtUtc] is kept. Starting from idle records the current UTC instant
-  /// as [startedAtUtc].
-  bool start() {
-    if (_timer.hasStarted) return false;
-    _startedAtUtc = _clock().toUtc();
-    return _timer.start();
+  /// Exact active time measured by the monotonic clock, excluding pauses.
+  Duration get elapsed {
+    if (!_started) return Duration.zero;
+    final segmentStartedAt = _segmentStartedAt;
+    if (segmentStartedAt == null) return _banked;
+    final delta = _now() - segmentStartedAt;
+    if (delta.isNegative) return _banked;
+    return _banked + delta;
   }
 
-  /// Freezes active time at the current wall clock (for example when the app
-  /// leaves the resumed lifecycle state). Returns whether state changed.
-  bool pause() => _timer.pause();
+  /// Milliseconds to persist for the completed set.
+  ///
+  /// `null` means Start set was never tapped (untimed). Once started, a timed
+  /// set has at least a recorded zero value; fractional milliseconds are
+  /// truncated to whole milliseconds.
+  int? get timingActiveMs => _started ? elapsed.inMilliseconds : null;
 
-  /// Continues a paused run without counting the paused interval. Returns
-  /// whether state changed.
-  bool resume() => _timer.resume();
+  /// Number of rep marks recorded after Start.
+  int get markedReps => _repMarks.length;
 
-  /// Returns to idle with no start timestamp and no active time. Unsaved
-  /// timing is discarded. Returns whether state changed.
+  /// Recorded rep intervals in tap order, unmodifiable.
+  List<SetTimingRep> get repMarks => List.unmodifiable(_repMarks);
+
+  /// Starts active timing on the explicit Start set tap.
+  ///
+  /// This is a no-op after [start] or [stop]. A fresh run begins from the
+  /// current monotonic instant, so time before the tap is never counted.
+  bool start() {
+    if (_started) return false;
+    _started = true;
+    _stopped = false;
+    _banked = Duration.zero;
+    _segmentStartedAt = _now();
+    _repMarks.clear();
+    _lastMarkCumulativeMs = 0;
+    return true;
+  }
+
+  /// Pauses active timing when the app leaves the resumed lifecycle state.
+  bool pause() {
+    if (!isRunning) return false;
+    _banked = elapsed;
+    _segmentStartedAt = null;
+    return true;
+  }
+
+  /// Resumes a paused run when the app returns to the resumed state.
+  bool resume() {
+    if (!isPaused) return false;
+    _segmentStartedAt = _now();
+    return true;
+  }
+
+  /// Records the active interval since the previous mark, or since [start]
+  /// for the first mark. Only available while a run is actively running.
+  bool markRep() {
+    if (!isRunning) return false;
+    final cumulativeMs = elapsed.inMilliseconds;
+    final interval = cumulativeMs - _lastMarkCumulativeMs;
+    _repMarks.add(
+      SetTimingRep(
+        repIndex: _repMarks.length,
+        activeMs: interval < 0 ? 0 : interval,
+      ),
+    );
+    _lastMarkCumulativeMs = cumulativeMs;
+    return true;
+  }
+
+  /// Stops timing on save and freezes [timingActiveMs] and the recorded marks.
+  bool stop() {
+    if (!_started || _stopped) return false;
+    _banked = elapsed;
+    _segmentStartedAt = null;
+    _stopped = true;
+    return true;
+  }
+
+  /// Returns to idle, discarding the run and all unsaved timing. Back/cancel
+  /// can call this; widget disposal also discards the helper in memory.
   bool reset() {
-    final changed = _timer.reset();
-    if (changed) _startedAtUtc = null;
+    final changed =
+        _started ||
+        _stopped ||
+        _banked != Duration.zero ||
+        _segmentStartedAt != null ||
+        _repMarks.isNotEmpty;
+    _started = false;
+    _stopped = false;
+    _banked = Duration.zero;
+    _segmentStartedAt = null;
+    _repMarks.clear();
+    _lastMarkCumulativeMs = 0;
     return changed;
   }
 }

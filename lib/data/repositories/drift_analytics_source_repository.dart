@@ -461,8 +461,7 @@ ORDER BY e.occurred_at ASC, e.id ASC
       origin: parseRecordOrigin(row.origin),
       createdAtUtc: row.createdAt.toUtc(),
       updatedAtUtc: row.updatedAt.toUtc(),
-      startedAtUtc: row.startedAt?.toUtc(),
-      activeSeconds: row.activeSeconds,
+      timingActiveMs: row.timingActiveMs,
     );
   }
 

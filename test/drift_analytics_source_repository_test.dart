@@ -273,119 +273,110 @@ void main() {
     },
   );
 
-  test(
-    'analytics workout-set rows expose automatic timing read-only',
-    () async {
-      await database
-          .into(database.equipmentFamilies)
-          .insert(
-            EquipmentFamiliesCompanion.insert(
-              id: 'free_weights',
-              displayNameKey: 'equipment.family.free_weights',
-            ),
-          );
-      await database
-          .into(database.equipmentSubtypes)
-          .insert(
-            EquipmentSubtypesCompanion.insert(
-              id: 'barbell',
-              familyId: 'free_weights',
-              displayNameKey: 'equipment.subtype.barbell',
-            ),
-          );
-      await database
-          .into(database.exerciseEntries)
-          .insert(
-            ExerciseEntriesCompanion.insert(
-              id: 'Timing_Test_Exercise',
-              sourceId: 'Timing_Test_Exercise',
-              sourceName: 'Timing Test Exercise',
-              sourceRef: 'test@local',
-              canonicalNameKey: 'exercise.timing_test_exercise',
-              exerciseClass: 'compound',
-              trainingCategory: 'strength',
-              movementPattern: 'horizontal_push',
-              primaryEquipmentSubtypeId: 'barbell',
-              summaryKey: 'wiki.exercise.timing_test_exercise.summary',
-              techniqueSummaryKey:
-                  'wiki.exercise.timing_test_exercise.technique',
-              reviewState: 'reviewed',
-              lastReviewed: const Value('2026-12-30'),
-            ),
-          );
-      final sessionId = await database
-          .into(database.workoutLogs)
-          .insert(
-            WorkoutLogsCompanion.insert(
-              kind: 'strength',
-              localDate: '2026-12-30',
-            ),
-          );
-      final startedAt = DateTime.utc(2026, 12, 30, 9);
-      final completedAt = DateTime.utc(2026, 12, 30, 9, 1);
-      await database
-          .into(database.workoutSetLogs)
-          .insert(
-            WorkoutSetLogsCompanion.insert(
-              workoutLogId: sessionId,
-              exerciseId: 'Timing_Test_Exercise',
-              setIndex: 0,
-              localDate: '2026-12-30',
-              reps: const Value(10),
-              completedAt: Value(completedAt),
-              startedAt: Value(startedAt),
-              activeSeconds: const Value(42),
-            ),
-          );
-      await database
-          .into(database.workoutSetLogs)
-          .insert(
-            WorkoutSetLogsCompanion.insert(
-              workoutLogId: sessionId,
-              exerciseId: 'Timing_Test_Exercise',
-              setIndex: 1,
-              localDate: '2026-12-30',
-              reps: const Value(10),
-              completedAt: Value(completedAt.add(const Duration(minutes: 2))),
-              origin: const Value('imported'),
-            ),
-          );
-      await database
-          .into(database.workoutSetLogs)
-          .insert(
-            WorkoutSetLogsCompanion.insert(
-              workoutLogId: sessionId,
-              exerciseId: 'Timing_Test_Exercise',
-              setIndex: 2,
-              localDate: '2026-12-30',
-              reps: const Value(10),
-            ),
-          );
+  test('analytics workout-set rows expose active timing read-only', () async {
+    await database
+        .into(database.equipmentFamilies)
+        .insert(
+          EquipmentFamiliesCompanion.insert(
+            id: 'free_weights',
+            displayNameKey: 'equipment.family.free_weights',
+          ),
+        );
+    await database
+        .into(database.equipmentSubtypes)
+        .insert(
+          EquipmentSubtypesCompanion.insert(
+            id: 'barbell',
+            familyId: 'free_weights',
+            displayNameKey: 'equipment.subtype.barbell',
+          ),
+        );
+    await database
+        .into(database.exerciseEntries)
+        .insert(
+          ExerciseEntriesCompanion.insert(
+            id: 'Timing_Test_Exercise',
+            sourceId: 'Timing_Test_Exercise',
+            sourceName: 'Timing Test Exercise',
+            sourceRef: 'test@local',
+            canonicalNameKey: 'exercise.timing_test_exercise',
+            exerciseClass: 'compound',
+            trainingCategory: 'strength',
+            movementPattern: 'horizontal_push',
+            primaryEquipmentSubtypeId: 'barbell',
+            summaryKey: 'wiki.exercise.timing_test_exercise.summary',
+            techniqueSummaryKey: 'wiki.exercise.timing_test_exercise.technique',
+            reviewState: 'reviewed',
+            lastReviewed: const Value('2026-12-30'),
+          ),
+        );
+    final sessionId = await database
+        .into(database.workoutLogs)
+        .insert(
+          WorkoutLogsCompanion.insert(
+            kind: 'strength',
+            localDate: '2026-12-30',
+          ),
+        );
+    final completedAt = DateTime.utc(2026, 12, 30, 9, 1);
+    await database
+        .into(database.workoutSetLogs)
+        .insert(
+          WorkoutSetLogsCompanion.insert(
+            workoutLogId: sessionId,
+            exerciseId: 'Timing_Test_Exercise',
+            setIndex: 0,
+            localDate: '2026-12-30',
+            reps: const Value(10),
+            completedAt: Value(completedAt),
+            timingActiveMs: const Value(42000),
+          ),
+        );
+    await database
+        .into(database.workoutSetLogs)
+        .insert(
+          WorkoutSetLogsCompanion.insert(
+            workoutLogId: sessionId,
+            exerciseId: 'Timing_Test_Exercise',
+            setIndex: 1,
+            localDate: '2026-12-30',
+            reps: const Value(10),
+            completedAt: Value(completedAt.add(const Duration(minutes: 2))),
+            origin: const Value('imported'),
+          ),
+        );
+    await database
+        .into(database.workoutSetLogs)
+        .insert(
+          WorkoutSetLogsCompanion.insert(
+            workoutLogId: sessionId,
+            exerciseId: 'Timing_Test_Exercise',
+            setIndex: 2,
+            localDate: '2026-12-30',
+            reps: const Value(10),
+          ),
+        );
 
-      final range = LocalDateRange(
-        start: LocalDate(2026, 12, 29),
-        end: LocalDate(2026, 12, 30),
-      );
-      final completed = await source.readWorkoutSets(range: range);
-      expect(completed, hasLength(2));
-      final timed = completed.singleWhere((row) => row.setIndex == 0);
-      expect(timed.startedAtUtc, startedAt);
-      expect(timed.activeSeconds, 42);
-      expect(timed.completedAtUtc, completedAt);
-      final legacy = completed.singleWhere((row) => row.setIndex == 1);
-      expect(legacy.startedAtUtc, isNull);
-      expect(legacy.activeSeconds, isNull);
-      expect(legacy.origin, RecordOrigin.imported);
+    final range = LocalDateRange(
+      start: LocalDate(2026, 12, 29),
+      end: LocalDate(2026, 12, 30),
+    );
+    final completed = await source.readWorkoutSets(range: range);
+    expect(completed, hasLength(2));
+    final timed = completed.singleWhere((row) => row.setIndex == 0);
+    expect(timed.timingActiveMs, 42000);
+    expect(timed.completedAtUtc, completedAt);
+    final legacy = completed.singleWhere((row) => row.setIndex == 1);
+    expect(legacy.timingActiveMs, isNull);
+    expect(legacy.origin, RecordOrigin.imported);
 
-      final withIncomplete = await source.readWorkoutSets(
-        range: range,
-        includeIncomplete: true,
-      );
-      expect(withIncomplete, hasLength(3));
-      final incomplete = withIncomplete.singleWhere((row) => row.setIndex == 2);
-      expect(incomplete.completedAtUtc, isNull);
-      expect(incomplete.startedAtUtc, isNull);
-      expect(incomplete.activeSeconds, isNull);
-    },
-  );
+    final withIncomplete = await source.readWorkoutSets(
+      range: range,
+      includeIncomplete: true,
+    );
+    expect(withIncomplete, hasLength(3));
+    final incomplete = withIncomplete.singleWhere((row) => row.setIndex == 2);
+    expect(incomplete.completedAtUtc, isNull);
+    expect(incomplete.timingActiveMs, isNull);
+  });
 }

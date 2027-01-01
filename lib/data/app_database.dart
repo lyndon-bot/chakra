@@ -338,15 +338,11 @@ class WorkoutSetLogs extends Table {
   RealColumn get rpe => real().nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
 
-  /// Optional automatic set timing (F-027, schema v5): UTC instant when the
-  /// set editor opened for a new or incomplete set. Persisted only for
-  /// completed sets and only together with [activeSeconds].
-  DateTimeColumn get startedAt => dateTime().nullable()();
-
-  /// Optional automatic active set time in whole seconds (>= 0), excluding
-  /// time while the app was not resumed. Never derived from manual stopwatch
-  /// input; imported and pre-v5 rows keep both timing columns null.
-  IntColumn get activeSeconds => integer().nullable()();
+  /// Optional active set time in milliseconds (F-027, schema v5). `NULL`
+  /// means untimed (Start set was not tapped, or a pre-v5/imported row);
+  /// `0` is a recorded zero-duration timed set. Time while the app was not
+  /// resumed is excluded. Never reuses `duration_seconds`.
+  IntColumn get timingActiveMs => integer().nullable()();
   TextColumn get origin => text().withDefault(const Constant('manual'))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -361,11 +357,35 @@ class WorkoutSetLogs extends Table {
     "CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none'))",
     "CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL))",
     'CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10))',
-    'CHECK (active_seconds IS NULL OR active_seconds >= 0)',
-    'CHECK ((started_at IS NULL) = (active_seconds IS NULL))',
-    'CHECK (completed_at IS NOT NULL OR (started_at IS NULL AND active_seconds IS NULL))',
+    'CHECK (timing_active_ms IS NULL OR timing_active_ms >= 0)',
+    'CHECK (completed_at IS NOT NULL OR timing_active_ms IS NULL)',
     "CHECK (origin IN ('manual','imported'))",
     'CHECK (length(local_date) = 10)',
+  ];
+}
+
+/// Optional per-rep active intervals for a completed set (F-027, schema v5).
+///
+/// Rows are written only when the new set's Mark rep taps match its saved rep
+/// count; marks are between-mark active intervals, not tempo or sensors.
+/// Deleting the set (or its session) cascades to these rows. The composite
+/// unique constraint rejects duplicate rep indexes for a set.
+class WorkoutRepTimings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get setLogId =>
+      integer().references(WorkoutSetLogs, #id, onDelete: KeyAction.cascade)();
+  IntColumn get repIndex => integer()();
+  IntColumn get activeMs => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {setLogId, repIndex},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (rep_index >= 0)',
+    'CHECK (active_ms >= 0)',
   ];
 }
 
@@ -816,6 +836,7 @@ class UsageEvents extends Table {
     WorkoutBlocks,
     WorkoutBlockItems,
     WorkoutSetLogs,
+    WorkoutRepTimings,
     OwnerImportEntries,
     ZenTransactions,
     Milestones,
@@ -957,20 +978,23 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Schema v4 -> v5 (F-027): add optional automatic per-set timing to
-  /// `workout_set_logs`. Only the two new columns are introduced and existing
-  /// rows keep every value; both timing columns start NULL (pre-v5 manual and
-  /// imported rows have no automatic timing). The same `TableMigration` path
-  /// applies the >= 0, both-or-neither, and completed-only CHECK constraints.
+  /// Schema v4 -> v5 (F-027): add optional active set timing (`timing_active_ms`)
+  /// to `workout_set_logs` and create `workout_rep_timings` for optional
+  /// per-rep mark intervals. Existing rows keep every value and timing starts
+  /// NULL (no backfill); pre-v5 manual and imported rows remain untimed. The
+  /// table rebuild applies the >= 0 and completed-only CHECK constraints, and
+  /// the new rep table carries its own non-negative and composite unique
+  /// constraints with a cascading set FK.
   Future<void> _migrateV4ToV5(Migrator m) async {
     await m.alterTable(
       // Drift's SQLite table-rebuild helper is experimental in drift 2.31.
       // ignore: experimental_member_use
       TableMigration(
         workoutSetLogs,
-        newColumns: [workoutSetLogs.startedAt, workoutSetLogs.activeSeconds],
+        newColumns: [workoutSetLogs.timingActiveMs],
       ),
     );
+    await m.createTable(workoutRepTimings);
   }
 }
 

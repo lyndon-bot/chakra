@@ -319,6 +319,13 @@ void main() {
         '10',
       );
       await tester.pump();
+      final timingStart = find.byKey(
+        const ValueKey('workout.set.timing.start'),
+      );
+      await tester.ensureVisible(timingStart);
+      await tester.pumpAndSettle();
+      await tester.tap(timingStart);
+      await tester.pump();
       final saveSet = find.byKey(const ValueKey('workout.set.save'));
       await tester.ensureVisible(saveSet);
       await tester.pumpAndSettle();
@@ -329,11 +336,12 @@ void main() {
         final detail = await env.sessions.readSession(sessionId);
         expect(detail!.sets, hasLength(1));
         expect(
-          detail.sets.single.startedAtUtc,
+          detail.sets.single.timingActiveMs,
           isNotNull,
-          reason: 'quick/add set saves capture automatic timing',
+          reason: 'quick/add set saves capture explicit Start set timing',
         );
-        expect(detail.sets.single.activeSeconds, greaterThanOrEqualTo(1));
+        expect(detail.sets.single.timingActiveMs, greaterThanOrEqualTo(0));
+        expect(detail.sets.single.repTimings, isEmpty);
       });
       await tester.pump();
 

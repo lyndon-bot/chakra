@@ -1,161 +1,199 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/domain/workout/set_timing.dart';
 
-/// Mutable wall clock injected into [SetTiming] for deterministic tests.
-class _FakeClock {
-  _FakeClock([DateTime? start]) : now = start ?? DateTime.utc(2027, 1, 1, 12);
+/// Mutable monotonic elapsed-time source injected into [SetTiming].
+class _FakeMonotonicClock {
+  Duration now = Duration.zero;
 
-  DateTime now;
-
-  DateTime call() => now;
+  Duration call() => now;
 
   void advance(Duration delta) {
-    now = now.add(delta);
+    now += delta;
   }
 }
 
 void main() {
   group('SetTiming', () {
-    test('starts idle with no timing fields and no-op transitions', () {
-      final clock = _FakeClock();
+    test('stays untimed and idle until Start set is tapped', () {
+      final clock = _FakeMonotonicClock();
       final timing = SetTiming(clock: clock.call);
 
       expect(timing.hasStarted, isFalse);
       expect(timing.isIdle, isTrue);
       expect(timing.isRunning, isFalse);
       expect(timing.isPaused, isFalse);
-      expect(timing.startedAtUtc, isNull);
-      expect(timing.activeSeconds, isNull);
-      expect(timing.elapsed, Duration.zero);
+      expect(timing.isStopped, isFalse);
+      expect(timing.timingActiveMs, isNull);
+      expect(timing.repMarks, isEmpty);
+      expect(timing.markedReps, 0);
       expect(timing.pause(), isFalse);
       expect(timing.resume(), isFalse);
+      expect(timing.markRep(), isFalse);
+      expect(timing.stop(), isFalse);
       expect(timing.reset(), isFalse);
-      expect(timing.activeSeconds, isNull);
+
+      // Time passing before an explicit tap must not count.
+      clock.advance(const Duration(seconds: 30));
+      expect(timing.timingActiveMs, isNull);
+      expect(timing.elapsed, Duration.zero);
     });
 
     test(
-      'start records UTC start and clamps active seconds to at least one',
+      'start requires the tap and records a zero-minimum millisecond value',
       () {
-        final start = DateTime.utc(2027, 1, 1, 12);
-        final clock = _FakeClock(start);
+        final clock = _FakeMonotonicClock();
         final timing = SetTiming(clock: clock.call);
 
+        clock.advance(const Duration(seconds: 10));
         expect(timing.start(), isTrue);
         expect(timing.isRunning, isTrue);
         expect(timing.hasStarted, isTrue);
-        expect(timing.startedAtUtc, start);
-        expect(timing.elapsed, Duration.zero);
-        expect(
-          timing.activeSeconds,
-          1,
-          reason: 'a started set has a minimum of one active second',
-        );
-
-        // Starting again never restarts the run or replaces the start instant.
-        clock.advance(const Duration(seconds: 2));
+        expect(timing.timingActiveMs, 0);
         expect(timing.start(), isFalse);
-        expect(timing.startedAtUtc, start);
-        expect(timing.elapsed, const Duration(seconds: 2));
-        expect(timing.activeSeconds, 2);
+
+        clock.advance(const Duration(milliseconds: 1500));
+        expect(timing.timingActiveMs, 1500);
+        expect(timing.elapsed, const Duration(milliseconds: 1500));
+
+        clock.advance(const Duration(microseconds: 999));
+        expect(
+          timing.timingActiveMs,
+          1500,
+          reason: 'fractional milliseconds truncate to whole milliseconds',
+        );
+        clock.advance(const Duration(microseconds: 1));
+        expect(timing.timingActiveMs, 1501);
       },
     );
 
-    test('active seconds round up at whole-second boundaries', () {
-      const cases = <(Duration, int)>[
-        (Duration.zero, 1),
-        (Duration(microseconds: 1), 1),
-        (Duration(milliseconds: 999), 1),
-        (Duration(seconds: 1), 1),
-        (Duration(seconds: 1, microseconds: 1), 2),
-        (Duration(milliseconds: 1500), 2),
-        (Duration(seconds: 2), 2),
-        (Duration(seconds: 2, microseconds: 1), 3),
-      ];
-
-      for (final (elapsed, expected) in cases) {
-        final clock = _FakeClock();
-        final timing = SetTiming(clock: clock.call);
-        timing.start();
-        clock.advance(elapsed);
-        expect(timing.activeSeconds, expected, reason: 'active for $elapsed');
-        expect(timing.elapsed, elapsed, reason: 'exact elapsed for $elapsed');
-      }
-    });
-
-    test('pause and resume exclude background time from active seconds', () {
-      final start = DateTime.utc(2027, 1, 1, 12);
-      final clock = _FakeClock(start);
+    test('pause and resume exclude foreground-inactive time', () {
+      final clock = _FakeMonotonicClock();
       final timing = SetTiming(clock: clock.call);
       timing.start();
 
-      clock.advance(const Duration(milliseconds: 1400));
+      clock.advance(const Duration(milliseconds: 1200));
       expect(timing.pause(), isTrue);
       expect(timing.isPaused, isTrue);
       expect(timing.isRunning, isFalse);
-      expect(timing.startedAtUtc, start);
-      expect(timing.activeSeconds, 2);
+      expect(timing.timingActiveMs, 1200);
 
-      // A long interval away from the app is excluded.
       clock.advance(const Duration(hours: 2));
-      expect(timing.elapsed, const Duration(milliseconds: 1400));
-      expect(timing.activeSeconds, 2);
+      expect(timing.timingActiveMs, 1200);
       expect(timing.pause(), isFalse);
       expect(timing.resume(), isTrue);
       expect(timing.isRunning, isTrue);
-      expect(timing.startedAtUtc, start);
 
-      clock.advance(const Duration(milliseconds: 600));
-      expect(timing.elapsed, const Duration(seconds: 2));
-      expect(timing.activeSeconds, 2);
-      clock.advance(const Duration(milliseconds: 100));
-      expect(timing.activeSeconds, 3);
-      expect(timing.startedAtUtc, start);
+      clock.advance(const Duration(milliseconds: 800));
+      expect(timing.timingActiveMs, 2000);
     });
 
-    test('backwards clock never goes negative or regresses active time', () {
-      final start = DateTime.utc(2027, 1, 1, 12);
-      final clock = _FakeClock(start);
+    test(
+      'Mark rep records between-mark intervals from the same active clock',
+      () {
+        final clock = _FakeMonotonicClock();
+        final timing = SetTiming(clock: clock.call);
+        timing.start();
+
+        clock.advance(const Duration(milliseconds: 500));
+        expect(timing.markRep(), isTrue);
+        expect(timing.markedReps, 1);
+        expect(timing.repMarks.single.repIndex, 0);
+        expect(timing.repMarks.single.activeMs, 500);
+
+        clock.advance(const Duration(milliseconds: 300));
+        expect(timing.markRep(), isTrue);
+        expect(timing.repMarks[1].repIndex, 1);
+        expect(timing.repMarks[1].activeMs, 300);
+
+        // Background time between marks is excluded from the next interval.
+        clock.advance(const Duration(milliseconds: 200));
+        expect(timing.pause(), isTrue);
+        clock.advance(const Duration(seconds: 45));
+        expect(timing.resume(), isTrue);
+        clock.advance(const Duration(milliseconds: 400));
+        expect(timing.markRep(), isTrue);
+        expect(timing.repMarks[2].repIndex, 2);
+        expect(timing.repMarks[2].activeMs, 600);
+
+        expect(timing.timingActiveMs, 1400);
+        expect(timing.repMarks.map((mark) => mark.activeMs).toList(), [
+          500,
+          300,
+          600,
+        ]);
+      },
+    );
+
+    test(
+      'marks are unavailable before Start, while paused, and after stop',
+      () {
+        final clock = _FakeMonotonicClock();
+        final timing = SetTiming(clock: clock.call);
+        expect(timing.markRep(), isFalse);
+
+        timing.start();
+        clock.advance(const Duration(milliseconds: 100));
+        timing.pause();
+        expect(timing.markRep(), isFalse);
+        expect(timing.repMarks, isEmpty);
+
+        timing.resume();
+        clock.advance(const Duration(milliseconds: 200));
+        expect(timing.markRep(), isTrue);
+        expect(timing.repMarks.single.activeMs, 300);
+
+        expect(timing.stop(), isTrue);
+        expect(timing.stop(), isFalse);
+        expect(timing.markRep(), isFalse);
+        expect(timing.repMarks, hasLength(1));
+      },
+    );
+
+    test('stop freezes timing and marks at save time', () {
+      final clock = _FakeMonotonicClock();
       final timing = SetTiming(clock: clock.call);
       timing.start();
-      clock.advance(const Duration(seconds: 5));
-      expect(timing.elapsed, const Duration(seconds: 5));
-      expect(timing.activeSeconds, 5);
-      expect(timing.startedAtUtc, start);
+      clock.advance(const Duration(milliseconds: 2500));
+      expect(timing.markRep(), isTrue);
 
-      // Clock jumps before the start instant: high-water time is held.
-      clock.now = start.subtract(const Duration(seconds: 10));
-      expect(timing.elapsed, const Duration(seconds: 5));
-      expect(timing.activeSeconds, 5);
-      expect(timing.startedAtUtc, start);
+      expect(timing.stop(), isTrue);
+      expect(timing.isStopped, isTrue);
+      expect(timing.isRunning, isFalse);
+      expect(timing.timingActiveMs, 2500);
 
-      // Once wall time catches up past the old high-water mark, it follows it.
-      clock.now = start.add(const Duration(seconds: 6));
-      expect(timing.elapsed, const Duration(seconds: 6));
-      expect(timing.activeSeconds, 6);
+      clock.advance(const Duration(seconds: 30));
+      expect(timing.timingActiveMs, 2500);
+      expect(timing.pause(), isFalse);
+      expect(timing.resume(), isFalse);
     });
 
-    test('reset discards unsaved draft timing and allows a fresh start', () {
-      final start = DateTime.utc(2027, 1, 1, 12);
-      final clock = _FakeClock(start);
+    test('set timing is recorded even when no rep marks are tapped', () {
+      final clock = _FakeMonotonicClock();
       final timing = SetTiming(clock: clock.call);
       timing.start();
-      clock.advance(const Duration(seconds: 4));
-      expect(timing.activeSeconds, 4);
+      clock.advance(const Duration(milliseconds: 725));
+      expect(timing.repMarks, isEmpty);
+      expect(timing.timingActiveMs, 725);
+    });
+
+    test('reset discards unsaved timing and returns to idle', () {
+      final clock = _FakeMonotonicClock();
+      final timing = SetTiming(clock: clock.call);
+      timing.start();
+      clock.advance(const Duration(milliseconds: 400));
+      timing.markRep();
+      timing.stop();
 
       expect(timing.reset(), isTrue);
       expect(timing.isIdle, isTrue);
-      expect(timing.startedAtUtc, isNull);
-      expect(timing.activeSeconds, isNull);
-      expect(timing.elapsed, Duration.zero);
+      expect(timing.hasStarted, isFalse);
+      expect(timing.timingActiveMs, isNull);
+      expect(timing.repMarks, isEmpty);
+      expect(timing.reset(), isFalse);
 
-      clock.advance(const Duration(minutes: 5));
+      clock.advance(const Duration(seconds: 5));
       expect(timing.start(), isTrue);
-      expect(
-        timing.startedAtUtc,
-        start.add(const Duration(minutes: 5, seconds: 4)),
-        reason: 'a fresh run captures a fresh start time',
-      );
-      expect(timing.activeSeconds, 1);
+      expect(timing.timingActiveMs, 0);
     });
   });
 }

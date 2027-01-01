@@ -118,8 +118,7 @@ final class AnalyticsWorkoutSetRow {
     required this.origin,
     required this.createdAtUtc,
     required this.updatedAtUtc,
-    this.startedAtUtc,
-    this.activeSeconds,
+    this.timingActiveMs,
   });
 
   /// Stable row ID.
@@ -167,15 +166,11 @@ final class AnalyticsWorkoutSetRow {
   /// UTC update timestamp.
   final DateTime updatedAtUtc;
 
-  /// Optional automatic set-timing start (UTC), read-only. Existing/imported
-  /// rows may be null. No analytics metric consumes this field yet; it is
-  /// exposed as source data only.
-  final DateTime? startedAtUtc;
-
-  /// Optional automatic active set time in whole seconds, read-only. Null for
-  /// imported/existing rows without automatic timing. Per-rep averages are
-  /// derived later and never stored.
-  final int? activeSeconds;
+  /// Optional active set time in milliseconds, read-only. Null means untimed
+  /// (pre-v5/imported or Start set not tapped); 0 is a recorded zero value.
+  /// No analytics metric consumes this field yet and no per-rep aggregate is
+  /// exposed here.
+  final int? timingActiveMs;
 }
 
 /// Analytics source row for `meal_logs` (notes and raw content omitted).

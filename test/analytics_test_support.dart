@@ -290,8 +290,7 @@ AnalyticsWorkoutSetRow workoutSet({
   bool completed = true,
   DateTime? completedAtUtc,
   DateTime? updatedAtUtc,
-  DateTime? startedAtUtc,
-  int? activeSeconds,
+  int? timingActiveMs,
 }) {
   return AnalyticsWorkoutSetRow(
     id: id,
@@ -309,8 +308,7 @@ AnalyticsWorkoutSetRow workoutSet({
     origin: origin,
     createdAtUtc: analyticsBaseUtc,
     updatedAtUtc: updatedAtUtc ?? analyticsBaseUtc,
-    startedAtUtc: startedAtUtc,
-    activeSeconds: activeSeconds,
+    timingActiveMs: timingActiveMs,
   );
 }
 
