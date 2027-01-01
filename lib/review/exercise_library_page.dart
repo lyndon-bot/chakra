@@ -2625,7 +2625,7 @@ class _HowToCard extends StatelessWidget {
             const _InfoCard(
               icon: Icons.info_outline_rounded,
               text:
-                  'The reference source has no written steps for this exercise. Use the muscle map and the licensed illustration where one exists.',
+                  'The reference source has no written steps for this exercise. Use the muscle map and the illustration where one exists.',
             )
           else ...[
             const Text('STEP FLOW', style: _eyebrow),

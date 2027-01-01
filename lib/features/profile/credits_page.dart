@@ -118,8 +118,7 @@ class _CreditsPageState extends State<CreditsPage> {
                       ? const _CreditEntry(
                           title: 'Pases visuales 3D renderizados',
                           holder: 'Arte del proyecto Zen Monkey',
-                          license:
-                              'Propuesta de revisión generada por el proyecto',
+                          license: 'Renders 3D generados por el proyecto',
                           detail:
                               'Los pases 3D del avatar, el atlas corporal y las ilustraciones de técnica son renders sintéticos generados por el proyecto. Los archivos base SVG/fotos aceptados siguen incluidos y sus entradas de atribución se conservan arriba.',
                         )

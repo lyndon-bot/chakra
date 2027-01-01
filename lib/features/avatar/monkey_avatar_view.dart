@@ -163,8 +163,8 @@ class MonkeyAvatarView extends StatelessWidget {
 
 /// Seeded figure layer: approved split figure, hue shift, proportions, outfit.
 ///
-/// On the F-036 review branch the figure layer is the staged 24-frame idle
-/// flipbook; reduced motion holds f0000 statically. Hue, clothing, and seeded
+/// For F-036 the figure layer is the 24-frame idle flipbook; reduced motion
+/// holds f0000 statically. Hue, clothing, and seeded
 /// proportion transforms wrap the figure and are unchanged.
 class _MonkeyFigure extends StatefulWidget {
   const _MonkeyFigure({required this.appearance, required this.stageNumber});

@@ -67,8 +67,14 @@ class _ExerciseHowToCardState extends State<ExerciseHowToCard> {
           widget.locale,
         );
       case 'main':
+      case 'position':
         return widget.vocabulary.text(
           'workout.detail.position_main',
+          widget.locale,
+        );
+      case 'hold':
+        return widget.vocabulary.text(
+          'workout.detail.position_hold',
           widget.locale,
         );
       default:
