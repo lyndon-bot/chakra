@@ -52,34 +52,32 @@ void main() {
     },
   );
 
-  test('F-036 body atlas masks match canonical layer availability', () {
+  test('shared body map uses the accepted 2D SVG diagram', () {
     final expected = muscleGroupVisuals.values
         .where((visual) => visual.hasBodyLayer)
         .map((visual) => visual.id)
         .toSet();
-    final layers = Directory('assets/taxonomy/3d')
+    final layers = Directory('assets/taxonomy')
         .listSync()
         .whereType<File>()
-        .where((file) => file.path.endsWith('.png'))
+        .where((file) => file.path.endsWith('.svg'))
         .map((file) => file.uri.pathSegments.last)
         .where((name) => name.startsWith('layer_'))
         .toSet();
-    expect(layers, hasLength(21));
-    expect(layers, containsAll(expected.map((id) => 'layer_$id.png')));
-    for (final id in ['lower-back', 'ribs', 'serratus']) {
-      expect(layers.contains('layer_$id.png'), isFalse, reason: id);
-    }
+    expect(layers, containsAll(expected.map((id) => 'layer_$id.svg')));
     for (final id in expected) {
       final file = File(bodyLayerDisplayAssetForId(id));
       expect(file.existsSync(), isTrue, reason: file.path);
+      expect(bodyLayerDisplayAssetForId(id), 'assets/taxonomy/layer_$id.svg');
     }
-    final front = File('assets/taxonomy/3d/body_front.png').readAsBytesSync();
-    final back = File('assets/taxonomy/3d/body_back.png').readAsBytesSync();
-    expect(_pngSize(front), (587, 1137));
-    expect(_pngSize(back), (596, 1133));
-    // The accepted SVG baseline stays present for the toggle/A-B build.
+    expect(bodyFrontDisplayAsset(), 'assets/taxonomy/body_front.svg');
+    expect(bodyBackDisplayAsset(), 'assets/taxonomy/body_back.svg');
     expect(File('assets/taxonomy/body_front.svg').existsSync(), isTrue);
     expect(File('assets/taxonomy/body_back.svg').existsSync(), isTrue);
+    // The rendered 3D body atlas is retired from the app package but remains
+    // archived with the render masters for provenance.
+    expect(Directory('assets/taxonomy/3d').existsSync(), isFalse);
+    expect(Directory('art/renders/atlas/masks').existsSync(), isTrue);
   });
 
   test('F-036 exercise renders preserve all 411 names and paths', () {
@@ -120,7 +118,7 @@ void main() {
     }
   });
 
-  test('F-036 selection follows the compile-time toggle', () {
+  test('F-036 selection follows the toggle while the body map stays 2D', () {
     expect(
       avatarSceneAsset(1),
       kUse3dVisualPasses
@@ -139,30 +137,17 @@ void main() {
           ? 'assets/avatars/3d/stage_1_front.webp'
           : 'assets/avatars/stage_1_front.svg',
     );
+    // Body map paths stay on the 2D baseline regardless of the 3D pass toggle.
     expect(
       bodyBaseDisplayAsset(MuscleBodyView.front),
-      kUse3dVisualPasses
-          ? 'assets/taxonomy/3d/body_front.png'
-          : 'assets/taxonomy/body_front.svg',
+      'assets/taxonomy/body_front.svg',
     );
     expect(
       bodyBaseDisplayAsset(MuscleBodyView.back),
-      kUse3dVisualPasses
-          ? 'assets/taxonomy/3d/body_back.png'
-          : 'assets/taxonomy/body_back.svg',
+      'assets/taxonomy/body_back.svg',
     );
-    expect(
-      bodyLayerDisplayAssetForId('abs'),
-      kUse3dVisualPasses
-          ? 'assets/taxonomy/3d/layer_abs.png'
-          : 'assets/taxonomy/layer_abs.svg',
-    );
+    expect(bodyLayerDisplayAssetForId('abs'), 'assets/taxonomy/layer_abs.svg');
   });
-}
-
-(int, int) _pngSize(Uint8List bytes) {
-  final data = ByteData.sublistView(bytes);
-  return (data.getUint32(16), data.getUint32(20));
 }
 
 int _u24(Uint8List bytes, int offset) =>

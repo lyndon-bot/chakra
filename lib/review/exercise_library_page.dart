@@ -330,7 +330,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                   const _InfoCard(
                     icon: Icons.layers_outlined,
                     text:
-                        'F-036: 3D-rendered avatar, body-atlas, and technique illustrations are shown. Accepted SVG/photo baseline files remain packaged for A/B builds.',
+                        'F-036: 3D-rendered avatar and technique illustrations are shown; the shared muscle body map uses the accepted 2D SVG baseline. Accepted SVG/photo baseline files remain packaged for A/B builds.',
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -2876,7 +2876,7 @@ class _AttributionNote extends StatelessWidget {
     return Center(
       child: Text(
         kUse3dVisualPasses
-            ? 'F-036: 3D-rendered avatar, body-atlas, and technique illustrations are project-generated; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
+            ? 'F-036: 3D-rendered avatar and technique illustrations are project-generated; the shared muscle body map uses the accepted 2D SVG baseline; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
             : 'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
         textAlign: TextAlign.center,
         style: const TextStyle(

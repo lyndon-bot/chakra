@@ -13,6 +13,12 @@ extension and shipped in the v1.3.0 production release (tag `v1.3.0`, main merge
 workflow run `53168022136`, 2027-01-01). See
 [PHASE12_V1_3_0_RELEASE_EVIDENCE.md](PHASE12_V1_3_0_RELEASE_EVIDENCE.md).
 
+**Post-v1.3.0 owner follow-up (D-72):** the shared muscle body maps were reverted
+to the accepted 2D SVG baseline across the application, and the 3D body-atlas
+app assets were removed from packaging (render masters remain under
+`art/renders/atlas/`). The 3D avatar and exercise-technique passes remain. See
+[PHASE13_BODY_MAP_2D_REVERT.md](PHASE13_BODY_MAP_2D_REVERT.md).
+
 ## Scope (F-036)
 
 1. **Avatar raster passes:** `stage_N_scene/figure/front.webp` replace the SVG stack layers in

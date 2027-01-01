@@ -99,6 +99,12 @@ the owner-approved F-036 interactive-motion extension (D-71). See
 [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md)
 for evidence and adaptations.
 
+**Post-v1.3.0 body-map follow-up (D-72):** the shared muscle body map uses the
+accepted 2D SVG baseline across the app. The 3D body-atlas app assets were
+removed from packaging (render masters stay under `art/renders/atlas/`); the 3D
+avatar and exercise-technique passes are unchanged. See
+[PHASE13_BODY_MAP_2D_REVERT.md](PHASE13_BODY_MAP_2D_REVERT.md).
+
 ## 3. Hard constraints (don't regress)
 
 - **Offline/local-only:** no `INTERNET` permission, no network paths (P-001/2).

@@ -3,11 +3,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../workout/muscle_group_visuals.dart';
 
-/// Compile-time switch for the F-036 3D visual passes.
+/// Compile-time switch for the F-036 3D avatar and exercise-technique passes.
 ///
 /// The accepted SVG/photo assets remain packaged as a baseline. Defaults to the
 /// owner-approved 3D passes; build with
 /// `--dart-define=ZEN_3D_VISUAL_PASSES=false` to compare the baseline assets.
+/// The shared muscle-body map is intentionally not controlled by this switch:
+/// the owner directed it to use the accepted 2D SVG diagram across the app.
 const bool kUse3dVisualPasses = bool.fromEnvironment(
   'ZEN_3D_VISUAL_PASSES',
   defaultValue: true,
@@ -44,10 +46,13 @@ String avatarIdleFrameAsset(int stage, int frame) {
   return 'assets/avatars/idle/stage_$stage/f${wrapped.toString().padLeft(4, '0')}.webp';
 }
 
-/// Legible staged body base for [view].
-String bodyBaseDisplayAsset(MuscleBodyView view) => kUse3dVisualPasses
-    ? 'assets/taxonomy/3d/body_${view.name}.png'
-    : muscleBodyBaseAsset(view);
+/// Legible 2D body base for [view].
+///
+/// Owner direction (2027-01-01): the shared body map uses the accepted 2D SVG
+/// diagram across workout, coverage, search, and exercise-detail surfaces.
+/// The 3D body-atlas masters remain archived under `art/renders/atlas/` but
+/// are not packaged or selected by the application.
+String bodyBaseDisplayAsset(MuscleBodyView view) => muscleBodyBaseAsset(view);
 
 /// Legible staged front body base.
 String bodyFrontDisplayAsset() => bodyBaseDisplayAsset(MuscleBodyView.front);
@@ -55,10 +60,9 @@ String bodyFrontDisplayAsset() => bodyBaseDisplayAsset(MuscleBodyView.front);
 /// Legible staged back body base.
 String bodyBackDisplayAsset() => bodyBaseDisplayAsset(MuscleBodyView.back);
 
-/// Legible staged group layer for [groupId].
-String bodyLayerDisplayAssetForId(String groupId) => kUse3dVisualPasses
-    ? 'assets/taxonomy/3d/layer_$groupId.png'
-    : 'assets/taxonomy/layer_$groupId.svg';
+/// Legible 2D group layer for [groupId].
+String bodyLayerDisplayAssetForId(String groupId) =>
+    'assets/taxonomy/layer_$groupId.svg';
 
 /// Legible staged group layer for [visual].
 String bodyLayerDisplayAsset(MuscleGroupVisual visual) =>

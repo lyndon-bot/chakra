@@ -1499,6 +1499,16 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   `b43952ea5c02527243948ad5e7e5a5db174a64119e532e1c6d83cfa238140fc3`, production-signed,
   zero `INTERNET`. The owner API 34 data was not modified by the release step.
 
+## 2027-01-01 — Shared body map reverted to 2D SVG
+
+- [Coder] Owner directed reverting the 3D body map to a 2D image across the application.
+  `bodyBaseDisplayAsset`/`bodyLayerDisplayAssetForId` now always select the accepted SVG body
+  diagram; `assets/taxonomy/3d/` was removed from app packaging (masters retained under
+  `art/renders/atlas/`); credits/review copy updated. 3D avatar and exercise-technique passes
+  remain. Analyzer clean; 995/995 full suite and 18 targeted tests passed. Branch
+  `fix/body-2d-map`; no patch/production release approved.
+- [Approver direction] Owner request 2027-01-01 — D-72. No release approval implied.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
