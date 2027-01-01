@@ -110,14 +110,14 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 - **F-024** (Phase 8A core implemented; Tester-reviewed via Phase 8A/batch reviews) immersive active-exercise focus.
 - **F-025** (batch 2; Tester done) previous-performance autofill + contextual exercise suggestions.
 - **F-026** (batch 2; Tester done) quick plan/start/mark-set executor.
-- **F-027** (owner approved schema v5 design/implementation 2027-01-01; post-1.2.0) automatic set/rep timing capture.
+- **F-027** (owner-approved 2027-01-01; implemented in develop; Tester review pending) automatic set timing: schema v5 `timing_active_ms` + `workout_rep_timings`, explicit Start set and optional Mark rep, foreground-active monotonic time, completed new sets only, no app-kill resume, no per-rep sensor inference, storage only until a timing analytics contract is approved. D-69; 974 integrated tests passing before Tester review.
 - **F-028** (batch 2; Tester done within approved non-medical scope; owner threshold/copy/legal gates remain) form/injury-risk warnings.
 - **F-029** (first batch; Tester done; scoped local plate-color scan, user confirmation, no food naming/calories) on-device meal-photo support.
 - **F-030** (batch 2 in-session slice; Tester done; persistence/timing deferred) per-exercise and session pause/stop across timed kinds (no nutrition timer).
-- **F-031** (B-011 physical check reported passed 2027-01-01; post-1.2.0 under consent/protocol gate) shared exercise/machine queue with dual independent local logging.
-- **F-032** (owner approved real-boot quote loading view 2027-01-01; post-1.2.0, no artificial delay/B-012 watch) startup quote/animation loading screen.
+- **F-031** (owner-approved protocol v2 2027-01-01; implemented in develop; Tester review pending) shared exercise/machine dual mode: consent-gated host queue (canonical exercise + optional equipment; cap 20), per-person active-item completed-set count and latest reps/load/RPE, existing summary/cheers, explicit both-phone consent before data, protocol v2-only, immediate revoke/stop sharing, no persistence/cloud/merged logs. D-70. Equipment-aware per-item counts are not available in local set rows (counts match by canonical exercise ID).
+- **F-032** (owner-approved 2027-01-01; implemented in develop; Tester review pending) real-boot quote loading view: deterministic local approved quote/attribution/license/gate copy while the profile gate loads, honest loading/empty/error fallbacks, reduced motion, no fake delay and no quote gating of profile resolution. Pre-`runApp` seeding remains outside the view; B-012 cold-start measurement remains open.
 - **F-033** (first batch; Tester done) first-run guided tutorial with replay.
-- **F-034** (owner approved read-only fields 2027-01-01; implement post-1.2.0) preferences-only read-only formula/explain mode.
+- **F-034** (owner-approved fields 2027-01-01; implemented in develop; Tester review pending) preferences-only read-only formula reference: D-64 fields and current D-07/D-50/cardio/M-WRK-04/muscle/F-028/streak/quote-index rules sourced from live domain helpers; no edit controls, raw dumps, debug/cheat actions, or schema/network changes. English-only page copy; localization/legal copy gates remain.
 - **F-035** (audited/done for approved batches; [CROSS_MODULE_CONSISTENCY.md](../CROSS_MODULE_CONSISTENCY.md) + static guards; deferred features excluded) cross-module consistency matrix.
 
 See [PHASE8_PLAN.md](../PHASE8_PLAN.md) for risks, gates, and the full owner decision list.

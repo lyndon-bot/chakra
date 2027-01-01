@@ -65,14 +65,14 @@ specification. Phase 8A partially covered F-023/F-024/F-026; F-023 is now fully 
 | F-024 | Immersive active-exercise focus refinement | Phase 8A core implemented and reviewed through Phase 8A/batch Tester passes. |
 | F-025 | Previous-performance autofill + contextual exercise suggestions | **Batch 2 Tester done**; implementation in local 1.2.0+14 candidate. |
 | F-026 | Quick plan/start/mark-set executor | **Batch 2 Tester done** (in-memory quick list). |
-| F-027 | Automatic set/rep timing capture for analytics | Deferred; timing semantics/schema contract gate. |
+| F-027 | Automatic set/rep timing capture for analytics | Implemented in develop (review pending): schema v5, explicit Start set + Mark rep, foreground-active timing, storage only (D-69). |
 | F-028 | Form/injury-risk warnings | **Batch 2 Tester done as neutral load check**; owner threshold/surface approval + legal/Exercise Scientist/ES copy review pending. |
 | F-029 | On-device meal-photo recognition & storage | **Done** (first batch; Tester signed off): scoped local plate-color scan, no food naming/calories/photo storage, MealEditor button. |
 | F-030 | Per-exercise and session pause/stop for all timed kinds | **Batch 2 in-session slice Tester done** (set stopwatch, rest pause/dismiss, session banner, cardio stopwatch); persistence/timing still deferred. |
-| F-031 | Shared exercise/machine queue with dual independent logging | Deferred until B-011 physical two-phone check; consent/protocol gate. |
-| F-032 | Startup quote/animation loading screen | Deferred until B-012 startup measurement; P1.8 gate. |
+| F-031 | Shared exercise/machine queue with dual independent logging | Implemented protocol v2 in develop (review pending): consent-gated host queue/latest-set summary; B-011 passed; two-device UAT pending (D-70). |
+| F-032 | Startup quote/animation loading screen | Implemented in develop (review pending): profile-gate quote view, no artificial delay; B-012 device measurement still open. |
 | F-033 | First-run guided tutorial with replay | **Done** (first batch; Tester signed off): root auto-show after profile creation, Settings replay, accessible/reduced-motion. |
-| F-034 | Preferences-only formula/math “explain” mode | Deferred until formulas stabilize; read-only/no mutation. |
+| F-034 | Preferences-only formula/math “explain” mode | Implemented in develop (review pending): read-only formula reference from live domain helpers; English-only/legal gate open. |
 | F-035 | Cross-module consistency matrix | **Audited/done for approved batches** — [CROSS_MODULE_CONSISTENCY.md](CROSS_MODULE_CONSISTENCY.md) + `cross_module_consistency_test.dart`; deferred features excluded. |
 
 

@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.13 (2027-01-01; Zen Monkey v1.2.1 bugfix published; v1.2.0 previously; Phase 8A/8B and F-035 complete; F-036 3D passes owner-approved and merged to develop with follow-ups; post-1.2.0 F-034/F-027/F-032/F-031 still approved for later phases)
+**Plan version:** 3.14 (2027-01-01; Zen Monkey v1.2.1 bugfix published; F-036 owner-approved/merged; post-1.2.0 F-034/F-027/F-032/F-031 implemented on develop for the bundled next release, Tester review pending; no production tag for the bundle)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -9,7 +9,7 @@ complete. D-05–D-09 and D-22–D-49 are resolved; feature proposals are approv
 accepted the P1.9 schema v2 migration and the full P1.12 wiki dataset by instructing "merge and
 continue": the P1.9 migration merge is `3f3fce4`, the P1.12 dataset merge is `9d3a18d`, the
 acceptance UI merge is `ec72f17`, and the dataset acceptance states merge is `f6f2c89`. Schema v2
-was accepted; **schema v4 is current** (Phase 6 body-composition columns; v3 owner-import mapping table; see
+was accepted; **schema v5 is current** (F-027 set/rep timing; v4 body-composition columns; v3 owner-import mapping table; see
 [SCHEMA.md](SCHEMA.md)). P1.12 review states are approved for 174 muscle claims, 2,691 exercise claims, and
 120 term claims; citations remain `reviewed` (104 muscle, 106 exercise, 0 term); evidence grades
 and caveats are unchanged (muscle E2/E3/E4 = 96/54/24; all exercise/term claims E4; no E1
@@ -67,6 +67,20 @@ production certificate. The published APK was installed on API 34 and owner data
 (103 logs / 2,545 sets / 957 owner entries / 2,060 coins / 62 quotes / schema 4). Post-release work
 approved by the owner: F-034 read-only formula reference, F-027 schema v5 automatic timing, F-032
 real-boot quote loading, and F-031 shared dual mode (B-011 reported passed).
+
+**v1.2.1 published and bundled candidate in develop (2027-01-01):** The production tag workflow
+published [v1.2.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.2.1) from main commit
+`efc2473` (run `53109029739`; 83,948,550 bytes, SHA-256
+`fa50b22b4fef40e9432b83b53a3c39238011f38ca063379ac19fccf36924ddd6`; release notes corrected for
+B-016). F-036's 3D visual passes were owner-approved, merged (merge `cc903a6`), production
+how-to card and WebP idle optimization added (`73da7f8`); latest F-036 review candidate
+`review-9d4bb2a`. The owner then chose to bundle F-036 with F-034/F-027/F-032/F-031 rather than
+release F-036 alone (D-68), and answered the remaining F-027/F-031 design gates (D-69/D-70).
+All four features are implemented on develop: read-only formula reference, real-boot quote
+loading view, schema v5 explicit Start/Mark set timing, and protocol-v2 consent-gated shared
+queue/latest-set room. Integrated analyzer is clean and the local full suite passed **974
+tests**; Tester verification, device/UAT evidence, docs evidence, and a fresh review
+pre-release are still required. No production tag/main push is authorized for this bundle.
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
@@ -520,6 +534,8 @@ before Phase 2 are explicitly gated.
 | **D-66** | v1.2.1 bugfix production release | **Owner-approved 2027-01-01:** publish a v1.2.1 bugfix release now for the duplicate exercise-detail fix (B-017), before the F-036 3D integration. Explicit production release approval; F-036 is not part of v1.2.1. | v1.2.1 release | Approver + Router |
 | **D-67** | F-036 asset sign-off and follow-up scope | **Owner-approved 2027-01-01:** accept the staged 3D visual passes and merge `review/3d-visual-passes` into `develop`; add the 3D technique illustrations to the production ExerciseDetailPage; optimize the idle-frame packaging before any production release of F-036. No production release of F-036 is authorized by this approval. | Post-v1.2.1 work | Approver + Router + Coder + Tester |
 | **D-68** | F-036 production release timing | **Owner decision 2027-01-01:** bundle F-036 with the remaining approved features F-034/F-027/F-032/F-031 before the next production release. F-036 stays merged in `develop`; latest review candidate `review-9d4bb2a`; do not publish an F-036-only production release. | Next bundled release | Approver + Router |
+| **D-69** | F-027 timing capture contract | **Owner-approved 2027-01-01:** explicit **Start set** tap then foreground-active automatic timing, with optional **Mark rep** taps recording between-mark intervals; no manual pause; auto-pause/resume with app lifecycle; no app-kill resume; completed new sets persist timing; editing existing sets never creates timing; rep rows only when mark count matches saved reps; schema v5 uses `workout_set_logs.timing_active_ms` and `workout_rep_timings` (unique per set/rep index); no per-rep sensor inference; storage only, no new analytics metric/aggregate until a Data Analyst/owner contract. | Bundled next release | Approver + Planner + Coder |
+| **D-70** | F-031 shared dual-mode protocol v2 | **Owner-approved 2027-01-01:** protocol v2-only host-owned shared queue of canonical exercise IDs with optional equipment subtype (safety cap 20), per-person active-item completed-set count, latest set reps/load/RPE, existing monkey stage/session summary/cheers; explicit affirmative consent on both phones before any workout field is sent; hello/version negotiation; host queue control, guest read-only; leave/Stop sharing revokes/closes immediately, clears in-memory partner state, no auto-reconnect; no persistence of partner data, accounts, cloud, merged logs, combined rewards, or ranking. | Bundled next release | Approver + Planner + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

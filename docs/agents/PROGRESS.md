@@ -1414,6 +1414,40 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — Post-1.2.0 bundle implementation (F-027/F-031/F-032/F-034)
+
+- [Planner memo] Read-only decision memo covered F-027/F-031/F-032/F-034 field, timing, boot,
+  consent, and privacy gates. It flagged that D-64 approved the four features but not exact F-027
+  start/rep semantics or F-031 shared fields; the Router asked the owner and received explicit
+  choices (D-69/D-70). Minimum UAT/evidence and open B-012/P1.8/F-028 legal gates were recorded.
+- [F-032] Implemented real-boot quote loading view while the profile gate loads, using the seeded
+  local library, deterministic day index, attribution/license/P1.8 copy, honest empty/error
+  fallback, reduced motion, and no artificial delay or profile blocking. Extracted shared quote
+  day-index helper. Coder full suite 923 passed; merged with F-034, targeted 23 passed.
+- [F-034] Implemented preferences-only read-only formula reference covering the seven D-64
+  fields from live domain helpers (D-07/D-50, cardio, M-WRK-04, muscle attribution, F-028,
+  streak, quote index), with no edit/debug/raw-dump controls. Coder full suite 924 passed;
+  merged with F-032. English-only page copy; F-028/P1.8 legal/ES gates remain.
+- [F-027] Implemented schema v5 automatic set timing after owner chose explicit Start set +
+  optional Mark rep: monotonic foreground-active `timing_active_ms` on completed new sets,
+  optional `workout_rep_timings` rows when mark count matches reps, no app-kill resume, edits
+  never create timing, F-030 manual stopwatch independent, analytics source exposure only.
+  Coder full suite 937 passed; generated final v5 snapshot (36 tables/28 named indexes/2
+  triggers), v1/v2/v3/v4 -> v5 migration tests.
+- [F-031] Implemented protocol v2 shared room after owner chose host-owned queue + latest set:
+  hello/role/version handshake, both-phone explicit consent before any field, canonical queue
+  (cap 20) with optional equipment, active-item set counts and latest reps/load/RPE, host queue
+  control/guest read-only, strict v1/unknown/malformed rejection, immediate revoke/stop-sharing,
+  in-memory-only partner state, no new permissions/schema/network. Coder full suite 926 passed.
+  Limitation: local set rows have no equipment field, so per-item counts match by canonical
+  exercise ID; equipment-aware counts would need later schema/contract work.
+- [Integration] Merged F-032/F-034/F-031/F-027 into develop (merge commits `041438d`/`32ba98d`/
+  `cbfaf74`/`c5feb66`). `flutter analyze` clean; integrated full suite **974 tests passed**.
+  Tester review, two-device F-031 UAT, F-032 boot timing measurement, release-candidate build,
+  and review pre-release remain. No production tag/main push.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
