@@ -14,7 +14,12 @@ import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/usage_event_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
+import '../features/feedback/activity_feedback_overlay.dart';
+import '../features/feedback/feedback_service.dart';
+import '../features/feedback/feedback_settings.dart';
+import '../features/feedback/zen_activity_scope.dart';
 import '../features/onboarding/onboarding_page.dart';
+import '../features/tutorial/first_use_tutorial.dart';
 import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
@@ -46,6 +51,7 @@ class ZenMonkeyApp extends StatefulWidget {
     this.workoutVocabulary,
     this.workoutCatalog,
     this.exerciseWiki,
+    this.feedbackService,
   });
 
   /// Local profile repository (source of truth for onboarding vs shell).
@@ -99,17 +105,38 @@ class ZenMonkeyApp extends StatefulWidget {
   /// library/detail surfaces remain wiki-free.
   final ExerciseWikiRepository? exerciseWiki;
 
+  /// Optional shared F-020 feedback service.
+  ///
+  /// Production passes the `shared_preferences`-backed service constructed in
+  /// `main.dart`. When omitted (tests/embedding), the app uses an in-memory
+  /// no-platform service so widget tests stay hermetic and silent.
+  final FeedbackService? feedbackService;
+
   @override
   State<ZenMonkeyApp> createState() => _ZenMonkeyAppState();
 }
 
 class _ZenMonkeyAppState extends State<ZenMonkeyApp>
     with WidgetsBindingObserver {
+  late FeedbackService _feedback;
+  late bool _ownsFeedback;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _useFeedback(widget.feedbackService);
     unawaited(widget.integrations.start());
+  }
+
+  void _useFeedback(FeedbackService? supplied) {
+    _ownsFeedback = supplied == null;
+    _feedback =
+        supplied ??
+        FeedbackService(
+          store: InMemoryFeedbackSettingsStore(),
+          platform: const NoopFeedbackPlatform(),
+        );
   }
 
   @override
@@ -118,6 +145,10 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
     if (oldWidget.integrations != widget.integrations) {
       unawaited(oldWidget.integrations.dispose());
       unawaited(widget.integrations.start());
+    }
+    if (oldWidget.feedbackService != widget.feedbackService) {
+      if (_ownsFeedback) _feedback.dispose();
+      _useFeedback(widget.feedbackService);
     }
   }
 
@@ -132,32 +163,42 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(widget.integrations.dispose());
+    if (_ownsFeedback) _feedback.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Zen Monkey',
-      debugShowCheckedModeBanner: false,
-      theme: _buildProductionTheme(),
-      home: _ProfileGate(
-        profileRepository: widget.profileRepository,
-        usageEventRepository: widget.usageEventRepository,
-        profileReset: widget.profileReset,
-        localDayService: widget.localDayService,
-        exerciseLibrary: widget.exerciseLibrary,
-        exerciseTaxonomy: widget.exerciseTaxonomy,
-        workoutPlanRepository: widget.workoutPlanRepository,
-        workoutSessionRepository: widget.workoutSessionRepository,
-        mealRepository: widget.mealRepository,
-        sleepRepository: widget.sleepRepository,
-        hydrationRepository: widget.hydrationRepository,
-        integrations: widget.integrations,
-        onTimeZoneChanged: widget.onTimeZoneChanged,
-        workoutVocabulary: widget.workoutVocabulary,
-        workoutCatalog: widget.workoutCatalog,
-        exerciseWiki: widget.exerciseWiki,
+    return ZenActivityScope(
+      feedback: _feedback,
+      economy: widget.integrations.economy,
+      child: MaterialApp(
+        title: 'Zen Monkey',
+        debugShowCheckedModeBanner: false,
+        theme: _buildProductionTheme(),
+        builder: (context, child) => ActivityFeedbackOverlay(
+          feedback: _feedback,
+          rewardAppends: widget.integrations.economy.rewardAppends,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: _ProfileGate(
+          profileRepository: widget.profileRepository,
+          usageEventRepository: widget.usageEventRepository,
+          profileReset: widget.profileReset,
+          localDayService: widget.localDayService,
+          exerciseLibrary: widget.exerciseLibrary,
+          exerciseTaxonomy: widget.exerciseTaxonomy,
+          workoutPlanRepository: widget.workoutPlanRepository,
+          workoutSessionRepository: widget.workoutSessionRepository,
+          mealRepository: widget.mealRepository,
+          sleepRepository: widget.sleepRepository,
+          hydrationRepository: widget.hydrationRepository,
+          integrations: widget.integrations,
+          onTimeZoneChanged: widget.onTimeZoneChanged,
+          workoutVocabulary: widget.workoutVocabulary,
+          workoutCatalog: widget.workoutCatalog,
+          exerciseWiki: widget.exerciseWiki,
+        ),
       ),
     );
   }
@@ -245,6 +286,8 @@ class _ProfileGateState extends State<_ProfileGate> {
   UserProfile? _profile;
   Object? _error;
   bool _loading = true;
+  bool _initialProfileResolved = false;
+  bool _tutorialScheduled = false;
 
   @override
   void initState() {
@@ -263,6 +306,9 @@ class _ProfileGateState extends State<_ProfileGate> {
     _subscription = widget.profileRepository.watchProfile().listen(
       (profile) {
         if (!mounted) return;
+        final wasResolved = _initialProfileResolved;
+        final previousProfile = _profile;
+        _initialProfileResolved = true;
         if (profile != null) {
           widget.onTimeZoneChanged?.call(profile.timeZone);
         }
@@ -271,6 +317,9 @@ class _ProfileGateState extends State<_ProfileGate> {
           _error = null;
           _loading = false;
         });
+        if (wasResolved && previousProfile == null && profile != null) {
+          _scheduleFirstUseTutorial();
+        }
       },
       onError: (Object error, StackTrace stackTrace) {
         if (!mounted) return;
@@ -280,6 +329,24 @@ class _ProfileGateState extends State<_ProfileGate> {
         });
       },
     );
+  }
+
+  void _scheduleFirstUseTutorial() {
+    if (_tutorialScheduled) return;
+    _tutorialScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        _tutorialScheduled = false;
+        return;
+      }
+      unawaited(_showFirstUseTutorial());
+    });
+  }
+
+  Future<void> _showFirstUseTutorial() async {
+    if (!mounted) return;
+    await showFirstUseTutorial(context, onDone: () {}, onSkip: () {});
+    _tutorialScheduled = false;
   }
 
   void _retry() {

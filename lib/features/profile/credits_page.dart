@@ -387,7 +387,7 @@ const _creditsCopy = <String, _CreditsCopy>{
             holder: 'Flutter and package authors',
             license: 'Package licenses are listed in the license page',
             detail:
-                'Flutter, Drift, Riverpod, url_launcher, share_plus, '
+                'Flutter, Drift, Riverpod, url_launcher, share_plus, shared_preferences, '
                 'flutter_classic_bluetooth, and other packages retain their '
                 'respective licenses. Their notices are provided through the '
                 'license page and require no network connection.',
@@ -557,7 +557,7 @@ const _creditsCopy = <String, _CreditsCopy>{
             license:
                 'Las licencias de paquetes están en la página de licencias',
             detail:
-                'Flutter, Drift, Riverpod, url_launcher, share_plus, '
+                'Flutter, Drift, Riverpod, url_launcher, share_plus, shared_preferences, '
                 'flutter_classic_bluetooth y otros paquetes conservan sus '
                 'licencias. Sus avisos se muestran en la página de licencias y no '
                 'requieren conexión de red.',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/repositories/economy_repository.dart';
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/repository_types.dart';
@@ -8,6 +9,7 @@ import '../../domain/recovery/recovery_score.dart';
 import '../../domain/recovery/sleep_recovery_service.dart';
 import '../../domain/sleep_water/local_time.dart';
 import '../../theme/zen_tokens.dart';
+import '../feedback/zen_activity_scope.dart';
 import 'sleep_water_format.dart';
 import 'sleep_water_widgets.dart';
 
@@ -25,6 +27,7 @@ class SleepNightEditorPage extends StatefulWidget {
     required this.profile,
     required this.today,
     this.initialLog,
+    this.sleepRepository,
   });
 
   /// D-08 recovery domain service (owns score calculation/persistence).
@@ -41,6 +44,11 @@ class SleepNightEditorPage extends StatefulWidget {
 
   /// Existing night when editing; `null` when logging a new night.
   final SleepLog? initialLog;
+
+  /// Optional sleep repository used to read back the saved night for the
+  /// explicit D-07 reward check (F-021). The recovery service still owns the
+  /// persisted write.
+  final SleepRepository? sleepRepository;
 
   @override
   State<SleepNightEditorPage> createState() => _SleepNightEditorPageState();
@@ -178,6 +186,7 @@ class _SleepNightEditorPageState extends State<SleepNightEditorPage> {
 
   Future<void> _save() async {
     if (_saving) return;
+    final activity = ZenActivityScope.maybeRead(context);
     final draft = _buildDraft();
     if (draft == null) {
       setState(() {
@@ -191,15 +200,42 @@ class _SleepNightEditorPageState extends State<SleepNightEditorPage> {
       _saving = true;
       _error = null;
     });
-    try {
+    Future<int> persist() async {
       final initial = widget.initialLog;
       if (initial == null) {
-        await widget.recoveryService.logNight(draft, profile: widget.profile);
+        return widget.recoveryService.logNight(draft, profile: widget.profile);
+      }
+      await widget.recoveryService.updateNight(
+        initial.id,
+        draft,
+        profile: widget.profile,
+      );
+      return initial.id;
+    }
+
+    try {
+      final economy = activity?.economy;
+      if (economy == null) {
+        await persist();
+        activity?.feedback.confirmLogged();
       } else {
-        await widget.recoveryService.updateNight(
-          initial.id,
-          draft,
-          profile: widget.profile,
+        await economy.withExplicitActivity(
+          kind: ZenTransactionKind.sleepTarget,
+          onSaved: activity!.feedback.confirmLogged,
+          action: () async {
+            final savedId = await persist();
+            try {
+              final sleepRepository = widget.sleepRepository;
+              final log = sleepRepository == null
+                  ? null
+                  : await sleepRepository.readSleepLog(savedId);
+              if (log != null) {
+                await economy.processSleepNight(log, profile: widget.profile);
+              }
+            } catch (_) {
+              // The save already succeeded; reward processing is best-effort.
+            }
+          },
         );
       }
     } catch (_) {

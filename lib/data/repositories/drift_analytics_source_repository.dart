@@ -91,6 +91,24 @@ final class DriftAnalyticsSourceRepository
   }
 
   @override
+  Future<LocalDate?> readEarliestCompletedStrengthSetLocalDate() async {
+    final query = _database.customSelect(
+      '''
+SELECT MIN(s.local_date) AS earliest
+FROM workout_set_logs s
+INNER JOIN workout_logs w ON w.id = s.workout_log_id
+WHERE s.completed_at IS NOT NULL AND w.kind = 'strength'
+''',
+      readsFrom: {_database.workoutSetLogs, _database.workoutLogs},
+    );
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+    final earliest = row.readNullable<String>('earliest');
+    if (earliest == null) return null;
+    return LocalDate.tryParse(earliest);
+  }
+
+  @override
   Future<List<AnalyticsMealRow>> readMeals({
     required LocalDateRange range,
   }) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/repositories/economy_repository.dart';
 import '../data/repositories/exercise_library_repository.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
 import '../data/repositories/exercise_wiki_repository.dart';
@@ -18,6 +19,7 @@ import '../data/repositories/usage_event_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
 import '../domain/avatar/monkey_appearance.dart';
+import '../features/feedback/zen_activity_scope.dart';
 import '../features/milestones/milestones_quotes_page.dart';
 import '../features/nutrition/meal_editor_page.dart';
 import '../features/nutrition/nutrition_module_page.dart';
@@ -204,15 +206,37 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _addWaterCup() async {
+    final activity = ZenActivityScope.maybeRead(context);
+    final economy = activity?.economy;
+    final hydrationService = HydrationService(
+      hydrationRepository: widget.hydrationRepository,
+      localDayService: widget.localDayService,
+    );
     try {
-      await HydrationService(
-        hydrationRepository: widget.hydrationRepository,
-        localDayService: widget.localDayService,
-      ).logOneCup();
+      if (economy == null) {
+        await hydrationService.logOneCup();
+        activity?.feedback.confirmLogged();
+      } else {
+        final today = widget.localDayService.localDateAt(
+          widget.localDayService.nowUtc(),
+        );
+        await economy.withExplicitActivity(
+          kind: ZenTransactionKind.hydrationTarget,
+          onSaved: activity!.feedback.confirmLogged,
+          action: () async {
+            await hydrationService.logOneCup();
+            try {
+              final day = await widget.hydrationRepository
+                  .watchDay(today)
+                  .first;
+              await economy.processHydrationDay(day, profile: widget.profile);
+            } catch (_) {
+              // The cup was saved; reward processing is best-effort.
+            }
+          },
+        );
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('One cup added for today.')));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

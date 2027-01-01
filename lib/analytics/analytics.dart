@@ -6,3 +6,4 @@ export 'analytics_engine.dart';
 export 'analytics_types.dart';
 export 'analytics_windows.dart';
 export 'metric_registry.dart';
+export 'muscle_progress.dart';

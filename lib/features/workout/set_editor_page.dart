@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../data/repositories/economy_repository.dart';
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../data/repositories/local_day.dart';
@@ -13,6 +14,7 @@ import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
 import '../../theme/zen_tokens.dart';
+import '../feedback/zen_activity_scope.dart';
 import 'exercise_library_page.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
@@ -220,6 +222,7 @@ class _SetEditorPageState extends State<SetEditorPage> {
 
   Future<void> _save() async {
     if (_saving) return;
+    final activity = ZenActivityScope.maybeRead(context);
     final exerciseId = _exerciseId;
     if (exerciseId == null) {
       setState(() {
@@ -259,10 +262,34 @@ class _SetEditorPageState extends State<SetEditorPage> {
         completedAtUtc: completedAtUtc,
         origin: _origin,
       );
-      if (existing == null) {
-        await widget.sessionRepository.logSet(draft);
+      Future<void> persist() async {
+        if (existing == null) {
+          await widget.sessionRepository.logSet(draft);
+        } else {
+          await widget.sessionRepository.updateSet(existing.id, draft);
+        }
+      }
+
+      final economy = activity?.economy;
+      if (economy == null) {
+        await persist();
+        activity?.feedback.confirmLogged();
       } else {
-        await widget.sessionRepository.updateSet(existing.id, draft);
+        await economy.withExplicitActivity(
+          kind: ZenTransactionKind.workout,
+          onSaved: activity!.feedback.confirmLogged,
+          action: () async {
+            await persist();
+            try {
+              final detail = await widget.sessionRepository.readSession(
+                widget.sessionId,
+              );
+              if (detail != null) await economy.processWorkoutSession(detail);
+            } catch (_) {
+              // The set was saved; reward processing is best-effort.
+            }
+          },
+        );
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);

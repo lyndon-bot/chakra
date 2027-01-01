@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../data/repositories/economy_repository.dart';
 import '../../data/repositories/hydration_repository.dart';
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -12,6 +13,7 @@ import '../../domain/recovery/recovery_score.dart';
 import '../../domain/recovery/sleep_recovery_service.dart';
 import '../../domain/sleep_water/local_time.dart';
 import '../../theme/zen_tokens.dart';
+import '../feedback/zen_activity_scope.dart';
 import 'sleep_night_editor_page.dart';
 import 'sleep_water_format.dart';
 import 'sleep_water_widgets.dart';
@@ -236,12 +238,33 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
 
   Future<void> _addCup() async {
     if (_addingWater) return;
+    final activity = ZenActivityScope.maybeRead(context);
     setState(() {
       _addingWater = true;
       _waterError = null;
     });
     try {
-      await _hydrationService.logOneCup();
+      final economy = activity?.economy;
+      if (economy == null) {
+        await _hydrationService.logOneCup();
+        if (mounted) activity?.feedback.confirmLogged();
+      } else {
+        await economy.withExplicitActivity(
+          kind: ZenTransactionKind.hydrationTarget,
+          onSaved: activity!.feedback.confirmLogged,
+          action: () async {
+            await _hydrationService.logOneCup();
+            try {
+              final day = await widget.hydrationRepository
+                  .watchDay(_today)
+                  .first;
+              await economy.processHydrationDay(day, profile: _profile);
+            } catch (_) {
+              // The cup was saved; reward processing is best-effort.
+            }
+          },
+        );
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -264,6 +287,7 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
           profile: _profile,
           today: _today,
           initialLog: log,
+          sleepRepository: widget.sleepRepository,
         ),
       ),
     );

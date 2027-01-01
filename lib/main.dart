@@ -14,6 +14,8 @@ import 'data/repositories/drift_sleep_repository.dart';
 import 'data/repositories/drift_usage_event_repository.dart';
 import 'data/repositories/drift_workout_plan_repository.dart';
 import 'data/repositories/drift_workout_session_repository.dart';
+import 'features/feedback/feedback_service.dart';
+import 'features/feedback/feedback_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,6 +52,15 @@ Future<void> main() async {
     database,
     localDayService,
   );
+
+  // F-020 local feedback preferences: haptics on, sounds off by default.
+  // Loading before runApp avoids a first-frame settings flash; a load failure
+  // keeps the safe defaults and never blocks startup.
+  final feedbackService = FeedbackService(
+    store: const SharedPreferencesFeedbackSettingsStore(),
+    platform: const SystemFeedbackPlatform(),
+  );
+  await feedbackService.load();
 
   final integrations = ZenMonkeyIntegrations(
     database: database,
@@ -99,6 +110,7 @@ Future<void> main() async {
       sleepRepository: sleepRepository,
       hydrationRepository: hydrationRepository,
       integrations: integrations,
+      feedbackService: feedbackService,
     ),
   );
 }

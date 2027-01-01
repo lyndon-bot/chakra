@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../data/repositories/economy_repository.dart';
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../data/repositories/local_day.dart';
@@ -22,6 +23,7 @@ import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../domain/owner_import/owner_journal_mapper.dart';
 import '../../domain/owner_import/owner_journal_stored_entry.dart';
 import '../../theme/zen_tokens.dart';
+import '../feedback/zen_activity_scope.dart';
 import 'exercise_library_page.dart';
 import 'set_editor_page.dart';
 import 'widgets/workout_block_widgets.dart';
@@ -226,6 +228,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     if (_saving) return;
     final sessionId = _sessionId;
     if (sessionId == null) return;
+    final activity = ZenActivityScope.maybeRead(context);
     setState(() {
       _saving = true;
       _errorText = null;
@@ -262,7 +265,29 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         notes: _notesController.text,
         origin: _origin,
       );
-      await widget.sessionRepository.updateSession(sessionId, draft);
+      Future<void> persist() =>
+          widget.sessionRepository.updateSession(sessionId, draft);
+      final economy = activity?.economy;
+      if (economy == null) {
+        await persist();
+        activity?.feedback.confirmLogged();
+      } else {
+        await economy.withExplicitActivity(
+          kind: ZenTransactionKind.workout,
+          onSaved: activity!.feedback.confirmLogged,
+          action: () async {
+            await persist();
+            try {
+              final detail = await widget.sessionRepository.readSession(
+                sessionId,
+              );
+              if (detail != null) await economy.processWorkoutSession(detail);
+            } catch (_) {
+              // The session was saved; reward processing is best-effort.
+            }
+          },
+        );
+      }
       if (!mounted) return;
       _ticker?.cancel();
       Navigator.of(context).pop(true);
@@ -699,8 +724,8 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
   }
 
   void _playRestCompleteCue() {
-    HapticFeedback.mediumImpact().ignore();
-    SystemSound.play(SystemSoundType.alert).ignore();
+    if (!mounted) return;
+    ZenActivityScope.maybeRead(context)?.feedback.restComplete();
   }
 
   void _startRestTimer(int seconds) {

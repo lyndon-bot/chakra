@@ -45,12 +45,16 @@ LocalDate lastDayOfLocalMonth(LocalDate date) {
   return LocalDate(last.year, last.month, last.day);
 }
 
-LocalDate _firstDayOfMonthOffset(LocalDate date, int monthDelta) {
+/// First day of the local month [monthDelta] months away from [date].
+///
+/// Civil month arithmetic only; it never re-projects UTC dates.
+LocalDate firstDayOfLocalMonthOffset(LocalDate date, int monthDelta) {
   final shifted = DateTime.utc(date.year, date.month + monthDelta, 1);
   return LocalDate(shifted.year, shifted.month, 1);
 }
 
-LocalDate _lastDayOfMonthOffset(LocalDate date, int monthDelta) {
+/// Last day of the local month [monthDelta] months away from [date].
+LocalDate lastDayOfLocalMonthOffset(LocalDate date, int monthDelta) {
   final last = DateTime.utc(date.year, date.month + monthDelta + 1, 0);
   return LocalDate(last.year, last.month, last.day);
 }
@@ -185,8 +189,8 @@ final class AnalyticsWindows {
       end: today,
       partial: partial,
     );
-    final previousFirst = _firstDayOfMonthOffset(today, -1);
-    final previousLast = _lastDayOfMonthOffset(today, -1);
+    final previousFirst = firstDayOfLocalMonthOffset(today, -1);
+    final previousLast = lastDayOfLocalMonthOffset(today, -1);
     if (!partial) {
       return AnalyticsWindowPair(
         current: current,

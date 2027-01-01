@@ -1,11 +1,11 @@
 # Phase 8 — Post-v1.1.0 Facelift and Owner Feature Wave
 
 **Date:** 2026-12-31 (America/Mexico_City)
-**Status:** Phase 8A (facelift) committed as `cc52acf` on `develop` (pushed), analyzer clean, full
-tests passing (**677**), and Tester-reviewed with **review** verdict; it is a **local 1.2.0+12
-candidate** awaiting owner direction. Phase 8B
-(owner-requested feature wave) is planned and decision-gated. **No new production tag or release is
-authorized by this plan.**
+**Status:** Phase 8A (facelift) is committed as `cc52acf` on `develop` (pushed) with its 1.2.0+12
+candidate verified. Phase 8B first batch (F-020/F-021 feedback + points reveal, F-023 muscle
+progress, F-029 local plate-color scan, F-033 tutorial) is implemented and integrated in the
+**local 1.2.0+13 candidate**; both material Tester findings were fixed and the Tester gave the
+first batch a final **done** verdict. The remaining safe-first features are pending. **No new production tag or release is authorized by this plan.**
 **Owner direction:** the owner reviewed v1.1.0 and requested a modern facelift, missing
 quote/progress surfaces, a dedicated workout mode with timers/durations carried into sharing, and
 then a further feature wave (below). The owner asked for subagents and role discipline; the
@@ -45,32 +45,71 @@ Planner and Design/UX roles were consulted read-only, and their proposals are re
 discard, and the retained light history editor. No production release asset is authorized by this
 plan; the local candidate is documented in [PHASE8_EVIDENCE.md](PHASE8_EVIDENCE.md).
 
-## Phase 8B — owner-requested feature wave (planned; decisions needed)
+## Phase 8B — owner-approved feature wave (first batch implemented)
 
-The Planner's proposal (see subagent return in the session record) assigns **proposed** IDs
-F-020–F-035; these are not code-dispatched until the owner resolves the decision gates below.
-The Design/UX role supplied the haptic/feedback/reveal/notification/loader/tutorial/Gym Mode
-specification on the same date. The current facelift partially covers F-023/F-024/F-026 and must
-be gap-reviewed before new work touches those screens.
+The Planner's proposal (see subagent return in the session record) allocated **IDs F-020–F-035**.
+The owner approved the safe-first sequence and the scoped decisions below on 2026-12-31. The
+Design/UX role supplied the haptic/feedback/reveal/notification/loader/tutorial/Gym Mode
+specification. Phase 8A partially covered F-023/F-024/F-026; F-023 is now fully integrated.
 
-| Proposed ID | Capability | Risk / gate |
+| ID | Capability | Status / gate |
 |---|---|---|
-| F-020 | Central haptic-first feedback service; no custom audio dependency near-term | Low; needs in-app feedback setting seam |
-| F-021 | Activity confirmation animation + authoritative points/balance reveal from ledger events | Low; needs read-only ledger signal; never compute coins in UI |
-| F-022 | Opt-in local daily-wisdom quote notification (not server push) | High: local notification plugin/channel, `POST_NOTIFICATIONS`, P1.8 quote gate, content review |
-| F-023 | Muscle-group training-load/volume drill-down across months/years | Medium: F-015 metric contract, coverage/insufficient states, label as training load not muscle size |
-| F-024 | Immersive active-exercise focus refinement | Low; gap-review current Gym Mode |
-| F-025 | Previous-performance autofill + contextual exercise suggestions | Medium: approved exercise identity; no medical/injury inference |
-| F-026 | Quick plan/start/mark-set executor | Low; gap-review current quick-start/focus flow |
-| F-027 | Automatic set/rep timing capture for analytics | High: timing semantics, likely schema v5 + migration tests; no per-rep timing without explicit rep event |
-| F-028 | Form/injury-risk warnings | Blocked: no injury/medical data, no form/force sensors; needs Exercise Scientist + legal + owner decision |
-| F-029 | On-device meal-photo recognition & storage | Blocked/pending: need a licensed bundled model, camera/photo policy, retention/backup decision, and no calorie claims; a local plate-color scan is the only currently plausible safe scope |
-| F-030 | Per-exercise and session pause/stop for all timed kinds | Medium: pause/stop persistence and scope; no nutrition timer; in-session slice possible without schema |
-| F-031 | Shared exercise/machine queue with dual independent logging | High: versioned Bluetooth protocol, consent/fields, two-device proof; B-011 physical check not closed |
-| F-032 | Startup quote/animation loading screen | Medium/high: real bootstrap refactor; do not add before B-012 startup measurement; P1.8 quote gate |
-| F-033 | First-run guided tutorial with replay | Medium: root profile transition, Settings replay, accessible pages |
-| F-034 | Preferences-only formula/math “explain” mode | Medium: read-only, no mutation/cheat/debug data; formulas must stabilize first |
-| F-035 | Cross-module consistency matrix | Medium: applies feedback/logged reveal/pause/stop only where approved |
+| F-020 | Central haptic-first feedback service; no custom audio dependency near-term | **Done** (first batch; Tester signed off): haptics default on, sounds off, Preferences toggles, injected platform. Device haptic feel/persistence remains manual QA. |
+| F-021 | Activity confirmation animation + authoritative points/balance reveal from ledger events | **Done** (first batch; Tester signed off): ledger-only reveal, explicit-save scope, onSaved ordering, queue pairing, regression tests. |
+| F-022 | Opt-in local daily-wisdom quote notification (not server push) | **Pending**; owner approved local-only, opt-in, 08:00, inexact; P1.8 content gate. |
+| F-023 | Muscle-group training-load/volume drill-down across months/years | **Done** (first batch; Tester signed off): adopted Data Analyst contract, 4th Progress tab, engine from both Home entries. |
+| F-024 | Immersive active-exercise focus refinement | Phase 8A core implemented; final gap review pending. |
+| F-025 | Previous-performance autofill + contextual exercise suggestions | Pending (safe-first). |
+| F-026 | Quick plan/start/mark-set executor | Pending (safe-first); Phase 8A quick-start partial. |
+| F-027 | Automatic set/rep timing capture for analytics | Deferred; timing semantics/schema contract gate. |
+| F-028 | Form/injury-risk warnings | Pending; owner approved only neutral non-medical training-load/pace caution; legal copy review required. |
+| F-029 | On-device meal-photo recognition & storage | **Done** (first batch; Tester signed off): scoped local plate-color scan, no food naming/calories/photo storage, MealEditor button. |
+| F-030 | Per-exercise and session pause/stop for all timed kinds | Pending (in-session slice first; no nutrition timer). |
+| F-031 | Shared exercise/machine queue with dual independent logging | Deferred until B-011 physical two-phone check; consent/protocol gate. |
+| F-032 | Startup quote/animation loading screen | Deferred until B-012 startup measurement; P1.8 gate. |
+| F-033 | First-run guided tutorial with replay | **Done** (first batch; Tester signed off): root auto-show after profile creation, Settings replay, accessible/reduced-motion. |
+| F-034 | Preferences-only formula/math “explain” mode | Deferred until formulas stabilize; read-only/no mutation. |
+| F-035 | Cross-module consistency matrix | Pending/ongoing; first-batch save paths wired and audited. |
+
+
+
+### Owner decisions (2026-12-31)
+
+- **Safe-first sequence approved.** Implement F-020 haptics/feedback, F-021 logged-activity
+  confirmation + points reveal, F-023 muscle-group training-load trends, F-025 autofill/suggestions,
+  F-026 quick planner/executor, F-030 in-session pause/stop, F-033 tutorial, and the approved scoped
+  versions below in ascending risk order. Do not start schema-dependent timing, loading-screen, or
+  shared-dual work until their gates close.
+- **Notifications (F-022):** local scheduled notifications only; opt-in, off by default, default
+  08:00 local, inexact delivery, no catch-up/streak shaming, `POST_NOTIFICATIONS` approved (plus a
+  minimal boot-reschedule receiver if needed), no exact-alarm or network permission. P1.8 quote
+  gate/content review still applies.
+- **Meal photos (F-029):** local **plate-color scan** using the existing five-color meal model and a
+  user-confirmed suggestion. No food naming, calories, nutrients, cloud processing, or stored photo
+  unless separately approved. Prefer the existing local file-picker/system image picker; no new
+  broad media permission.
+- **Form/injury-risk (F-028):** only a **non-medical training-load/pace caution** derived from
+  local history, with neutral wording and no diagnosis, injury score, force/form detection, or claim
+  of safety. Still needs Exercise Scientist/legal review of final copy before release.
+- **Shared dual mode (F-031):** defer until the physical two-phone B-011 check closes and the field
+  list/consent copy is approved; no accounts, cloud, merged logs, combined rewards, or ranking.
+- **Still deferred:** F-027 timing persistence/schema, F-032 startup loader (B-012), F-034
+  preferences-only explain mode until its formulas stabilize. F-031 deferred as above.
+
+### F-023 Data Analyst contract decisions (adopted)
+
+The Data Analyst produced the muscle-progress contract. Within the owner-approved F-023 scope,
+the Router adopted its recommended rules: strength volume/sets from the existing M-WRK-04 domain
+(completed sets only; external/added-bodyweight load; no body mass inference); target-only
+attribution split equally across target groups, with supporting groups receiving set counts only
+and no double-counted volume; canonical approved taxonomy mapping (not owner-journal source
+groups); current-taxonomy attribution label; calendar-month buckets aligned to local captured dates
+(the 1/3/6/12/all selector changes visible month count, not a trailing aggregate); imported rows
+included and labelled per D-53; missing mapping/volume remains unknown rather than zero; global
+M-WRK-03/M-WRK-04 coverage gates retained; all-time view shows month buckets without an all-time
+delta; inferred import-date confidence is not displayed. No schema change and no competing metric
+engine. The headline should explicitly say this is training volume by muscle group, not muscle
+size or medical advice.
 
 ### Required owner/Approver decisions
 

@@ -1208,6 +1208,41 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — Phase 8B first batch (F-020/F-021/F-023/F-029/F-033)
+
+- [Owner decisions] Safe-first sequence approved; local-only opt-in 08:00 inexact notifications;
+  local plate-color meal scan (no food naming/calories/cloud/stored photo); neutral non-medical
+  training-load caution; shared dual mode deferred until B-011; F-027/F-032/F-034 gated. Recorded
+  in PHASE8_PLAN and PLAN D-62 — Approver — ✅
+- [Data Analyst · F-023] Produced the muscle-progress contract (target-only equal split, month
+  buckets, imported labels, coverage/unknown semantics, no schema/parallel engine). Router adopted
+  the recommended rules. See F023_MUSCLE_PROGRESS_CONTRACT.md — Data Analyst — ✅
+- [Coder A · F-020/F-021] Central feedback service + SharedPreferences toggles, root logged/reward
+  overlay with ledger-only balances, explicit-activity scope, save-path wiring across meal/sleep/
+  water/body/cardio/set/finish/Home; tests — Coder — ✅
+- [Coder B · F-023] Pure M-WRK-04 decomposition, earliest-strength-set query, 24-group view with
+  drill-down/month bars/text table/accessibility, 24 new tests; no ProgressPage edit — Coder — ✅
+- [Coder C · F-033] Four-page FirstUseTutorial with skip/back/next/begin, semantics, 200% text,
+  reduced motion, no timers; 11 tests; no shared-file edit — Coder — ✅
+- [Coder D · F-029] Local plate-color analyzer using the five MealColors, bounded image decode,
+  injectable picker/scanner, confirmation sheet with no persistence/network/permission; 20 tests;
+  no shared-file edit — Coder — ✅
+- [Router integration] Added fourth Progress tab (engine from Home both entries), MealEditor scan
+  button, profile-creation tutorial auto-show + Settings replay; credits/ATTRIBUTIONS updated for
+  shared_preferences — Router — ✅
+- [Tester review] Full review found two real issues: Home quick-progress path missing the analytics
+  engine; logged overlay dropped saves while a notice showed. Both fixed (queue/upgrade logic + 2
+  overlay regression tests); follow-up review found logged/reward ordering duplication and wrong-
+  pairing, fixed through `onSaved` before reward flush + newest-queued pairing. Analyzer clean;
+  **762 tests pass**. B-012 startup measurement and real-device feedback/picker checks remain —
+  Tester — ✅ done
+- [Evidence] Local 1.2.0+13 production-signed candidate built (81,932,132 bytes, SHA-256
+  `1ea148f0…a4c8ed7`, zero INTERNET); install/launch on API 34 and owner-data verification
+  (103 logs / 2,545 sets / 957 owner entries / 2,060 coins / 62 quotes / schema 4) completed; cold
+  launch TotalTime 3,645 ms. No tag/main/release. See PHASE8B_EVIDENCE.md — Router — ✅ done
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

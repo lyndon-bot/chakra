@@ -168,6 +168,12 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('profile-usage-opt-in')));
       await tapVisible(tester, find.byKey(const Key('onboarding-submit')));
 
+      // A newly created profile opens the one-shot first-use tutorial above
+      // the shell; skipping it returns to the regular Home shell.
+      expect(find.byKey(const Key('first-use-tutorial')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('first-use-tutorial-skip')));
+      await tester.pumpAndSettle();
+
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.text('Home'), findsWidgets);
       expect(find.text('A calm place to begin'), findsNothing);

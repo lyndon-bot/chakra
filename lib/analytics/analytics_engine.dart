@@ -16,6 +16,7 @@ import 'analytics_domain.dart';
 import 'analytics_types.dart';
 import 'analytics_windows.dart';
 import 'metric_registry.dart';
+import 'muscle_progress.dart';
 
 /// Local analytics engine over the P1.5 source and domain-output contracts.
 class AnalyticsEngine {
@@ -138,6 +139,101 @@ class AnalyticsEngine {
       }
     }
     return selected;
+  }
+
+  /// Evaluates the F-023 muscle-group training-volume decomposition.
+  ///
+  /// This is a decomposition inside the existing engine: it selects completed
+  /// strength sets with the same rules as M-WRK-03/M-WRK-04, resolves canonical
+  /// exercise mappings through the approved domain outputs, and uses the shared
+  /// volume/coverage helpers. Imported rows count (D-53) and are labelled by the
+  /// model. No schema, persistent cache, or competing metric engine is added.
+  Future<MuscleProgressReport> queryMuscleProgress({
+    MuscleProgressRange range = MuscleProgressRange.threeMonths,
+    LocalDate? today,
+  }) async {
+    final resolvedToday = _resolveToday(today);
+    final generatedAt = localDayService.nowUtc().toUtc();
+    try {
+      final session = _AnalyticsSession(this, resolvedToday);
+      final currentMonthStart = firstDayOfLocalMonth(resolvedToday);
+      final previousMonthStart = firstDayOfLocalMonthOffset(resolvedToday, -1);
+      LocalDate? earliest;
+      LocalDate visibleStart;
+      if (range == MuscleProgressRange.all) {
+        earliest = await source.readEarliestCompletedStrengthSetLocalDate();
+        if (earliest == null || earliest.isAfter(resolvedToday)) {
+          return buildMuscleProgressReport(
+            sets: const [],
+            today: resolvedToday,
+            range: range,
+            earliestCompletedStrengthSetDate: null,
+            generatedAtUtc: generatedAt,
+          );
+        }
+        visibleStart = firstDayOfLocalMonth(earliest);
+      } else {
+        visibleStart = firstDayOfLocalMonthOffset(
+          currentMonthStart,
+          -(range.monthCount! - 1),
+        );
+      }
+      final readStart = visibleStart.isBefore(previousMonthStart)
+          ? visibleStart
+          : previousMonthStart;
+      final readRange = LocalDateRange(
+        start: readStart,
+        end: resolvedToday,
+      );
+      final selected = await _completedStrengthSets(readRange, session);
+      final mappings = <String, AnalyticsExerciseMapping?>{};
+      for (final set in selected.sets) {
+        if (set.exerciseId.isEmpty) continue;
+        if (mappings.containsKey(set.exerciseId)) continue;
+        try {
+          mappings[set.exerciseId] = await session.exerciseMapping(
+            set.exerciseId,
+          );
+        } catch (_) {
+          // A missing/unreadable mapping stays unresolved, never zero-filled.
+          mappings[set.exerciseId] = null;
+        }
+      }
+      final sets = <MuscleProgressSet>[
+        for (final set in selected.sets)
+          MuscleProgressSet(
+            id: set.id,
+            workoutLogId: set.workoutLogId,
+            localDate: set.localDate,
+            exerciseId: set.exerciseId,
+            reps: set.reps,
+            load: set.load,
+            targetGroupIds:
+                mappings[set.exerciseId]?.targetGroupIds ?? const <String>{},
+            supportingGroupIds:
+                mappings[set.exerciseId]?.supportingGroupIds ??
+                const <String>{},
+            origin: set.origin,
+            completedAtUtc: set.completedAtUtc,
+            sessionKind:
+                selected.sessionById[set.workoutLogId]?.kind ??
+                WorkoutKind.strength,
+          ),
+      ];
+      return buildMuscleProgressReport(
+        sets: sets,
+        today: resolvedToday,
+        range: range,
+        earliestCompletedStrengthSetDate: earliest,
+        generatedAtUtc: generatedAt,
+      );
+    } catch (_) {
+      return MuscleProgressReport.unreadable(
+        today: resolvedToday,
+        range: range,
+        generatedAtUtc: generatedAt,
+      );
+    }
   }
 
   AnalyticsGrain _resolveNonGoalGrain(
@@ -516,6 +612,35 @@ class AnalyticsEngine {
   // Workout metrics
   // -------------------------------------------------------------------------
 
+  Future<
+    ({
+      List<AnalyticsWorkoutSetRow> sets,
+      Map<int, AnalyticsWorkoutSessionRow> sessionById,
+    })
+  >
+  _completedStrengthSets(
+    LocalDateRange range,
+    _AnalyticsSession session,
+  ) async {
+    final sessions = await session.workoutSessions(range);
+    final sessionById = {for (final row in sessions) row.id: row};
+    final sets = await session.workoutSets(range);
+    final completed = sets
+        .where(
+          (row) => range.contains(row.localDate) && row.completedAtUtc != null,
+        )
+        .toList();
+    final strengthSets = completed
+        .where(
+          (row) => isCompletedStrengthSet(
+            set: row,
+            parent: sessionById[row.workoutLogId],
+          ),
+        )
+        .toList();
+    return (sets: strengthSets, sessionById: sessionById);
+  }
+
   Future<_WindowMetric> _wrk01(_MetricInput input) async {
     final range = _range(input.window);
     final sessions = await input.session.workoutSessions(range);
@@ -607,18 +732,8 @@ class AnalyticsEngine {
 
   Future<_WindowMetric> _wrk03(_MetricInput input) async {
     final range = _range(input.window);
-    final sessions = await input.session.workoutSessions(range);
-    final sessionById = {for (final row in sessions) row.id: row};
-    final sets = await input.session.workoutSets(range);
-    final completedSets = sets
-        .where(
-          (row) => range.contains(row.localDate) && row.completedAtUtc != null,
-        )
-        .toList();
-    final strengthSets = completedSets.where((row) {
-      final parent = sessionById[row.workoutLogId];
-      return parent != null && parent.kind == WorkoutKind.strength;
-    }).toList();
+    final selected = await _completedStrengthSets(range, input.session);
+    final strengthSets = selected.sets;
 
     final coveredGroups = <String>{};
     final targetGroups = <String>{};
@@ -693,18 +808,8 @@ class AnalyticsEngine {
 
   Future<_WindowMetric> _wrk04(_MetricInput input) async {
     final range = _range(input.window);
-    final sessions = await input.session.workoutSessions(range);
-    final sessionById = {for (final row in sessions) row.id: row};
-    final sets = await input.session.workoutSets(range);
-    final completedSets = sets
-        .where(
-          (row) => range.contains(row.localDate) && row.completedAtUtc != null,
-        )
-        .toList();
-    final strengthSets = completedSets.where((row) {
-      final parent = sessionById[row.workoutLogId];
-      return parent != null && parent.kind == WorkoutKind.strength;
-    }).toList();
+    final selected = await _completedStrengthSets(range, input.session);
+    final strengthSets = selected.sets;
 
     final loadBearing = <AnalyticsWorkoutSetRow>[];
     final observedLoadBearing = <AnalyticsWorkoutSetRow>[];
@@ -785,25 +890,9 @@ class AnalyticsEngine {
     );
   }
 
-  bool _isValidLoad(WorkoutLoad load) {
-    final mode = load.mode;
-    if (mode != LoadMode.external && mode != LoadMode.addedBodyweight) {
-      return false;
-    }
-    final value = load.value;
-    final unit = load.unit;
-    return value != null &&
-        value >= 0 &&
-        (unit == WeightUnit.kg || unit == WeightUnit.lb);
-  }
+  bool _isValidLoad(WorkoutLoad load) => isValidStrengthLoad(load);
 
-  double _effectiveLoadKg(WorkoutLoad load) {
-    final value = load.value ?? 0;
-    if (load.unit == WeightUnit.lb) {
-      return value * 0.45359237;
-    }
-    return value;
-  }
+  double _effectiveLoadKg(WorkoutLoad load) => effectiveStrengthLoadKg(load);
 
   // -------------------------------------------------------------------------
   // Sleep metrics
@@ -2251,32 +2340,11 @@ class AnalyticsEngine {
     required int expected,
     required int observed,
     required bool minimumEvidenceMet,
-  }) {
-    if (expected == 0) {
-      return const AnalyticsCoverage(
-        mode: AnalyticsCoverageMode.records,
-        observed: 0,
-        expected: 0,
-        ratio: null,
-        status: AnalyticsCoverageStatus.empty,
-        minimumMet: false,
-      );
-    }
-    final ratio = observed / expected;
-    final status = observed == expected
-        ? AnalyticsCoverageStatus.complete
-        : ratio >= 0.8
-        ? AnalyticsCoverageStatus.partial
-        : AnalyticsCoverageStatus.insufficient;
-    return AnalyticsCoverage(
-      mode: AnalyticsCoverageMode.records,
-      observed: observed,
-      expected: expected,
-      ratio: ratio,
-      status: status,
-      minimumMet: ratio >= 0.8 && minimumEvidenceMet,
-    );
-  }
+  }) => buildRecordsCoverage(
+    expected: expected,
+    observed: observed,
+    minimumEvidenceMet: minimumEvidenceMet,
+  );
 
   AnalyticsCoverage _authoritativeCoverage({
     required bool readable,
@@ -2313,12 +2381,7 @@ class AnalyticsEngine {
     return target;
   }
 
-  int _roundHalfUpInt(num value) {
-    if (value >= 0) {
-      return (value + 0.5).floor();
-    }
-    return -((-value + 0.5).floor());
-  }
+  int _roundHalfUpInt(num value) => roundHalfUpInt(value);
 
   double _roundHalfUpDecimal(num value, int places) {
     var factor = 1;

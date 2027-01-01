@@ -238,6 +238,9 @@ final class ZenMonkeyIntegrations {
   /// Refreshes derived state (app resume).
   Future<void> refresh() => _coordinator.refresh();
 
-  /// Stops source observers.
-  Future<void> dispose() => _coordinator.dispose();
+  /// Stops source observers and releases the reward-append stream.
+  Future<void> dispose() async {
+    await _coordinator.dispose();
+    await economyService.dispose();
+  }
 }

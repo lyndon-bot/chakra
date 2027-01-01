@@ -625,6 +625,15 @@ abstract interface class AnalyticsSourceRepository {
     bool includeIncomplete = false,
   });
 
+  /// Reads the earliest captured local date of any completed set belonging to
+  /// a strength session, or `null` when no such set exists.
+  ///
+  /// This small read-only query supports the F-023 all-time month range
+  /// without a schema change. It includes imported history and sets whose
+  /// exercise mapping is unresolved; callers filter future dates against the
+  /// shared local-day service.
+  Future<LocalDate?> readEarliestCompletedStrengthSetLocalDate();
+
   /// Reads meals whose local date is in [range].
   Future<List<AnalyticsMealRow>> readMeals({required LocalDateRange range});
 

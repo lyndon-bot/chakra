@@ -59,6 +59,26 @@ class FakeAnalyticsSource implements AnalyticsSourceRepository {
   }
 
   @override
+  Future<LocalDate?> readEarliestCompletedStrengthSetLocalDate() async {
+    totalReads++;
+    calls.add('earliest');
+    final strengthSessionIds = workoutSessions
+        .where((row) => row.kind == WorkoutKind.strength)
+        .map((row) => row.id)
+        .toSet();
+    final dates = workoutSets
+        .where(
+          (row) =>
+              row.completedAtUtc != null &&
+              strengthSessionIds.contains(row.workoutLogId),
+        )
+        .map((row) => row.localDate)
+        .toList()
+      ..sort();
+    return dates.isEmpty ? null : dates.first;
+  }
+
+  @override
   Future<List<AnalyticsMealRow>> readMeals({
     required LocalDateRange range,
   }) async {
@@ -262,10 +282,12 @@ AnalyticsWorkoutSetRow workoutSet({
   required int workoutLogId,
   String exerciseId = 'exercise-1',
   int? reps = 10,
+  int? durationSeconds,
   WorkoutLoad load = const WorkoutLoad.external(value: 20, unit: WeightUnit.kg),
   LocalDate? localDate,
   RecordOrigin origin = RecordOrigin.manual,
   bool completed = true,
+  DateTime? completedAtUtc,
   DateTime? updatedAtUtc,
 }) {
   return AnalyticsWorkoutSetRow(
@@ -277,10 +299,10 @@ AnalyticsWorkoutSetRow workoutSet({
     setIndex: id,
     localDate: localDate ?? analyticsAnchor,
     reps: reps,
-    durationSeconds: null,
+    durationSeconds: durationSeconds,
     load: load,
     rpe: null,
-    completedAtUtc: completed ? analyticsBaseUtc : null,
+    completedAtUtc: completed ? (completedAtUtc ?? analyticsBaseUtc) : null,
     origin: origin,
     createdAtUtc: analyticsBaseUtc,
     updatedAtUtc: updatedAtUtc ?? analyticsBaseUtc,

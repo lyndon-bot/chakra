@@ -288,6 +288,7 @@ class _HomePageState extends State<HomePage> {
           localDayService: widget.localDayService,
           preferredWeightUnit: widget.weightUnit,
           initialTabIndex: initialTabIndex,
+          analyticsEngine: widget.analyticsEngine,
         ),
       ),
     );
@@ -397,6 +398,7 @@ class _HomePageState extends State<HomePage> {
                   sessionRepository: widget.workoutSessionRepository!,
                   localDayService: widget.localDayService,
                   weightUnit: widget.weightUnit,
+                  analyticsEngine: widget.analyticsEngine,
                 ),
               ],
               const SizedBox(height: 16),
@@ -1079,12 +1081,14 @@ class _ProgressQuickCard extends StatefulWidget {
     required this.sessionRepository,
     required this.localDayService,
     required this.weightUnit,
+    required this.analyticsEngine,
   });
 
   final WeightRepository weightRepository;
   final WorkoutSessionRepository sessionRepository;
   final LocalDayService localDayService;
   final WeightUnit weightUnit;
+  final AnalyticsEngine analyticsEngine;
 
   @override
   State<_ProgressQuickCard> createState() => _ProgressQuickCardState();
@@ -1115,6 +1119,7 @@ class _ProgressQuickCardState extends State<_ProgressQuickCard> {
           sessionRepository: widget.sessionRepository,
           localDayService: widget.localDayService,
           preferredWeightUnit: widget.weightUnit,
+          analyticsEngine: widget.analyticsEngine,
         ),
       ),
     );

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../data/repositories/economy_repository.dart';
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/meal_repository.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../theme/zen_tokens.dart';
+import '../feedback/zen_activity_scope.dart';
+import 'meal_plate_scan_sheet.dart';
 import 'nutrition_widgets.dart';
 
 /// Add/edit form for one meal color log (F-003 / P2.2).
@@ -71,8 +74,20 @@ class _MealEditorPageState extends State<MealEditorPage> {
     return trimmed.isEmpty ? null : trimmed;
   }
 
+  Future<void> _scanColors() async {
+    if (_busy) return;
+    final scanned = await showMealPlateScanSheet(context);
+    if (!mounted || scanned == null) return;
+    setState(() {
+      _colors
+        ..clear()
+        ..addAll(scanned);
+    });
+  }
+
   Future<void> _save() async {
     if (_busy) return;
+    final activity = ZenActivityScope.maybeRead(context);
     final existing = widget.existing;
     final nowUtc = widget.localDayService.nowUtc().toUtc();
     final draft = MealLogDraft(
@@ -95,11 +110,33 @@ class _MealEditorPageState extends State<MealEditorPage> {
       _error = null;
     });
 
-    try {
+    Future<int> persist() async {
       if (existing == null) {
-        await widget.mealRepository.logMeal(draft);
+        return widget.mealRepository.logMeal(draft);
+      }
+      await widget.mealRepository.updateMeal(existing.id, draft);
+      return existing.id;
+    }
+
+    try {
+      final economy = activity?.economy;
+      if (economy == null) {
+        await persist();
+        activity?.feedback.confirmLogged();
       } else {
-        await widget.mealRepository.updateMeal(existing.id, draft);
+        await economy.withExplicitActivity(
+          kind: ZenTransactionKind.mealColors,
+          onSaved: activity!.feedback.confirmLogged,
+          action: () async {
+            final mealId = await persist();
+            try {
+              final meal = await widget.mealRepository.readMeal(mealId);
+              if (meal != null) await economy.processMeal(meal);
+            } catch (_) {
+              // The save already succeeded; reward processing is best-effort.
+            }
+          },
+        );
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -219,6 +256,25 @@ class _MealEditorPageState extends State<MealEditorPage> {
                       ),
                     ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('meal-editor-scan-colors'),
+                  onPressed: _busy ? null : _scanColors,
+                  icon: const Icon(Icons.palette_outlined, size: 18),
+                  label: const Text('Scan colors from photo'),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Local plate-color scan on this device. The photo is not saved '
+                'or uploaded; check the suggested colors before saving.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.35,
+                ),
               ),
               const SizedBox(height: 24),
               const NutritionSectionTitle('Processing'),

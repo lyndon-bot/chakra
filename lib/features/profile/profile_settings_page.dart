@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/local_profile_reset.dart';
@@ -6,6 +8,9 @@ import '../../data/repositories/usage_event_repository.dart';
 import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../feedback/feedback_service.dart';
+import '../feedback/zen_activity_scope.dart';
+import '../tutorial/first_use_tutorial.dart';
 import 'owner_journal_import_page.dart';
 import 'profile_form.dart';
 
@@ -19,6 +24,7 @@ class ProfileSettingsPage extends StatefulWidget {
     required this.usageEventRepository,
     required this.profileReset,
     this.ownerJournalImporter,
+    this.feedbackService,
   });
 
   /// Current local profile being edited.
@@ -36,6 +42,10 @@ class ProfileSettingsPage extends StatefulWidget {
   /// Optional owner-authorized journal importer entry (the production shell
   /// supplies it through its integrations bundle).
   final OwnerJournalImporter? ownerJournalImporter;
+
+  /// Optional F-020 feedback service. When null the page reads the shared
+  /// service from [ZenActivityScope].
+  final FeedbackService? feedbackService;
 
   @override
   State<ProfileSettingsPage> createState() => _ProfileSettingsPageState();
@@ -102,6 +112,10 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
     );
   }
 
+  Future<void> _showTutorial() async {
+    await showFirstUseTutorial(context, onDone: () {}, onSkip: () {});
+  }
+
   Future<void> _confirmReset() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -162,6 +176,8 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final feedback =
+        widget.feedbackService ?? ZenActivityScope.maybeRead(context)?.feedback;
     return Scaffold(
       appBar: AppBar(title: const Text('Profile & settings')),
       body: SafeArea(
@@ -206,6 +222,78 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 child: Text(_busy ? 'Saving…' : 'Save changes'),
+              ),
+              if (feedback != null) ...[
+                const SizedBox(height: 28),
+                const ZenSectionTitle('Feedback'),
+                const SizedBox(height: 8),
+                Text(
+                  'These switches apply immediately and are stored on this '
+                  'device.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: ZenColors.muted,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListenableBuilder(
+                  listenable: feedback,
+                  builder: (context, _) {
+                    return ZenCard(
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            key: const Key('feedback-haptics-switch'),
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Haptics'),
+                            subtitle: const Text(
+                              'Light vibration when you save a log or finish a '
+                              'workout. Follows your device haptic settings.',
+                            ),
+                            value: feedback.hapticsEnabled,
+                            onChanged: (value) =>
+                                unawaited(feedback.setHapticsEnabled(value)),
+                          ),
+                          const Divider(height: 1, color: ZenColors.line),
+                          SwitchListTile(
+                            key: const Key('feedback-sounds-switch'),
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Sounds'),
+                            subtitle: const Text(
+                              'System click on saves and alert when rest ends. '
+                              'Off by default; follows your device sound '
+                              'settings.',
+                            ),
+                            value: feedback.soundsEnabled,
+                            onChanged: (value) =>
+                                unawaited(feedback.setSoundsEnabled(value)),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 28),
+              const ZenSectionTitle('Guided tour'),
+              const SizedBox(height: 8),
+              Text(
+                'Replay the short walkthrough of Home, Training, Nutrition, '
+                'and Wellbeing whenever you like.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('profile-replay-tutorial'),
+                onPressed: _busy ? null : _showTutorial,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.tour_outlined),
+                label: const Text('Replay app tour'),
               ),
               const SizedBox(height: 28),
               const ZenSectionTitle('Reset'),

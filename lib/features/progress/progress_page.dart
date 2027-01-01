@@ -16,10 +16,13 @@ import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/weight_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
+import '../../analytics/analytics.dart';
 import '../../domain/cardio/cardio_points.dart';
+import '../feedback/zen_activity_scope.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import 'muscle_progress_view.dart';
 import 'workout_progress_tab.dart';
 
 /// Body & Cardio progress page.
@@ -32,6 +35,7 @@ class ProgressPage extends StatelessWidget {
     required this.localDayService,
     required this.preferredWeightUnit,
     this.initialTabIndex = 0,
+    this.analyticsEngine,
   });
 
   /// Local weight/body-composition repository.
@@ -46,14 +50,19 @@ class ProgressPage extends StatelessWidget {
   /// User's preferred display unit.
   final WeightUnit preferredWeightUnit;
 
-  /// Initial tab: 0 = Body, 1 = Cardio, 2 = Workouts.
+  /// Initial tab: 0 = Body, 1 = Cardio, 2 = Workouts, 3 = Muscle progress.
   final int initialTabIndex;
+
+  /// Local analytics engine used by the Muscle progress tab. Optional for
+  /// isolated Body/Cardio tests; production passes the real engine.
+  final AnalyticsEngine? analyticsEngine;
 
   @override
   Widget build(BuildContext context) {
-    final initial = initialTabIndex.clamp(0, 2);
+    final initial = initialTabIndex.clamp(0, 3);
+    final engine = analyticsEngine;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       initialIndex: initial,
       child: Scaffold(
         key: const ValueKey('progress.page'),
@@ -76,6 +85,11 @@ class ProgressPage extends StatelessWidget {
                 text: 'Workouts',
                 icon: Icon(Icons.bar_chart_rounded),
               ),
+              Tab(
+                key: ValueKey('progress.tab.muscles'),
+                text: 'Muscles',
+                icon: Icon(Icons.accessibility_new_rounded),
+              ),
             ],
           ),
         ),
@@ -94,6 +108,21 @@ class ProgressPage extends StatelessWidget {
               sessionRepository: sessionRepository,
               localDayService: localDayService,
             ),
+            engine == null
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: ZenInfoCard(
+                        key: ValueKey('muscle-progress-unavailable'),
+                        icon: Icons.accessibility_new_rounded,
+                        title: 'Muscle progress is unavailable',
+                        message:
+                            'The local analytics engine is not attached to '
+                            'this progress view.',
+                      ),
+                    ),
+                  )
+                : MuscleProgressView(engine: engine),
           ],
         ),
       ),
@@ -414,6 +443,7 @@ class _WeightLogSheetState extends State<_WeightLogSheet> {
         ),
       );
       if (!mounted) return;
+      ZenActivityScope.maybeRead(context)?.feedback.confirmLogged();
       Navigator.of(context).pop();
     } catch (_) {
       if (!mounted) return;
@@ -1272,6 +1302,7 @@ class _CardioLogSheetState extends State<_CardioLogSheet> {
         ),
       );
       if (!mounted) return;
+      ZenActivityScope.maybeRead(context)?.feedback.confirmLogged();
       Navigator.of(context).pop();
     } catch (_) {
       if (!mounted) return;

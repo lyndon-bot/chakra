@@ -131,6 +131,36 @@ final class ZenRewardSkipped extends ZenRewardOutcome {
   ZenLedgerEntry? get entry => null;
 }
 
+/// A newly appended, explicit-action reward read from the authoritative
+/// ledger (F-021).
+///
+/// The event is emitted at most once per appended entry and only for
+/// D-07 action rewards (workout/meal/sleep/hydration) whose source-event ID
+/// uses the explicit-action prefix. Duplicates, owner-import entries,
+/// weekly attendance/blind-spot bonuses, spends, and reconcile/startup
+/// backfill entries never produce this event. Both balances come from the
+/// append-only ledger append result, never from a UI calculation.
+final class ZenRewardAppend {
+  /// Creates a reward append event.
+  const ZenRewardAppend({
+    required this.entry,
+    required this.balanceBefore,
+    required this.balanceAfter,
+  });
+
+  /// Newly appended ledger entry.
+  final ZenLedgerEntry entry;
+
+  /// Authoritative balance immediately before this append.
+  final int balanceBefore;
+
+  /// Authoritative balance immediately after this append.
+  final int balanceAfter;
+
+  /// Signed reward amount recorded in the ledger.
+  int get amount => entry.amount;
+}
+
 /// Why a spending command was refused before or by the ledger guard.
 enum ZenSpendRejectionReason {
   /// The kind is not a spending kind.
@@ -284,12 +314,66 @@ class ZenEconomyService {
 
   final _AsyncMutex _retroactiveMutex = _AsyncMutex();
   Future<TaxonomyCatalog>? _catalogFuture;
+  final StreamController<ZenRewardAppend> _rewardAppendController =
+      StreamController<ZenRewardAppend>.broadcast();
+  final List<ZenTransactionKind> _explicitActivityKinds = [];
+  final List<ZenRewardAppend> _pendingExplicitAppends = [];
 
   /// Underlying ledger repository (read-only use for streams/scoreboard).
   EconomyRepository get repository => _economyRepository;
 
   /// Shared D-07 local-day/time service.
   LocalDayService get localDayService => _localDay;
+
+  /// Broadcast stream of newly appended explicit-action rewards (F-021).
+  ///
+  /// Emits only when the append-only ledger actually created a new entry for
+  /// a D-07 action reward with an approved action source-event prefix.
+  /// Duplicates, imported/owner-import rows, weekly attendance/blind-spot
+  /// bonuses, spends, and background reconcile/startup backfill produce no
+  /// event. Load balance values come from the ledger append result.
+  Stream<ZenRewardAppend> get rewardAppends => _rewardAppendController.stream;
+
+  /// Runs an explicit in-app save so the reward it just triggered is
+  /// announced even if a concurrent background reconcile appended the entry
+  /// first.
+  ///
+  /// All ledger appends of [kind] that happen while [action] is running are
+  /// queued and emitted once the outermost explicit activity closes. [onSaved]
+  /// runs after [action] succeeds and before the buffered rewards are emitted,
+  /// so a save's logged confirmation is queued first and its points card can
+  /// replace that confirmation. This keeps the authoritative ledger
+  /// idempotency rules intact while removing the race between a save handler
+  /// and the source-change reconciler.
+  Future<T> withExplicitActivity<T>({
+    required ZenTransactionKind kind,
+    required Future<T> Function() action,
+    void Function()? onSaved,
+  }) async {
+    _explicitActivityKinds.add(kind);
+    try {
+      final result = await action();
+      // Give the caller's confirmation event a chance to be emitted before
+      // the buffered ledger reward is flushed; the overlay can then replace
+      // that save's plain check with its points card instead of showing two.
+      onSaved?.call();
+      return result;
+    } finally {
+      _explicitActivityKinds.remove(kind);
+      if (_explicitActivityKinds.isEmpty) {
+        _flushPendingExplicitAppends();
+      }
+    }
+  }
+
+  /// Releases the reward-append broadcast controller.
+  ///
+  /// Safe to call more than once and while no listener is attached.
+  Future<void> dispose() async {
+    if (_rewardAppendController.isClosed) return;
+    _pendingExplicitAppends.clear();
+    await _rewardAppendController.close();
+  }
 
   /// Records one explicit in-app workout/exercise completion event.
   ///
@@ -328,7 +412,8 @@ class ZenEconomyService {
   ///
   /// Manual meals with at least three distinct approved colors earn +5 once
   /// per meal row. Imported rows and unknown/insufficient colors are skipped.
-  Future<ZenRewardOutcome> processMeal(MealLog meal) => _processMeal(meal);
+  Future<ZenRewardOutcome> processMeal(MealLog meal) =>
+      _processMeal(meal, announce: true);
 
   /// Processes one stored sleep night.
   ///
@@ -340,7 +425,7 @@ class ZenEconomyService {
     UserProfile? profile,
   }) async {
     final resolved = await _resolveProfile(profile);
-    return _processSleep(log, resolved);
+    return _processSleep(log, resolved, announce: true);
   }
 
   /// Processes one local day's hydration rows.
@@ -352,7 +437,7 @@ class ZenEconomyService {
     UserProfile? profile,
   }) async {
     final resolved = await _resolveProfile(profile);
-    return _processHydration(day, resolved);
+    return _processHydration(day, resolved, announce: true);
   }
 
   /// Processes one stored workout session with its sets.
@@ -363,21 +448,33 @@ class ZenEconomyService {
   /// is not a D-07 practice event and earns neither the workout entry nor a
   /// scoreboard streak day.
   Future<ZenRewardOutcome> processWorkoutSession(WorkoutSessionDetail detail) =>
-      _processWorkoutSession(detail);
+      _processWorkoutSession(detail, announce: true);
 
   /// Evaluates the weekly full-attendance bonus for the week containing
   /// [weekStart] from already-loaded sessions.
+  ///
+  /// Weekly bonuses are reconcile-derived and never announce a points reveal.
   Future<ZenRewardOutcome> processWeeklyAttendance({
     required LocalDate weekStart,
     required Iterable<WorkoutSessionDetail> sessions,
-  }) => _processWeeklyAttendance(weekStart: weekStart, sessions: sessions);
+  }) => _processWeeklyAttendance(
+    weekStart: weekStart,
+    sessions: sessions,
+    announce: false,
+  );
 
   /// Evaluates the blind-spot-free weekly bonus for the week containing
   /// [weekStart] from already-loaded sessions.
+  ///
+  /// Weekly bonuses are reconcile-derived and never announce a points reveal.
   Future<ZenRewardOutcome> processBlindSpotWeek({
     required LocalDate weekStart,
     required Iterable<WorkoutSessionDetail> sessions,
-  }) => _processBlindSpotWeek(weekStart: weekStart, sessions: sessions);
+  }) => _processBlindSpotWeek(
+    weekStart: weekStart,
+    sessions: sessions,
+    announce: false,
+  );
 
   /// Reconciles all implemented source repositories for the current
   /// Monday–Sunday local week.
@@ -410,7 +507,7 @@ class ZenEconomyService {
     if (mealRepository != null) {
       final meals = await mealRepository.watchMeals(range: range).first;
       for (final meal in meals) {
-        outcomes.add(await _processMeal(meal));
+        outcomes.add(await _processMeal(meal, announce: false));
       }
     }
 
@@ -420,7 +517,9 @@ class ZenEconomyService {
           .watchSleepLogs(nightRange: range)
           .first;
       for (final night in nights) {
-        outcomes.add(await _processSleep(night, resolvedProfile));
+        outcomes.add(
+          await _processSleep(night, resolvedProfile, announce: false),
+        );
       }
     }
 
@@ -443,7 +542,9 @@ class ZenEconomyService {
           totalCups: totalCups,
           logs: dayLogs,
         );
-        outcomes.add(await _processHydration(day, resolvedProfile));
+        outcomes.add(
+          await _processHydration(day, resolvedProfile, announce: false),
+        );
       }
     }
 
@@ -457,18 +558,20 @@ class ZenEconomyService {
         final detail = await workoutRepository.readSession(session.id);
         if (detail == null) continue;
         details.add(detail);
-        outcomes.add(await _processWorkoutSession(detail));
+        outcomes.add(await _processWorkoutSession(detail, announce: false));
       }
       outcomes.add(
         await _processWeeklyAttendance(
           weekStart: normalizedWeekStart,
           sessions: details,
+          announce: false,
         ),
       );
       outcomes.add(
         await _processBlindSpotWeek(
           weekStart: normalizedWeekStart,
           sessions: details,
+          announce: false,
         ),
       );
     }
@@ -628,7 +731,10 @@ class ZenEconomyService {
     );
   }
 
-  Future<ZenRewardOutcome> _processMeal(MealLog meal) async {
+  Future<ZenRewardOutcome> _processMeal(
+    MealLog meal, {
+    required bool announce,
+  }) async {
     final key = 'meal_colors:${meal.id}';
     final existing = await _economyRepository.findEntryBySourceEventId(key);
     if (existing != null) {
@@ -648,13 +754,15 @@ class ZenEconomyService {
       sourceEventId: key,
       localDate: meal.localDate,
       occurredAtUtc: meal.occurredAtUtc,
+      announce: announce,
     );
   }
 
   Future<ZenRewardOutcome> _processSleep(
     SleepLog log,
-    UserProfile? profile,
-  ) async {
+    UserProfile? profile, {
+    required bool announce,
+  }) async {
     final key = 'sleep_target:${log.localNightDate.iso8601}';
     final existing = await _economyRepository.findEntryBySourceEventId(key);
     if (existing != null) {
@@ -680,13 +788,15 @@ class ZenEconomyService {
       sourceEventId: key,
       localDate: log.localNightDate,
       occurredAtUtc: log.occurredAtUtc,
+      announce: announce,
     );
   }
 
   Future<ZenRewardOutcome> _processHydration(
     HydrationDay day,
-    UserProfile? profile,
-  ) async {
+    UserProfile? profile, {
+    required bool announce,
+  }) async {
     final key = 'hydration_target:${day.localDate.iso8601}';
     final existing = await _economyRepository.findEntryBySourceEventId(key);
     if (existing != null) {
@@ -740,12 +850,14 @@ class ZenEconomyService {
       sourceEventId: key,
       localDate: day.localDate,
       occurredAtUtc: crossingAtUtc,
+      announce: announce,
     );
   }
 
   Future<ZenRewardOutcome> _processWorkoutSession(
-    WorkoutSessionDetail detail,
-  ) async {
+    WorkoutSessionDetail detail, {
+    required bool announce,
+  }) async {
     final session = detail.session;
     final key = 'workout_session:${session.id}';
     final existing = await _economyRepository.findEntryBySourceEventId(key);
@@ -786,12 +898,14 @@ class ZenEconomyService {
       occurredAtUtc: latestCompletedAt,
       exerciseId: exerciseIds.length == 1 ? exerciseIds.single : null,
       effort: effort,
+      announce: announce,
     );
   }
 
   Future<ZenRewardOutcome> _processWeeklyAttendance({
     required LocalDate weekStart,
     required Iterable<WorkoutSessionDetail> sessions,
+    required bool announce,
   }) async {
     final normalizedWeekStart = zenStartOfWeek(weekStart);
     final key = 'weekly_attendance:${normalizedWeekStart.iso8601}';
@@ -831,12 +945,14 @@ class ZenEconomyService {
       sourceEventId: key,
       localDate: thresholdDate,
       occurredAtUtc: latestCompletionByDate[thresholdDate]!,
+      announce: announce,
     );
   }
 
   Future<ZenRewardOutcome> _processBlindSpotWeek({
     required LocalDate weekStart,
     required Iterable<WorkoutSessionDetail> sessions,
+    required bool announce,
   }) async {
     final normalizedWeekStart = zenStartOfWeek(weekStart);
     final key = 'blind_spot_free_week:${normalizedWeekStart.iso8601}';
@@ -936,6 +1052,7 @@ class ZenEconomyService {
       sourceEventId: key,
       localDate: thresholdDate,
       occurredAtUtc: thresholdTime,
+      announce: announce,
     );
   }
 
@@ -949,6 +1066,7 @@ class ZenEconomyService {
     String? exerciseName,
     EffortTier? effort,
     String? note,
+    bool announce = true,
   }) async {
     final result = await _economyRepository.appendEntry(
       ZenLedgerEntryDraft(
@@ -966,7 +1084,64 @@ class ZenEconomyService {
     if (result is ZenLedgerInsufficientBalance) {
       return const ZenRewardSkipped(ZenRewardSkipReason.appendRejected);
     }
+    if (result is ZenLedgerAppended) {
+      _recordRewardAppend(
+        ZenRewardAppend(
+          entry: result.entry,
+          balanceBefore: result.balance - result.entry.amount,
+          balanceAfter: result.balance,
+        ),
+        announce: announce,
+      );
+    }
     return ZenRewardRecorded(result);
+  }
+
+  void _recordRewardAppend(ZenRewardAppend append, {required bool announce}) {
+    if (!_isRevealableReward(append.entry)) return;
+    if (_explicitActivityKinds.contains(append.entry.kind)) {
+      _pendingExplicitAppends.add(append);
+      return;
+    }
+    if (announce && !_rewardAppendController.isClosed) {
+      _rewardAppendController.add(append);
+    }
+  }
+
+  void _flushPendingExplicitAppends() {
+    if (_pendingExplicitAppends.isEmpty) return;
+    final pending = List<ZenRewardAppend>.from(_pendingExplicitAppends);
+    _pendingExplicitAppends.clear();
+    if (_rewardAppendController.isClosed) return;
+    final seenEntryIds = <int>{};
+    for (final append in pending) {
+      if (seenEntryIds.add(append.entry.id)) {
+        _rewardAppendController.add(append);
+      }
+    }
+  }
+
+  bool _isRevealableReward(ZenLedgerEntry entry) {
+    final sourceEventId = entry.sourceEventId;
+    if (sourceEventId.startsWith('owner_import:')) return false;
+    return switch (entry.kind) {
+      ZenTransactionKind.mealColors => sourceEventId.startsWith('meal_colors:'),
+      ZenTransactionKind.sleepTarget => sourceEventId.startsWith(
+        'sleep_target:',
+      ),
+      ZenTransactionKind.hydrationTarget => sourceEventId.startsWith(
+        'hydration_target:',
+      ),
+      ZenTransactionKind.workout => sourceEventId.startsWith(
+        'workout_session:',
+      ),
+      ZenTransactionKind.weeklyAttendance ||
+      ZenTransactionKind.blindSpotFreeWeek ||
+      ZenTransactionKind.retroactiveLog ||
+      ZenTransactionKind.philosophyCard ||
+      ZenTransactionKind.decoration ||
+      ZenTransactionKind.spend => false,
+    };
   }
 
   Future<UserProfile?> _resolveProfile(UserProfile? supplied) async {
