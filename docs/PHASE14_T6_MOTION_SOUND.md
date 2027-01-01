@@ -19,7 +19,7 @@ open.
 | Base | `2def8bb` | `fix/body-2d-map` (post-v1.3.0 owner-directed 2D body-map revert) |
 | T6 branch | `feature/t6-motion-sound` | Stacked on the body-map fix so the next review build includes both owner requests |
 | Companion T6 merge | `f169e28` | Merges companion `2a4555c`, `945a3a5`, `18f39ba`: T6 frames/manifests, review GIFs, scripts, sound WAVs, and handoff docs |
-| App integration | PENDING_COMMIT | Packages/wiring, tests, docs |
+| App integration | `031e7bc` | Packages/wiring, tests, docs |
 
 ## What was integrated
 
