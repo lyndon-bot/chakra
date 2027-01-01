@@ -1335,6 +1335,17 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — B-017 duplicate exercise-detail fix
+
+- [B-017] Fixed the owner-reported duplicate exercise-detail UI (nested loading/loaded
+  Scaffolds) by keeping one Scaffold/AppBar per state; added a widget regression test. Tester
+  independently verified the fix on `review/3d-visual-passes` and marked it done; device check
+  on the review build showed a single Exercise detail header. Committed to `develop` as
+  `25adadb`; no production release/tag. F-036 review integration and asset sign-off remain on
+  `review/3d-visual-passes`. — Router/Tester — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
