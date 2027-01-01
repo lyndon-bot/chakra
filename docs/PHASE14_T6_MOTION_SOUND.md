@@ -105,7 +105,7 @@ the corrected dimensions/rules. Frame bytes were not changed. App and
 ## Tests and verification
 
 - **Analyzer:** `fvm flutter analyze --no-pub` reports no issues.
-- **Full suite:** `fvm flutter test --no-pub` — **1013 passed** (2:42), including
+- **Full suite:** `fvm flutter test --no-pub` — **1013 passed** (final run 3:24 under emulator load), including
   the new T6 tests.
 - **Animation asset test:** all twelve T5/T6 packages match their manifests and
   frames (394 frames total; 264 T6 frames), and all T6 packaged frames/manifests
