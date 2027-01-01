@@ -13,6 +13,7 @@ import 'package:zen_monkey/data/repositories/workout_session_repository.dart';
 import 'package:zen_monkey/data/repositories/workout_types.dart';
 import 'package:zen_monkey/features/workout/exercise_library_page.dart';
 import 'package:zen_monkey/features/workout/workout_module_page.dart';
+import 'package:zen_monkey/features/visuals/visual_pass_assets.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 import 'package:zen_monkey/theme/zen_tokens.dart';
 
@@ -543,7 +544,9 @@ void main() {
     expect(find.text('Step flow'), findsOneWidget);
     expect(
       find.textContaining(
-        'Illustration: 3D-rendered technique pass (project-generated)',
+        kUse3dVisualPasses
+            ? 'Illustration: 3D-rendered technique pass (project-generated)'
+            : 'Illustration: Exercise data by RepDB (repdb.co)',
       ),
       findsOneWidget,
     );
