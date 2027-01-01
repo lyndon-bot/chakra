@@ -1,7 +1,7 @@
 # Zen Monkey Motion Spec — interaction animation contract
 
 **Branch:** `feature/3d-visual-passes` · companion to `3D_IMPLEMENTATION_BRIEF.md`
-**Status:** proposal assets + timing contract; same Approver gate applies.
+**Status:** integration implemented on the T5 review branch; T5 feature-ID allocation, Approver sign-off, and any release remain pending. See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
 celebrations ~600 ms, loading cycles 1000–4000 ms; entrances `easeOut`, exits
@@ -18,7 +18,7 @@ All packages are RGBA PNG sequences in `art/renders/anim/`; every one ships a
 
 | Package | Path | Frames | Loop | Use |
 |---|---|---|---|---|
-| Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | replaces `CircularProgressIndicator` in `zen_monkey_app.dart` |
+| Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | replaces the root loading spinner (currently the F-032 `BootQuoteLoadingView`) |
 | Tap indicator | `anim/gestures/tap/` | 16 @ 256² | yes | tutorial coach-marks |
 | Swipe indicator | `anim/gestures/swipe/` | 16 @ 256² | yes | tutorial coach-marks |
 | Data-add burst | `anim/burst/` | 18 @ 512² | once | workout/meal/water/sleep log celebration |
@@ -55,8 +55,9 @@ Global rules:
   matches the existing facelift motion system (`ZenReveal`, avatar
   `AnimatedSwitcher`).
 - Nothing animates decoratively forever except the loading loop (a transient
-  state by definition) and the scoreboard coin idle glow (12-frame, 2 s,
-  subtle ±4.5% scale — disable entirely under reduced motion).
+  state by definition) and the scoreboard coin idle glow (12-frame, 0.5 s
+  at the manifest's 24 fps, subtle ±4.5% scale — hold `f0000` under reduced
+  motion).
 - Motion communicates state: press feedback, add confirmation, reward
   generation, loading. No perpetual ambient motion elsewhere.
 
@@ -93,3 +94,15 @@ re-rendered with the polished proportions (see `art/renders/exercises/`).
    reward; use `idle_glow` on the scoreboard coin (subtle).
 6. Button feedback: implement §2 timing table in the shared button widget
    (single place, inherits everywhere).
+
+### Integration note (T5 review branch)
+
+The packages are packaged under `assets/anim/` and played by
+`ZenFrameAnimation`; the boot spinner replacement lives in the F-032
+`BootQuoteLoadingView`. Add-burst and chakra-ignite play inside the existing
+F-021 confirmation card rather than anchored to each source control, and the
+button contract is centralised in shared `Zen*` button wrappers used across
+the app. The idle-glow cadence follows the packaged manifest (24 fps, 0.5 s);
+the earlier "2 s" prose was corrected here. No motion is added outside
+loading, scoreboard idle, the listed interaction surfaces, and their
+reduced-motion static alternatives.
