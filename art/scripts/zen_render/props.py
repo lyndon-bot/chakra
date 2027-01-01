@@ -91,9 +91,9 @@ def bench(coll: bpy.types.Collection, incline: bool = False) -> bpy.types.Object
 def pullup_frame(coll: bpy.types.Collection, height: float = 9.4) -> bpy.types.Object:
     root = bpy.data.objects.new("PROP_pullup", None)
     coll.objects.link(root)
-    bar = geo.sphere("pu_bar", (0, 0, height), (1.3, 0.05, 0.05), _steel(), coll=coll)
-    post_l = geo.sphere("pu_post_l", (-1.25, 0, height / 2), (0.06, 0.06, height / 2), _dark(), coll=coll)
-    post_r = geo.sphere("pu_post_r", (1.25, 0, height / 2), (0.06, 0.06, height / 2), _dark(), coll=coll)
+    bar = geo.sphere("pu_bar", (0, 0, height), (1.3, 0.075, 0.075), _steel(), coll=coll)
+    post_l = geo.sphere("pu_post_l", (-1.25, 0, height / 2), (0.09, 0.09, height / 2), _dark(), coll=coll)
+    post_r = geo.sphere("pu_post_r", (1.25, 0, height / 2), (0.09, 0.09, height / 2), _dark(), coll=coll)
     for o in (bar, post_l, post_r):
         o.parent = root
         o.matrix_parent_inverse = root.matrix_world.inverted()

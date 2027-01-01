@@ -48,8 +48,9 @@ def sphere(
     obj.name = name
     if isinstance(scale, (int, float)):
         scale = (scale, scale, scale)
+    # Keep loc/scale on the object (no transform_apply): parenting math and
+    # animation pivots depend on a meaningful basis.
     obj.scale = scale
-    bpy.ops.object.transform_apply(scale=True)
     smooth(obj)
     assign(obj, mat)
     if coll is not None:

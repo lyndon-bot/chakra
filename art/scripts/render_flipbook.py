@@ -51,12 +51,17 @@ def pose_frame(parts: dict[str, bpy.types.Object], f: int, total: int, blink: bo
     tail = parts["CTRL_TAIL"]
     tail.rotation_euler = (0.0, 0.0, math.radians(2.5) * math.sin(t + math.pi / 3))
 
-    # Blink: squash the open eye spheres (and highlights) vertically.
+    # Blink: squash the open eye spheres (and highlights) vertically,
+    # relative to each sphere's base scale.
+    base_scales: dict[str, tuple[float, float, float]] = {}
     for key in ("eye_-1.0", "eye_1.0", "eye_hl_-1.0", "eye_hl_1.0"):
         obj = parts.get(key)
         if obj is None:
             continue
-        obj.scale = (1.0, 1.0, 0.12 if blink else 1.0)
+        if key not in base_scales:
+            base_scales[key] = tuple(obj.scale)
+        s0 = base_scales[key]
+        obj.scale = (s0[0], s0[1], s0[2] * 0.12 if blink else s0[2])
 
 
 def main() -> None:
@@ -77,7 +82,7 @@ def main() -> None:
     )
     os.makedirs(outdir, exist_ok=True)
 
-    blink_capable = cfg.eyes == "open"
+    blink_capable = cfg.eyes in ("open", "half")
     for f in range(args.frames):
         blink = blink_capable and f in BLINK_FRAMES
         pose_frame(parts, f, args.frames, blink)

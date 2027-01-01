@@ -66,7 +66,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--samples", type=int, default=24)
     p.add_argument("--only", default="", help="comma list of slugs; empty = all")
     p.add_argument("--outroot", default=os.path.join(_HERE, "..", "renders", "exercises"))
-    p.add_argument("--repdb", default=os.path.join(_HERE, "..", "..", "..", "assets", "exercises", "repdb"))
+    p.add_argument("--repdb", default=os.path.join(_HERE, "..", "..", "assets", "exercises", "repdb"))
     return p.parse_args(argv)
 
 
@@ -143,7 +143,15 @@ def build_props(coll, kind: str | None, bench: bool, objs) -> list:
 def main() -> None:
     args = parse_args()
     repdb = os.path.abspath(args.repdb)
-    slugs = sorted({f.rsplit("-", 1)[0] for f in os.listdir(repdb) if f.endswith(".webp")})
+    files = [f for f in os.listdir(repdb) if f.endswith(".webp")]
+    suffix: dict[str, str] = {}
+    for f in files:
+        stem = f[: -len(".webp")]
+        slug, _, phase = stem.rpartition("-")
+        suffix.setdefault(slug, phase if phase in ("start", "peak", "main") else "start")
+        if phase == "peak":
+            suffix[slug] = "peak"
+    slugs = sorted(suffix)
     if args.only:
         wanted = set(args.only.split(","))
         slugs = [s for s in slugs if s in wanted]
@@ -165,23 +173,42 @@ def main() -> None:
     _area("fill", (5, -4, 6), (0, 0, 5.5), 220, 4.0, "#E4ECE6", light_coll)
     _area("rim", (2, 5, 10), (0, 0, 6), 380, 3.0, "#FFE8C8", light_coll)
 
-    # Warm paper ground plane + world (matches the review sheet tone).
-    ground_mat = materials.gradient_backdrop(
-        "ground", "#E9E2D2", "#F4EFE4", "#FFFFFF", glow_strength=0.35,
-        glow_center=(0.5, 0.45), glow_radius=0.7,
+    # Warm paper backdrop (vertical) + horizontal floor for contact grounding.
+    back_mat = materials.gradient_backdrop(
+        "backdrop", "#DFD6C2", "#F2ECDD", "#FFFFFF", glow_strength=0.4,
+        glow_center=(0.5, 0.42), glow_radius=0.65,
     )
-    mesh = bpy.data.meshes.new("ground_mesh")
-    verts = [(-8, -3, -0.02), (8, -3, -0.02), (8, 8, -0.02), (-8, 8, -0.02)]
+    mesh = bpy.data.meshes.new("backdrop_mesh")
+    verts = [(-9, 6, -0.5), (9, 6, -0.5), (9, 6, 14), (-9, 6, 14)]
     mesh.from_pydata(verts, [], [(0, 1, 2, 3)])
     mesh.update()
-    ground = bpy.data.objects.new("ground", mesh)
-    light_coll.objects.link(ground)
-    ground.data.materials.append(ground_mat)
+    backdrop = bpy.data.objects.new("backdrop", mesh)
+    light_coll.objects.link(backdrop)
+    backdrop.data.materials.append(back_mat)
+
+    floor_mat = materials.clay("floor", "#D8CDB6", roughness=0.95, specular=0.1)
+    mesh = bpy.data.meshes.new("floor_mesh")
+    verts = [(-9, -4, 0), (9, -4, 0), (9, 6.2, 0), (-9, 6.2, 0)]
+    mesh.from_pydata(verts, [], [(0, 1, 2, 3)])
+    mesh.update()
+    floor = bpy.data.objects.new("floor", mesh)
+    light_coll.objects.link(floor)
+    floor.data.materials.append(floor_mat)
+
+    shadow_mat = materials.radial_shadow("contact_shadow", "#4A4034", max_alpha=0.3)
+    mesh = bpy.data.meshes.new("shadow_mesh")
+    sx, sy = 2.6, 2.0
+    verts = [(-sx, -sy, 0.02), (sx, -sy, 0.02), (sx, sy, 0.02), (-sx, sy, 0.02)]
+    mesh.from_pydata(verts, [], [(0, 1, 2, 3)])
+    mesh.update()
+    shadow = bpy.data.objects.new("contact_shadow", mesh)
+    light_coll.objects.link(shadow)
+    shadow.data.materials.append(shadow_mat)
 
     world = bpy.data.worlds.new("ex_world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = palette.linear("#F1EBDF")
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+    world.node_tree.nodes["Background"].inputs[0].default_value = palette.linear("#EDE6D6")
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.45
     scene.world = world
 
     scene.render.engine = "CYCLES"
@@ -215,15 +242,19 @@ def main() -> None:
         cam_data.ortho_scale = fam["scale"]
         yaw = math.radians(fam["yaw"])
         dist = 16.0
+        # Orbit the target and aim at it; slight downward pitch grounds the floor.
+        pitch = math.radians(fam.get("pitch", 10.0))
         cam.location = (
-            dist * math.sin(yaw),
-            -dist * math.cos(yaw),
-            fam["cam_z"],
+            dist * math.sin(yaw) * math.cos(pitch),
+            -dist * math.cos(yaw) * math.cos(pitch),
+            fam["cam_z"] + dist * math.sin(pitch),
         )
-        cam.rotation_euler = (math.radians(90), 0.0, -yaw)
+        _point(cam, (0.0, 0.0, fam["cam_z"]))
 
-        for phase in ("start", "peak"):
-            apply_pose(objs, fam[phase])
+        phases = ["main"] if suffix.get(slug) == "main" else ["start", "peak"]
+        for phase in phases:
+            pose_key = "peak" if phase == "main" else phase
+            apply_pose(objs, fam[pose_key])
             # Rebuild props per phase (positions depend on pose).
             for o in list(prop_coll.objects):
                 bpy.data.objects.remove(o, do_unlink=True)

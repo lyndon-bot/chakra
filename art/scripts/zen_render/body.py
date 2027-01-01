@@ -23,7 +23,9 @@ WARM_SHADE = "#BBA78F"
 MASK_WHITE = "#FFFFFF"
 
 
-# Joint empties: name → (parent, location)
+# Joint bind table in WORLD space; local offsets derive from the parent chain.
+# Empties' matrix_world is stale during construction — never read it at build
+# time; bind transforms are computed analytically in _bind_world().
 _JOINTS: dict[str, tuple[str | None, tuple[float, float, float]]] = {
     "ROOT": (None, (0.0, 0.0, 0.0)),
     "pelvis": ("ROOT", (0.0, 0.0, 5.5)),
@@ -31,12 +33,12 @@ _JOINTS: dict[str, tuple[str | None, tuple[float, float, float]]] = {
     "chest": ("spine", (0.0, 0.0, 7.5)),
     "neck": ("chest", (0.0, 0.0, 8.65)),
     "head": ("neck", (0.0, 0.0, 9.05)),
-    "shoulder_L": ("chest", (-0.92, 0.0, 8.35)),
-    "shoulder_R": ("chest", (0.92, 0.0, 8.35)),
-    "elbow_L": ("shoulder_L", (-1.02, 0.0, 7.22)),
-    "elbow_R": ("shoulder_R", (1.02, 0.0, 7.22)),
-    "wrist_L": ("elbow_L", (-1.10, 0.0, 6.12)),
-    "wrist_R": ("elbow_R", (1.10, 0.0, 6.12)),
+    "shoulder_L": ("chest", (-0.84, 0.0, 8.30)),
+    "shoulder_R": ("chest", (0.84, 0.0, 8.30)),
+    "elbow_L": ("shoulder_L", (-0.94, 0.0, 7.18)),
+    "elbow_R": ("shoulder_R", (0.94, 0.0, 7.18)),
+    "wrist_L": ("elbow_L", (-1.00, 0.0, 6.10)),
+    "wrist_R": ("elbow_R", (1.00, 0.0, 6.10)),
     "hip_L": ("pelvis", (-0.44, 0.0, 5.45)),
     "hip_R": ("pelvis", (0.44, 0.0, 5.45)),
     "knee_L": ("hip_L", (-0.48, 0.0, 3.15)),
@@ -44,6 +46,11 @@ _JOINTS: dict[str, tuple[str | None, tuple[float, float, float]]] = {
     "ankle_L": ("knee_L", (-0.50, 0.0, 0.72)),
     "ankle_R": ("knee_R", (0.50, 0.0, 0.72)),
 }
+
+
+def _bind_world() -> dict[str, tuple[float, float, float]]:
+    """The table is already world space; expose it verbatim."""
+    return {name: loc for name, (_parent, loc) in _JOINTS.items()}
 
 # Muscle bulges: key → (joint, location, scale, rot_y_deg, view)
 # Shallow Y offsets keep each bulge seated on its segment surface.
@@ -55,12 +62,12 @@ MUSCLES: dict[str, tuple[str, tuple[float, float, float], tuple[float, float, fl
     "obliques": ("spine", (-0.58, -0.24, 6.85), (0.18, 0.12, 0.38), 22.0, "front"),
     "obliques_R": ("spine", (0.58, -0.24, 6.85), (0.18, 0.12, 0.38), -22.0, "front"),
     "core": ("spine", (0.0, -0.10, 6.85), (0.70, 0.40, 0.60), 0.0, "front"),
-    "deltoids": ("shoulder_L", (-0.94, -0.01, 8.38), (0.30, 0.27, 0.28), 0.0, "front"),
-    "deltoids_R": ("shoulder_R", (0.94, -0.01, 8.38), (0.30, 0.27, 0.28), 0.0, "front"),
-    "biceps": ("shoulder_L", (-1.0, -0.09, 7.78), (0.19, 0.14, 0.44), 0.0, "front"),
-    "biceps_R": ("shoulder_R", (1.0, -0.09, 7.78), (0.19, 0.14, 0.44), 0.0, "front"),
-    "forearms": ("elbow_L", (-1.06, -0.06, 6.68), (0.16, 0.13, 0.42), 0.0, "front"),
-    "forearms_R": ("elbow_R", (1.06, -0.06, 6.68), (0.16, 0.13, 0.42), 0.0, "front"),
+    "deltoids": ("shoulder_L", (-0.85, -0.01, 8.32), (0.31, 0.28, 0.32), 0.0, "front"),
+    "deltoids_R": ("shoulder_R", (0.85, -0.01, 8.32), (0.31, 0.28, 0.32), 0.0, "front"),
+    "biceps": ("shoulder_L", (-0.92, -0.09, 7.74), (0.19, 0.14, 0.44), 0.0, "front"),
+    "biceps_R": ("shoulder_R", (0.92, -0.09, 7.74), (0.19, 0.14, 0.44), 0.0, "front"),
+    "forearms": ("elbow_L", (-0.98, -0.06, 6.66), (0.16, 0.13, 0.42), 0.0, "front"),
+    "forearms_R": ("elbow_R", (0.98, -0.06, 6.66), (0.16, 0.13, 0.42), 0.0, "front"),
     "quadriceps": ("hip_L", (-0.45, -0.10, 4.35), (0.30, 0.18, 0.82), 0.0, "front"),
     "quadriceps_R": ("hip_R", (0.45, -0.10, 4.35), (0.30, 0.18, 0.82), 0.0, "front"),
     "adductors": ("hip_L", (-0.20, 0.0, 4.55), (0.14, 0.15, 0.55), 0.0, "front"),
@@ -75,10 +82,10 @@ MUSCLES: dict[str, tuple[str, tuple[float, float, float], tuple[float, float, fl
     "trapezius": ("chest", (0.0, 0.30, 8.30), (0.48, 0.20, 0.55), 0.0, "back"),
     "upper-back": ("chest", (-0.50, 0.24, 7.30), (0.40, 0.15, 0.68), 16.0, "back"),
     "upper-back_R": ("chest", (0.50, 0.24, 7.30), (0.40, 0.15, 0.68), -16.0, "back"),
-    "rotator-cuff": ("shoulder_L", (-0.78, 0.24, 8.32), (0.16, 0.12, 0.18), 0.0, "back"),
-    "rotator-cuff_R": ("shoulder_R", (0.78, 0.24, 8.32), (0.16, 0.12, 0.18), 0.0, "back"),
-    "triceps": ("shoulder_L", (-0.98, 0.10, 7.72), (0.18, 0.13, 0.42), 0.0, "back"),
-    "triceps_R": ("shoulder_R", (0.98, 0.10, 7.72), (0.18, 0.13, 0.42), 0.0, "back"),
+    "rotator-cuff": ("shoulder_L", (-0.72, 0.24, 8.28), (0.16, 0.12, 0.18), 0.0, "back"),
+    "rotator-cuff_R": ("shoulder_R", (0.72, 0.24, 8.28), (0.16, 0.12, 0.18), 0.0, "back"),
+    "triceps": ("shoulder_L", (-0.90, 0.10, 7.70), (0.18, 0.13, 0.42), 0.0, "back"),
+    "triceps_R": ("shoulder_R", (0.90, 0.10, 7.70), (0.18, 0.13, 0.42), 0.0, "back"),
     "glutes": ("pelvis", (-0.36, 0.24, 5.32), (0.36, 0.22, 0.33), 0.0, "back"),
     "glutes_R": ("pelvis", (0.36, 0.24, 5.32), (0.36, 0.22, 0.33), 0.0, "back"),
     "hamstrings": ("hip_L", (-0.45, 0.11, 4.25), (0.27, 0.16, 0.80), 0.0, "back"),
@@ -115,41 +122,52 @@ def build_mannequin(
     coll: bpy.types.Collection,
     body_mat: bpy.types.Material | None = None,
 ) -> dict[str, bpy.types.Object]:
-    """Create joints, body forms, and muscle bulges. Returns objects by name."""
+    """Create joints, body forms, and muscle bulges. Returns objects by name.
+
+    All parenting uses analytic bind transforms: the joint table is in world
+    space, local offsets are derived, and matrix_parent_inverse is the inverse
+    of the parent's analytic bind translation (never a stale matrix_world).
+    """
+    from mathutils import Matrix, Vector
+
     body_mat = body_mat or materials.clay("mannequin", WARM_BODY, roughness=0.75, specular=0.35)
     shade_mat = materials.clay("mannequin_shade", WARM_SHADE, roughness=0.8, specular=0.3)
     objs: dict[str, bpy.types.Object] = {}
+    world = _bind_world()
 
     for name, (parent, loc) in _JOINTS.items():
         e = bpy.data.objects.new(f"J_{name}", None)
         e.empty_display_size = 0.15
-        e.location = loc
+        # Basis = bind WORLD position; parent_inverse compensates the parent's
+        # bind transform so the joint lands at world[name] and rotates about
+        # its own origin when posed.
+        e.location = world[name]
         coll.objects.link(e)
         if parent:
             e.parent = objs[parent]
-            e.matrix_parent_inverse = objs[parent].matrix_world.inverted()
+            e.matrix_parent_inverse = Matrix.Translation(-Vector(world[parent]))
         objs[name] = e
 
     def part(name, parent, loc, scale, mat=None, rot=(0.0, 0.0, 0.0)):
         o = geo.sphere(name, loc, scale, mat or body_mat, coll=coll)
         o.rotation_euler = rot
         o.parent = objs[parent]
-        o.matrix_parent_inverse = objs[parent].matrix_world.inverted()
+        o.matrix_parent_inverse = Matrix.Translation(-Vector(world[parent]))
         objs[name] = o
         return o
 
     # --- Core body forms (generous overlaps → continuous silhouette) ----------
     part("form_pelvis", "pelvis", (0.0, 0.02, 5.5), (0.85, 0.52, 0.62), shade_mat)
     part("form_waist", "spine", (0.0, 0.0, 6.45), (0.68, 0.46, 0.72))
-    part("form_chest", "chest", (0.0, -0.02, 7.72), (0.94, 0.55, 0.95))
+    part("form_chest", "chest", (0.0, -0.02, 7.80), (1.02, 0.56, 0.95))
     part("form_neck", "neck", (0.0, 0.0, 8.85), (0.23, 0.21, 0.40))
     part("form_head", "head", (0.0, -0.02, 9.48), (0.52, 0.50, 0.60))
-    part("form_uparm_L", "shoulder_L", (-0.98, 0.0, 7.80), (0.24, 0.22, 0.72))
-    part("form_uparm_R", "shoulder_R", (0.98, 0.0, 7.80), (0.24, 0.22, 0.72))
-    part("form_fore_L", "elbow_L", (-1.06, 0.0, 6.66), (0.19, 0.17, 0.66))
-    part("form_fore_R", "elbow_R", (1.06, 0.0, 6.66), (0.19, 0.17, 0.66))
-    part("form_hand_L", "wrist_L", (-1.11, 0.0, 5.92), (0.15, 0.13, 0.28))
-    part("form_hand_R", "wrist_R", (1.11, 0.0, 5.92), (0.15, 0.13, 0.28))
+    part("form_uparm_L", "shoulder_L", (-0.90, 0.0, 7.76), (0.24, 0.22, 0.72))
+    part("form_uparm_R", "shoulder_R", (0.90, 0.0, 7.76), (0.24, 0.22, 0.72))
+    part("form_fore_L", "elbow_L", (-0.97, 0.0, 6.64), (0.19, 0.17, 0.66))
+    part("form_fore_R", "elbow_R", (0.97, 0.0, 6.64), (0.19, 0.17, 0.66))
+    part("form_hand_L", "wrist_L", (-1.01, 0.0, 5.90), (0.15, 0.13, 0.28))
+    part("form_hand_R", "wrist_R", (1.01, 0.0, 5.90), (0.15, 0.13, 0.28))
     part("form_thigh_L", "hip_L", (-0.46, 0.0, 4.32), (0.34, 0.30, 1.35))
     part("form_thigh_R", "hip_R", (0.46, 0.0, 4.32), (0.34, 0.30, 1.35))
     part("form_shin_L", "knee_L", (-0.48, 0.0, 1.92), (0.22, 0.19, 1.35))

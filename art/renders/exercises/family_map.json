@@ -1,0 +1,6 @@
+{
+ "barbell-curl": "curl",
+ "bench-press": "bench_press",
+ "bodyweight-squat": "squat",
+ "pull-up": "pull_up"
+}
