@@ -17,7 +17,7 @@ regenerable from the branch.
 |---|---|---|---|
 | Fivefold Garden avatar (5 stages × scene/figure/front) | `art/scripts/render_avatar.py` | `art/renders/stage_N/{scene,figure,front}.png` | `assets/avatars/stage_N{,_scene,_figure,_front}.svg` |
 | Idle flipbook (24 frames + manifest, per stage) | `art/scripts/render_flipbook.py` | `art/renders/stage_N/figure_idle/` | new: feeds the facelift motion system |
-| Body atlas bases + 22 group masks | `art/scripts/render_body_atlas.py` | `art/renders/atlas/{body_front,body_back}.png`, `art/renders/atlas/masks/<group>.png` | `assets/taxonomy/body_{front,back}.svg`, `assets/taxonomy/layer_<group>.svg` |
+| Body atlas bases + 21 group masks | `art/scripts/render_body_atlas.py` | `art/renders/atlas/{body_front,body_back}.png`, `art/renders/atlas/masks/<group>.png` | `assets/taxonomy/body_{front,back}.svg`, `assets/taxonomy/layer_<group>.svg` |
 | Exercise start/peak imagery (212 slugs) | `art/scripts/render_exercises.py` | `art/renders/exercises/<slug>-{start,peak,main}.webp` | `assets/exercises/repdb/*.webp` |
 | Review sheet | `art/scripts/compose_sheet.py` | `art/renders/review/stage_sheet_3d.png` | `docs/design/avatar_stage_sheet.png` analogue |
 
