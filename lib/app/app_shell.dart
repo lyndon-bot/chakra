@@ -19,6 +19,8 @@ import '../data/repositories/usage_event_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
 import '../domain/avatar/monkey_appearance.dart';
+import '../features/animations/zen_ambient_backdrop.dart';
+import '../features/animations/zen_tab_wipe.dart';
 import '../features/feedback/zen_activity_scope.dart';
 import '../features/milestones/milestones_quotes_page.dart';
 import '../features/nutrition/meal_editor_page.dart';
@@ -29,6 +31,7 @@ import '../features/sleep_water/sleep_water_module_page.dart';
 import '../features/workout/workout_module_page.dart';
 import '../features/workout/workout_session_page.dart';
 import '../features/workout/workout_vocabulary.dart';
+import '../theme/zen_sound_scope.dart';
 import '../theme/zen_tokens.dart';
 import 'app_screens.dart';
 import 'home_page.dart';
@@ -124,6 +127,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     AppScreens.profile,
   ];
   int _tabIndex = 0;
+  final ValueNotifier<double> _ambientScroll = ValueNotifier<double>(0);
 
   @override
   void initState() {
@@ -136,6 +140,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _ambientScroll.dispose();
     super.dispose();
   }
 
@@ -148,8 +153,23 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   void _selectTab(int index) {
     if (index == _tabIndex) return;
+    ZenSoundScope.play(context, ZenSoundEvent.tabSwitch);
+    _ambientScroll.value = 0;
     setState(() => _tabIndex = index);
     _recordScreen(_screenIds[index]);
+  }
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    // Only the active top-level scrollable drives the parallax; nested
+    // horizontal lists and sheets must not make the background jump.
+    if (notification.depth != 0) return false;
+    final direction = notification.metrics.axisDirection;
+    if (direction != AxisDirection.down && direction != AxisDirection.up) {
+      return false;
+    }
+    final pixels = notification.metrics.pixels;
+    if (pixels.isFinite) _ambientScroll.value = pixels;
+    return false;
   }
 
   Future<void> _recordScreen(String screenId) async {
@@ -345,9 +365,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: _ZenTabStack(index: _tabIndex, children: pages),
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _onScrollNotification,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ColoredBox(color: ZenColors.paper),
+              Positioned.fill(
+                child: ZenAmbientBackdrop(scrollOffset: _ambientScroll),
+              ),
+              SafeArea(
+                bottom: false,
+                child: _ZenTabStack(index: _tabIndex, children: pages),
+              ),
+            ],
+          ),
         ),
         bottomNavigationBar: DecoratedBox(
           decoration: const BoxDecoration(
@@ -403,41 +435,87 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 ///
 /// All five destinations remain mounted (like `IndexedStack`) so streams,
 /// scroll positions, and in-progress local state survive tab changes. The
-/// incoming destination fades/slides in; inactive destinations ignore pointer
-/// events, hide semantics, and pause their tickers.
-class _ZenTabStack extends StatelessWidget {
+/// incoming destination fades/slides in over the T6 300 ms crossfade; a
+/// one-shot gold-mist wipe overlays the transition unless reduced motion is
+/// requested. Inactive destinations pause their tickers.
+class _ZenTabStack extends StatefulWidget {
   const _ZenTabStack({required this.index, required this.children});
 
   final int index;
   final List<Widget> children;
 
   @override
+  State<_ZenTabStack> createState() => _ZenTabStackState();
+}
+
+class _ZenTabStackState extends State<_ZenTabStack> {
+  Timer? _wipeTimer;
+  bool _wipeVisible = false;
+  int _wipeSerial = 0;
+  bool _reduceMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+  }
+
+  @override
+  void didUpdateWidget(covariant _ZenTabStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index == widget.index) return;
+    _wipeTimer?.cancel();
+    if (_reduceMotion) {
+      _wipeVisible = false;
+      return;
+    }
+    // The parent is already rebuilding for the new index, so updating these
+    // fields here is enough to include the new one-shot wipe in this frame.
+    _wipeSerial++;
+    _wipeVisible = true;
+    _wipeTimer = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() => _wipeVisible = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _wipeTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion = _reduceMotion;
     final duration = reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 260);
+        : const Duration(milliseconds: 300);
     return Stack(
       fit: StackFit.expand,
       children: [
-        for (var i = 0; i < children.length; i++)
+        for (var i = 0; i < widget.children.length; i++)
           Offstage(
-            offstage: i != index,
+            offstage: i != widget.index,
             child: TickerMode(
-              enabled: i == index,
+              enabled: i == widget.index,
               child: AnimatedOpacity(
-                opacity: i == index ? 1 : 0,
+                opacity: i == widget.index ? 1 : 0,
                 duration: duration,
                 curve: Curves.easeOutCubic,
                 child: AnimatedSlide(
-                  offset: i == index ? Offset.zero : const Offset(0, 0.018),
+                  offset: i == widget.index
+                      ? Offset.zero
+                      : const Offset(0, 0.018),
                   duration: duration,
                   curve: Curves.easeOutCubic,
-                  child: children[i],
+                  child: widget.children[i],
                 ),
               ),
             ),
+          ),
+        if (_wipeVisible)
+          Positioned.fill(
+            child: ZenTabMistWipe(key: ValueKey<int>(_wipeSerial)),
           ),
       ],
     );

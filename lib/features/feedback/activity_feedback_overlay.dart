@@ -15,6 +15,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../domain/economy/zen_economy_service.dart';
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../animations/zen_animation_package.dart';
 import '../animations/zen_frame_animation.dart';
@@ -158,6 +159,9 @@ class _ActivityFeedbackOverlayState extends State<ActivityFeedbackOverlay>
   }
 
   void _start(_OverlayNotice notice) {
+    if (notice.kind == _NoticeKind.reward) {
+      ZenSoundScope.play(context, ZenSoundEvent.chakraReward);
+    }
     setState(() => _current = notice);
     _controller.duration = notice.duration;
     _controller.forward(from: 0);

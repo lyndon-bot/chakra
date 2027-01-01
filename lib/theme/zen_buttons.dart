@@ -19,6 +19,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'zen_sound_scope.dart';
+
 const Duration _zenButtonPressDuration = Duration(milliseconds: 100);
 const Duration _zenButtonReleaseDuration = Duration(milliseconds: 150);
 const double _zenButtonPressedScale = 0.97;
@@ -518,7 +520,9 @@ class _ZenButtonPressState extends State<_ZenButtonPress>
   }
 
   void _animatePressed() {
-    if (!widget.enabled || _reduceMotion) return;
+    if (!widget.enabled) return;
+    ZenSoundScope.play(context, ZenSoundEvent.buttonPress);
+    if (_reduceMotion) return;
     _controller
       ..stop()
       ..duration = _zenButtonPressDuration

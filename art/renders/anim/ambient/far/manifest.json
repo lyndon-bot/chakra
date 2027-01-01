@@ -13,5 +13,5 @@
     "use": "deepest scroll layer; star twinkle",
     "opacity": 0.5
   },
-  "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer"
+  "respects_reduced_motion": "hide ambient layers"
 }

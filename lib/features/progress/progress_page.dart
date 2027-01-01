@@ -22,6 +22,7 @@ import '../feedback/zen_activity_scope.dart';
 import '../workout/widgets/manual_duration_stopwatch.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../../theme/zen_widgets.dart';
 import 'muscle_progress_view.dart';
 import 'workout_progress_tab.dart';
@@ -170,7 +171,9 @@ class _BodyTabState extends State<_BodyTab> {
           return const Center(child: Text('Weight data is unavailable.'));
         }
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: ZenCardShimmer(label: 'Loading weight progress'),
+          );
         }
         final entries = snapshot.data!;
         final latest = entries.isEmpty ? null : entries.last;
@@ -873,7 +876,9 @@ class _CardioTabState extends State<_CardioTab> {
           return const Center(child: Text('Cardio data is unavailable.'));
         }
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: ZenCardShimmer(label: 'Loading cardio progress'),
+          );
         }
         final sessions = snapshot.data!;
         final summary = buildCardioPointsSummary(

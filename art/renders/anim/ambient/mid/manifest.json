@@ -13,5 +13,5 @@
     "use": "mid scroll layer; drifting petals",
     "opacity": 0.35
   },
-  "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer"
+  "respects_reduced_motion": "hide ambient layers"
 }

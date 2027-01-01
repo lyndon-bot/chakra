@@ -13,5 +13,5 @@
     "use": "overlay during the 300ms tab crossfade",
     "sound_pair": "tab_swipe.wav"
   },
-  "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer"
+  "respects_reduced_motion": "skip the wipe; use the instant reduced-motion crossfade"
 }

@@ -42,6 +42,13 @@ flutter:
     - assets/anim/burst/
     - assets/anim/chakra/ignite/
     - assets/anim/chakra/idle_glow/
+    - assets/anim/launch/
+    - assets/anim/ambient/far/
+    - assets/anim/ambient/mid/
+    - assets/anim/ambient/near/
+    - assets/anim/card_shimmer/
+    - assets/anim/tab_wipe/
+    - assets/sound/
     - assets/avatars/
     - assets/avatars/3d/
     - assets/avatars/idle/stage_1/

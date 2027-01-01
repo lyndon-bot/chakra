@@ -13,5 +13,5 @@
     "use": "nearest scroll layer; soft leaf silhouettes",
     "opacity": 0.22
   },
-  "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer"
+  "respects_reduced_motion": "hide ambient layers"
 }

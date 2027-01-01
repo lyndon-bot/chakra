@@ -12,6 +12,12 @@ const List<ZenAnimationPackage> _packages = [
   zenDataAddBurstAnimation,
   zenChakraIgniteAnimation,
   zenChakraIdleGlowAnimation,
+  zenLaunchAnimation,
+  zenAmbientFarAnimation,
+  zenAmbientMidAnimation,
+  zenAmbientNearAnimation,
+  zenCardShimmerAnimation,
+  zenTabWipeAnimation,
 ];
 
 ({int width, int height}) _pngSize(String path) {
@@ -25,38 +31,46 @@ const List<ZenAnimationPackage> _packages = [
 }
 
 void main() {
-  test('all six T5 animation packages match their manifests and frames', () {
-    expect(_packages, hasLength(6));
-    final names = <String>{};
-    var totalFrames = 0;
-    for (final package in _packages) {
-      final manifestFile = File('${package.assetDirectory}/manifest.json');
-      expect(manifestFile.existsSync(), isTrue, reason: manifestFile.path);
-      final manifest =
-          jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>;
-      expect(package.name, manifest['name']);
-      expect(package.frameCount, manifest['frames']);
-      expect(package.framesPerSecond, manifest['suggested_fps']);
-      expect(package.loop, manifest['loop']);
-      names.add(package.name);
-      totalFrames += package.frameCount;
-      final size = manifest['size'] as List;
-      for (var i = 0; i < package.frameCount; i++) {
-        final frame = File(package.frameAsset(i));
-        expect(frame.existsSync(), isTrue, reason: frame.path);
-        expect(_pngSize(frame.path), (width: size[0], height: size[1]));
+  test(
+    'all twelve T5/T6 animation packages match their manifests and frames',
+    () {
+      expect(_packages, hasLength(12));
+      final names = <String>{};
+      var totalFrames = 0;
+      for (final package in _packages) {
+        final manifestFile = File('${package.assetDirectory}/manifest.json');
+        expect(manifestFile.existsSync(), isTrue, reason: manifestFile.path);
+        final manifest =
+            jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>;
+        expect(package.name, manifest['name']);
+        expect(package.frameCount, manifest['frames']);
+        expect(package.framesPerSecond, manifest['suggested_fps']);
+        expect(package.loop, manifest['loop']);
+        names.add(package.name);
+        totalFrames += package.frameCount;
+        final size = manifest['size'] as List;
+        expect(
+          package.aspectRatio,
+          closeTo((size[0] as num) / (size[1] as num), 0.000001),
+          reason: '${package.name} aspect ratio',
+        );
+        for (var i = 0; i < package.frameCount; i++) {
+          final frame = File(package.frameAsset(i));
+          expect(frame.existsSync(), isTrue, reason: frame.path);
+          expect(_pngSize(frame.path), (width: size[0], height: size[1]));
+        }
+        // No missing frame between the manifest count and the packaged sequence.
+        final frames = Directory(package.assetDirectory)
+            .listSync()
+            .whereType<File>()
+            .where((file) => RegExp(r'/f\d{4}\.png$').hasMatch(file.path))
+            .toList();
+        expect(frames, hasLength(package.frameCount), reason: package.name);
       }
-      // No missing frame between the manifest count and the packaged sequence.
-      final frames = Directory(package.assetDirectory)
-          .listSync()
-          .whereType<File>()
-          .where((file) => RegExp(r'/f\d{4}\.png$').hasMatch(file.path))
-          .toList();
-      expect(frames, hasLength(package.frameCount), reason: package.name);
-    }
-    expect(names, hasLength(6));
-    expect(totalFrames, 130);
-  });
+      expect(names, hasLength(12));
+      expect(totalFrames, 394);
+    },
+  );
 
   test(
     'package metadata identifies one-shot, loop, and reduced-motion modes',
@@ -74,6 +88,40 @@ void main() {
       expect(zenChakraIdleGlowAnimation.reducedMotionFrame, 0);
     },
   );
+
+  test('T6 packaged frames and manifests match the render masters', () {
+    const t6Packages = [
+      zenLaunchAnimation,
+      zenAmbientFarAnimation,
+      zenAmbientMidAnimation,
+      zenAmbientNearAnimation,
+      zenCardShimmerAnimation,
+      zenTabWipeAnimation,
+    ];
+    for (final package in t6Packages) {
+      final artDirectory = package.assetDirectory.replaceFirst(
+        'assets/',
+        'art/renders/',
+      );
+      expect(
+        File('${package.assetDirectory}/manifest.json').readAsBytesSync(),
+        File('$artDirectory/manifest.json').readAsBytesSync(),
+        reason: '${package.name} manifest parity',
+      );
+      for (var i = 0; i < package.frameCount; i++) {
+        final asset = File(package.frameAsset(i));
+        final master = File(
+          '$artDirectory/f${i.toString().padLeft(4, '0')}.png',
+        );
+        expect(master.existsSync(), isTrue, reason: master.path);
+        expect(
+          asset.readAsBytesSync(),
+          master.readAsBytesSync(),
+          reason: '${package.name} frame $i parity',
+        );
+      }
+    }
+  });
 
   test('frameAsset rejects out-of-range frame indexes', () {
     expect(zenLoadingAnimation.frameAsset(0), 'assets/anim/loading/f0000.png');

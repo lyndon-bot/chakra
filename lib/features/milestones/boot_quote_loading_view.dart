@@ -24,6 +24,7 @@ import '../../data/repositories/quote_repository.dart';
 import '../../domain/milestones/quote_day_index.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_animations.dart';
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import '../animations/zen_animation_package.dart';
@@ -140,36 +141,71 @@ class BootQuoteLoadingView extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 22),
-                  Semantics(
-                    container: true,
-                    label: 'Loading local profile',
-                    child: ExcludeSemantics(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const ZenFrameAnimation(
-                            key: ValueKey('boot-loading-animation'),
-                            package: zenLoadingAnimation,
-                            size: 64,
-                          ),
-                          const SizedBox(width: 10),
-                          Flexible(
-                            child: Text(
-                              'Opening your local profile…',
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: ZenColors.muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  const _BootLoadingRow(),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BootLoadingRow extends StatefulWidget {
+  const _BootLoadingRow();
+
+  @override
+  State<_BootLoadingRow> createState() => _BootLoadingRowState();
+}
+
+class _BootLoadingRowState extends State<_BootLoadingRow> {
+  ZenSoundHandler? _sounds;
+  bool _reduceMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sounds = ZenSoundScope.maybeRead(context);
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (identical(sounds, _sounds) && reduceMotion == _reduceMotion) return;
+    _sounds?.setLoadingLoopVisible(false, reduceMotion: _reduceMotion);
+    _sounds = sounds;
+    _reduceMotion = reduceMotion;
+    _sounds?.setLoadingLoopVisible(true, reduceMotion: _reduceMotion);
+  }
+
+  @override
+  void dispose() {
+    _sounds?.setLoadingLoopVisible(false, reduceMotion: _reduceMotion);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      label: 'Loading local profile',
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const ZenFrameAnimation(
+              key: ValueKey('boot-loading-animation'),
+              package: zenLoadingAnimation,
+              size: 64,
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                'Opening your local profile…',
+                textAlign: TextAlign.center,
+                style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+              ),
+            ),
+          ],
         ),
       ),
     );

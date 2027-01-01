@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../theme/zen_tokens.dart';
+import '../../theme/zen_sound_scope.dart';
 import 'exercise_library_page.dart';
 import 'quick_workout.dart';
 import 'quick_workout_copy.dart';
@@ -40,6 +41,7 @@ Future<List<QuickExerciseTarget>?> showQuickWorkoutSheet(
   required WorkoutVocabulary vocabulary,
   required String locale,
 }) {
+  ZenSoundScope.play(context, ZenSoundEvent.cardExpand);
   final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
   return showModalBottomSheet<List<QuickExerciseTarget>>(
     context: context,

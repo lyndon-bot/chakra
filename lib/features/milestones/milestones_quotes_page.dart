@@ -5,6 +5,7 @@ import '../../data/repositories/quote_repository.dart';
 import '../../domain/milestones/milestone_definitions.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../../theme/zen_widgets.dart';
 import 'quote_card_view.dart';
 import 'quotes_library_page.dart';
@@ -713,12 +714,7 @@ class _LoadingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Center(
-        child: Semantics(
-          label: message,
-          child: const CircularProgressIndicator(),
-        ),
-      ),
+      child: Center(child: ZenCardShimmer(label: message)),
     );
   }
 }

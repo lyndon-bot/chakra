@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.18 (2027-01-01; v1.3.0 production release published; post-v1.3.0 owner-directed shared body-map 2D reversion implemented on fix/body-2d-map; no patch release approved yet)
+**Plan version:** 3.19 (2027-01-01; v1.3.0 production release published; post-v1.3.0 shared body-map 2D reversion implemented on fix/body-2d-map; T6 launch/ambient/shimmer/wipe/sound implemented on feature/t6-motion-sound for review; no patch or production release approved yet)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -107,6 +107,17 @@ body-atlas app assets are removed from packaging (render masters remain under
 unchanged. Implemented on `fix/body-2d-map`; no patch/production release
 approval is implied by this direction. See
 [PHASE13_BODY_MAP_2D_REVERT.md](PHASE13_BODY_MAP_2D_REVERT.md).
+
+**T6 motion/sound candidate (2027-01-01, post-v1.3.0, unreleased):** The owner
+directed implementing the T6 animated launch, three ambient parallax layers,
+loading-card shimmer, tab mist wipe, and offline sound library from the
+companion branch. Implemented on `feature/t6-motion-sound` (stacked on
+`fix/body-2d-map`): the 36-frame silent launch reveal, 24/72/72-frame ambient
+layers, 24-frame shimmer, 12-frame wipe over the 300 ms tab crossfade, and 9
+generated WAVs with a local Android SoundPool channel and manifest-driven event
+map/gains/rate limits/silent-mode rules. Analyzer clean; 1013/1013 tests passed.
+No release, tag, push, or merge is authorized. See
+[PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md).
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
@@ -564,6 +575,7 @@ before Phase 2 are explicitly gated.
 | **D-70** | F-031 shared dual-mode protocol v2 | **Owner-approved 2027-01-01:** protocol v2-only host-owned shared queue of canonical exercise IDs with optional equipment subtype (safety cap 20), per-person active-item completed-set count, latest set reps/load/RPE, existing monkey stage/session summary/cheers; explicit affirmative consent on both phones before any workout field is sent; hello/version negotiation; host queue control, guest read-only; leave/Stop sharing revokes/closes immediately, clears in-memory partner state, no auto-reconnect; no persistence of partner data, accounts, cloud, merged logs, combined rewards, or ranking. | Bundled next release | Approver + Planner + Coder |
 | **D-71** | v1.3.0 production release and T5 feature-ID resolution | **Owner-approved 2027-01-01:** after T5 Tester PASS, the owner directed "merge and give me a deploy" and selected Production v1.3.0 release in the deploy-channel confirmation. T5 is recorded as the owner-approved F-036 interactive-motion extension (no new F-ID created), merged to develop at 56d6978. Authorized: merge develop→main, update v1.3.0 production release notes for F-027/F-031/F-032/F-034/F-036 + T5, tag v1.3.0, and publish through the production workflow. Existing legal/device follow-ups remain documented and are not waived. | v1.3.0 production release | Approver + Router |
 | **D-72** | Post-v1.3.0 shared body-map 2D revert | **Owner-directed 2027-01-01:** "revert the 3d body to a 2d image across the application." Shared muscle body maps use the accepted 2D SVG body and layer diagrams everywhere; the 3D body-atlas app assets are removed from packaging while render masters remain archived. 3D avatar and exercise-technique passes remain unchanged. No production/patch release approval is implied. | Post-v1.3.0 patch candidate | Approver + Router + Coder |
+| **D-73** | T6 launch, ambient, shimmer, wipe, and offline sound implementation | **Owner-directed 2027-01-01:** implement the companion T6 motion set in Zen Monkey: app-open garden reveal, three ambient scroll layers with manifest parallax/opacity and reduced-motion hide, loading-card shimmer, tab mist wipe over the 300 ms crossfade, and the 9-file offline sound library with event map/gains/rate limits/silent-mode rules. Implemented on `feature/t6-motion-sound` stacked on `fix/body-2d-map`; review and any public/patch release remain separate owner decisions. | Review branch; no release | Approver + Router + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

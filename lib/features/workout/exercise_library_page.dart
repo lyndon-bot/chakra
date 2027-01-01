@@ -13,6 +13,7 @@ import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../data/repositories/exercise_types.dart';
 import '../../data/repositories/exercise_wiki_repository.dart';
 import '../../theme/zen_animations.dart';
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../wiki/wiki_claims.dart';
 import '../wiki/wiki_copy.dart';
@@ -208,6 +209,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
   }
 
   Future<void> _openMuscleSearch() async {
+    ZenSoundScope.play(context, ZenSoundEvent.cardExpand);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

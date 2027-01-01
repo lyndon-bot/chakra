@@ -13,6 +13,7 @@ import '../../domain/recovery/recovery_score.dart';
 import '../../domain/recovery/sleep_recovery_service.dart';
 import '../../domain/sleep_water/local_time.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../feedback/zen_activity_scope.dart';
 import 'sleep_night_editor_page.dart';
 import 'sleep_water_format.dart';
@@ -314,7 +315,7 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
           if (_error != null)
             _buildErrorCard(textTheme)
           else if (!loaded)
-            _buildLoadingCard(textTheme)
+            _buildLoadingCard()
           else ...[
             _buildSleepSection(textTheme),
             const SizedBox(height: 28),
@@ -358,25 +359,8 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
     );
   }
 
-  Widget _buildLoadingCard(TextTheme textTheme) {
-    return SleepWaterCard(
-      padding: const EdgeInsets.all(28),
-      child: Center(
-        child: Column(
-          children: [
-            Semantics(
-              label: 'Loading sleep and water data',
-              child: const CircularProgressIndicator(color: ZenColors.brand),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Loading sleep and water data…',
-              style: textTheme.bodyMedium?.copyWith(color: ZenColors.muted),
-            ),
-          ],
-        ),
-      ),
-    );
+  Widget _buildLoadingCard() {
+    return const ZenCardShimmer(label: 'Loading sleep and water data');
   }
 
   Widget _buildSleepSection(TextTheme textTheme) {

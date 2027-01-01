@@ -6,6 +6,7 @@ import '../../data/repositories/local_day.dart';
 import '../../data/repositories/meal_repository.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import 'meal_editor_page.dart';
 import 'nutrition_domain.dart';
 import 'nutrition_widgets.dart';
@@ -194,14 +195,9 @@ class _NutritionModulePageState extends State<NutritionModulePage> {
               );
 
               if (loading) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Center(
-                    child: Semantics(
-                      label: 'Loading meals',
-                      child: const CircularProgressIndicator(),
-                    ),
-                  ),
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(child: ZenCardShimmer(label: 'Loading meals')),
                 );
               }
               if (snapshot.hasError) {

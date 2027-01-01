@@ -6,6 +6,7 @@ import '../../data/repositories/local_profile_reset.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/usage_event_repository.dart';
 import '../../domain/owner_import/owner_journal_importer.dart';
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import '../feedback/feedback_service.dart';
@@ -294,8 +295,15 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                               'workout. Follows your device haptic settings.',
                             ),
                             value: feedback.hapticsEnabled,
-                            onChanged: (value) =>
-                                unawaited(feedback.setHapticsEnabled(value)),
+                            onChanged: (value) {
+                              ZenSoundScope.play(
+                                context,
+                                value
+                                    ? ZenSoundEvent.toggleEnable
+                                    : ZenSoundEvent.toggleDisable,
+                              );
+                              unawaited(feedback.setHapticsEnabled(value));
+                            },
                           ),
                           const Divider(height: 1, color: ZenColors.line),
                           SwitchListTile(
@@ -303,13 +311,26 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                             contentPadding: EdgeInsets.zero,
                             title: const Text('Sounds'),
                             subtitle: const Text(
-                              'System click on saves and alert when rest ends. '
-                              'Off by default; follows your device sound '
-                              'settings.',
+                              'Bundled tap, chime, and chakra sounds for '
+                              'buttons, logs, and rewards. Off by default; '
+                              'follows device silent mode and media volume.',
                             ),
                             value: feedback.soundsEnabled,
-                            onChanged: (value) =>
-                                unawaited(feedback.setSoundsEnabled(value)),
+                            onChanged: (value) {
+                              if (value) {
+                                unawaited(feedback.setSoundsEnabled(true));
+                                ZenSoundScope.play(
+                                  context,
+                                  ZenSoundEvent.toggleEnable,
+                                );
+                              } else {
+                                ZenSoundScope.play(
+                                  context,
+                                  ZenSoundEvent.toggleDisable,
+                                );
+                                unawaited(feedback.setSoundsEnabled(false));
+                              }
+                            },
                           ),
                         ],
                       ),

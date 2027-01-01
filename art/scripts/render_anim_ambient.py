@@ -40,13 +40,15 @@ def setup(size, cam_scale, samples=24):
     return scene, coll
 
 
-def write_manifest(outdir, name, frames, size, loop, parallax, semantics):
+def write_manifest(outdir, name, frames, size, loop, parallax, semantics,
+                   reduced_motion_rule="hide ambient layers"):
+    dimensions = [size, size] if isinstance(size, int) else list(size)
     manifest = {
-        "name": name, "frames": frames, "size": [size, size],
+        "name": name, "frames": frames, "size": dimensions,
         "suggested_fps": 24 if not loop else 12, "loop": loop, "transparent": True,
         "parallax_factor": parallax,
         "semantics": semantics,
-        "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer",
+        "respects_reduced_motion": reduced_motion_rule,
     }
     with open(os.path.join(outdir, "manifest.json"), "w") as fh:
         json.dump(manifest, fh, indent=2)
@@ -210,11 +212,13 @@ def main() -> None:
     write_manifest(os.path.join(root, "ambient", "near"), "ambient_near_leaves", 72, 512, True, 0.75,
                    {"use": "nearest scroll layer; soft leaf silhouettes", "opacity": 0.22})
     render_shimmer(os.path.join(root, "card_shimmer"))
-    write_manifest(os.path.join(root, "card_shimmer"), "card_skeleton_shimmer", 24, 512, True, None,
-                   {"use": "skeleton state for loading cards", "static_fallback": "f0000.png"})
+    write_manifest(os.path.join(root, "card_shimmer"), "card_skeleton_shimmer", 24, (512, 320), True, None,
+                   {"use": "skeleton state for loading cards", "static_fallback": "f0000.png"},
+                   reduced_motion_rule="show f0000 statically")
     render_wipe(os.path.join(root, "tab_wipe"))
     write_manifest(os.path.join(root, "tab_wipe"), "tab_mist_wipe", 12, 512, False, None,
-                   {"use": "overlay during the 300ms tab crossfade", "sound_pair": "tab_swipe.wav"})
+                   {"use": "overlay during the 300ms tab crossfade", "sound_pair": "tab_swipe.wav"},
+                   reduced_motion_rule="skip the wipe; use the instant reduced-motion crossfade")
     print(f"WROTE ambient set")
 
 

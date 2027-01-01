@@ -1,0 +1,17 @@
+{
+  "name": "ambient_far_stars",
+  "frames": 48,
+  "size": [
+    512,
+    512
+  ],
+  "suggested_fps": 12,
+  "loop": true,
+  "transparent": true,
+  "parallax_factor": 0.15,
+  "semantics": {
+    "use": "deepest scroll layer; star twinkle",
+    "opacity": 0.5
+  },
+  "respects_reduced_motion": "hide ambient layers"
+}
