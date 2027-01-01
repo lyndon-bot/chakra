@@ -22,6 +22,11 @@ WARM_BODY = "#C9B49C"      # warm neutral mannequin tone
 WARM_SHADE = "#BBA78F"
 MASK_WHITE = "#FFFFFF"
 
+# Vertical stretch so the mannequin matches the static body_*.svg silhouette
+# (analysis: render sat ~5% low/compressed vs the accepted canvas).
+ZS = 1.05
+ZS_SIZE = 1.03
+
 
 # Joint bind table in WORLD space; local offsets derive from the parent chain.
 # Empties' matrix_world is stale during construction — never read it at build
@@ -49,8 +54,11 @@ _JOINTS: dict[str, tuple[str | None, tuple[float, float, float]]] = {
 
 
 def _bind_world() -> dict[str, tuple[float, float, float]]:
-    """The table is already world space; expose it verbatim."""
-    return {name: loc for name, (_parent, loc) in _JOINTS.items()}
+    """The table is already world space; expose it with the atlas stretch."""
+    return {
+        name: (loc[0], loc[1], loc[2] * ZS)
+        for name, (_parent, loc) in _JOINTS.items()
+    }
 
 # Muscle bulges: key → (joint, location, scale, rot_y_deg, view)
 # Shallow Y offsets keep each bulge seated on its segment surface.
@@ -149,6 +157,8 @@ def build_mannequin(
         objs[name] = e
 
     def part(name, parent, loc, scale, mat=None, rot=(0.0, 0.0, 0.0)):
+        loc = (loc[0], loc[1], loc[2] * ZS)
+        scale = (scale[0], scale[1], scale[2] * ZS_SIZE)
         o = geo.sphere(name, loc, scale, mat or body_mat, coll=coll)
         o.rotation_euler = rot
         o.parent = objs[parent]
@@ -176,7 +186,24 @@ def build_mannequin(
     part("form_foot_R", "ankle_R", (0.50, -0.16, 0.44), (0.20, 0.40, 0.14))
 
     # --- Muscle bulges (same body material → unified mannequin) --------------
+    # Placement: SVG-derived targets (pass 2) override x/z and size; the
+    # surface-seating Y offset and rotation come from MUSCLES.
+    try:
+        from .muscle_targets import MUSCLE_TARGETS
+    except ImportError:
+        MUSCLE_TARGETS = {}
+    PAIR_SUFFIX = "_R"
     for key, (joint, loc, scale, rot_y, _view) in MUSCLES.items():
+        base = key[:-2] if key.endswith(PAIR_SUFFIX) else key
+        tgt = MUSCLE_TARGETS.get(base)
+        if tgt is not None:
+            (tx, _ty, tz), (tsx, tsy, tsz) = tgt
+            sign = -1.0 if loc[0] < 0 else (1.0 if loc[0] > 0 else 0.0)
+            loc = (sign * tx if tx else loc[0], loc[1], tz / ZS)
+            # Deflate vs the static bbox targets: static layers are thin
+            # overlays; equal-volume 3D bulges read as balloons (pass 2
+            # visual refine). Keep extent ~0.8x and hug the surface.
+            scale = (tsx * 0.8, min(tsy, tsx * 0.35), tsz * 0.8 / ZS_SIZE)
         part(f"m_{key}", joint, loc, scale, body_mat, rot=(0.0, math.radians(rot_y), 0.0))
 
     # Neutral pose: arms slightly abducted.
