@@ -7,6 +7,8 @@
 /// APIs are used here.
 library;
 
+import '../../domain/milestones/quote_day_index.dart';
+
 /// Fixed local delivery hour (08:00 device local time).
 const int kDailyWisdomHour = 8;
 
@@ -23,14 +25,7 @@ const int kDailyWisdomNotificationIdBase = 50000;
 ///
 /// The local calendar date's year/month/day are interpreted as UTC midnight
 /// and converted to whole days since the Unix epoch.
-int dailyWisdomDayIndex(DateTime localDate) {
-  return DateTime.utc(
-        localDate.year,
-        localDate.month,
-        localDate.day,
-      ).millisecondsSinceEpoch ~/
-      Duration.millisecondsPerDay;
-}
+int dailyWisdomDayIndex(DateTime localDate) => localCalendarDayIndex(localDate);
 
 /// Stable Android notification ID for a local calendar date.
 ///
@@ -91,7 +86,7 @@ List<DailyWisdomPlannedDay> planDailyWisdomSchedule({
     final dayIndex = dailyWisdomDayIndex(date);
     final quoteIndex = quoteCount == 0
         ? null
-        : ((dayIndex % quoteCount) + quoteCount) % quoteCount;
+        : dailyQuoteIndexForDay(dayIndex: dayIndex, quoteCount: quoteCount);
     days.add(
       DailyWisdomPlannedDay(
         date: date,
