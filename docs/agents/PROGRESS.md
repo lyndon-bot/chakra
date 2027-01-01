@@ -1243,6 +1243,35 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — Phase 8B batch 2 (F-025/F-026/F-028/F-030)
+
+- [F-025] Repository latest/recent completed-set queries, new-set autofill of empty fields,
+  “Last time” apply card, recent-exercise suggestions, stale guards, EN/ES keys, large-text form
+  fixes, unit/widget coverage — Coder — ✅ Tester done
+- [F-026] Quick Workout planner sheet with in-memory targets, reusable ExerciseBrowser, selected
+  panel, quick list in focus session, per-exercise Add set, no plan rows; Home/Log one-tap
+  preserved; tests — Coder — ✅ Tester done
+- [F-028] Data Analyst contract + pure M-WRK-04 week-prefix selector, 1.25× gate, imported labels,
+  neutral card above Workouts trend, transient week dismissal, engine injection, copy guards;
+  owner threshold/surface + legal/ES review gates remain — Data Analyst/Coder — ✅ Tester done
+  (gates open)
+- [F-030] Design spec + pure wall-clock `WorkoutTimer`/`ManualDurationStopwatch`, SetEditor
+  stopwatch wired to local clock + save fallback, independent rest pause/dismiss + paused banner,
+  cardio stopwatch with minutes labels; tests incl. running-save, pause freeze, session-pause
+  independence; no schema/persistence — Design/Coder — ✅ Tester done
+- [Tester review] Initial review found cardio hint mismatch and F-030 integration gaps; fixed and
+  follow-up verdict **done** for F-025/F-026/F-028/F-030. Analyzer clean; **855 tests passed**
+  (`/tmp/phase8b_batch2_final_test.log`). Tester residuals: natural rest completion/dismiss and
+  typed-duration precedence tests, single-select ExerciseBrowser, F-028 owner/legal gates — Tester
+  — ✅
+- [Candidate/device] Production-signed **1.2.0+14** (82,243,644 bytes, SHA-256
+  `5a45c134…5e0ec129`, zero INTERNET/no new permissions/schema) installed and cold-launched on
+  API 34; owner data preserved (103 logs / 2,545 sets / 957 owner entries / 2,060 coins / 62
+  quotes / schema 4); Quick Workout sheet opened/closed without writes. No tag/main/release. See
+  PHASE8B_BATCH2_EVIDENCE.md — Router — ✅ pending commit/backup
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

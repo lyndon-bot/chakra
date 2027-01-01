@@ -108,12 +108,12 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 - **F-022** (pending; owner approved local-only, opt-in, 08:00, inexact; P1.8 content gate) local daily-wisdom notification.
 - **F-023** (first batch; Tester done) muscle-group training-load/volume drill-down (not muscle-size claim).
 - **F-024** (Phase 8A core implemented; gap review) immersive active-exercise focus.
-- **F-025** (pending) previous-performance autofill + contextual exercise suggestions.
-- **F-026** (pending; Phase 8A quick-start partial) quick plan/start/mark-set executor.
+- **F-025** (batch 2; Tester done) previous-performance autofill + contextual exercise suggestions.
+- **F-026** (batch 2; Tester done) quick plan/start/mark-set executor.
 - **F-027** (deferred; timing/schema contract gate) automatic set/rep timing capture.
-- **F-028** (approved scope: neutral non-medical training-load/pace caution only; legal copy review) form/injury-risk warnings.
+- **F-028** (batch 2; Tester done within approved non-medical scope; owner threshold/copy/legal gates remain) form/injury-risk warnings.
 - **F-029** (first batch; Tester done; scoped local plate-color scan, user confirmation, no food naming/calories) on-device meal-photo support.
-- **F-030** (pending in-session slice) per-exercise and session pause/stop across timed kinds (no nutrition timer).
+- **F-030** (batch 2 in-session slice; Tester done; persistence/timing deferred) per-exercise and session pause/stop across timed kinds (no nutrition timer).
 - **F-031** (deferred until B-011 physical check; consent/protocol gate) shared exercise/machine queue with dual independent local logging.
 - **F-032** (deferred until B-012) startup quote/animation loading screen.
 - **F-033** (first batch; Tester done) first-run guided tutorial with replay.

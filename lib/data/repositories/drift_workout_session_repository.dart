@@ -74,6 +74,93 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
   }
 
   @override
+  Future<WorkoutSet?> latestCompletedSetForExercise({
+    required String exerciseId,
+    LoadMode? preferredLoadMode,
+    int? excludeSessionId,
+  }) async {
+    if (preferredLoadMode != null) {
+      final preferred = await _latestCompletedSetRow(
+        exerciseId: exerciseId,
+        loadMode: preferredLoadMode,
+        excludeSessionId: excludeSessionId,
+      );
+      if (preferred != null) return _setFromRow(preferred);
+    }
+    final fallback = await _latestCompletedSetRow(
+      exerciseId: exerciseId,
+      excludeSessionId: excludeSessionId,
+    );
+    return fallback == null ? null : _setFromRow(fallback);
+  }
+
+  Future<db.WorkoutSetLog?> _latestCompletedSetRow({
+    required String exerciseId,
+    LoadMode? loadMode,
+    int? excludeSessionId,
+  }) async {
+    final query = _database.select(_database.workoutSetLogs)
+      ..where((table) {
+        var expression =
+            table.exerciseId.equals(exerciseId) & table.completedAt.isNotNull();
+        if (loadMode != null) {
+          expression =
+              expression & table.loadMode.equals(loadModeToken(loadMode));
+        }
+        if (excludeSessionId != null) {
+          expression =
+              expression & table.workoutLogId.equals(excludeSessionId).not();
+        }
+        return expression;
+      })
+      ..orderBy([
+        (table) => OrderingTerm.desc(table.localDate),
+        (table) => OrderingTerm.desc(table.completedAt),
+        (table) => OrderingTerm.desc(table.id),
+      ])
+      ..limit(1);
+    final rows = await query.get();
+    return rows.isEmpty ? null : rows.single;
+  }
+
+  @override
+  Future<List<RecentCompletedExercise>> recentCompletedExercises({
+    int limit = 3,
+    int? excludeSessionId,
+  }) async {
+    if (limit <= 0) return const [];
+    final query = _database.select(_database.workoutSetLogs)
+      ..where((table) {
+        var expression = table.completedAt.isNotNull();
+        if (excludeSessionId != null) {
+          expression =
+              expression & table.workoutLogId.equals(excludeSessionId).not();
+        }
+        return expression;
+      })
+      ..orderBy([
+        (table) => OrderingTerm.desc(table.localDate),
+        (table) => OrderingTerm.desc(table.completedAt),
+        (table) => OrderingTerm.desc(table.id),
+      ]);
+    final rows = await query.get();
+    final seen = <String>{};
+    final result = <RecentCompletedExercise>[];
+    for (final row in rows) {
+      if (!seen.add(row.exerciseId)) continue;
+      result.add(
+        RecentCompletedExercise(
+          exerciseId: row.exerciseId,
+          lastLocalDate: _readLocalDate(row.localDate),
+          lastCompletedAtUtc: row.completedAt!.toUtc(),
+        ),
+      );
+      if (result.length >= limit) break;
+    }
+    return List.unmodifiable(result);
+  }
+
+  @override
   Future<int> recordSession(WorkoutSessionDraft draft) async {
     validateWorkoutSessionDraft(draft);
     if (draft.planId != null) await _requirePlan(draft.planId!);

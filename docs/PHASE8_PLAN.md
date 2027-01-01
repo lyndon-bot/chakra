@@ -5,7 +5,8 @@
 candidate verified. Phase 8B first batch (F-020/F-021 feedback + points reveal, F-023 muscle
 progress, F-029 local plate-color scan, F-033 tutorial) is implemented and integrated in the
 **local 1.2.0+13 candidate**; both material Tester findings were fixed and the Tester gave the
-first batch a final **done** verdict. The remaining safe-first features are pending. **No new production tag or release is authorized by this plan.**
+first batch a final **done** verdict. Batch 2 (F-025/F-026/F-028/F-030) also has a Tester
+**done** verdict after fixes; remaining safe-first features and release decisions are pending. **No new production tag or release is authorized by this plan.**
 **Owner direction:** the owner reviewed v1.1.0 and requested a modern facelift, missing
 quote/progress surfaces, a dedicated workout mode with timers/durations carried into sharing, and
 then a further feature wave (below). The owner asked for subagents and role discipline; the
@@ -59,12 +60,12 @@ specification. Phase 8A partially covered F-023/F-024/F-026; F-023 is now fully 
 | F-022 | Opt-in local daily-wisdom quote notification (not server push) | **Pending**; owner approved local-only, opt-in, 08:00, inexact; P1.8 content gate. |
 | F-023 | Muscle-group training-load/volume drill-down across months/years | **Done** (first batch; Tester signed off): adopted Data Analyst contract, 4th Progress tab, engine from both Home entries. |
 | F-024 | Immersive active-exercise focus refinement | Phase 8A core implemented; final gap review pending. |
-| F-025 | Previous-performance autofill + contextual exercise suggestions | Pending (safe-first). |
-| F-026 | Quick plan/start/mark-set executor | Pending (safe-first); Phase 8A quick-start partial. |
+| F-025 | Previous-performance autofill + contextual exercise suggestions | **Batch 2 Tester done**; implementation in local 1.2.0+14 candidate. |
+| F-026 | Quick plan/start/mark-set executor | **Batch 2 Tester done** (in-memory quick list). |
 | F-027 | Automatic set/rep timing capture for analytics | Deferred; timing semantics/schema contract gate. |
-| F-028 | Form/injury-risk warnings | Pending; owner approved only neutral non-medical training-load/pace caution; legal copy review required. |
+| F-028 | Form/injury-risk warnings | **Batch 2 Tester done as neutral load check**; owner threshold/surface approval + legal/Exercise Scientist/ES copy review pending. |
 | F-029 | On-device meal-photo recognition & storage | **Done** (first batch; Tester signed off): scoped local plate-color scan, no food naming/calories/photo storage, MealEditor button. |
-| F-030 | Per-exercise and session pause/stop for all timed kinds | Pending (in-session slice first; no nutrition timer). |
+| F-030 | Per-exercise and session pause/stop for all timed kinds | **Batch 2 in-session slice Tester done** (set stopwatch, rest pause/dismiss, session banner, cardio stopwatch); persistence/timing still deferred. |
 | F-031 | Shared exercise/machine queue with dual independent logging | Deferred until B-011 physical two-phone check; consent/protocol gate. |
 | F-032 | Startup quote/animation loading screen | Deferred until B-012 startup measurement; P1.8 gate. |
 | F-033 | First-run guided tutorial with replay | **Done** (first batch; Tester signed off): root auto-show after profile creation, Settings replay, accessible/reduced-motion. |

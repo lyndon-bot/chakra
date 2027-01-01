@@ -139,6 +139,25 @@ final class WorkoutSet {
   bool get isCompleted => completedAtUtc != null;
 }
 
+/// A recently completed canonical exercise for the set editor's suggestions.
+final class RecentCompletedExercise {
+  /// Creates a recent-exercise read model.
+  const RecentCompletedExercise({
+    required this.exerciseId,
+    required this.lastLocalDate,
+    required this.lastCompletedAtUtc,
+  });
+
+  /// Canonical exercise ID.
+  final String exerciseId;
+
+  /// Captured local date of the most recent completed set.
+  final LocalDate lastLocalDate;
+
+  /// UTC completion timestamp of the most recent completed set.
+  final DateTime lastCompletedAtUtc;
+}
+
 /// A session with its sets.
 final class WorkoutSessionDetail {
   /// Creates a session detail.
@@ -270,6 +289,32 @@ abstract interface class WorkoutSessionRepository {
 
   /// Reads one session with its sets.
   Future<WorkoutSessionDetail?> readSession(int sessionId);
+
+  /// Reads the most recent completed set for [exerciseId], if any.
+  ///
+  /// Incomplete sets are always excluded. When [preferredLoadMode] is given,
+  /// the latest completed set in that load mode is preferred; if none exists,
+  /// the latest completed set for the exercise in any load mode is returned.
+  /// Rows belonging to [excludeSessionId] are excluded so "last time" refers
+  /// to a previous session. Imported completed rows are included and keep
+  /// their [WorkoutSet.origin]. Ordering is deterministic: captured local date
+  /// descending, completion timestamp descending, then set ID descending.
+  Future<WorkoutSet?> latestCompletedSetForExercise({
+    required String exerciseId,
+    LoadMode? preferredLoadMode,
+    int? excludeSessionId,
+  });
+
+  /// Reads up to [limit] distinct canonical exercises with completed sets,
+  /// most recently completed first.
+  ///
+  /// Incomplete sets and rows belonging to [excludeSessionId] are excluded.
+  /// Imported completed sets are included. Ordering uses the same
+  /// deterministic recency rule as [latestCompletedSetForExercise].
+  Future<List<RecentCompletedExercise>> recentCompletedExercises({
+    int limit = 3,
+    int? excludeSessionId,
+  });
 
   /// Creates a session and returns its ID.
   Future<int> recordSession(WorkoutSessionDraft draft);

@@ -274,7 +274,9 @@ void main() {
 
     expect(find.text('Leg Press'), findsAtLeastNWidgets(1));
 
-    // Saving a set auto-starts the rest timer with ±15s and skip controls.
+    // Saving a set auto-starts the rest timer with ±15s, pause, and stop
+    // controls. Stop dismisses the active rest instead of showing a lingering
+    // complete card; natural completion keeps its own complete state.
     expect(find.byKey(const ValueKey('workout.rest.pill')), findsOneWidget);
     expect(find.text('01:30'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('workout.rest.plus')));
@@ -283,19 +285,46 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('workout.rest.minus')));
     await tester.pumpAndSettle();
     expect(find.text('01:30'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('workout.rest.skip')));
+    await tester.tap(find.byKey(const ValueKey('workout.rest.pause')));
     await tester.pumpAndSettle();
-    expect(find.text('Rest complete'), findsOneWidget);
+    expect(find.text('Rest paused'), findsOneWidget);
+    // Rest pause freezes the countdown even while the session clock moves.
+    env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(seconds: 30)));
+    await tester.pump(const Duration(seconds: 1));
     expect(
       tester
           .widget<Text>(find.byKey(const ValueKey('workout.rest.remaining')))
           .data,
-      '00:00',
+      '01:30',
     );
+    // A session pause/resume must not silently resume a rest the user paused.
+    await tester.tap(find.byKey(const ValueKey('workout.session.pause')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('workout.mode.paused_banner')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('workout.session.pause')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rest paused'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('workout.rest.pause')));
+    await tester.pumpAndSettle();
+    env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(seconds: 15)));
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('workout.rest.remaining')))
+          .data,
+      '01:15',
+    );
+    await tester.tap(find.byKey(const ValueKey('workout.rest.stop')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('workout.rest.pill')), findsNothing);
 
-    // Focus/Gym Mode tracks duration with the app timer. Advance the
-    // injected clock to simulate a 35-minute session; the finish action
-    // persists the computed minutes without a manual duration field.
+    // Focus/Gym Mode tracks duration with the app timer. The paused-rest
+    // checks above advanced the injected clock by 45 seconds; advance a
+    // further 35 minutes (35:45 total) and finish. Duration rounds to minutes
+    // and requires no manual duration field.
     env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(minutes: 35)));
     await tester.pump();
     final finish = find.byKey(const ValueKey('workout.session.finish'));
@@ -314,7 +343,7 @@ void main() {
       expect(sessions, hasLength(1));
       final detail = await env.sessions.readSession(sessions.single.id);
       expect(detail, isNotNull);
-      expect(detail!.session.durationMin, 35);
+      expect(detail!.session.durationMin, 36);
       // RPE is edited later in history; focus mode records duration itself.
       expect(detail.session.rpe, isNull);
       final set = detail.sets.single;
@@ -327,7 +356,7 @@ void main() {
       expect(set.isCompleted, isTrue);
     });
 
-    expect(find.textContaining('35 min'), findsAtLeastNWidgets(1));
+    expect(find.textContaining('36 min'), findsAtLeastNWidgets(1));
 
     await disposeModule(tester);
   });

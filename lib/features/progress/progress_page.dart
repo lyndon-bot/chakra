@@ -19,6 +19,7 @@ import '../../data/repositories/workout_types.dart';
 import '../../analytics/analytics.dart';
 import '../../domain/cardio/cardio_points.dart';
 import '../feedback/zen_activity_scope.dart';
+import '../workout/widgets/manual_duration_stopwatch.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
@@ -53,8 +54,9 @@ class ProgressPage extends StatelessWidget {
   /// Initial tab: 0 = Body, 1 = Cardio, 2 = Workouts, 3 = Muscle progress.
   final int initialTabIndex;
 
-  /// Local analytics engine used by the Muscle progress tab. Optional for
-  /// isolated Body/Cardio tests; production passes the real engine.
+  /// Local analytics engine used by the Workouts training-load check and the
+  /// Muscle progress tab. Optional for isolated Body/Cardio tests; production
+  /// passes the real engine.
   final AnalyticsEngine? analyticsEngine;
 
   @override
@@ -107,6 +109,7 @@ class ProgressPage extends StatelessWidget {
             WorkoutProgressTab(
               sessionRepository: sessionRepository,
               localDayService: localDayService,
+              analyticsEngine: engine,
             ),
             engine == null
                 ? const Center(
@@ -1266,6 +1269,7 @@ class _CardioLogSheetState extends State<_CardioLogSheet> {
 
   String _activity = _activities.first;
   final _minutes = TextEditingController();
+  final _stopwatch = ManualDurationStopwatchHandle();
   EffortTier _effort = EffortTier.steady;
   String? _error;
   bool _saving = false;
@@ -1277,7 +1281,14 @@ class _CardioLogSheetState extends State<_CardioLogSheet> {
   }
 
   Future<void> _save() async {
-    final minutes = int.tryParse(_minutes.text.trim());
+    final typed = int.tryParse(_minutes.text.trim());
+    var minutes = typed;
+    if (typed == null && _minutes.text.trim().isEmpty) {
+      final runningSeconds = _stopwatch.runningDurationSeconds;
+      if (runningSeconds != null) {
+        minutes = math.max(1, (runningSeconds / 60).ceil());
+      }
+    }
     if (minutes == null || minutes <= 0) {
       setState(() => _error = 'Enter cardio minutes greater than zero.');
       return;
@@ -1354,6 +1365,19 @@ class _CardioLogSheetState extends State<_CardioLogSheet> {
                 labelText: 'Minutes',
                 border: OutlineInputBorder(),
               ),
+            ),
+            const SizedBox(height: 10),
+            ManualDurationStopwatch(
+              key: const ValueKey('cardio.log.stopwatch'),
+              clock: () => widget.localDay.nowUtc(),
+              handle: _stopwatch,
+              labels: const ManualDurationStopwatchLabels(
+                title: 'Cardio stopwatch',
+                hint: 'Stop copies the elapsed time into Minutes (rounded up).',
+              ),
+              onStopped: (seconds) =>
+                  _minutes.text = '${math.max(1, (seconds / 60).ceil())}',
+              onReset: _minutes.clear,
             ),
             const SizedBox(height: 10),
             Text(

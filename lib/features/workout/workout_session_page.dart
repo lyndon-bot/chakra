@@ -25,6 +25,8 @@ import '../../domain/owner_import/owner_journal_stored_entry.dart';
 import '../../theme/zen_tokens.dart';
 import '../feedback/zen_activity_scope.dart';
 import 'exercise_library_page.dart';
+import 'quick_workout.dart';
+import 'quick_workout_list.dart';
 import 'set_editor_page.dart';
 import 'widgets/workout_block_widgets.dart';
 import 'widgets/workout_widgets.dart';
@@ -47,6 +49,7 @@ class WorkoutSessionPage extends StatefulWidget {
     this.planId,
     this.ownerImporter,
     this.focusMode = false,
+    this.quickPlan,
   });
 
   /// Session repository.
@@ -87,11 +90,20 @@ class WorkoutSessionPage extends StatefulWidget {
   /// standard editor layout (`focusMode: false`).
   final bool focusMode;
 
+  /// Optional in-memory quick-plan guidance (F-026).
+  ///
+  /// Targets are shown as a quick list and are fixed once the session starts.
+  /// They are never written to plan tables or session rows and are lost when
+  /// the session is finished or discarded. Only normal sessions/sets persist.
+  final List<QuickExerciseTarget>? quickPlan;
+
   @override
   State<WorkoutSessionPage> createState() => _WorkoutSessionPageState();
 }
 
 class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
+  late final List<QuickExerciseTarget> _quickTargets;
+
   final _durationController = TextEditingController();
   final _rpeController = TextEditingController();
   final _notesController = TextEditingController();
@@ -121,10 +133,14 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
   int _restRemainingSeconds = 0;
   DateTime? _restEndsAt;
   bool _restComplete = false;
+  bool _restPaused = false;
 
   @override
   void initState() {
     super.initState();
+    _quickTargets = List<QuickExerciseTarget>.unmodifiable(
+      widget.quickPlan ?? const <QuickExerciseTarget>[],
+    );
     _createdHere = widget.sessionId == null;
     _ownerEntriesStream =
         widget.ownerImporter != null && widget.sessionId != null
@@ -331,9 +347,12 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     return null;
   }
 
+  bool get _hasQuickPlan => _quickTargets.isNotEmpty;
+
   Future<bool> _openSetEditor({
     WorkoutSet? existingSet,
     WorkoutBlockItem? plannedItem,
+    String? fixedExerciseId,
     int? roundIndex,
     required int suggestedSetIndex,
   }) async {
@@ -358,7 +377,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
           sessionId: sessionId,
           localDate: capturedDate,
           existingSet: existingSet,
-          fixedExerciseId: plannedItem?.exerciseId,
+          fixedExerciseId: plannedItem?.exerciseId ?? fixedExerciseId,
           blockItemId: plannedItem?.id,
           roundIndex: roundIndex ?? existingSet?.roundIndex,
           blockType: placed?.block.type,
@@ -736,6 +755,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       _restRemainingSeconds = total;
       _restEndsAt = _paused ? null : now.add(Duration(seconds: total));
       _restComplete = false;
+      _restPaused = false;
     });
   }
 
@@ -758,7 +778,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       if (next == 0) {
         _restEndsAt = null;
         _restComplete = true;
-      } else if (!_paused) {
+      } else if (!_paused && !_restPaused) {
         _restEndsAt = now.add(Duration(seconds: next));
       } else {
         _restEndsAt = null;
@@ -766,12 +786,35 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     });
   }
 
-  void _skipRestTimer() {
+  void _toggleRestPause() {
+    if (_restTotalSeconds == null || _restComplete || _paused) return;
+    final now = _now();
     setState(() {
-      if (_restTotalSeconds == null) return;
+      if (_restPaused) {
+        _restPaused = false;
+        _restEndsAt = now.add(Duration(seconds: _restRemainingSeconds));
+      } else {
+        final restEndsAt = _restEndsAt;
+        if (restEndsAt != null) {
+          _restRemainingSeconds = math.max(
+            0,
+            (restEndsAt.difference(now).inMilliseconds / 1000).ceil(),
+          );
+        }
+        _restEndsAt = null;
+        _restPaused = true;
+      }
+    });
+  }
+
+  void _stopRestTimer() {
+    if (_restTotalSeconds == null) return;
+    setState(() {
+      _restTotalSeconds = null;
       _restRemainingSeconds = 0;
       _restEndsAt = null;
-      _restComplete = true;
+      _restComplete = false;
+      _restPaused = false;
     });
   }
 
@@ -788,7 +831,8 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         _elapsed = _computeElapsed(now);
         if (_restTotalSeconds != null &&
             _restRemainingSeconds > 0 &&
-            !_restComplete) {
+            !_restComplete &&
+            !_restPaused) {
           _restEndsAt = now.add(Duration(seconds: _restRemainingSeconds));
         }
       } else {
@@ -825,6 +869,21 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_hasQuickPlan) ...[
+          QuickWorkoutListCard(
+            key: const ValueKey('workout.session.quick_list'),
+            targets: _quickTargets,
+            sets: sets,
+            library: widget.library,
+            vocabulary: vocab,
+            locale: locale,
+            onAddSet: (target) => _openSetEditor(
+              fixedExerciseId: target.exerciseId,
+              suggestedSetIndex: quickNextSetIndex(sets, target.exerciseId),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (plan != null && plan.blocks.isNotEmpty) ...[
           WorkoutSectionTitle(vocab.text('workout.session.planned', locale)),
           const SizedBox(height: 8),
@@ -1130,20 +1189,33 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
                   child: _FocusRestPill(
                     totalSeconds: _restTotalSeconds!,
                     remainingSeconds: _restRemainingSeconds,
-                    paused: _paused,
+                    paused: _paused || _restPaused,
                     complete: _restComplete,
                     label: vocab.text(
-                      _paused
-                          ? 'workout.mode.rest_paused'
-                          : _restComplete
+                      _restComplete
                           ? 'workout.mode.rest_complete'
+                          : (_paused || _restPaused)
+                          ? 'workout.mode.rest_paused'
                           : 'workout.mode.rest',
                       locale,
                     ),
-                    skipLabel: vocab.text('workout.mode.skip_rest', locale),
+                    pauseLabel: vocab.text(
+                      _restPaused
+                          ? 'workout.mode.rest_resume'
+                          : 'workout.mode.rest_pause',
+                      locale,
+                    ),
+                    stopLabel: vocab.text(
+                      _restComplete
+                          ? 'workout.mode.rest_dismiss'
+                          : 'workout.mode.rest_stop',
+                      locale,
+                    ),
+                    canPause: !_paused && !_restComplete,
                     onMinus: () => _adjustRestTimer(-15),
                     onPlus: () => _adjustRestTimer(15),
-                    onSkip: _skipRestTimer,
+                    onPause: _toggleRestPause,
+                    onStop: _stopRestTimer,
                   ),
                 ),
               ],
@@ -1180,7 +1252,34 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
           ),
           const SizedBox(height: 12),
         ],
-        if (_plan == null || _plan!.blocks.isEmpty) ...[
+        if (_paused) ...[
+          WorkoutCard(
+            key: const ValueKey('workout.mode.paused_banner'),
+            padding: const EdgeInsets.all(14),
+            color: ZenColors.surfaceSoft,
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.pause_circle_outline_rounded,
+                  color: ZenColors.brandDeep,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    vocab.text('workout.mode.paused_banner', locale),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: ZenColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if ((_plan == null || _plan!.blocks.isEmpty) && !_hasQuickPlan) ...[
           WorkoutCard(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -1531,10 +1630,13 @@ class _FocusRestPill extends StatelessWidget {
     required this.paused,
     required this.complete,
     required this.label,
-    required this.skipLabel,
+    required this.pauseLabel,
+    required this.stopLabel,
+    required this.canPause,
     required this.onMinus,
     required this.onPlus,
-    required this.onSkip,
+    required this.onPause,
+    required this.onStop,
   });
 
   final int totalSeconds;
@@ -1542,10 +1644,13 @@ class _FocusRestPill extends StatelessWidget {
   final bool paused;
   final bool complete;
   final String label;
-  final String skipLabel;
+  final String pauseLabel;
+  final String stopLabel;
+  final bool canPause;
   final VoidCallback onMinus;
   final VoidCallback onPlus;
-  final VoidCallback onSkip;
+  final VoidCallback onPause;
+  final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
@@ -1641,16 +1746,30 @@ class _FocusRestPill extends StatelessWidget {
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.add_rounded, size: 18),
           ),
+          IconButton(
+            key: const ValueKey('workout.rest.pause'),
+            tooltip: pauseLabel,
+            onPressed: canPause ? onPause : null,
+            color: ZenColors.focusInk,
+            disabledColor: ZenColors.focusMuted.withValues(alpha: 0.4),
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            padding: EdgeInsets.zero,
+            icon: Icon(
+              paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              size: 18,
+            ),
+          ),
           TextButton(
-            key: const ValueKey('workout.rest.skip'),
-            onPressed: onSkip,
+            key: const ValueKey('workout.rest.stop'),
+            onPressed: onStop,
             style: TextButton.styleFrom(
               foregroundColor: ZenColors.focusInk,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               minimumSize: const Size(0, 34),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(skipLabel),
+            child: Text(stopLabel),
           ),
         ],
       ),

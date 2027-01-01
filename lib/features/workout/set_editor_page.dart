@@ -4,6 +4,8 @@
 /// draft automatically. Incomplete sets are allowed (`completedAtUtc` null).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/economy_repository.dart';
@@ -16,8 +18,10 @@ import '../../data/repositories/workout_types.dart';
 import '../../theme/zen_tokens.dart';
 import '../feedback/zen_activity_scope.dart';
 import 'exercise_library_page.dart';
+import 'widgets/manual_duration_stopwatch.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
+import 'workout_previous_performance.dart';
 import 'workout_vocabulary.dart';
 
 /// Logs a new set or edits an existing one.
@@ -109,6 +113,16 @@ class _SetEditorPageState extends State<SetEditorPage> {
   RecordOrigin _origin = RecordOrigin.manual;
   bool _saving = false;
   String? _errorText;
+  final ManualDurationStopwatchHandle _manualStopwatch =
+      ManualDurationStopwatchHandle();
+
+  int _lookupGeneration = 0;
+  WorkoutSet? _previousSet;
+  bool _loadModeTouched = false;
+  bool _unitTouched = false;
+
+  int _suggestionGeneration = 0;
+  List<_RecentExerciseSuggestion> _suggestions = const [];
 
   bool get _canChooseExercise =>
       widget.existingSet?.blockItemId == null &&
@@ -162,6 +176,55 @@ class _SetEditorPageState extends State<SetEditorPage> {
     _exerciseId = existing?.exerciseId ?? widget.fixedExerciseId;
     _blockItemId = existing?.blockItemId ?? widget.blockItemId;
     _roundIndex = _initialRound();
+    if (widget.existingSet == null) {
+      final exerciseId = _exerciseId;
+      if (exerciseId != null) {
+        _startPreviousLookup(exerciseId);
+      } else if (_canChooseExercise) {
+        _startSuggestionsLookup();
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SetEditorPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.existingSet != null) return;
+    if (oldWidget.sessionId != widget.sessionId) {
+      _suggestionGeneration++;
+      _suggestions = const [];
+      final exerciseId = _exerciseId;
+      if (exerciseId != null) {
+        _startPreviousLookup(exerciseId);
+      } else if (_canChooseExercise) {
+        _startSuggestionsLookup();
+      } else {
+        _lookupGeneration++;
+        _previousSet = null;
+      }
+      return;
+    }
+    if (oldWidget.fixedExerciseId != widget.fixedExerciseId) {
+      final newFixed = widget.fixedExerciseId;
+      if (newFixed != null &&
+          (_exerciseId == oldWidget.fixedExerciseId || _exerciseId == null)) {
+        _exerciseId = newFixed;
+        _selectedExercise = null;
+        _suggestionGeneration++;
+        _suggestions = const [];
+        _startPreviousLookup(newFixed);
+      } else if (newFixed == null &&
+          oldWidget.fixedExerciseId != null &&
+          _exerciseId == oldWidget.fixedExerciseId) {
+        _exerciseId = null;
+        _selectedExercise = null;
+        _lookupGeneration++;
+        _previousSet = null;
+        _suggestionGeneration++;
+        _suggestions = const [];
+        if (_canChooseExercise) _startSuggestionsLookup();
+      }
+    }
   }
 
   @override
@@ -190,6 +253,156 @@ class _SetEditorPageState extends State<SetEditorPage> {
       _selectedExercise = summary;
       _exerciseId = summary.id;
       _errorText = null;
+      if (widget.existingSet == null) {
+        _suggestions = const [];
+        _suggestionGeneration++;
+        _startPreviousLookup(summary.id);
+      }
+    });
+  }
+
+  LoadMode? _preferredLoadMode() {
+    final mode = _loadMode;
+    if (mode == LoadMode.none && !_loadModeTouched) return null;
+    return mode;
+  }
+
+  void _startPreviousLookup(String exerciseId) {
+    final generation = ++_lookupGeneration;
+    _previousSet = null;
+    unawaited(_fetchPreviousSet(exerciseId, generation, _preferredLoadMode()));
+  }
+
+  Future<void> _fetchPreviousSet(
+    String exerciseId,
+    int generation,
+    LoadMode? preferredLoadMode,
+  ) async {
+    WorkoutSet? previous;
+    try {
+      previous = await widget.sessionRepository.latestCompletedSetForExercise(
+        exerciseId: exerciseId,
+        preferredLoadMode: preferredLoadMode,
+        excludeSessionId: widget.sessionId,
+      );
+    } catch (_) {
+      previous = null;
+    }
+    if (!mounted ||
+        generation != _lookupGeneration ||
+        _exerciseId != exerciseId) {
+      return;
+    }
+    if (previous != null) _autoFillFrom(previous);
+    setState(() {
+      _previousSet = previous;
+    });
+  }
+
+  void _startSuggestionsLookup() {
+    final generation = ++_suggestionGeneration;
+    unawaited(_fetchSuggestions(generation));
+  }
+
+  Future<void> _fetchSuggestions(int generation) async {
+    List<RecentCompletedExercise> recent;
+    try {
+      recent = await widget.sessionRepository.recentCompletedExercises(
+        limit: 3,
+        excludeSessionId: widget.sessionId,
+      );
+    } catch (_) {
+      recent = const [];
+    }
+    if (!mounted ||
+        generation != _suggestionGeneration ||
+        _exerciseId != null) {
+      return;
+    }
+    final suggestions = <_RecentExerciseSuggestion>[];
+    for (final item in recent) {
+      try {
+        final detail = await widget.library.readExercise(
+          item.exerciseId,
+          locale: widget.locale,
+        );
+        final summary = detail?.summary;
+        if (summary == null) continue;
+        suggestions.add(_RecentExerciseSuggestion(summary: summary));
+      } catch (_) {
+        // Unresolvable local exercises are not suggested.
+      }
+      if (!mounted || generation != _suggestionGeneration) return;
+      if (suggestions.length >= 3) break;
+    }
+    if (!mounted ||
+        generation != _suggestionGeneration ||
+        _exerciseId != null) {
+      return;
+    }
+    setState(() {
+      _suggestions = List.unmodifiable(suggestions);
+    });
+  }
+
+  void _selectSuggestion(_RecentExerciseSuggestion suggestion) {
+    if (widget.existingSet != null) return;
+    setState(() {
+      _selectedExercise = suggestion.summary;
+      _exerciseId = suggestion.summary.id;
+      _errorText = null;
+      _suggestions = const [];
+      _suggestionGeneration++;
+      _startPreviousLookup(suggestion.summary.id);
+    });
+  }
+
+  void _autoFillFrom(WorkoutSet previous) {
+    if (_repsController.text.trim().isEmpty && previous.reps != null) {
+      _repsController.text = '${previous.reps}';
+    }
+    if (_durationController.text.trim().isEmpty &&
+        previous.durationSeconds != null) {
+      _durationController.text = '${previous.durationSeconds}';
+    }
+    final load = previous.load;
+    if (!_loadModeTouched &&
+        _loadMode == LoadMode.none &&
+        load.mode != LoadMode.none) {
+      _loadMode = load.mode;
+    }
+    if (load.isNumeric) {
+      if (_loadValueController.text.trim().isEmpty && load.value != null) {
+        _loadValueController.text = formatWorkoutNumber(load.value!);
+      }
+      if (!_unitTouched && _unit == WeightUnit.kg && load.unit != null) {
+        _unit = load.unit!;
+      }
+    }
+    if (_rpeController.text.trim().isEmpty && previous.rpe != null) {
+      _rpeController.text = formatWorkoutNumber(previous.rpe!);
+    }
+  }
+
+  void _applyLastValues() {
+    final previous = _previousSet;
+    if (previous == null) return;
+    setState(() {
+      _repsController.text = previous.reps?.toString() ?? '';
+      _durationController.text = previous.durationSeconds?.toString() ?? '';
+      _loadMode = previous.load.mode;
+      _loadModeTouched = true;
+      if (previous.load.isNumeric) {
+        _loadValueController.text = formatWorkoutNumber(previous.load.value!);
+        final unit = previous.load.unit;
+        if (unit != null) _unit = unit;
+      } else {
+        _loadValueController.text = '';
+      }
+      _unitTouched = true;
+      _rpeController.text = previous.rpe == null
+          ? ''
+          : formatWorkoutNumber(previous.rpe!);
     });
   }
 
@@ -241,7 +454,9 @@ class _SetEditorPageState extends State<SetEditorPage> {
       final index = int.tryParse(_setIndexController.text.trim());
       if (index == null) throw const _SetFormException('number');
       final reps = _optionalInt(_repsController);
-      final duration = _optionalInt(_durationController);
+      final duration =
+          _optionalInt(_durationController) ??
+          _manualStopwatch.runningDurationSeconds;
       final rpe = _optionalDouble(_rpeController);
       final load = _buildLoad();
       final existing = widget.existingSet;
@@ -399,9 +614,47 @@ class _SetEditorPageState extends State<SetEditorPage> {
                       ),
                     ),
                   ],
+                  if (_suggestions.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        vocab.text('workout.set.recent_title', locale),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: ZenColors.brandDeep,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final suggestion in _suggestions)
+                          ActionChip(
+                            key: ValueKey(
+                              'workout.set.suggestion.'
+                              '${suggestion.summary.id}',
+                            ),
+                            label: Text(suggestion.summary.name.text),
+                            onPressed: () => _selectSuggestion(suggestion),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
+            if (widget.existingSet == null && _previousSet != null) ...[
+              const SizedBox(height: 12),
+              PreviousPerformanceCard(
+                previousSet: _previousSet!,
+                vocabulary: vocab,
+                locale: locale,
+                onApply: _applyLastValues,
+              ),
+            ],
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -428,6 +681,7 @@ class _SetEditorPageState extends State<SetEditorPage> {
                     child: DropdownButtonFormField<int>(
                       key: const ValueKey('workout.set.round'),
                       initialValue: _roundIndex ?? 0,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: vocab.text('workout.set.round', locale),
                         border: const OutlineInputBorder(),
@@ -494,6 +748,28 @@ class _SetEditorPageState extends State<SetEditorPage> {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            ManualDurationStopwatch(
+              key: const ValueKey('workout.set.stopwatch'),
+              clock: () => widget.localDayService.nowUtc(),
+              handle: _manualStopwatch,
+              labels: ManualDurationStopwatchLabels(
+                title: vocab.text('workout.stopwatch.title', locale),
+                start: vocab.text('workout.stopwatch.start', locale),
+                pause: vocab.text('workout.stopwatch.pause', locale),
+                resume: vocab.text('workout.stopwatch.resume', locale),
+                stop: vocab.text('workout.stopwatch.stop', locale),
+                reset: vocab.text('workout.stopwatch.reset', locale),
+                ready: vocab.text('workout.stopwatch.ready', locale),
+                running: vocab.text('workout.stopwatch.running', locale),
+                paused: vocab.text('workout.stopwatch.paused', locale),
+                stopped: vocab.text('workout.stopwatch.stopped', locale),
+                elapsedLabel: vocab.text('workout.stopwatch.elapsed', locale),
+                hint: vocab.text('workout.stopwatch.hint', locale),
+              ),
+              onStopped: (seconds) => _durationController.text = '$seconds',
+              onReset: _durationController.clear,
+            ),
             if (_structuredPosition) ...[
               const SizedBox(height: 8),
               Text(
@@ -504,24 +780,31 @@ class _SetEditorPageState extends State<SetEditorPage> {
               ),
             ],
             const SizedBox(height: 12),
-            DropdownButtonFormField<LoadMode>(
-              key: const ValueKey('workout.set.load_mode'),
-              initialValue: _loadMode,
-              decoration: InputDecoration(
-                labelText: vocab.text('workout.session.load_mode', locale),
-                border: const OutlineInputBorder(),
+            KeyedSubtree(
+              key: ValueKey('workout.set.load_mode.wrapper.$_loadMode'),
+              child: DropdownButtonFormField<LoadMode>(
+                key: const ValueKey('workout.set.load_mode'),
+                initialValue: _loadMode,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: vocab.text('workout.session.load_mode', locale),
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  for (final mode in LoadMode.values)
+                    DropdownMenuItem(
+                      value: mode,
+                      child: Text(vocab.loadModeLabel(mode, locale)),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _loadMode = value;
+                    _loadModeTouched = true;
+                  });
+                },
               ),
-              items: [
-                for (final mode in LoadMode.values)
-                  DropdownMenuItem(
-                    value: mode,
-                    child: Text(vocab.loadModeLabel(mode, locale)),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => _loadMode = value);
-              },
             ),
             if (numericLoad) ...[
               const SizedBox(height: 12),
@@ -548,30 +831,37 @@ class _SetEditorPageState extends State<SetEditorPage> {
                   ),
                   SizedBox(
                     width: 110,
-                    child: DropdownButtonFormField<WeightUnit>(
-                      key: const ValueKey('workout.set.load_unit'),
-                      initialValue: _unit,
-                      decoration: InputDecoration(
-                        labelText: vocab.text(
-                          'workout.session.load_unit',
-                          locale,
+                    child: KeyedSubtree(
+                      key: ValueKey('workout.set.load_unit.wrapper.$_unit'),
+                      child: DropdownButtonFormField<WeightUnit>(
+                        key: const ValueKey('workout.set.load_unit'),
+                        initialValue: _unit,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: vocab.text(
+                            'workout.session.load_unit',
+                            locale,
+                          ),
+                          border: const OutlineInputBorder(),
                         ),
-                        border: const OutlineInputBorder(),
+                        items: const [
+                          DropdownMenuItem(
+                            value: WeightUnit.kg,
+                            child: Text('kg'),
+                          ),
+                          DropdownMenuItem(
+                            value: WeightUnit.lb,
+                            child: Text('lb'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value == null) return;
+                          setState(() {
+                            _unit = value;
+                            _unitTouched = true;
+                          });
+                        },
                       ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: WeightUnit.kg,
-                          child: Text('kg'),
-                        ),
-                        DropdownMenuItem(
-                          value: WeightUnit.lb,
-                          child: Text('lb'),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() => _unit = value);
-                      },
                     ),
                   ),
                 ],
@@ -595,6 +885,12 @@ class _SetEditorPageState extends State<SetEditorPage> {
       ),
     );
   }
+}
+
+final class _RecentExerciseSuggestion {
+  const _RecentExerciseSuggestion({required this.summary});
+
+  final ExerciseSummary summary;
 }
 
 class _SetFormException implements Exception {

@@ -915,6 +915,15 @@ const _uiLabels = <String, Map<String, String>>{
   'workout.session.sets_short': {'en': 'sets', 'es': 'series'},
   'workout.set.new_title': {'en': 'Log set', 'es': 'Registrar serie'},
   'workout.set.edit_title': {'en': 'Edit set', 'es': 'Editar serie'},
+  'workout.set.previous_title': {'en': 'Last time', 'es': 'La última vez'},
+  'workout.set.previous_apply': {
+    'en': 'Apply last values',
+    'es': 'Aplicar últimos valores',
+  },
+  'workout.set.recent_title': {
+    'en': 'Recently logged exercises',
+    'es': 'Ejercicios registrados recientemente',
+  },
   'workout.set.round': {'en': 'Round', 'es': 'Ronda'},
   'workout.set.round_hint': {
     'en': 'This superset/circuit position must record a round.',
@@ -1166,7 +1175,6 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Rest starts after you save a set.',
     'es': 'El descanso empieza al guardar una serie.',
   },
-  'workout.mode.skip_rest': {'en': 'Skip', 'es': 'Saltar'},
   'workout.mode.close': {'en': 'Close workout', 'es': 'Cerrar entrenamiento'},
   'workout.mode.sets_title': {
     'en': 'Session sets',
@@ -1203,5 +1211,33 @@ const _uiLabels = <String, Map<String, String>>{
         'No plan? Start a focused session and add any exercise from the library.',
     'es':
         '¿Sin plan? Inicia una sesión enfocada y añade cualquier ejercicio de la biblioteca.',
+  },
+
+  // F-030 manual stopwatch and rest controls.
+  'workout.stopwatch.title': {'en': 'Stopwatch', 'es': 'Cronómetro'},
+  'workout.stopwatch.start': {'en': 'Start', 'es': 'Iniciar'},
+  'workout.stopwatch.pause': {'en': 'Pause', 'es': 'Pausar'},
+  'workout.stopwatch.resume': {'en': 'Resume', 'es': 'Reanudar'},
+  'workout.stopwatch.stop': {'en': 'Stop', 'es': 'Detener'},
+  'workout.stopwatch.reset': {'en': 'Reset', 'es': 'Restablecer'},
+  'workout.stopwatch.ready': {'en': 'Ready', 'es': 'Listo'},
+  'workout.stopwatch.running': {'en': 'Running', 'es': 'En marcha'},
+  'workout.stopwatch.paused': {'en': 'Paused', 'es': 'En pausa'},
+  'workout.stopwatch.stopped': {'en': 'Stopped', 'es': 'Detenido'},
+  'workout.stopwatch.elapsed': {
+    'en': 'Elapsed time',
+    'es': 'Tiempo transcurrido',
+  },
+  'workout.stopwatch.hint': {
+    'en': 'Stop copies the elapsed seconds into Duration.',
+    'es': 'Detener copia los segundos transcurridos en Duración.',
+  },
+  'workout.mode.rest_pause': {'en': 'Pause rest', 'es': 'Pausar descanso'},
+  'workout.mode.rest_resume': {'en': 'Resume rest', 'es': 'Reanudar descanso'},
+  'workout.mode.rest_stop': {'en': 'Stop', 'es': 'Detener'},
+  'workout.mode.rest_dismiss': {'en': 'Dismiss', 'es': 'Descartar'},
+  'workout.mode.paused_banner': {
+    'en': 'Session paused',
+    'es': 'Sesión en pausa',
   },
 };

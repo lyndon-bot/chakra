@@ -22,6 +22,9 @@ import '../../theme/zen_tokens.dart';
 import 'exercise_library_page.dart';
 import 'owner_import_mapping_page.dart';
 import 'plan_editor_page.dart';
+import 'quick_workout.dart';
+import 'quick_workout_copy.dart';
+import 'quick_workout_sheet.dart';
 import '../shared_workout/shared_workout_page.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_session_page.dart';
@@ -352,7 +355,11 @@ class WorkoutPlansTab extends StatelessWidget {
     );
   }
 
-  Future<void> _startSession(BuildContext context, {int? planId}) async {
+  Future<void> _startSession(
+    BuildContext context, {
+    int? planId,
+    List<QuickExerciseTarget>? quickPlan,
+  }) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => WorkoutSessionPage(
@@ -366,9 +373,22 @@ class WorkoutPlansTab extends StatelessWidget {
           planId: planId,
           ownerImporter: ownerImporter,
           focusMode: true,
+          quickPlan: quickPlan,
         ),
       ),
     );
+  }
+
+  Future<void> _openQuickWorkout(BuildContext context) async {
+    final targets = await showQuickWorkoutSheet(
+      context,
+      library: library,
+      catalog: catalog,
+      vocabulary: vocabulary,
+      locale: locale,
+    );
+    if (targets == null || !context.mounted) return;
+    await _startSession(context, quickPlan: targets.isEmpty ? null : targets);
   }
 
   Future<void> _deletePlan(
@@ -434,7 +454,7 @@ class WorkoutPlansTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  vocabulary.text('workout.mode.quick_start_hint', locale),
+                  quickWorkoutText('quick.card.hint', locale),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.white.withValues(alpha: 0.7),
                     height: 1.35,
@@ -443,7 +463,7 @@ class WorkoutPlansTab extends StatelessWidget {
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   key: const ValueKey('workout.plans.quick_start'),
-                  onPressed: () => _startSession(context),
+                  onPressed: () => _openQuickWorkout(context),
                   style: FilledButton.styleFrom(
                     backgroundColor: ZenColors.focusAccent,
                     foregroundColor: ZenColors.focusCanvas,
@@ -455,7 +475,7 @@ class WorkoutPlansTab extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.play_arrow_rounded, size: 18),
                   label: Text(
-                    vocabulary.text('workout.mode.quick_start', locale),
+                    quickWorkoutText('quick.card.action', locale),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                     textAlign: TextAlign.center,
                   ),

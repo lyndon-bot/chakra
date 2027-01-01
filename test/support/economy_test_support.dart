@@ -227,6 +227,19 @@ final class FakeWorkoutSessionRepository implements WorkoutSessionRepository {
       details[sessionId];
 
   @override
+  Future<WorkoutSet?> latestCompletedSetForExercise({
+    required String exerciseId,
+    LoadMode? preferredLoadMode,
+    int? excludeSessionId,
+  }) async => null;
+
+  @override
+  Future<List<RecentCompletedExercise>> recentCompletedExercises({
+    int limit = 3,
+    int? excludeSessionId,
+  }) async => const [];
+
+  @override
   Future<int> recordSession(WorkoutSessionDraft draft) =>
       throw UnimplementedError('fake workout session repository');
 

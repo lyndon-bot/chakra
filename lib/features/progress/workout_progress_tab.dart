@@ -11,6 +11,9 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../analytics/analytics.dart';
+import '../../analytics/training_load_caution.dart';
+import '../../data/repositories/analytics_source_repository.dart';
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
@@ -18,6 +21,7 @@ import '../../domain/workout/workout_progress.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import 'training_load_caution_card.dart';
 
 /// Embeddable Workouts progress tab.
 class WorkoutProgressTab extends StatefulWidget {
@@ -26,6 +30,7 @@ class WorkoutProgressTab extends StatefulWidget {
     super.key,
     required this.sessionRepository,
     required this.localDayService,
+    this.analyticsEngine,
   });
 
   /// Workout-session repository (sessions + completed sets).
@@ -34,14 +39,27 @@ class WorkoutProgressTab extends StatefulWidget {
   /// Shared D-07 local-day service.
   final LocalDayService localDayService;
 
+  /// Optional local analytics engine used by the F-028 training-load check.
+  ///
+  /// Production ProgressPage passes the shared engine; isolated chart tests
+  /// may omit it, in which case the check card is not rendered.
+  final AnalyticsEngine? analyticsEngine;
+
   @override
   State<WorkoutProgressTab> createState() => _WorkoutProgressTabState();
 }
 
-class _WorkoutProgressTabState extends State<WorkoutProgressTab> {
+class _WorkoutProgressTabState extends State<WorkoutProgressTab>
+    with WidgetsBindingObserver {
   static const int _maxWeeks = 26;
 
   StreamSubscription<List<WorkoutSession>>? _subscription;
+  StreamSubscription<AnalyticsSourceInvalidation>? _cautionSubscription;
+  Timer? _cautionTimer;
+  TrainingLoadCautionResult? _caution;
+  LocalDate? _cautionToday;
+  LocalDate? _dismissedWeekStart;
+  int _cautionGeneration = 0;
   late LocalDate _today;
   List<WorkoutSessionDetail> _details = const [];
   int _weeks = 12;
@@ -53,10 +71,12 @@ class _WorkoutProgressTabState extends State<WorkoutProgressTab> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _today = widget.localDayService.localDateAt(
       widget.localDayService.nowUtc(),
     );
     _subscribe();
+    _setupCaution();
   }
 
   @override
@@ -66,13 +86,97 @@ class _WorkoutProgressTabState extends State<WorkoutProgressTab> {
         oldWidget.localDayService != widget.localDayService) {
       _subscribe();
     }
+    if (oldWidget.analyticsEngine != widget.analyticsEngine ||
+        oldWidget.localDayService != widget.localDayService) {
+      _setupCaution();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cautionGeneration++;
+    _cautionTimer?.cancel();
+    unawaited(_cautionSubscription?.cancel());
     _generation++;
     unawaited(_subscription?.cancel());
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshCautionLocalDay();
+    }
+  }
+
+  void _setupCaution() {
+    _cautionGeneration++;
+    unawaited(_cautionSubscription?.cancel());
+    _cautionSubscription = null;
+    _cautionTimer?.cancel();
+    _cautionTimer = null;
+    final engine = widget.analyticsEngine;
+    if (engine == null) {
+      _caution = null;
+      _cautionToday = null;
+      return;
+    }
+    _cautionSubscription = engine.source.invalidations.listen((event) {
+      if (event.table == AnalyticsInvalidationTable.workoutSession ||
+          event.table == AnalyticsInvalidationTable.workoutSet) {
+        unawaited(_loadCaution());
+      }
+    }, onError: (Object _) {});
+    _cautionTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      _refreshCautionLocalDay();
+    });
+    unawaited(_loadCaution());
+  }
+
+  void _refreshCautionLocalDay() {
+    if (widget.analyticsEngine == null) return;
+    final today = widget.localDayService.localDateAt(
+      widget.localDayService.nowUtc(),
+    );
+    if (_cautionToday == today) return;
+    _cautionToday = today;
+    if (today != _today) {
+      _subscribe();
+    }
+    unawaited(_loadCaution());
+  }
+
+  Future<void> _loadCaution() async {
+    final engine = widget.analyticsEngine;
+    if (engine == null) return;
+    final generation = ++_cautionGeneration;
+    final today = widget.localDayService.localDateAt(
+      widget.localDayService.nowUtc(),
+    );
+    _cautionToday = today;
+    try {
+      final result = await TrainingLoadCautionSelector(
+        engine: engine,
+      ).evaluate(today: today);
+      if (!mounted || generation != _cautionGeneration) return;
+      setState(() {
+        _caution = result;
+      });
+    } catch (_) {
+      if (!mounted || generation != _cautionGeneration) return;
+      setState(() {
+        _caution = TrainingLoadCautionResult.insufficientFor(today);
+      });
+    }
+  }
+
+  void _dismissCaution() {
+    final result = _caution;
+    if (result == null) return;
+    setState(() {
+      _dismissedWeekStart = result.weekStart;
+    });
   }
 
   void _subscribe() {
@@ -280,6 +384,17 @@ class _WorkoutProgressTabState extends State<WorkoutProgressTab> {
           ),
         ),
         const SizedBox(height: 12),
+        if (_caution != null &&
+            widget.analyticsEngine != null &&
+            _caution!.state != TrainingLoadCautionState.notTriggered &&
+            _dismissedWeekStart != _caution!.weekStart) ...[
+          TrainingLoadCautionCard(
+            key: const ValueKey('workout.training_load.card'),
+            result: _caution!,
+            onDismiss: _dismissCaution,
+          ),
+          const SizedBox(height: 12),
+        ],
         if (summary.sessions == 0)
           const ZenInfoCard(
             key: ValueKey('workout.progress.empty'),
