@@ -107,7 +107,7 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 - **F-021** (first batch; Tester done) logged-activity confirmation + authoritative points/balance reveal.
 - **F-022** (batch 3; Tester done; final 1.2.0+15 candidate; local-only, opt-in, 08:00 device-local, inexact, no boot catch-up; P1.8 content/legal/ES gates remain) local daily-wisdom notification.
 - **F-023** (first batch; Tester done) muscle-group training-load/volume drill-down (not muscle-size claim).
-- **F-024** (Phase 8A core implemented; gap review) immersive active-exercise focus.
+- **F-024** (Phase 8A core implemented; Tester-reviewed via Phase 8A/batch reviews) immersive active-exercise focus.
 - **F-025** (batch 2; Tester done) previous-performance autofill + contextual exercise suggestions.
 - **F-026** (batch 2; Tester done) quick plan/start/mark-set executor.
 - **F-027** (deferred; timing/schema contract gate) automatic set/rep timing capture.
@@ -118,6 +118,6 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 - **F-032** (deferred until B-012) startup quote/animation loading screen.
 - **F-033** (first batch; Tester done) first-run guided tutorial with replay.
 - **F-034** (deferred until formulas stabilize) preferences-only read-only formula/explain mode.
-- **F-035** (pending/ongoing) cross-module consistency matrix (only approved pieces).
+- **F-035** (audited/done for approved batches; [CROSS_MODULE_CONSISTENCY.md](../CROSS_MODULE_CONSISTENCY.md) + static guards; deferred features excluded) cross-module consistency matrix.
 
 See [PHASE8_PLAN.md](../PHASE8_PLAN.md) for risks, gates, and the full owner decision list.

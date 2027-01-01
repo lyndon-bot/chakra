@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.11 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 published; Phase 8A verified; Phase 8B batches 1–3 Tester-signed-off (F-022 final 1.2.0+15 candidate); F-034/F-035 and deferred gates pending)
+**Plan version:** 3.11 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 published; Phase 8A verified; Phase 8B batches 1–3 Tester-signed-off and F-035 consistency audited (F-022 final 1.2.0+15 candidate); F-034 and deferred gates pending)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -67,8 +67,9 @@ boot receiver replaying missed one-shot alarms (B-013); the boot receiver and
 `RECEIVE_BOOT_COMPLETED` were removed, and preference failure handling was hardened (B-014).
 Follow-up Tester verdict **done** (39 targeted/894 full tests, analyzer clean). Remaining gates:
 P1.8 legal/credits/ES review, actual device permission/delivery/reboot QA, timezone-change and
-profile-UTC residuals; F-034 read-only explain mode still awaits exact-field/formula approval,
-F-035 consistency and deferred F-027/F-031/F-032 remain. No release/tag/main push.
+profile-UTC residuals; F-034 read-only explain mode still awaits exact-field/formula approval;
+deferred F-027/F-031/F-032 remain. F-035 consistency audit is recorded in
+[CROSS_MODULE_CONSISTENCY.md](CROSS_MODULE_CONSISTENCY.md). No release/tag/main push.
 
 **Phase 8B batch 2 (2026-12-31, local candidate 1.2.0+14, not released):** Implemented F-025
 previous-performance autofill and recent-exercise suggestions, F-026 in-memory quick workout

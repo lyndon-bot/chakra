@@ -1297,6 +1297,18 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — F-035 cross-module consistency audit
+
+- [F-035] Added [CROSS_MODULE_CONSISTENCY.md](../CROSS_MODULE_CONSISTENCY.md) matrix covering
+  feedback, logged/points, pause/timers, autofill/quick plan, notifications/caution, and deferred
+  gaps; added static guards (`cross_module_consistency_test.dart`) for centralized haptics/sounds,
+  all reward-save onSaved ordering, quick-plan wiring, load-check card, notification section,
+  feedback switches, tutorial replay, and quick-plan model. No production behavior change; no
+  schema/dependency/permission. F-024 core reviewed; deferred F-027/F-031/F-032/F-034 remain
+  gated. — Router — ✅ audit; full suite 898 tests passed
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

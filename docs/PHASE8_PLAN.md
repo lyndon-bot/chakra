@@ -60,7 +60,7 @@ specification. Phase 8A partially covered F-023/F-024/F-026; F-023 is now fully 
 | F-021 | Activity confirmation animation + authoritative points/balance reveal from ledger events | **Done** (first batch; Tester signed off): ledger-only reveal, explicit-save scope, onSaved ordering, queue pairing, regression tests. |
 | F-022 | Opt-in local daily-wisdom quote notification (not server push) | **Batch 3 Tester done** (local-only, off-by-default, 08:00 device-local, inexact, 60-day window, no boot catch-up); P1.8 legal/credits/ES copy gates remain. |
 | F-023 | Muscle-group training-load/volume drill-down across months/years | **Done** (first batch; Tester signed off): adopted Data Analyst contract, 4th Progress tab, engine from both Home entries. |
-| F-024 | Immersive active-exercise focus refinement | Phase 8A core implemented; final gap review pending. |
+| F-024 | Immersive active-exercise focus refinement | Phase 8A core implemented and reviewed through Phase 8A/batch Tester passes. |
 | F-025 | Previous-performance autofill + contextual exercise suggestions | **Batch 2 Tester done**; implementation in local 1.2.0+14 candidate. |
 | F-026 | Quick plan/start/mark-set executor | **Batch 2 Tester done** (in-memory quick list). |
 | F-027 | Automatic set/rep timing capture for analytics | Deferred; timing semantics/schema contract gate. |
@@ -71,7 +71,7 @@ specification. Phase 8A partially covered F-023/F-024/F-026; F-023 is now fully 
 | F-032 | Startup quote/animation loading screen | Deferred until B-012 startup measurement; P1.8 gate. |
 | F-033 | First-run guided tutorial with replay | **Done** (first batch; Tester signed off): root auto-show after profile creation, Settings replay, accessible/reduced-motion. |
 | F-034 | Preferences-only formula/math “explain” mode | Deferred until formulas stabilize; read-only/no mutation. |
-| F-035 | Cross-module consistency matrix | Pending/ongoing; first-batch save paths wired and audited. |
+| F-035 | Cross-module consistency matrix | **Audited/done for approved batches** — [CROSS_MODULE_CONSISTENCY.md](CROSS_MODULE_CONSISTENCY.md) + `cross_module_consistency_test.dart`; deferred features excluded. |
 
 
 
