@@ -432,7 +432,7 @@ void main() {
       await deferredProfile.close();
     });
 
-    Widget buildApp() {
+    Widget buildApp({bool showLaunchReveal = false}) {
       return ZenMonkeyApp(
         profileRepository: deferredProfile,
         usageEventRepository: usageRepository,
@@ -448,6 +448,7 @@ void main() {
         integrations: integrations,
         workoutVocabulary: workoutVocabulary,
         workoutCatalog: workoutCatalog,
+        showLaunchReveal: showLaunchReveal,
       );
     }
 
@@ -462,6 +463,28 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 10));
     }
+
+    testWidgets(
+      'production launch reveal covers the boot canvas and dismisses itself',
+      (tester) async {
+        await tester.pumpWidget(buildApp(showLaunchReveal: true));
+        await pumpBootFrames(tester);
+
+        expect(find.byKey(const Key('app-launch-reveal')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('zen-animation-app_launch_reveal-35')),
+          findsOneWidget,
+        );
+        expect(find.byType(BootQuoteLoadingView), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pump();
+
+        expect(find.byKey(const Key('app-launch-reveal')), findsNothing);
+        expect(find.byType(BootQuoteLoadingView), findsOneWidget);
+        await disposeApp(tester);
+      },
+    );
 
     testWidgets(
       'profile gate shows local quote view while loading, then immediately '

@@ -17,12 +17,14 @@ import '../data/repositories/workout_session_repository.dart';
 import '../features/feedback/activity_feedback_overlay.dart';
 import '../features/feedback/feedback_service.dart';
 import '../features/feedback/feedback_settings.dart';
+import '../features/animations/app_launch_reveal.dart';
 import '../features/feedback/zen_activity_scope.dart';
 import '../features/milestones/boot_quote_loading_view.dart';
 import '../features/notifications/daily_wisdom_notification_service.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/tutorial/first_use_tutorial.dart';
 import '../features/workout/workout_vocabulary.dart';
+import '../theme/zen_sound_scope.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 import 'app_shell.dart';
@@ -56,6 +58,8 @@ class ZenMonkeyApp extends StatefulWidget {
     this.exerciseWiki,
     this.feedbackService,
     this.dailyWisdomNotifications,
+    this.soundHandler,
+    this.showLaunchReveal = false,
   });
 
   /// Local profile repository (source of truth for onboarding vs shell).
@@ -124,6 +128,18 @@ class ZenMonkeyApp extends StatefulWidget {
   /// notification platform calls are made.
   final DailyWisdomNotificationService? dailyWisdomNotifications;
 
+  /// Optional T6 interaction-sound handler.
+  ///
+  /// Production `main.dart` attaches the native channel-backed service. When
+  /// omitted (tests/embedding), all widgets stay silent.
+  final ZenSoundHandler? soundHandler;
+
+  /// Whether to play the T6 app-open garden reveal.
+  ///
+  /// `main.dart` enables it for production launches. It defaults to false for
+  /// widget tests and embedding harnesses that need to interact immediately.
+  final bool showLaunchReveal;
+
   @override
   State<ZenMonkeyApp> createState() => _ZenMonkeyAppState();
 }
@@ -132,14 +148,35 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
     with WidgetsBindingObserver {
   late FeedbackService _feedback;
   late bool _ownsFeedback;
+  bool _launchSoundMarked = false;
+  bool _launchComplete = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _useFeedback(widget.feedbackService);
+    _launchComplete = !widget.showLaunchReveal;
     unawaited(widget.integrations.start());
     _scheduleNotificationStart();
+    if (!widget.showLaunchReveal) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _markLaunched());
+    }
+  }
+
+  void _markLaunched() {
+    if (_launchSoundMarked) return;
+    _launchSoundMarked = true;
+    widget.soundHandler?.markLaunched();
+  }
+
+  void _onLaunchFinished() {
+    _markLaunched();
+    if (!mounted || _launchComplete) return;
+    // Resume all underlying app tickers only after the opaque launch canvas
+    // has finished fading, so its pinned loading loop, ambient backdrop, and
+    // any other motion cannot burn frames behind the reveal.
+    setState(() => _launchComplete = true);
   }
 
   /// Starts the optional reminder refresh after the first frame so the
@@ -200,38 +237,54 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
 
   @override
   Widget build(BuildContext context) {
+    Widget materialApp = MaterialApp(
+      title: 'Zen Monkey',
+      debugShowCheckedModeBanner: false,
+      theme: _buildProductionTheme(),
+      builder: (context, child) {
+        final content = ActivityFeedbackOverlay(
+          feedback: _feedback,
+          rewardAppends: widget.integrations.economy.rewardAppends,
+          child: child ?? const SizedBox.shrink(),
+        );
+        if (!widget.showLaunchReveal) return content;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            TickerMode(enabled: _launchComplete, child: content),
+            if (!_launchComplete)
+              AppLaunchReveal(onFinished: _onLaunchFinished),
+          ],
+        );
+      },
+      home: _ProfileGate(
+        profileRepository: widget.profileRepository,
+        usageEventRepository: widget.usageEventRepository,
+        profileReset: widget.profileReset,
+        localDayService: widget.localDayService,
+        exerciseLibrary: widget.exerciseLibrary,
+        exerciseTaxonomy: widget.exerciseTaxonomy,
+        workoutPlanRepository: widget.workoutPlanRepository,
+        workoutSessionRepository: widget.workoutSessionRepository,
+        mealRepository: widget.mealRepository,
+        sleepRepository: widget.sleepRepository,
+        hydrationRepository: widget.hydrationRepository,
+        integrations: widget.integrations,
+        onTimeZoneChanged: widget.onTimeZoneChanged,
+        workoutVocabulary: widget.workoutVocabulary,
+        workoutCatalog: widget.workoutCatalog,
+        exerciseWiki: widget.exerciseWiki,
+      ),
+    );
+    final soundHandler = widget.soundHandler;
+    if (soundHandler != null) {
+      materialApp = ZenSoundScope(handler: soundHandler, child: materialApp);
+    }
     return ZenActivityScope(
       feedback: _feedback,
       economy: widget.integrations.economy,
       notifications: widget.dailyWisdomNotifications,
-      child: MaterialApp(
-        title: 'Zen Monkey',
-        debugShowCheckedModeBanner: false,
-        theme: _buildProductionTheme(),
-        builder: (context, child) => ActivityFeedbackOverlay(
-          feedback: _feedback,
-          rewardAppends: widget.integrations.economy.rewardAppends,
-          child: child ?? const SizedBox.shrink(),
-        ),
-        home: _ProfileGate(
-          profileRepository: widget.profileRepository,
-          usageEventRepository: widget.usageEventRepository,
-          profileReset: widget.profileReset,
-          localDayService: widget.localDayService,
-          exerciseLibrary: widget.exerciseLibrary,
-          exerciseTaxonomy: widget.exerciseTaxonomy,
-          workoutPlanRepository: widget.workoutPlanRepository,
-          workoutSessionRepository: widget.workoutSessionRepository,
-          mealRepository: widget.mealRepository,
-          sleepRepository: widget.sleepRepository,
-          hydrationRepository: widget.hydrationRepository,
-          integrations: widget.integrations,
-          onTimeZoneChanged: widget.onTimeZoneChanged,
-          workoutVocabulary: widget.workoutVocabulary,
-          workoutCatalog: widget.workoutCatalog,
-          exerciseWiki: widget.exerciseWiki,
-        ),
-      ),
+      child: materialApp,
     );
   }
 }

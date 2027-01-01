@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import '../../analytics/analytics.dart';
 import '../../data/repositories/analytics_source_repository.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../../theme/zen_widgets.dart';
 import 'muscle_progress_copy.dart';
 import '../../theme/zen_buttons.dart';
@@ -197,7 +198,10 @@ class _MuscleProgressViewState extends State<MuscleProgressView> {
         child: const Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
           child: Center(
-            child: CircularProgressIndicator(key: ValueKey('muscle.loading')),
+            child: ZenCardShimmer(
+              key: ValueKey('muscle.loading'),
+              label: 'Loading muscle progress',
+            ),
           ),
         ),
       );

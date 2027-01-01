@@ -119,6 +119,7 @@ void main() {
       find.textContaining('Renders 3D generados por el proyecto'),
       findsOneWidget,
     );
+    expect(find.textContaining('diagrama SVG 2D aceptado'), findsOneWidget);
     expect(
       find.textContaining('Propuesta de revisión generada por el proyecto'),
       findsNothing,

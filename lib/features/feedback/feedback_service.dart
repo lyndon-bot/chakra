@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../theme/zen_sound_scope.dart';
 import 'feedback_settings.dart';
 
 /// Visual feedback cues emitted by [FeedbackService] to the root overlay.
@@ -92,6 +93,7 @@ class FeedbackService extends ChangeNotifier {
 
   final FeedbackSettingsStore _store;
   final FeedbackPlatform _platform;
+  ZenSoundHandler? _interactionSounds;
   final StreamController<FeedbackEvent> _events =
       StreamController<FeedbackEvent>.broadcast();
 
@@ -109,6 +111,15 @@ class FeedbackService extends ChangeNotifier {
 
   /// Current preference snapshot.
   FeedbackSettings get settings => _settings;
+
+  /// Attaches the T6 interaction-sound handler for save-confirmation sounds.
+  ///
+  /// When set, `confirmLogged` plays the bundle's `data_add` sound instead of
+  /// the OS click sound, avoiding a double cue. Tests and hosts without a
+  /// handler keep the original system-sound behavior.
+  void attachInteractionSounds(ZenSoundHandler? handler) {
+    _interactionSounds = handler;
+  }
 
   /// Visual cues consumed by the root overlay.
   ///
@@ -149,7 +160,12 @@ class FeedbackService extends ChangeNotifier {
       unawaited(_safely(_platform.lightHaptic));
     }
     if (_settings.soundsEnabled) {
-      unawaited(_safely(_platform.clickSound));
+      final interactionSounds = _interactionSounds;
+      if (interactionSounds != null) {
+        interactionSounds.playEvent(ZenSoundEvent.dataAdd);
+      } else {
+        unawaited(_safely(_platform.clickSound));
+      }
     }
     _emit(FeedbackEvent.logged);
   }

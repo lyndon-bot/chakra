@@ -19,6 +19,7 @@ import '../../data/repositories/workout_session_repository.dart';
 import '../../domain/avatar/avatar_domain_service.dart';
 import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import 'exercise_library_page.dart';
 import 'owner_import_mapping_page.dart';
 import 'plan_editor_page.dart';
@@ -152,7 +153,9 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
   Widget build(BuildContext context) {
     final locale = widget.locale;
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: ZenCardShimmer(label: 'Loading training content'),
+      );
     }
     final vocabulary = _vocabulary;
     final catalog = _catalog;
@@ -519,7 +522,9 @@ class WorkoutPlansTab extends StatelessWidget {
                 );
               }
               if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(
+                  child: ZenCardShimmer(label: 'Loading workout plans'),
+                );
               }
               final plans = snapshot.data!;
               if (plans.isEmpty) {
@@ -941,7 +946,9 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                 );
               }
               if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(
+                  child: ZenCardShimmer(label: 'Loading workout history'),
+                );
               }
               final sessions = snapshot.data!;
               if (sessions.isEmpty) {

@@ -8,6 +8,7 @@ import '../../domain/economy/zen_coin_rules.dart';
 import '../../domain/economy/zen_economy_service.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../animations/zen_animation_package.dart';
 import '../animations/zen_frame_animation.dart';
 import '../../theme/zen_widgets.dart';
@@ -279,14 +280,9 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
     final scoreboard = _scoreboard;
     final allowance = _allowance;
     if (!_entriesLoaded || scoreboard == null || allowance == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Center(
-          child: Semantics(
-            label: 'Loading Zen Coins',
-            child: const CircularProgressIndicator(),
-          ),
-        ),
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: ZenCardShimmer(label: 'Loading Zen Coins')),
       );
     }
 

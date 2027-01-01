@@ -1,4 +1,4 @@
-/// Reusable frame-sequence playback for the T5 interaction animation packages.
+/// Reusable frame-sequence playback for the T5/T6 animation packages.
 ///
 /// Playback follows the packaged manifests: frames advance at the package's
 /// suggested rate, one-shot packages stop on their final frame, and loops repeat
@@ -22,15 +22,16 @@ class ZenFrameAnimation extends StatefulWidget {
     this.fit = BoxFit.contain,
     this.cacheWidth,
     this.onCompleted,
+    this.durationOverride,
   });
 
   /// Package to play.
   final ZenAnimationPackage package;
 
-  /// Square display size in logical pixels.
+  /// Display width in logical pixels; height follows the package aspect ratio.
   final double size;
 
-  /// How frames fit inside the square.
+  /// How frames fit inside their box.
   final BoxFit fit;
 
   /// Optional explicit decode width; defaults to the physical display width.
@@ -38,6 +39,11 @@ class ZenFrameAnimation extends StatefulWidget {
 
   /// Invoked once after a one-shot package reaches its final frame.
   final VoidCallback? onCompleted;
+
+  /// Optional playback-duration override (for example, the T6 12-frame tab
+  /// wipe runs over the 300 ms crossfade even though its manifest suggests
+  /// 24 fps). The package's frame count and order stay unchanged.
+  final Duration? durationOverride;
 
   @override
   State<ZenFrameAnimation> createState() => _ZenFrameAnimationState();
@@ -48,6 +54,7 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
   late final AnimationController _controller;
   bool? _reduceMotion;
   ZenAnimationPackage? _configuredPackage;
+  Duration? _configuredDuration;
   int _frameIndex = 0;
 
   @override
@@ -55,7 +62,7 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.package.totalDuration,
+      duration: widget.durationOverride ?? widget.package.totalDuration,
     )..addListener(_onTick);
     _controller.addStatusListener(_onStatus);
   }
@@ -65,26 +72,33 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
     super.didChangeDependencies();
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (_reduceMotion == reduceMotion && _configuredPackage == widget.package) {
+    if (_reduceMotion == reduceMotion &&
+        _configuredPackage == widget.package &&
+        _configuredDuration == widget.durationOverride) {
       return;
     }
     _reduceMotion = reduceMotion;
     _configuredPackage = widget.package;
+    _configuredDuration = widget.durationOverride;
     _syncPlayback();
   }
 
   @override
   void didUpdateWidget(covariant ZenFrameAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.package == widget.package) return;
+    if (oldWidget.package == widget.package &&
+        oldWidget.durationOverride == widget.durationOverride) {
+      return;
+    }
     _configuredPackage = widget.package;
+    _configuredDuration = widget.durationOverride;
     _syncPlayback();
   }
 
   void _syncPlayback() {
     final package = widget.package;
     _controller.stop();
-    _controller.duration = package.totalDuration;
+    _controller.duration = widget.durationOverride ?? package.totalDuration;
     if (_reduceMotion ?? false) {
       _frameIndex = package.reducedMotionFrame ?? 0;
       return;
@@ -137,14 +151,15 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     final decodeWidth =
         widget.cacheWidth ?? (widget.size * devicePixelRatio).ceil();
+    final height = widget.size / package.aspectRatio;
     return SizedBox(
       width: widget.size,
-      height: widget.size,
+      height: height,
       child: Image.asset(
         package.frameAsset(frame),
         key: ValueKey<String>('zen-animation-${package.name}-$frame'),
         width: widget.size,
-        height: widget.size,
+        height: height,
         fit: widget.fit,
         cacheWidth: decodeWidth,
         gaplessPlayback: true,

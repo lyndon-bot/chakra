@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('polished body atlas and muscle masks are synchronized', () {
+  test('body atlas masters remain archived and are not packaged', () {
     for (final name in ['body_front.png', 'body_back.png']) {
       expect(
-        File('assets/taxonomy/3d/$name').readAsBytesSync(),
-        File('art/renders/atlas/$name').readAsBytesSync(),
-        reason: '$name should match the polished atlas master',
+        File('art/renders/atlas/$name').existsSync(),
+        isTrue,
+        reason: name,
       );
     }
     final masks = Directory('art/renders/atlas/masks')
@@ -17,20 +17,7 @@ void main() {
         .where((file) => file.path.endsWith('.png'))
         .toList();
     expect(masks, hasLength(21));
-    for (final mask in masks) {
-      final name = mask.uri.pathSegments.last;
-      final asset = File('assets/taxonomy/3d/layer_$name');
-      expect(asset.existsSync(), isTrue, reason: asset.path);
-      expect(
-        asset.readAsBytesSync(),
-        mask.readAsBytesSync(),
-        reason: '$name should match the polished atlas mask',
-      );
-    }
-    final appFiles = Directory(
-      'assets/taxonomy/3d',
-    ).listSync().whereType<File>().map((file) => file.path).toList();
-    expect(appFiles, hasLength(23));
+    expect(Directory('assets/taxonomy/3d').existsSync(), isFalse);
   });
 
   test('all 411 exercise renders match the polished mannequin masters', () {

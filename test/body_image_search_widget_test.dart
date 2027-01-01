@@ -626,9 +626,15 @@ void main() {
     );
     expect(node.label, contains('Target: Biceps. Supporting: Forearms'));
     expect(find.textContaining('No direct body layer yet'), findsNothing);
-    // Front and back bases plus the two front highlight layers, whichever
-    // staged or accepted asset set is selected.
+    // Front and back bases plus the two front highlight layers from the
+    // accepted 2D SVG baseline.
     expect(find.byType(VisualAsset), findsNWidgets(4));
+    final bodyAssets = tester
+        .widgetList<VisualAsset>(find.byType(VisualAsset))
+        .map((asset) => asset.asset)
+        .toList();
+    expect(bodyAssets.every((asset) => asset.endsWith('.svg')), isTrue);
+    expect(bodyAssets, contains('assets/taxonomy/body_front.svg'));
     handle.dispose();
   });
 

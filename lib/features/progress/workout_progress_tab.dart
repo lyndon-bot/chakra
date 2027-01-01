@@ -20,6 +20,7 @@ import '../../data/repositories/workout_types.dart';
 import '../../domain/workout/workout_progress.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../../theme/zen_widgets.dart';
 import 'training_load_caution_card.dart';
 import '../../theme/zen_buttons.dart';
@@ -254,7 +255,9 @@ class _WorkoutProgressTabState extends State<WorkoutProgressTab>
   @override
   Widget build(BuildContext context) {
     if (_loading && _details.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: ZenCardShimmer(label: 'Loading workout progress'),
+      );
     }
     if (_error != null && _details.isEmpty) {
       return ListView(

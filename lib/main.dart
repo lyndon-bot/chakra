@@ -16,6 +16,7 @@ import 'data/repositories/drift_workout_plan_repository.dart';
 import 'data/repositories/drift_workout_session_repository.dart';
 import 'features/feedback/feedback_service.dart';
 import 'features/feedback/feedback_settings.dart';
+import 'features/feedback/zen_sound_service.dart';
 import 'features/notifications/daily_wisdom_notification_service.dart';
 import 'features/notifications/daily_wisdom_notification_settings.dart';
 import 'features/notifications/daily_wisdom_scheduler.dart';
@@ -64,6 +65,16 @@ Future<void> main() async {
     platform: const SystemFeedbackPlatform(),
   );
   await feedbackService.load();
+
+  // T6 local-only interaction sounds. The handler is attached so save
+  // confirmations use the bundled data-add sound instead of the OS click; the
+  // service remains silent unless the user enables Sounds (off by default) and
+  // the native channel also honors Android silent mode and media volume.
+  final interactionSounds = ZenSoundService(
+    feedback: feedbackService,
+    platform: const ChannelZenSoundPlatform(),
+  );
+  feedbackService.attachInteractionSounds(interactionSounds);
 
   final integrations = ZenMonkeyIntegrations(
     database: database,
@@ -125,6 +136,8 @@ Future<void> main() async {
       integrations: integrations,
       feedbackService: feedbackService,
       dailyWisdomNotifications: dailyWisdomNotifications,
+      soundHandler: interactionSounds,
+      showLaunchReveal: true,
     ),
   );
 }

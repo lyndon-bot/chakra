@@ -13,6 +13,7 @@ import '../../data/repositories/quote_repository.dart';
 import '../../domain/milestones/quote_day_index.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../../theme/zen_widgets.dart';
 import '../../theme/zen_buttons.dart';
 
@@ -49,7 +50,6 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final now = widget.localDayService.nowUtc();
     final today = widget.localDayService.localDateAt(now);
     final dayIndex = localCalendarDayIndex(
@@ -86,25 +86,9 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
               );
             }
             if (!snapshot.hasData) {
-              return ZenCard(
-                key: const ValueKey('daily-quote-loading'),
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Loading a reflection…',
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: ZenColors.muted,
-                      ),
-                    ),
-                  ],
-                ),
+              return const ZenCardShimmer(
+                key: ValueKey('daily-quote-loading'),
+                label: 'Loading a reflection…',
               );
             }
             final quotes = snapshot.data!;

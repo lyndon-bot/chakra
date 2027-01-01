@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/repositories/meal_repository.dart';
 import '../../theme/zen_tokens.dart';
+import '../../theme/zen_sound_scope.dart';
 import 'meal_plate_scan_analyzer.dart';
 import 'meal_plate_scan_service.dart';
 import 'nutrition_widgets.dart';
@@ -30,6 +31,7 @@ Future<Set<MealColor>?> showMealPlateScanSheet(
   MealPlatePhotoPicker? picker,
   MealPlatePhotoScanner? scanner,
 }) {
+  ZenSoundScope.play(context, ZenSoundEvent.cardExpand);
   return showModalBottomSheet<Set<MealColor>>(
     context: context,
     useRootNavigator: true,

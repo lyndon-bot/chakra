@@ -2,6 +2,7 @@
 
 **Branch:** `feature/t5-interaction-animations` (integrated from `feature/3d-visual-passes`) · companion to `3D_IMPLEMENTATION_BRIEF.md`
 **Status:** implemented, Tester PASS, merged to develop at `56d6978`, and shipped in the v1.3.0 production release as the owner-approved F-036 interactive-motion extension (D-71). See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
+**T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library are implemented on `feature/t6-motion-sound` (stacked on the unmerged `fix/body-2d-map` branch). This is a post-v1.3.0 candidate; independent review and release approval remain open. See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
 celebrations ~600 ms, loading cycles 1000–4000 ms; entrances `easeOut`, exits
@@ -19,11 +20,28 @@ All packages are RGBA PNG sequences in `art/renders/anim/`; every one ships a
 | Package | Path | Frames | Loop | Use |
 |---|---|---|---|---|
 | Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | replaces the root loading spinner (currently the F-032 `BootQuoteLoadingView`) |
+| App launch reveal | `anim/launch/` | 36 @ 600×760 | once | every app open, over the loading canvas; static final frame under reduced motion |
 | Tap indicator | `anim/gestures/tap/` | 16 @ 256² | yes | tutorial coach-marks |
 | Swipe indicator | `anim/gestures/swipe/` | 16 @ 256² | yes | tutorial coach-marks |
 | Data-add burst | `anim/burst/` | 18 @ 512² | once | workout/meal/water/sleep log celebration |
 | Chakra ignite | `anim/chakra/ignite/` | 20 @ 256² | once | Zen Coin (chakra point) generation event |
 | Chakra idle glow | `anim/chakra/idle_glow/` | 12 @ 256² | yes | scoreboard coin display |
+| Ambient far stars | `anim/ambient/far/` | 48 @ 512² | yes | scroll background, parallax 0.15, opacity 0.5 |
+| Ambient mid petals | `anim/ambient/mid/` | 72 @ 512² | yes | scroll background, parallax 0.4, opacity 0.35 |
+| Ambient near leaves | `anim/ambient/near/` | 72 @ 512² | yes | scroll background, parallax 0.75, opacity 0.22 |
+| Card shimmer | `anim/card_shimmer/` | 24 @ 512×320 | yes | skeleton state for loading cards (`f0000` static fallback) |
+| Tab mist wipe | `anim/tab_wipe/` | 12 @ 512² | once | overlay during the 300 ms tab crossfade (pairs with `tab_swipe.wav`) |
+
+Ambient layer rules:
+- The three ambient layers form the app's living background for scrolling
+  surfaces: translate each by `scrollOffset × parallax_factor`, wrap at loop
+  boundaries, and keep the listed opacities so content always wins.
+- All ambient loops stop entirely under `disableAnimations` (backgrounds are
+  omitted); no perpetual motion elsewhere in the app.
+- Sound library (`art/renders/sound/`, 9 WAV, 268 KB, generated in-repo —
+  license-clean and offline): event map, gains, rate limits, and
+  silent-mode/volume rules are in its `manifest.json`. Never autoplay on app
+  open; the loading pad loops only while the loading loop is visible.
 
 Playback notes:
 - Loading loop: monkey breath (full cycle), lotus bloom phase-offset −π/2,
@@ -62,11 +80,13 @@ Global rules:
   matches the existing facelift motion system (`ZenReveal`, avatar
   `AnimatedSwitcher`).
 - Nothing animates decoratively forever except the loading loop (a transient
-  state by definition) and the scoreboard coin idle glow (12-frame, 0.5 s
-  at the manifest's 24 fps, subtle ±4.5% scale — hold `f0000` under reduced
-  motion).
+  state by definition), the scoreboard coin idle glow (12-frame, 0.5 s at the
+  manifest's 24 fps, subtle ±4.5% scale — hold `f0000` under reduced motion),
+  and the T6 ambient scroll layers (far/mid/near) while a top-level scrolling
+  surface is visible. Ambient layers are omitted entirely under reduced motion
+  and pause with `TickerMode` when covered/offstage.
 - Motion communicates state: press feedback, add confirmation, reward
-  generation, loading. No perpetual ambient motion elsewhere.
+  generation, loading, and the T6 launch/ambient identity.
 
 ## 3. Muscle diagram polish — improvement passes (completed)
 
@@ -113,3 +133,49 @@ the app. The idle-glow cadence follows the packaged manifest (24 fps, 0.5 s);
 the earlier "2 s" prose was corrected here. No motion is added outside
 loading, scoreboard idle, the listed interaction surfaces, and their
 reduced-motion static alternatives.
+
+
+### Integration note (T6 review branch)
+
+T6 packages are packaged under `assets/anim/` (36 launch frames, 48 far
+frames, 72 mid frames, 72 near frames, 24 shimmer frames, 12 wipe frames) and
+the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
+
+- `AppLaunchReveal` is enabled by production `main.dart`
+  (`showLaunchReveal: true`) as a full-screen, non-dismissible overlay above
+  the boot canvas. It plays the 36-frame/3 s reveal once, holds the final frame
+  under reduced motion, fades out under normal motion, ignores pointer input,
+  and is silent. Sound playback is launch-gated so the loading pad cannot
+  autoplay during it.
+- `ZenAmbientBackdrop` sits behind the `AppShell` tab stack. A depth-0
+  **vertical** `ScrollNotification` listener supplies the active offset; each
+  layer translates by `offset × parallax_factor`, wraps modulo the 512 px tile,
+  and applies the manifest opacity cap. Reduced motion removes the entire
+  backdrop; offstage/covered surfaces pause its tickers. Frames decode at
+  256 px with scale 0.5 (preserving the logical 512 px tile), use
+  `gaplessPlayback`, and apply alpha through `Image.opacity` to avoid
+  full-screen save-layers; the opaque launch overlay pauses underlying tickers
+  until its fade completes. The T5 global rule was updated to allow these
+  three ambient loops.
+- `ZenCardShimmer` replaces card-level loading spinners on Home's quote card,
+  economy, workout, nutrition, sleep/water, progress, and milestone loading
+  states. It preserves a semantics loading label and uses `f0000` under reduced
+  motion.
+- The tab stack now crossfades over 300 ms and overlays the 12-frame
+  `ZenTabMistWipe` (driven over 300 ms rather than the manifest's suggested
+  24 fps / 500 ms), paired with `tab_swipe.wav` on tab selection.
+- Interaction sounds use a local Android `SoundPool` channel
+  (`zen_monkey/interaction_sound`) with no new third-party dependency and no
+  `INTERNET` permission. The service mirrors the manifest's files, gains,
+  per-second limits, loop flag, sounds-enabled preference, reduced-motion gain
+  cap (0.5) / loading-pad disable, and launch gate. Native `canPlay` suppresses
+  playback in `RINGER_MODE_SILENT` and when media volume is zero; playback uses
+  the media stream. Events are wired to shared buttons, tabs, save
+  confirmations (data-add instead of the legacy OS click when the handler is
+  attached), chakra reward reveals, settings/reminder toggles, card/sheet
+  opens, profile-form validation errors, and the boot loading pad.
+- Metadata corrections made while packaging: `card_shimmer/manifest.json` now
+  records its actual 512×320 size and static `f0000` reduced-motion rule; the
+  ambient and tab-wipe reduced-motion strings were clarified; the ambient
+  generator script now emits the corrected dimensions/rules. Frame bytes are
+  unchanged.

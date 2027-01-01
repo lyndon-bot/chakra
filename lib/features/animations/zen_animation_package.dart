@@ -1,4 +1,4 @@
-/// T5 interaction-animation package descriptions.
+/// Interaction-motion package descriptions (T5/T6).
 ///
 /// Each package mirrors a manifest delivered under `art/renders/anim/` and is
 /// packaged under `assets/anim/`. Values are deliberately declared here so
@@ -18,6 +18,9 @@ final class ZenAnimationPackage {
     required this.loop,
     required this.reducedMotionFrame,
     this.posterFrame,
+    this.aspectRatio = 1.0,
+    this.parallaxFactor,
+    this.opacity,
   });
 
   /// Manifest name (`loading_loop`, `gesture_tap`, ...).
@@ -42,6 +45,16 @@ final class ZenAnimationPackage {
 
   /// Optional poster frame advertised by the manifest.
   final int? posterFrame;
+
+  /// Frame width divided by frame height. Most packages are square; the launch
+  /// reveal (600x760) and card shimmer (512x320) are not.
+  final double aspectRatio;
+
+  /// Optional scroll-parallax factor (ambient layers only).
+  final double? parallaxFactor;
+
+  /// Optional opacity cap (ambient layers only).
+  final double? opacity;
 
   /// Asset path for [index].
   String frameAsset(int index) {
@@ -117,4 +130,79 @@ const ZenAnimationPackage zenChakraIdleGlowAnimation = ZenAnimationPackage(
   framesPerSecond: 24,
   loop: true,
   reducedMotionFrame: 0,
+);
+
+/// App-open garden reveal, silent and one-shot (3 s at 12 fps).
+const ZenAnimationPackage zenLaunchAnimation = ZenAnimationPackage(
+  name: 'app_launch_reveal',
+  assetDirectory: 'assets/anim/launch',
+  frameCount: 36,
+  framesPerSecond: 12,
+  loop: false,
+  reducedMotionFrame: 35,
+  aspectRatio: 600 / 760,
+);
+
+/// Far ambient stars, twinkling behind scrolling surfaces.
+const ZenAnimationPackage zenAmbientFarAnimation = ZenAnimationPackage(
+  name: 'ambient_far_stars',
+  assetDirectory: 'assets/anim/ambient/far',
+  frameCount: 48,
+  framesPerSecond: 12,
+  loop: true,
+  reducedMotionFrame: null,
+  parallaxFactor: 0.15,
+  opacity: 0.5,
+);
+
+/// Mid ambient petals drifting behind scrolling surfaces.
+const ZenAnimationPackage zenAmbientMidAnimation = ZenAnimationPackage(
+  name: 'ambient_mid_petals',
+  assetDirectory: 'assets/anim/ambient/mid',
+  frameCount: 72,
+  framesPerSecond: 12,
+  loop: true,
+  reducedMotionFrame: null,
+  parallaxFactor: 0.4,
+  opacity: 0.35,
+);
+
+/// Near ambient leaves behind scrolling surfaces.
+const ZenAnimationPackage zenAmbientNearAnimation = ZenAnimationPackage(
+  name: 'ambient_near_leaves',
+  assetDirectory: 'assets/anim/ambient/near',
+  frameCount: 72,
+  framesPerSecond: 12,
+  loop: true,
+  reducedMotionFrame: null,
+  parallaxFactor: 0.75,
+  opacity: 0.22,
+);
+
+/// Ambient layers in back-to-front order.
+const List<ZenAnimationPackage> zenAmbientAnimations = [
+  zenAmbientFarAnimation,
+  zenAmbientMidAnimation,
+  zenAmbientNearAnimation,
+];
+
+/// Skeleton sweep shown while a card's content is loading.
+const ZenAnimationPackage zenCardShimmerAnimation = ZenAnimationPackage(
+  name: 'card_skeleton_shimmer',
+  assetDirectory: 'assets/anim/card_shimmer',
+  frameCount: 24,
+  framesPerSecond: 12,
+  loop: true,
+  reducedMotionFrame: 0,
+  aspectRatio: 512 / 320,
+);
+
+/// Gold mist wipe paired with the 300 ms tab crossfade.
+const ZenAnimationPackage zenTabWipeAnimation = ZenAnimationPackage(
+  name: 'tab_mist_wipe',
+  assetDirectory: 'assets/anim/tab_wipe',
+  frameCount: 12,
+  framesPerSecond: 24,
+  loop: false,
+  reducedMotionFrame: null,
 );

@@ -1499,6 +1499,37 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   `b43952ea5c02527243948ad5e7e5a5db174a64119e532e1c6d83cfa238140fc3`, production-signed,
   zero `INTERNET`. The owner API 34 data was not modified by the release step.
 
+## 2027-01-01 — Shared body map reverted to 2D SVG
+
+- [Coder] Owner directed reverting the 3D body map to a 2D image across the application.
+  `bodyBaseDisplayAsset`/`bodyLayerDisplayAssetForId` now always select the accepted SVG body
+  diagram; `assets/taxonomy/3d/` was removed from app packaging (masters retained under
+  `art/renders/atlas/`); credits/review copy updated. 3D avatar and exercise-technique passes
+  remain. Analyzer clean; 995/995 full suite and 18 targeted tests passed. Branch
+  `fix/body-2d-map`; no patch/production release approved.
+- [Approver direction] Owner request 2027-01-01 — D-72. No release approval implied.
+
+## 2027-01-01 — T6 launch, ambient, shimmer, wipe, and offline sound integration
+
+- [Coder] Implemented the owner-directed T6 motion/sound set on
+  `feature/t6-motion-sound` (stacked on the unmerged `fix/body-2d-map`):
+  merged the companion T6 art/docs (`2a4555c`, `945a3a5`, `18f39ba`; merge
+  `f169e28`), packaged 264 animation frames under `assets/anim/` and the nine
+  WAVs + manifest under `assets/sound/`, and wired the production main launch
+  reveal, ambient parallax backdrop, card shimmer loading states, 300 ms tab
+  mist wipe, and a local Android SoundPool channel with manifest-driven event
+  map/gains/rate limits/silent-mode rules. Added tests for manifest/frame/audio
+  parity, animation/reduced-motion behavior, ambient performance safeguards,
+  sound service rules, and launch/routing integration.
+- [Coder verification] `fvm flutter analyze --no-pub` clean; full suite
+  **1013/1013** passed. Review-signed profile build and emulator spot checks are
+  recorded in [PHASE14_T6_MOTION_SOUND.md](../PHASE14_T6_MOTION_SOUND.md);
+  ambient rendering was fixed after a device pass (gapless frame swap +
+  half-resolution decode + no full-screen Opacity layers). Independent Tester
+  sign-off, audible sound/silent-mode check, mid-animation device capture, and
+  real-device performance confirmation remain open. No release/tag/push/merge
+  to `main`/`develop` is authorized.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

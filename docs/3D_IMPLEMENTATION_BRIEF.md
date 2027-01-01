@@ -99,6 +99,34 @@ the owner-approved F-036 interactive-motion extension (D-71). See
 [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md)
 for evidence and adaptations.
 
+**Post-v1.3.0 body-map follow-up (D-72):** the shared muscle body map uses the
+accepted 2D SVG baseline across the app. The 3D body-atlas app assets were
+removed from packaging (render masters stay under `art/renders/atlas/`); the 3D
+avatar and exercise-technique passes are unchanged. See
+[PHASE13_BODY_MAP_2D_REVERT.md](PHASE13_BODY_MAP_2D_REVERT.md).
+
+### T6 — Ambient layer + sound library (see docs/MOTION_SPEC.md)
+- App-open: `anim/launch/` (36f garden reveal, once per app open; static
+  final frame under reduced motion, no autoplay sound).
+- Scroll backgrounds: `anim/ambient/{far,mid,near}` loops with parallax
+  factors 0.15/0.4/0.75 and capped opacities; hide under reduced motion.
+- Loading cards: `anim/card_shimmer/` skeleton loop (or `f0000` static).
+- Tab switch: `anim/tab_wipe/` mist overlay during the 300 ms crossfade.
+- Sound: `art/renders/sound/` — 9 generated WAVs (268 KB, offline,
+  license-clean) + `manifest.json` event map/gains/rate limits. Wire to the
+  shared button widget, tab controller, log-save paths, and D-07 reward
+  grants. Respect silent mode; never autoplay on launch.
+
+**Integration status (T6 candidate):** implemented on
+`feature/t6-motion-sound` (stacked on `fix/body-2d-map`), not yet independently
+reviewed or released. Assets are packaged under `assets/anim/` and
+`assets/sound/`; launch reveal is opt-in through production `main.dart`;
+ambient layers sit behind the shell; shimmer covers card-level loading states;
+the 300 ms tab crossfade is paired with the mist wipe and `tab_swipe.wav`; and
+the native local SoundPool channel implements the manifest's events, gains,
+rate limits, silent-mode/media-volume rules, reduced-motion cap, and
+never-autoplay gate. See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md).
+
 ## 3. Hard constraints (don't regress)
 
 - **Offline/local-only:** no `INTERNET` permission, no network paths (P-001/2).

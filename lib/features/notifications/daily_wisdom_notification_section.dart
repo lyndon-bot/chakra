@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'daily_wisdom_notification_service.dart';
@@ -62,7 +63,15 @@ class DailyWisdomNotificationSection extends StatelessWidget {
                     ),
                     value: service.enabled,
                     onChanged: canToggle
-                        ? (value) => unawaited(service.setEnabled(value))
+                        ? (value) {
+                            ZenSoundScope.play(
+                              context,
+                              value
+                                  ? ZenSoundEvent.toggleEnable
+                                  : ZenSoundEvent.toggleDisable,
+                            );
+                            unawaited(service.setEnabled(value));
+                          }
                         : null,
                   ),
                   const Divider(height: 1, color: ZenColors.line),

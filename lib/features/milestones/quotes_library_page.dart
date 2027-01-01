@@ -11,6 +11,7 @@ import '../../data/repositories/quote_repository.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_card_shimmer.dart';
 import '../../theme/zen_widgets.dart';
 import 'quote_card_view.dart';
 
@@ -110,7 +111,9 @@ class _QuotesLibraryBodyState extends State<_QuotesLibraryBody> {
           );
         }
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: ZenCardShimmer(label: 'Loading reflections'),
+          );
         }
         final all = snapshot.data!;
         final query = _query.trim().toLowerCase();

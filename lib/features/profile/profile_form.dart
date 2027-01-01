@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/repository_types.dart';
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 
@@ -140,7 +141,11 @@ class ProfileFieldsState extends State<ProfileFields> {
   }
 
   /// Validates all fields and surfaces inline errors.
-  bool validate() => _formKey.currentState?.validate() ?? false;
+  bool validate() {
+    final valid = _formKey.currentState?.validate() ?? false;
+    if (!valid) ZenSoundScope.play(context, ZenSoundEvent.errorSoft);
+    return valid;
+  }
 
   /// Whether the user chose local screen-view context.
   bool get usageEventsOptIn => _usageEventsOptIn;

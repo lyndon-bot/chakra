@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/analytics_source_repository.dart';
+import '../../theme/zen_sound_scope.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'insight_copy.dart';
@@ -26,6 +27,7 @@ Future<void> showInsightContributorSheet({
   AnalyticsSourceRef? focusRef,
   ValueChanged<InsightActionRecord>? onOpenAction,
 }) {
+  ZenSoundScope.play(context, ZenSoundEvent.cardExpand);
   final loader =
       contributorLoader ??
       (card) async => InsightContributorData.unresolvedFromCard(card);
