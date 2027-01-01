@@ -1,0 +1,21 @@
+{
+  "name": "loading_loop",
+  "frames": 48,
+  "size": [
+    512,
+    512
+  ],
+  "suggested_fps": 12,
+  "loop": true,
+  "transparent": true,
+  "semantics": {
+    "use": "loading screen replacing CircularProgressIndicator",
+    "breath_cycle_frames": [
+      0,
+      47
+    ],
+    "bloom_phase_offset": "-pi/2"
+  },
+  "respects_reduced_motion": "show f0000 statically",
+  "motion_research": "loading cycles 1000-4000ms; this loop is 4000ms at 12fps"
+}

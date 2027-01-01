@@ -68,6 +68,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--only", default="", help="comma list of slugs; empty = all")
     p.add_argument("--outroot", default=os.path.join(_HERE, "..", "renders", "exercises"))
     p.add_argument("--repdb", default=os.path.join(_HERE, "..", "..", "assets", "exercises", "repdb"))
+    p.add_argument("--definition", type=float, default=1.0,
+                   help="muscle bulge scale: 1.0 full, ~0.6 subtle, 0 hides")
     return p.parse_args(argv)
 
 
@@ -174,7 +176,7 @@ def main() -> None:
     light_coll = bpy.data.collections.new("LIGHTS")
     scene.collection.children.link(light_coll)
 
-    objs = body.build_mannequin(coll)
+    objs = body.build_mannequin(coll, definition=args.definition)
 
     _area("key", (-5, -7, 12), (0, 0, 5), 500, 5.0, "#FFF3E2", light_coll)
     _area("fill", (5, -4, 6), (0, 0, 5.5), 220, 4.0, "#E4ECE6", light_coll)
