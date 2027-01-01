@@ -31,6 +31,7 @@ import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 import 'support/owner_journal_fixture.dart';
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
+import 'support/reduced_motion_tests.dart';
 
 /// Integration coverage for the combined Phase 2 Wave C production app:
 /// Home sections (avatar, economy/points, goals, charts, weekly recap,
@@ -38,6 +39,7 @@ import 'support/test_database.dart';
 /// streak exception, Training library body-image filtering and affected-muscle
 /// body map, and P2.13 structured block plan/session flows.
 void main() {
+  useReducedMotionInTests();
   late ApprovedExerciseCatalogData catalogData;
   late TaxonomyCatalog workoutCatalog;
   late WorkoutVocabulary workoutVocabulary;

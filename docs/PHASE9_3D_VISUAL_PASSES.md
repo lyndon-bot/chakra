@@ -39,3 +39,47 @@ sign-off must happen before any merge that flips the default.
   permissions for F-036.
 - Exercise render caveats from the 3D handoff (pistol-squat generic pose, donkey-calf-raise
   family, squat prop overrides, rollout family, core/abs overlap) are noted for visual review.
+
+## Implementation on `review/3d-visual-passes` (2027-01-01)
+
+- Branch based on `develop` `25adadb` (B-017 fix); merged `feature/3d-visual-passes`
+  (`bbb8e90`) to retain the procedural pipeline, render masters, handoff, and brief.
+- Staged assets (accepted SVG/photo assets remain in place):
+  - `assets/avatars/3d/stage_{1..5}_{scene,figure,front}.webp` — 15 files.
+  - `assets/avatars/idle/stage_{1..5}/f0000..f0023.png` + `manifest.json` — 120 frames,
+    600×760 RGBA; pubspec declares each stage directory.
+  - `assets/taxonomy/3d/body_{front,back}.png` + `layer_<group>.png` — 23 files; 21 masks,
+    matching `hasBodyLayer: true`; `lower-back`, `ribs`, `serratus` intentionally absent.
+  - `assets/exercises/repdb_3d/*.webp` — 411 files, exact filename parity with
+    `assets/exercises/repdb/`.
+- Toggle: `kUse3dVisualPasses` in `lib/features/visuals/visual_pass_assets.dart` reads
+  `ZEN_3D_VISUAL_PASSES` and defaults to `true` on this review branch. A baseline A/B build uses
+  `--dart-define=ZEN_3D_VISUAL_PASSES=false`.
+- Code:
+  - `monkey_avatar_view.dart`: staged scene/figure/front raster layers; 24-frame idle loop at
+    83 ms with 220 ms crossfades; f0000 static under reduced motion; hue fader, seeded
+    width/height transforms, clothing painter, five `avatar-layer-*` painters, stage switcher,
+    clip radius, and semantics preserved. Timer respects `TickerMode`/offstage and disposes.
+  - `visual_pass_assets.dart`: path selectors, `VisualAsset` SVG/raster wrapper, and
+    `AvatarStageArt` full-stage stack for share, shared-room, and review previews.
+  - Body bases/layers use the staged atlas in avatar coverage, muscle search body map, exercise
+    detail affected-muscle map, and review body map, while keeping the `ColorFiltered`/
+    `AnimatedOpacity` chain.
+  - Review/gate exercise diagrams map to `repdb_3d`; label/credit copy and footer mark the
+    renders as staged F-036 proposals while retaining accepted baseline credits. Production
+    exercise detail does not currently render RepDB diagrams, so the 3D exercise imagery is
+    visible in the review/gate exercise library; wiring diagrams into production detail remains
+    a follow-up (not silently added).
+  - `workout_share`, `shared_workout_page`, and review stage previews use `AvatarStageArt` so
+    accepted stage surfaces show the same staged passes behind the toggle.
+- Tests added: `visual_pass_assets_test.dart` (asset inventory, 411-name parity, 21-mask
+  contract, PNG sizes, diagram path mapping), `visual_pass_widget_test.dart` (idle cadence and
+  reduced-motion f0000), B-017 single-AppBar regression, and reduced-motion test wrappers for
+  full-shell tests. No checked-in golden files were found in `test/`; `flutter test
+  --update-goldens` therefore had no F-036 baselines to change. Existing tests that counted SVG
+  widgets were updated to count the cross-set visual layer.
+- Not verified/approved yet: Tester review, Approver/Design asset sign-off, review APK on a fresh
+  emulator, and unstable pre-release. `develop`/`main` remain unchanged except the separately
+  verified B-017 fix on `develop`; the review branch is not merged. On the review branch 905
+  tests pass with analyzer clean (2027-01-01); the A/B baseline build with
+  `--dart-define=ZEN_3D_VISUAL_PASSES=false` also passes targeted tests.

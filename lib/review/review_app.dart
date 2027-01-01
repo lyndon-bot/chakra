@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../features/visuals/visual_pass_assets.dart';
 import '../theme/zen_tokens.dart';
 import 'stage_data.dart';
 
@@ -95,9 +95,7 @@ class _ReviewHomeState extends State<_ReviewHome> {
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 16),
-            child: Center(
-              child: _ReviewBadge(),
-            ),
+            child: Center(child: _ReviewBadge()),
           ),
         ],
       ),
@@ -110,10 +108,7 @@ class _ReviewHomeState extends State<_ReviewHome> {
             currentIndex: _stageIndex,
             onIndexChanged: _setStage,
           ),
-          _JourneyPage(
-            currentStage: _stageIndex,
-            onOpenStage: _openStage,
-          ),
+          _JourneyPage(currentStage: _stageIndex, onOpenStage: _openStage),
           const _SystemPage(),
         ],
       ),
@@ -217,10 +212,10 @@ class _StagesPage extends StatelessWidget {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(32),
-                          child: SvgPicture.asset(
-                            item.asset,
+                          child: AvatarStageArt(
+                            stageNumber: item.number,
                             fit: BoxFit.cover,
-                            semanticsLabel:
+                            semanticLabel:
                                 'Zen Monkey avatar stage ${item.number}: ${item.name}',
                           ),
                         ),
@@ -238,10 +233,7 @@ class _StagesPage extends StatelessWidget {
               key: ValueKey(stage.number),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'STAGE ${stage.number} OF 5',
-                  style: _eyebrow,
-                ),
+                Text('STAGE ${stage.number} OF 5', style: _eyebrow),
                 const SizedBox(height: 4),
                 Text(stage.name, style: _stageTitle),
                 const SizedBox(height: 8),
@@ -263,7 +255,9 @@ class _StagesPage extends StatelessWidget {
               IconButton(
                 key: const Key('stage-previous'),
                 tooltip: 'Previous stage',
-                onPressed: currentIndex > 0 ? () => _goTo(currentIndex - 1) : null,
+                onPressed: currentIndex > 0
+                    ? () => _goTo(currentIndex - 1)
+                    : null,
                 style: IconButton.styleFrom(
                   backgroundColor: ZenColors.surface,
                   side: const BorderSide(color: ZenColors.line),
@@ -316,10 +310,7 @@ class _StagesPage extends StatelessWidget {
 }
 
 class _JourneyPage extends StatelessWidget {
-  const _JourneyPage({
-    required this.currentStage,
-    required this.onOpenStage,
-  });
+  const _JourneyPage({required this.currentStage, required this.onOpenStage});
 
   final int currentStage;
   final ValueChanged<int> onOpenStage;
@@ -392,7 +383,10 @@ class _JourneyCard extends StatelessWidget {
                 child: SizedBox(
                   width: 86,
                   height: 109,
-                  child: SvgPicture.asset(stage.asset, fit: BoxFit.cover),
+                  child: AvatarStageArt(
+                    stageNumber: stage.number,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -417,8 +411,11 @@ class _JourneyCard extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 4),
-                        Icon(Icons.arrow_forward_rounded,
-                            size: 14, color: ZenColors.brand),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 14,
+                          color: ZenColors.brand,
+                        ),
                       ],
                     ),
                   ],
@@ -499,7 +496,8 @@ class _SystemPage extends StatelessWidget {
         const _RuleTile(
           icon: Icons.show_chart_rounded,
           title: 'Weight, gently',
-          body: 'Body weight is a trend arrow and a range band — never a decimal.',
+          body:
+              'Body weight is a trend arrow and a range band — never a decimal.',
         ),
         const _RuleTile(
           icon: Icons.hourglass_empty_rounded,
@@ -514,7 +512,8 @@ class _SystemPage extends StatelessWidget {
         const _RuleTile(
           icon: Icons.contrast_rounded,
           title: 'Colour is never alone',
-          body: 'Every category carries a label plus an icon, shape, or pattern.',
+          body:
+              'Every category carries a label plus an icon, shape, or pattern.',
         ),
         const SizedBox(height: 26),
         const _SectionTitle('Insight card · layout sample'),
@@ -578,8 +577,11 @@ class _ReviewNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded,
-              size: 18, color: ZenColors.brand),
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: ZenColors.brand,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -614,8 +616,11 @@ class _CueChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.auto_awesome_outlined,
-              size: 13, color: ZenColors.brand),
+          const Icon(
+            Icons.auto_awesome_outlined,
+            size: 13,
+            color: ZenColors.brand,
+          ),
           const SizedBox(width: 6),
           Text(
             label,
@@ -832,8 +837,11 @@ class _InsightSample extends StatelessWidget {
                   color: ZenColors.surfaceWarm,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.bar_chart_rounded,
-                    size: 18, color: ZenColors.brand),
+                child: const Icon(
+                  Icons.bar_chart_rounded,
+                  size: 18,
+                  color: ZenColors.brand,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -856,8 +864,7 @@ class _InsightSample extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: ZenColors.surfaceWarm,
                   borderRadius: BorderRadius.circular(999),
@@ -919,8 +926,11 @@ class _InsightSample extends StatelessWidget {
           const SizedBox(height: 12),
           const Row(
             children: [
-              Icon(Icons.check_circle_outline_rounded,
-                  size: 15, color: ZenColors.success),
+              Icon(
+                Icons.check_circle_outline_rounded,
+                size: 15,
+                color: ZenColors.success,
+              ),
               SizedBox(width: 5),
               Text(
                 '5 of 7 days logged',
@@ -979,7 +989,11 @@ class _ActionPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.arrow_outward_rounded, size: 13, color: ZenColors.brand),
+          const Icon(
+            Icons.arrow_outward_rounded,
+            size: 13,
+            color: ZenColors.brand,
+          ),
           const SizedBox(width: 5),
           Text(
             label,
@@ -1026,11 +1040,7 @@ const _eyebrow = TextStyle(
   color: ZenColors.brand,
 );
 
-const _body = TextStyle(
-  fontSize: 14.5,
-  height: 1.45,
-  color: ZenColors.ink,
-);
+const _body = TextStyle(fontSize: 14.5, height: 1.45, color: ZenColors.ink);
 
 const _bodySmall = TextStyle(
   fontSize: 13,

@@ -23,8 +23,10 @@ import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
+import 'support/reduced_motion_tests.dart';
 
 void main() {
+  useReducedMotionInTests();
   late ApprovedExerciseCatalogData catalogData;
   late WorkoutVocabulary workoutVocabulary;
   late TaxonomyCatalog workoutCatalog;

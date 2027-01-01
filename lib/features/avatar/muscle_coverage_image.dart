@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../workout/muscle_group_visuals.dart';
+import '../visuals/visual_pass_assets.dart';
 
 /// Front/back body image that highlights the covered canonical muscle groups.
 ///
@@ -129,11 +128,7 @@ class _CoverageBodyView extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                SvgPicture.asset(
-                  muscleBodyBaseAsset(view),
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
+                VisualAsset(bodyBaseDisplayAsset(view), fit: BoxFit.contain),
                 for (final layer in layers)
                   Positioned.fill(
                     child: AnimatedOpacity(
@@ -144,10 +139,9 @@ class _CoverageBodyView extends StatelessWidget {
                           layer.color,
                           BlendMode.srcIn,
                         ),
-                        child: SvgPicture.asset(
-                          layer.visual.layerAsset,
+                        child: VisualAsset(
+                          bodyLayerDisplayAsset(layer.visual),
                           fit: BoxFit.contain,
-                          excludeFromSemantics: true,
                         ),
                       ),
                     ),
