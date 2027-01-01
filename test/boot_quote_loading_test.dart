@@ -479,6 +479,14 @@ void main() {
 
         expect(find.byType(BootQuoteLoadingView), findsOneWidget);
         expect(
+          find.byKey(const ValueKey('boot-loading-animation')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('zen-animation-loading_loop-0')),
+          findsOneWidget,
+        );
+        expect(
           find.byKey(ValueKey('boot-quote-${expected.id}-text')),
           findsOneWidget,
         );
@@ -490,9 +498,16 @@ void main() {
         );
         expect(find.bySemanticsLabel('Loading local profile'), findsOneWidget);
 
-        // A single frame with zero elapsed time must resolve onboarding; no
-        // minimum quote/animation duration may hold the profile gate open.
+        // The stream microtask and the following frame resolve with zero
+        // elapsed time; no minimum quote/animation duration may hold the
+        // profile gate open.
         deferredProfile.emit(null);
+        // The profile emission is a stream microtask. The T5 loading loop is
+        // held on its static frame under reduced motion, so there is no
+        // perpetual ticker to piggyback on: flush the microtask, then render
+        // the next zero-duration frame. No timer or animation duration gates
+        // the profile transition.
+        await tester.pump();
         await tester.pump();
 
         expect(find.text('A calm place to begin'), findsOneWidget);
@@ -515,6 +530,9 @@ void main() {
       expect(find.byType(BootQuoteLoadingView), findsOneWidget);
 
       deferredProfile.emit(profile);
+      // See the reduced-motion loading-frame note above: two zero-duration
+      // frames flush the stream microtask and render the transition.
+      await tester.pump();
       await tester.pump();
 
       expect(find.byType(AppShell), findsOneWidget);
@@ -536,6 +554,12 @@ void main() {
         expect(find.bySemanticsLabel('Loading local profile'), findsOneWidget);
 
         deferredProfile.emit(null);
+        // The profile emission is a stream microtask. The T5 loading loop is
+        // held on its static frame under reduced motion, so there is no
+        // perpetual ticker to piggyback on: flush the microtask, then render
+        // the next zero-duration frame. No timer or animation duration gates
+        // the profile transition.
+        await tester.pump();
         await tester.pump();
 
         expect(find.text('A calm place to begin'), findsOneWidget);
@@ -571,6 +595,12 @@ void main() {
         expect(find.bySemanticsLabel('Loading local profile'), findsOneWidget);
 
         deferredProfile.emit(null);
+        // The profile emission is a stream microtask. The T5 loading loop is
+        // held on its static frame under reduced motion, so there is no
+        // perpetual ticker to piggyback on: flush the microtask, then render
+        // the next zero-duration frame. No timer or animation duration gates
+        // the profile transition.
+        await tester.pump();
         await tester.pump();
 
         expect(find.text('A calm place to begin'), findsOneWidget);

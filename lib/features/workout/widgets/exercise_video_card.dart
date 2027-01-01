@@ -12,6 +12,7 @@ import '../../../data/repositories/exercise_video_links.dart';
 import '../../../theme/zen_tokens.dart';
 import 'workout_widgets.dart';
 import '../workout_vocabulary.dart';
+import '../../../theme/zen_buttons.dart';
 
 /// Card with a verified direct video or a YouTube search fallback.
 class ExerciseVideoCard extends StatefulWidget {
@@ -131,7 +132,7 @@ class _ExerciseVideoCardState extends State<ExerciseVideoCard> {
                 ),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const ValueKey('workout.detail.video.open'),
                 onPressed: () => _open(links),
                 icon: const Icon(Icons.open_in_new, size: 18),

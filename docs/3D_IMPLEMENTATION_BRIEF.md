@@ -72,6 +72,32 @@ technical handoff in `docs/3D_VISUAL_PASSES_HANDOFF.md`.
   Approver A/B.
 - No code change expected — same names, format, and 512×512 size.
 - Spot-check against `family_map.json` first (caveats in §4).
+- The batch renders with full muscle definition (`--definition 1.0`). For a
+  subtler neutral mannequin re-render with `--definition 0.6`
+  (one flag, ~40 min; see MOTION_SPEC §3 for the atlas polish passes that
+  produced the current proportions).
+
+### T5 — Interaction animation packages (see docs/MOTION_SPEC.md)
+Six RGBA frame packages + manifests in `art/renders/anim/`: `loading/`
+(48f loop), `gestures/tap` + `gestures/swipe` (16f loops), `burst/` (18f
+one-shot), `chakra/ignite` (20f one-shot), `chakra/idle_glow` (12f loop).
+Wire per MOTION_SPEC: loading loop replaces the spinner; gestures on
+coach-marks; burst on workout/meal/water/sleep adds; ignite on D-07 reward
+grants; idle_glow on the scoreboard coin; procedural button press at
+100 ms easeIn / 150 ms easeOut with a 200 ms ripple. All honor
+`MediaQuery.disableAnimations` per their manifests.
+
+**Integration status (review branch, pending feature-ID/Approver):** the six
+packages are packaged under `assets/anim/`, played by `ZenFrameAnimation`, and
+wired into the F-032 root loading view, tutorial coach-marks, the F-021
+confirmation overlay (burst/ignite), and the embedded/standalone scoreboard
+coin. The shared button wrappers implement the press/release scale contract
+while retaining the Material ripple. The final polished atlas/masks and all
+411 exercise renders were synchronized to the app assets and byte-checked
+against the render masters. See
+[PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md)
+for evidence, adaptations, and remaining gates. This is not an Approver
+sign-off and authorises no production release.
 
 ## 3. Hard constraints (don't regress)
 

@@ -16,6 +16,7 @@ import '../../domain/goals/goal_service.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'goal_format.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Standalone create/edit page for a goal.
 class GoalEditorPage extends StatefulWidget {
@@ -368,7 +369,7 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
                   ),
                 ],
                 const SizedBox(height: 20),
-                FilledButton.icon(
+                ZenFilledButton.icon(
                   key: const Key('goal-save-button'),
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
@@ -384,7 +385,7 @@ class _GoalEditorPageState extends State<GoalEditorPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                OutlinedButton(
+                ZenOutlinedButton(
                   key: const Key('goal-cancel-button'),
                   onPressed: _saving
                       ? null

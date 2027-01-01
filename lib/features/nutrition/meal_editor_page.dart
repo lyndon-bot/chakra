@@ -8,6 +8,7 @@ import '../../theme/zen_tokens.dart';
 import '../feedback/zen_activity_scope.dart';
 import 'meal_plate_scan_sheet.dart';
 import 'nutrition_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Add/edit form for one meal color log (F-003 / P2.2).
 ///
@@ -260,7 +261,7 @@ class _MealEditorPageState extends State<MealEditorPage> {
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
+                child: ZenOutlinedButton.icon(
                   key: const Key('meal-editor-scan-colors'),
                   onPressed: _busy ? null : _scanColors,
                   icon: const Icon(Icons.palette_outlined, size: 18),
@@ -461,7 +462,7 @@ class _MealEditorPageState extends State<MealEditorPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              FilledButton(
+              ZenFilledButton(
                 key: const Key('save-meal-button'),
                 onPressed: _busy ? null : _save,
                 style: FilledButton.styleFrom(
@@ -476,7 +477,7 @@ class _MealEditorPageState extends State<MealEditorPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              OutlinedButton(
+              ZenOutlinedButton(
                 key: const Key('cancel-meal-button'),
                 onPressed: _busy
                     ? null

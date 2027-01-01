@@ -30,6 +30,7 @@ import 'widgets/workout_widgets.dart';
 import 'workout_session_page.dart';
 import 'workout_share.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Sections of the workout module.
 enum WorkoutSection { plans, library, log }
@@ -171,7 +172,7 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              OutlinedButton(
+              ZenOutlinedButton(
                 onPressed: _load,
                 child: Text(
                   vocabulary?.text('workout.retry', locale) ?? 'Retry',
@@ -461,7 +462,7 @@ class WorkoutPlansTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                FilledButton.icon(
+                ZenFilledButton.icon(
                   key: const ValueKey('workout.plans.quick_start'),
                   onPressed: () => _openQuickWorkout(context),
                   style: FilledButton.styleFrom(
@@ -497,7 +498,7 @@ class WorkoutPlansTab extends StatelessWidget {
                   ),
                 ),
               ),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const ValueKey('workout.plans.new'),
                 onPressed: () => _openEditor(context),
                 icon: const Icon(Icons.add),
@@ -608,7 +609,7 @@ class WorkoutPlansTab extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            FilledButton.icon(
+                            ZenFilledButton.icon(
                               key: ValueKey('workout.plan.start.${plan.id}'),
                               onPressed: () =>
                                   _startSession(context, planId: plan.id),
@@ -617,7 +618,7 @@ class WorkoutPlansTab extends StatelessWidget {
                                 vocabulary.text('workout.plans.start', locale),
                               ),
                             ),
-                            OutlinedButton.icon(
+                            ZenOutlinedButton.icon(
                               key: ValueKey('workout.plan.edit.${plan.id}'),
                               onPressed: () =>
                                   _openEditor(context, planId: plan.id),
@@ -626,7 +627,7 @@ class WorkoutPlansTab extends StatelessWidget {
                                 vocabulary.text('workout.plans.edit', locale),
                               ),
                             ),
-                            TextButton.icon(
+                            ZenTextButton.icon(
                               key: ValueKey('workout.plan.delete.${plan.id}'),
                               onPressed: () => _deletePlan(context, plan),
                               icon: const Icon(Icons.delete_outline),
@@ -876,7 +877,7 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                   ),
                 ),
               ),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const ValueKey('workout.log.start'),
                 onPressed: _startSession,
                 icon: const Icon(Icons.play_arrow_rounded),
@@ -912,13 +913,13 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                   },
                 ),
               if (widget.ownerImporter != null)
-                TextButton.icon(
+                ZenTextButton.icon(
                   key: const ValueKey('workout.log.mappings'),
                   onPressed: _openMappings,
                   icon: const Icon(Icons.link, size: 18),
                   label: Text(vocab.text('workout.log.mappings', locale)),
                 ),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: const ValueKey('workout.log.shared'),
                 onPressed: _openSharedWorkout,
                 icon: const Icon(Icons.people_alt_outlined, size: 18),

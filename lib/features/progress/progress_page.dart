@@ -25,6 +25,7 @@ import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'muscle_progress_view.dart';
 import 'workout_progress_tab.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Body & Cardio progress page.
 class ProgressPage extends StatelessWidget {
@@ -200,7 +201,7 @@ class _BodyTabState extends State<_BodyTab> {
                           ],
                         ),
                       ),
-                      FilledButton.icon(
+                      ZenFilledButton.icon(
                         key: const ValueKey('body.log'),
                         onPressed: () => _openLog(context),
                         icon: const Icon(Icons.add),
@@ -530,7 +531,7 @@ class _WeightLogSheetState extends State<_WeightLogSheet> {
               Text(_error!, style: const TextStyle(color: ZenColors.error)),
             ],
             const SizedBox(height: 12),
-            FilledButton.icon(
+            ZenFilledButton.icon(
               key: const ValueKey('body.log.save'),
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check),
@@ -908,7 +909,7 @@ class _CardioTabState extends State<_CardioTab> {
                           ],
                         ),
                       ),
-                      FilledButton.icon(
+                      ZenFilledButton.icon(
                         key: const ValueKey('cardio.log'),
                         onPressed: () => _openLog(context),
                         icon: const Icon(Icons.add),
@@ -1408,7 +1409,7 @@ class _CardioLogSheetState extends State<_CardioLogSheet> {
               Text(_error!, style: const TextStyle(color: ZenColors.error)),
             ],
             const SizedBox(height: 12),
-            FilledButton.icon(
+            ZenFilledButton.icon(
               key: const ValueKey('cardio.log.save'),
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check),

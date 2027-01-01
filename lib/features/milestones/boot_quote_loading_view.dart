@@ -10,9 +10,10 @@
 /// by onboarding or the app shell.
 ///
 /// Quote-library loading, empty, and error states keep the local profile
-/// loading indicator and semantics as an honest fallback. The only motion is
-/// a finite [ZenReveal] entrance for the quote, which is skipped when
-/// `MediaQuery.disableAnimations` is set and never blocks profile resolution.
+/// loading indicator and semantics as an honest fallback. The root loading
+/// row plays the T5 breathing-monkey loop (static f0000 under reduced motion),
+/// and the quote uses a finite [ZenReveal] entrance that never blocks profile
+/// resolution.
 library;
 
 import 'package:flutter/material.dart';
@@ -25,6 +26,8 @@ import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../animations/zen_animation_package.dart';
+import '../animations/zen_frame_animation.dart';
 
 /// Boot-time loading scaffold that surfaces today's approved local quote.
 class BootQuoteLoadingView extends StatelessWidget {
@@ -144,13 +147,10 @@ class BootQuoteLoadingView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: ZenColors.brand,
-                            ),
+                          const ZenFrameAnimation(
+                            key: ValueKey('boot-loading-animation'),
+                            package: zenLoadingAnimation,
+                            size: 64,
                           ),
                           const SizedBox(width: 10),
                           Flexible(

@@ -18,6 +18,7 @@ import '../workout/workout_vocabulary.dart';
 import 'wiki_badges.dart';
 import 'wiki_claims.dart';
 import 'wiki_copy.dart';
+import '../../theme/zen_buttons.dart';
 
 // -----------------------------------------------------------------------------
 // Sheet navigation
@@ -819,7 +820,7 @@ class _ErrorState extends StatelessWidget {
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton(
+          child: ZenOutlinedButton(
             onPressed: onRetry,
             child: Text(copy.text('wiki.retry')),
           ),

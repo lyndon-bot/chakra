@@ -23,6 +23,7 @@ import '../avatar/avatar_stage_info.dart';
 import '../avatar/muscle_coverage_image.dart';
 import '../visuals/visual_pass_assets.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Result of handing the generated image to the system share sheet.
 enum WorkoutShareLaunchResult {
@@ -691,7 +692,7 @@ class _WorkoutShareSheetState extends State<WorkoutShareSheet> {
             ),
           ],
           const SizedBox(height: 8),
-          FilledButton.icon(
+          ZenFilledButton.icon(
             key: const Key('workout-share-button'),
             onPressed: _sharing ? null : _share,
             style: FilledButton.styleFrom(

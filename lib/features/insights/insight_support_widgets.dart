@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'insight_copy.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Calm loading card.
 class InsightLoadingCard extends StatelessWidget {
@@ -98,7 +99,7 @@ class InsightErrorCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          ZenOutlinedButton.icon(
             key: retryKey,
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),

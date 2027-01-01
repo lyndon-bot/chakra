@@ -22,6 +22,7 @@ import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'training_load_caution_card.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Embeddable Workouts progress tab.
 class WorkoutProgressTab extends StatefulWidget {
@@ -267,7 +268,7 @@ class _WorkoutProgressTabState extends State<WorkoutProgressTab>
                 'changed; try again.',
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          ZenOutlinedButton.icon(
             key: const ValueKey('workout.progress.retry'),
             onPressed: _retry,
             icon: const Icon(Icons.refresh),

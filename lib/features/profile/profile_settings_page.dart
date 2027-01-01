@@ -16,6 +16,7 @@ import '../tutorial/first_use_tutorial.dart';
 import 'formula_reference_page.dart';
 import 'owner_journal_import_page.dart';
 import 'profile_form.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Settings/edit screen for the local profile, targets, and consent (F-012).
 class ProfileSettingsPage extends StatefulWidget {
@@ -147,12 +148,12 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
             'be undone.',
           ),
           actions: [
-            TextButton(
+            ZenTextButton(
               key: const Key('cancel-reset-button'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ZenFilledButton(
               key: const Key('confirm-reset-button'),
               style: FilledButton.styleFrom(
                 backgroundColor: ZenColors.error,
@@ -235,7 +236,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              FilledButton(
+              ZenFilledButton(
                 key: const Key('profile-save-button'),
                 onPressed: _busy ? null : _save,
                 style: FilledButton.styleFrom(
@@ -256,7 +257,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const Key('open-formula-reference'),
                 onPressed: _busy ? null : _openFormulaReference,
                 style: OutlinedButton.styleFrom(
@@ -332,7 +333,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const Key('profile-replay-tutorial'),
                 onPressed: _busy ? null : _showTutorial,
                 style: OutlinedButton.styleFrom(
@@ -353,7 +354,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const Key('profile-reset-button'),
                 onPressed: _busy ? null : _confirmReset,
                 style: OutlinedButton.styleFrom(
@@ -379,7 +380,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                       'excluded. The file is not uploaded or bundled.',
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                ZenOutlinedButton.icon(
                   key: const Key('open-owner-import'),
                   onPressed: _busy ? null : _openOwnerImport,
                   style: OutlinedButton.styleFrom(

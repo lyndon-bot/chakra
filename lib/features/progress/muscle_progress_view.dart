@@ -17,6 +17,7 @@ import '../../data/repositories/analytics_source_repository.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'muscle_progress_copy.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Embeddable muscle progress panel for a future Progress tab.
 class MuscleProgressView extends StatefulWidget {
@@ -622,7 +623,7 @@ class _MuscleProgressViewState extends State<MuscleProgressView> {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            child: ZenTextButton.icon(
               key: const ValueKey('muscle.unmapped.toggle'),
               onPressed: () => setState(() => _showUnmapped = !_showUnmapped),
               icon: Icon(
@@ -685,7 +686,7 @@ class _MuscleProgressViewState extends State<MuscleProgressView> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+          child: ZenTextButton.icon(
             key: const ValueKey('muscle.group.back'),
             onPressed: _backToGroups,
             icon: const Icon(Icons.arrow_back_rounded),
@@ -816,7 +817,7 @@ class _MuscleProgressViewState extends State<MuscleProgressView> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+          child: ZenTextButton.icon(
             key: const ValueKey('muscle.exercise.back'),
             onPressed: _backToGroup,
             icon: const Icon(Icons.arrow_back_rounded),
@@ -973,7 +974,7 @@ class _MuscleProgressViewState extends State<MuscleProgressView> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: const ValueKey('muscle.chart.toggle-table'),
                 onPressed: () => setState(() => _showTable = !_showTable),
                 icon: Icon(
@@ -1480,7 +1481,7 @@ Widget _stateCard(
     children: [
       card,
       const SizedBox(height: 12),
-      OutlinedButton.icon(
+      ZenOutlinedButton.icon(
         key: const ValueKey('muscle.retry'),
         onPressed: onRetry,
         icon: const Icon(Icons.refresh_rounded),

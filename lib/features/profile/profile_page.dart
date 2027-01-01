@@ -5,6 +5,7 @@ import '../../data/repositories/repository_types.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'credits_page.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Profile tab showing the current local profile and an entry to settings.
 class ProfilePage extends StatelessWidget {
@@ -86,7 +87,7 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
+          ZenFilledButton.icon(
             key: const Key('open-profile-settings'),
             onPressed: onEdit,
             style: FilledButton.styleFrom(
@@ -96,7 +97,7 @@ class ProfilePage extends StatelessWidget {
             label: const Text('Edit profile & settings'),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          ZenOutlinedButton.icon(
             key: const Key('open-credits-page'),
             onPressed: () {
               Navigator.of(context).push<void>(

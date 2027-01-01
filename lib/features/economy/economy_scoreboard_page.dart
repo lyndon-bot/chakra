@@ -8,8 +8,11 @@ import '../../domain/economy/zen_coin_rules.dart';
 import '../../domain/economy/zen_economy_service.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_animation_package.dart';
+import '../animations/zen_frame_animation.dart';
 import '../../theme/zen_widgets.dart';
 import 'economy_format.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Standalone integration entrypoint for the P2.5 economy/scoreboard module.
 ///
@@ -212,12 +215,12 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
             'edited or deleted.',
           ),
           actions: [
-            TextButton(
+            ZenTextButton(
               key: const Key('economy-retroactive-cancel'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ZenFilledButton(
               key: const Key('economy-retroactive-confirm'),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('Record'),
@@ -308,6 +311,11 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
               'Your local, append-only coin ledger. Rewards come only from '
               'new in-app events; imported or starter history never earns '
               'coins, streaks, or weekly bonuses.',
+          trailing: ZenFrameAnimation(
+            key: Key('economy-chakra-idle-glow'),
+            package: zenChakraIdleGlowAnimation,
+            size: 44,
+          ),
         ),
         const SizedBox(height: 16),
         _BalanceCard(balance: scoreboard.balance, scoreboard: scoreboard),
@@ -371,7 +379,7 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
                 ),
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const Key('economy-retroactive-button'),
                 onPressed: canPurchase ? _purchaseRetroactiveLog : null,
                 style: FilledButton.styleFrom(
@@ -736,7 +744,7 @@ class _EconomyLoadError extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            OutlinedButton(
+            ZenOutlinedButton(
               key: const Key('economy-retry-button'),
               onPressed: onRetry,
               child: const Text('Try again'),

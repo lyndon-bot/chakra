@@ -1,0 +1,15 @@
+{
+  "name": "gesture_tap",
+  "frames": 16,
+  "size": [
+    256,
+    256
+  ],
+  "suggested_fps": 16,
+  "loop": true,
+  "transparent": true,
+  "semantics": {
+    "use": "tutorial coach-mark 'tap' indicator"
+  },
+  "respects_reduced_motion": "show f0000 statically"
+}

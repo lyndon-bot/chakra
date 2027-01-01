@@ -17,6 +17,7 @@ import 'insight_copy.dart';
 import 'insight_data.dart';
 import 'insight_formatters.dart';
 import 'insight_visuals.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Read-only inline card for one insight.
 class InsightCardView extends StatelessWidget {
@@ -246,7 +247,7 @@ class InsightCardView extends StatelessWidget {
                 const SizedBox(height: 2),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
+                  child: ZenTextButton.icon(
                     key: ValueKey<String>(
                       'insight-view-contributors-${data.metricId}',
                     ),
@@ -315,7 +316,7 @@ class InsightCardView extends StatelessWidget {
                 const SizedBox(height: 2),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton(
+                  child: ZenTextButton(
                     onPressed: () => _openDetails(context),
                     child: Text(copy.text('insights.context.view')),
                   ),
@@ -325,7 +326,7 @@ class InsightCardView extends StatelessWidget {
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton.icon(
+              child: ZenTextButton.icon(
                 key: ValueKey<String>('insight-details-${data.metricId}'),
                 onPressed: () => _openDetails(context),
                 icon: const Icon(Icons.info_outline, size: 18),

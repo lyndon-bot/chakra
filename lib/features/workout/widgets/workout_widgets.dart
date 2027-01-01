@@ -11,6 +11,7 @@ import '../../../data/repositories/exercise_library_repository.dart';
 import '../../../data/repositories/exercise_types.dart';
 import '../../../theme/zen_tokens.dart';
 import '../workout_vocabulary.dart';
+import '../../../theme/zen_buttons.dart';
 
 /// Flat paper card matching the Zen visual system.
 class WorkoutCard extends StatelessWidget {
@@ -387,11 +388,11 @@ Future<bool> showWorkoutConfirmDialog(
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(
+          ZenTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(cancelLabel),
           ),
-          FilledButton(
+          ZenFilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(confirmLabel),
           ),
