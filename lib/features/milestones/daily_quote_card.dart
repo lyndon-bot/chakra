@@ -13,6 +13,7 @@ import '../../data/repositories/quote_repository.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import 'quote_day_index.dart';
 
 /// Home dashboard daily reflection card.
 class DailyQuoteCard extends StatefulWidget {
@@ -48,15 +49,6 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final now = widget.localDayService.nowUtc();
-    final today = widget.localDayService.localDateAt(now);
-    final dayIndex =
-        DateTime.utc(
-          today.year,
-          today.month,
-          today.day,
-        ).millisecondsSinceEpoch ~/
-        Duration.millisecondsPerDay;
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return Column(
@@ -121,9 +113,11 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
                     'seed it locally.',
               );
             }
-            final index =
-                ((dayIndex + _offset) % quotes.length + quotes.length) %
-                quotes.length;
+            final index = quoteIndexForLocalDay(
+              widget.localDayService,
+              quotes.length,
+              offset: _offset,
+            );
             final quote = quotes[index];
             return AnimatedSwitcher(
               duration: reduceMotion
