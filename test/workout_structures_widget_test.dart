@@ -615,7 +615,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       await pickExercise(tester, search: 'leg press', exerciseId: 'Leg_Press');
-      await enterField(tester, 'workout.set.reps', '10');
+      await enterField(tester, 'workout.set.reps', '1');
+      final timingStart = find.byKey(
+        const ValueKey('workout.set.timing.start'),
+      );
+      await tester.ensureVisible(timingStart);
+      await tester.pumpAndSettle();
+      await tester.tap(timingStart);
+      await tester.pump();
+      final markRep = find.byKey(const ValueKey('workout.set.timing.mark_rep'));
+      await tester.ensureVisible(markRep);
+      await tester.pumpAndSettle();
+      await tester.tap(markRep);
+      await tester.pump();
       final saveSet = find.byKey(const ValueKey('workout.set.save'));
       await tester.ensureVisible(saveSet);
       await tester.pumpAndSettle();
@@ -624,6 +636,8 @@ void main() {
 
       late int sessionId;
       late int setId;
+      int? timingActiveMs;
+      List<WorkoutSetRepTiming> repTimings = const [];
       await tester.runAsync(() async {
         final sessions = await env.sessions
             .watchSessions(
@@ -635,7 +649,13 @@ void main() {
             .first;
         sessionId = sessions.single.id;
         final detail = await env.sessions.readSession(sessionId);
-        setId = detail!.sets.single.id;
+        final savedSet = detail!.sets.single;
+        setId = savedSet.id;
+        timingActiveMs = savedSet.timingActiveMs;
+        repTimings = savedSet.repTimings;
+        expect(timingActiveMs, isNotNull);
+        expect(repTimings, hasLength(1));
+        expect(repTimings.single.repIndex, 0);
       });
 
       final deleteSet = find.byKey(ValueKey('workout.set.delete.$setId'));
@@ -655,7 +675,19 @@ void main() {
       });
       expect(restored!.sets, hasLength(1));
       expect(restored!.sets.single.exerciseId, 'Leg_Press');
-      expect(restored!.sets.single.reps, 10);
+      expect(restored!.sets.single.reps, 1);
+      expect(
+        restored!.sets.single.timingActiveMs,
+        timingActiveMs,
+        reason: 'undo-delete restore keeps set timing',
+      );
+      expect(restored!.sets.single.repTimings, hasLength(1));
+      expect(restored!.sets.single.repTimings.single.repIndex, 0);
+      expect(
+        restored!.sets.single.repTimings.single.activeMs,
+        repTimings.single.activeMs,
+        reason: 'undo-delete restore keeps rep timing intervals',
+      );
 
       await tester.tap(find.byKey(const ValueKey('workout.session.discard')));
       await tester.pumpAndSettle();

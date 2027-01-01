@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:zen_monkey/data/app_database.dart';
 import 'package:zen_monkey/data/repositories/asset_exercise_data_source.dart';
 import 'package:zen_monkey/data/repositories/drift_workout_plan_repository.dart';
@@ -127,6 +128,8 @@ WorkoutSetDraft _setDraft({
   DateTime? completedAtUtc,
   bool incomplete = false,
   RecordOrigin origin = RecordOrigin.manual,
+  int? timingActiveMs,
+  List<WorkoutRepTimingDraft> repTimings = const [],
 }) {
   return WorkoutSetDraft(
     workoutLogId: sessionId,
@@ -143,6 +146,8 @@ WorkoutSetDraft _setDraft({
         ? null
         : (completedAtUtc ?? DateTime.utc(2026, 12, 30, 17, 20)),
     origin: origin,
+    timingActiveMs: timingActiveMs,
+    repTimings: repTimings,
   );
 }
 
@@ -761,6 +766,274 @@ void main() {
       expect(await env.db.select(env.db.workoutSetLogs).get(), isEmpty);
     },
   );
+
+  test(
+    'set timing and rep marks round-trip only when marks match saved reps',
+    () async {
+      final env = await setup();
+      final sessionId = await env.sessions.recordSession(_sessionDraft());
+
+      final matchedId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 0,
+          reps: 2,
+          timingActiveMs: 5000,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 1200),
+            WorkoutRepTimingDraft(repIndex: 1, activeMs: 1100),
+          ],
+        ),
+      );
+      var detail = (await env.sessions.readSession(sessionId))!;
+      var set = detail.sets.singleWhere((row) => row.id == matchedId);
+      expect(set.timingActiveMs, 5000);
+      expect(set.repTimings, hasLength(2));
+      expect(set.repTimings.first.setLogId, matchedId);
+      expect(set.repTimings.map((row) => row.repIndex).toList(), [0, 1]);
+      final marks = await (env.db.select(
+        env.db.workoutRepTimings,
+      )..orderBy([(row) => OrderingTerm.asc(row.repIndex)])).get();
+      expect(marks.map((row) => row.activeMs).toList(), [1200, 1100]);
+
+      // Mismatched mark count: set timing persists, all rep rows are omitted.
+      final mismatchId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 1,
+          reps: 3,
+          timingActiveMs: 6000,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 1000),
+            WorkoutRepTimingDraft(repIndex: 1, activeMs: 900),
+          ],
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      set = detail.sets.singleWhere((row) => row.id == mismatchId);
+      expect(set.timingActiveMs, 6000);
+      expect(set.repTimings, isEmpty);
+
+      // No marks tapped: set timing still persists with no rep rows.
+      final marksOmittedId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 2,
+          reps: 2,
+          timingActiveMs: 4000,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      set = detail.sets.singleWhere((row) => row.id == marksOmittedId);
+      expect(set.timingActiveMs, 4000);
+      expect(set.repTimings, isEmpty);
+
+      // No reps (duration-only set): timing persists, rep rows are omitted.
+      final durationOnlyId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 3,
+          reps: null,
+          durationSeconds: 30,
+          timingActiveMs: 3000,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 3000),
+          ],
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      set = detail.sets.singleWhere((row) => row.id == durationOnlyId);
+      expect(set.timingActiveMs, 3000);
+      expect(set.repTimings, isEmpty);
+
+      // Untimed and imported completed sets keep null timing and no rep rows.
+      final untimedId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 4,
+          reps: 2,
+        ),
+      );
+      final importedId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 5,
+          reps: 2,
+          origin: RecordOrigin.imported,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      final untimed = detail.sets.singleWhere((row) => row.id == untimedId);
+      expect(untimed.timingActiveMs, isNull);
+      expect(untimed.repTimings, isEmpty);
+      final imported = detail.sets.singleWhere((row) => row.id == importedId);
+      expect(imported.origin, RecordOrigin.imported);
+      expect(imported.timingActiveMs, isNull);
+      expect(imported.repTimings, isEmpty);
+
+      // Incomplete new sets stay untimed; timing on an incomplete new set is
+      // rejected by draft validation.
+      final incompleteId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 6,
+          reps: 2,
+          incomplete: true,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      final incomplete = detail.sets.singleWhere(
+        (row) => row.id == incompleteId,
+      );
+      expect(incomplete.timingActiveMs, isNull);
+      expect(incomplete.repTimings, isEmpty);
+      await expectLater(
+        env.sessions.logSet(
+          _setDraft(
+            sessionId: sessionId,
+            exerciseId: 'Barbell_Curl',
+            setIndex: 7,
+            reps: 2,
+            incomplete: true,
+            timingActiveMs: 5,
+          ),
+        ),
+        _invariant('set_timing_requires_completion'),
+      );
+
+      // Latest completed lookup reads the persisted timing and rep rows.
+      final latest = await env.sessions.latestCompletedSetForExercise(
+        exerciseId: 'Barbell_Curl',
+      );
+      expect(latest, isNotNull);
+      expect(latest!.id, importedId);
+      expect(latest.timingActiveMs, isNull);
+      expect(latest.repTimings, isEmpty);
+
+      final rows = await env.db.select(env.db.workoutRepTimings).get();
+      expect(rows, hasLength(2));
+      expect(rows.every((row) => row.setLogId == matchedId), isTrue);
+    },
+  );
+
+  test(
+    'updating sets preserves timing on completion and clears on incompletion',
+    () async {
+      final env = await setup();
+      final sessionId = await env.sessions.recordSession(_sessionDraft());
+      final setId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          reps: 2,
+          timingActiveMs: 5000,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 1200),
+            WorkoutRepTimingDraft(repIndex: 1, activeMs: 1100),
+          ],
+        ),
+      );
+      var detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.timingActiveMs, 5000);
+      expect(detail.sets.single.repTimings, hasLength(2));
+
+      // Editing a completed set never replaces its stored timing or reps, even
+      // when the draft tries to supply different values and rep counts.
+      await env.sessions.updateSet(
+        setId,
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          reps: 5,
+          timingActiveMs: 999,
+          repTimings: const [WorkoutRepTimingDraft(repIndex: 0, activeMs: 10)],
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.reps, 5);
+      expect(detail.sets.single.timingActiveMs, 5000);
+      expect(
+        detail.sets.single.repTimings.map((row) => row.activeMs).toList(),
+        [1200, 1100],
+      );
+
+      // An existing completed set made incomplete clears timing and rep rows.
+      await env.sessions.updateSet(
+        setId,
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          reps: 5,
+          incomplete: true,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.isCompleted, isFalse);
+      expect(detail.sets.single.timingActiveMs, isNull);
+      expect(detail.sets.single.repTimings, isEmpty);
+      expect(await env.db.select(env.db.workoutRepTimings).get(), isEmpty);
+
+      // Completing a previously incomplete set never creates timing or reps.
+      await env.sessions.updateSet(
+        setId,
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          reps: 2,
+          timingActiveMs: 1234,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 600),
+            WorkoutRepTimingDraft(repIndex: 1, activeMs: 500),
+          ],
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.isCompleted, isTrue);
+      expect(detail.sets.single.timingActiveMs, isNull);
+      expect(detail.sets.single.repTimings, isEmpty);
+      expect(await env.db.select(env.db.workoutRepTimings).get(), isEmpty);
+    },
+  );
+
+  test('deleting sets and sessions cascades to rep timing rows', () async {
+    final env = await setup();
+    final sessionId = await env.sessions.recordSession(_sessionDraft());
+    Future<int> logTimedSet(int setIndex) {
+      return env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: setIndex,
+          reps: 2,
+          timingActiveMs: 2000,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 700),
+            WorkoutRepTimingDraft(repIndex: 1, activeMs: 600),
+          ],
+        ),
+      );
+    }
+
+    final firstId = await logTimedSet(0);
+    final secondId = await logTimedSet(1);
+    expect(await env.db.select(env.db.workoutRepTimings).get(), hasLength(4));
+
+    await env.sessions.deleteSet(firstId);
+    final remaining = await env.db.select(env.db.workoutRepTimings).get();
+    expect(remaining, hasLength(2));
+    expect(remaining.every((row) => row.setLogId == secondId), isTrue);
+
+    await env.sessions.deleteSession(sessionId);
+    expect(await env.db.select(env.db.workoutSetLogs).get(), isEmpty);
+    expect(await env.db.select(env.db.workoutRepTimings).get(), isEmpty);
+  });
 
   test(
     'session/date/kind filters, import origin, and no reward side effects',

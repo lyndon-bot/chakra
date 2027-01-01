@@ -965,6 +965,18 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'This superset/circuit position must record a round.',
     'es': 'Esta posición de superserie/circuito debe registrar una ronda.',
   },
+  'workout.set.timing.start': {'en': 'Start set', 'es': 'Iniciar serie'},
+  'workout.set.timing.mark_rep': {'en': 'Mark rep', 'es': 'Marcar repetición'},
+  'workout.set.timing.marks': {
+    'en': 'Reps marked',
+    'es': 'Repeticiones marcadas',
+  },
+  'workout.set.timing.helper': {
+    'en':
+        'Timing starts with Start set, pauses while the app is in the background, and only completed new sets keep it. Mark rep records the interval since the previous mark, not tempo.',
+    'es':
+        'El tiempo empieza con Iniciar serie, se pausa cuando la app está en segundo plano y solo las series nuevas completadas lo conservan. Marcar repetición registra el intervalo desde la marca anterior, no es tempo.',
+  },
   'workout.set.deleted': {'en': 'Set deleted.', 'es': 'Serie eliminada.'},
   'workout.undo': {'en': 'Undo', 'es': 'Deshacer'},
   'workout.session.undo_restore_hint': {

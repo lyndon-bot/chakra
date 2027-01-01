@@ -9179,6 +9179,17 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _timingActiveMsMeta = const VerificationMeta(
+    'timingActiveMs',
+  );
+  @override
+  late final GeneratedColumn<int> timingActiveMs = GeneratedColumn<int>(
+    'timing_active_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _originMeta = const VerificationMeta('origin');
   @override
   late final GeneratedColumn<String> origin = GeneratedColumn<String>(
@@ -9229,6 +9240,7 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     loadUnit,
     rpe,
     completedAt,
+    timingActiveMs,
     origin,
     createdAt,
     updatedAt,
@@ -9346,6 +9358,15 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         ),
       );
     }
+    if (data.containsKey('timing_active_ms')) {
+      context.handle(
+        _timingActiveMsMeta,
+        timingActiveMs.isAcceptableOrUnknown(
+          data['timing_active_ms']!,
+          _timingActiveMsMeta,
+        ),
+      );
+    }
     if (data.containsKey('origin')) {
       context.handle(
         _originMeta,
@@ -9429,6 +9450,10 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       ),
+      timingActiveMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}timing_active_ms'],
+      ),
       origin: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}origin'],
@@ -9471,6 +9496,12 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
   final String? loadUnit;
   final double? rpe;
   final DateTime? completedAt;
+
+  /// Optional active set time in milliseconds (F-027, schema v5). `NULL`
+  /// means untimed (Start set was not tapped, or a pre-v5/imported row);
+  /// `0` is a recorded zero-duration timed set. Time while the app was not
+  /// resumed is excluded. Never reuses `duration_seconds`.
+  final int? timingActiveMs;
   final String origin;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -9489,6 +9520,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     this.loadUnit,
     this.rpe,
     this.completedAt,
+    this.timingActiveMs,
     required this.origin,
     required this.createdAt,
     required this.updatedAt,
@@ -9526,6 +9558,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
     }
+    if (!nullToAbsent || timingActiveMs != null) {
+      map['timing_active_ms'] = Variable<int>(timingActiveMs);
+    }
     map['origin'] = Variable<String>(origin);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -9560,6 +9595,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
+      timingActiveMs: timingActiveMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timingActiveMs),
       origin: Value(origin),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -9586,6 +9624,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       loadUnit: serializer.fromJson<String?>(json['loadUnit']),
       rpe: serializer.fromJson<double?>(json['rpe']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      timingActiveMs: serializer.fromJson<int?>(json['timingActiveMs']),
       origin: serializer.fromJson<String>(json['origin']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -9609,6 +9648,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       'loadUnit': serializer.toJson<String?>(loadUnit),
       'rpe': serializer.toJson<double?>(rpe),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'timingActiveMs': serializer.toJson<int?>(timingActiveMs),
       'origin': serializer.toJson<String>(origin),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -9630,6 +9670,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     Value<String?> loadUnit = const Value.absent(),
     Value<double?> rpe = const Value.absent(),
     Value<DateTime?> completedAt = const Value.absent(),
+    Value<int?> timingActiveMs = const Value.absent(),
     String? origin,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -9650,6 +9691,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     loadUnit: loadUnit.present ? loadUnit.value : this.loadUnit,
     rpe: rpe.present ? rpe.value : this.rpe,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    timingActiveMs: timingActiveMs.present
+        ? timingActiveMs.value
+        : this.timingActiveMs,
     origin: origin ?? this.origin,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -9682,6 +9726,9 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
+      timingActiveMs: data.timingActiveMs.present
+          ? data.timingActiveMs.value
+          : this.timingActiveMs,
       origin: data.origin.present ? data.origin.value : this.origin,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -9705,6 +9752,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           ..write('loadUnit: $loadUnit, ')
           ..write('rpe: $rpe, ')
           ..write('completedAt: $completedAt, ')
+          ..write('timingActiveMs: $timingActiveMs, ')
           ..write('origin: $origin, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -9728,6 +9776,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     loadUnit,
     rpe,
     completedAt,
+    timingActiveMs,
     origin,
     createdAt,
     updatedAt,
@@ -9750,6 +9799,7 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           other.loadUnit == this.loadUnit &&
           other.rpe == this.rpe &&
           other.completedAt == this.completedAt &&
+          other.timingActiveMs == this.timingActiveMs &&
           other.origin == this.origin &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -9770,6 +9820,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
   final Value<String?> loadUnit;
   final Value<double?> rpe;
   final Value<DateTime?> completedAt;
+  final Value<int?> timingActiveMs;
   final Value<String> origin;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -9788,6 +9839,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.loadUnit = const Value.absent(),
     this.rpe = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.timingActiveMs = const Value.absent(),
     this.origin = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9807,6 +9859,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.loadUnit = const Value.absent(),
     this.rpe = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.timingActiveMs = const Value.absent(),
     this.origin = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9829,6 +9882,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Expression<String>? loadUnit,
     Expression<double>? rpe,
     Expression<DateTime>? completedAt,
+    Expression<int>? timingActiveMs,
     Expression<String>? origin,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -9848,6 +9902,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       if (loadUnit != null) 'load_unit': loadUnit,
       if (rpe != null) 'rpe': rpe,
       if (completedAt != null) 'completed_at': completedAt,
+      if (timingActiveMs != null) 'timing_active_ms': timingActiveMs,
       if (origin != null) 'origin': origin,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -9869,6 +9924,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Value<String?>? loadUnit,
     Value<double?>? rpe,
     Value<DateTime?>? completedAt,
+    Value<int?>? timingActiveMs,
     Value<String>? origin,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -9888,6 +9944,7 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       loadUnit: loadUnit ?? this.loadUnit,
       rpe: rpe ?? this.rpe,
       completedAt: completedAt ?? this.completedAt,
+      timingActiveMs: timingActiveMs ?? this.timingActiveMs,
       origin: origin ?? this.origin,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -9939,6 +9996,9 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
+    if (timingActiveMs.present) {
+      map['timing_active_ms'] = Variable<int>(timingActiveMs.value);
+    }
     if (origin.present) {
       map['origin'] = Variable<String>(origin.value);
     }
@@ -9968,9 +10028,318 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
           ..write('loadUnit: $loadUnit, ')
           ..write('rpe: $rpe, ')
           ..write('completedAt: $completedAt, ')
+          ..write('timingActiveMs: $timingActiveMs, ')
           ..write('origin: $origin, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorkoutRepTimingsTable extends WorkoutRepTimings
+    with TableInfo<$WorkoutRepTimingsTable, WorkoutRepTiming> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkoutRepTimingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _setLogIdMeta = const VerificationMeta(
+    'setLogId',
+  );
+  @override
+  late final GeneratedColumn<int> setLogId = GeneratedColumn<int>(
+    'set_log_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES workout_set_logs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _repIndexMeta = const VerificationMeta(
+    'repIndex',
+  );
+  @override
+  late final GeneratedColumn<int> repIndex = GeneratedColumn<int>(
+    'rep_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMsMeta = const VerificationMeta(
+    'activeMs',
+  );
+  @override
+  late final GeneratedColumn<int> activeMs = GeneratedColumn<int>(
+    'active_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, setLogId, repIndex, activeMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'workout_rep_timings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkoutRepTiming> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('set_log_id')) {
+      context.handle(
+        _setLogIdMeta,
+        setLogId.isAcceptableOrUnknown(data['set_log_id']!, _setLogIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setLogIdMeta);
+    }
+    if (data.containsKey('rep_index')) {
+      context.handle(
+        _repIndexMeta,
+        repIndex.isAcceptableOrUnknown(data['rep_index']!, _repIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_repIndexMeta);
+    }
+    if (data.containsKey('active_ms')) {
+      context.handle(
+        _activeMsMeta,
+        activeMs.isAcceptableOrUnknown(data['active_ms']!, _activeMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activeMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {setLogId, repIndex},
+  ];
+  @override
+  WorkoutRepTiming map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkoutRepTiming(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      setLogId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}set_log_id'],
+      )!,
+      repIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rep_index'],
+      )!,
+      activeMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $WorkoutRepTimingsTable createAlias(String alias) {
+    return $WorkoutRepTimingsTable(attachedDatabase, alias);
+  }
+}
+
+class WorkoutRepTiming extends DataClass
+    implements Insertable<WorkoutRepTiming> {
+  final int id;
+  final int setLogId;
+  final int repIndex;
+  final int activeMs;
+  const WorkoutRepTiming({
+    required this.id,
+    required this.setLogId,
+    required this.repIndex,
+    required this.activeMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['set_log_id'] = Variable<int>(setLogId);
+    map['rep_index'] = Variable<int>(repIndex);
+    map['active_ms'] = Variable<int>(activeMs);
+    return map;
+  }
+
+  WorkoutRepTimingsCompanion toCompanion(bool nullToAbsent) {
+    return WorkoutRepTimingsCompanion(
+      id: Value(id),
+      setLogId: Value(setLogId),
+      repIndex: Value(repIndex),
+      activeMs: Value(activeMs),
+    );
+  }
+
+  factory WorkoutRepTiming.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkoutRepTiming(
+      id: serializer.fromJson<int>(json['id']),
+      setLogId: serializer.fromJson<int>(json['setLogId']),
+      repIndex: serializer.fromJson<int>(json['repIndex']),
+      activeMs: serializer.fromJson<int>(json['activeMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'setLogId': serializer.toJson<int>(setLogId),
+      'repIndex': serializer.toJson<int>(repIndex),
+      'activeMs': serializer.toJson<int>(activeMs),
+    };
+  }
+
+  WorkoutRepTiming copyWith({
+    int? id,
+    int? setLogId,
+    int? repIndex,
+    int? activeMs,
+  }) => WorkoutRepTiming(
+    id: id ?? this.id,
+    setLogId: setLogId ?? this.setLogId,
+    repIndex: repIndex ?? this.repIndex,
+    activeMs: activeMs ?? this.activeMs,
+  );
+  WorkoutRepTiming copyWithCompanion(WorkoutRepTimingsCompanion data) {
+    return WorkoutRepTiming(
+      id: data.id.present ? data.id.value : this.id,
+      setLogId: data.setLogId.present ? data.setLogId.value : this.setLogId,
+      repIndex: data.repIndex.present ? data.repIndex.value : this.repIndex,
+      activeMs: data.activeMs.present ? data.activeMs.value : this.activeMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutRepTiming(')
+          ..write('id: $id, ')
+          ..write('setLogId: $setLogId, ')
+          ..write('repIndex: $repIndex, ')
+          ..write('activeMs: $activeMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, setLogId, repIndex, activeMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkoutRepTiming &&
+          other.id == this.id &&
+          other.setLogId == this.setLogId &&
+          other.repIndex == this.repIndex &&
+          other.activeMs == this.activeMs);
+}
+
+class WorkoutRepTimingsCompanion extends UpdateCompanion<WorkoutRepTiming> {
+  final Value<int> id;
+  final Value<int> setLogId;
+  final Value<int> repIndex;
+  final Value<int> activeMs;
+  const WorkoutRepTimingsCompanion({
+    this.id = const Value.absent(),
+    this.setLogId = const Value.absent(),
+    this.repIndex = const Value.absent(),
+    this.activeMs = const Value.absent(),
+  });
+  WorkoutRepTimingsCompanion.insert({
+    this.id = const Value.absent(),
+    required int setLogId,
+    required int repIndex,
+    required int activeMs,
+  }) : setLogId = Value(setLogId),
+       repIndex = Value(repIndex),
+       activeMs = Value(activeMs);
+  static Insertable<WorkoutRepTiming> custom({
+    Expression<int>? id,
+    Expression<int>? setLogId,
+    Expression<int>? repIndex,
+    Expression<int>? activeMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (setLogId != null) 'set_log_id': setLogId,
+      if (repIndex != null) 'rep_index': repIndex,
+      if (activeMs != null) 'active_ms': activeMs,
+    });
+  }
+
+  WorkoutRepTimingsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? setLogId,
+    Value<int>? repIndex,
+    Value<int>? activeMs,
+  }) {
+    return WorkoutRepTimingsCompanion(
+      id: id ?? this.id,
+      setLogId: setLogId ?? this.setLogId,
+      repIndex: repIndex ?? this.repIndex,
+      activeMs: activeMs ?? this.activeMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (setLogId.present) {
+      map['set_log_id'] = Variable<int>(setLogId.value);
+    }
+    if (repIndex.present) {
+      map['rep_index'] = Variable<int>(repIndex.value);
+    }
+    if (activeMs.present) {
+      map['active_ms'] = Variable<int>(activeMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutRepTimingsCompanion(')
+          ..write('id: $id, ')
+          ..write('setLogId: $setLogId, ')
+          ..write('repIndex: $repIndex, ')
+          ..write('activeMs: $activeMs')
           ..write(')'))
         .toString();
   }
@@ -18719,6 +19088,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkoutBlockItemsTable workoutBlockItems =
       $WorkoutBlockItemsTable(this);
   late final $WorkoutSetLogsTable workoutSetLogs = $WorkoutSetLogsTable(this);
+  late final $WorkoutRepTimingsTable workoutRepTimings =
+      $WorkoutRepTimingsTable(this);
   late final $OwnerImportEntriesTable ownerImportEntries =
       $OwnerImportEntriesTable(this);
   late final $QuotesTable quotes = $QuotesTable(this);
@@ -18883,6 +19254,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exerciseEntries,
     workoutBlockItems,
     workoutSetLogs,
+    workoutRepTimings,
     ownerImportEntries,
     quotes,
     milestones,
@@ -18989,6 +19361,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('workout_set_logs', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'workout_set_logs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('workout_rep_timings', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -25947,6 +26326,7 @@ typedef $$WorkoutSetLogsTableCreateCompanionBuilder =
       Value<String?> loadUnit,
       Value<double?> rpe,
       Value<DateTime?> completedAt,
+      Value<int?> timingActiveMs,
       Value<String> origin,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -25967,6 +26347,7 @@ typedef $$WorkoutSetLogsTableUpdateCompanionBuilder =
       Value<String?> loadUnit,
       Value<double?> rpe,
       Value<DateTime?> completedAt,
+      Value<int?> timingActiveMs,
       Value<String> origin,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -26042,6 +26423,30 @@ final class $$WorkoutSetLogsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$WorkoutRepTimingsTable, List<WorkoutRepTiming>>
+  _workoutRepTimingsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.workoutRepTimings,
+        aliasName: $_aliasNameGenerator(
+          db.workoutSetLogs.id,
+          db.workoutRepTimings.setLogId,
+        ),
+      );
+
+  $$WorkoutRepTimingsTableProcessedTableManager get workoutRepTimingsRefs {
+    final manager = $$WorkoutRepTimingsTableTableManager(
+      $_db,
+      $_db.workoutRepTimings,
+    ).filter((f) => f.setLogId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _workoutRepTimingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$WorkoutSetLogsTableFilterComposer
@@ -26105,6 +26510,11 @@ class $$WorkoutSetLogsTableFilterComposer
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timingActiveMs => $composableBuilder(
+    column: $table.timingActiveMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26191,6 +26601,31 @@ class $$WorkoutSetLogsTableFilterComposer
     );
     return composer;
   }
+
+  Expression<bool> workoutRepTimingsRefs(
+    Expression<bool> Function($$WorkoutRepTimingsTableFilterComposer f) f,
+  ) {
+    final $$WorkoutRepTimingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.workoutRepTimings,
+      getReferencedColumn: (t) => t.setLogId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutRepTimingsTableFilterComposer(
+            $db: $db,
+            $table: $db.workoutRepTimings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$WorkoutSetLogsTableOrderingComposer
@@ -26254,6 +26689,11 @@ class $$WorkoutSetLogsTableOrderingComposer
 
   ColumnOrderings<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timingActiveMs => $composableBuilder(
+    column: $table.timingActiveMs,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -26390,6 +26830,11 @@ class $$WorkoutSetLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get timingActiveMs => $composableBuilder(
+    column: $table.timingActiveMs,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get origin =>
       $composableBuilder(column: $table.origin, builder: (column) => column);
 
@@ -26468,6 +26913,32 @@ class $$WorkoutSetLogsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> workoutRepTimingsRefs<T extends Object>(
+    Expression<T> Function($$WorkoutRepTimingsTableAnnotationComposer a) f,
+  ) {
+    final $$WorkoutRepTimingsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.workoutRepTimings,
+          getReferencedColumn: (t) => t.setLogId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$WorkoutRepTimingsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.workoutRepTimings,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$WorkoutSetLogsTableTableManager
@@ -26487,6 +26958,7 @@ class $$WorkoutSetLogsTableTableManager
             bool workoutLogId,
             bool blockItemId,
             bool exerciseId,
+            bool workoutRepTimingsRefs,
           })
         > {
   $$WorkoutSetLogsTableTableManager(
@@ -26518,6 +26990,7 @@ class $$WorkoutSetLogsTableTableManager
                 Value<String?> loadUnit = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<int?> timingActiveMs = const Value.absent(),
                 Value<String> origin = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -26536,6 +27009,7 @@ class $$WorkoutSetLogsTableTableManager
                 loadUnit: loadUnit,
                 rpe: rpe,
                 completedAt: completedAt,
+                timingActiveMs: timingActiveMs,
                 origin: origin,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -26556,6 +27030,7 @@ class $$WorkoutSetLogsTableTableManager
                 Value<String?> loadUnit = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<int?> timingActiveMs = const Value.absent(),
                 Value<String> origin = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -26574,6 +27049,7 @@ class $$WorkoutSetLogsTableTableManager
                 loadUnit: loadUnit,
                 rpe: rpe,
                 completedAt: completedAt,
+                timingActiveMs: timingActiveMs,
                 origin: origin,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -26591,10 +27067,13 @@ class $$WorkoutSetLogsTableTableManager
                 workoutLogId = false,
                 blockItemId = false,
                 exerciseId = false,
+                workoutRepTimingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (workoutRepTimingsRefs) db.workoutRepTimings,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -26660,7 +27139,29 @@ class $$WorkoutSetLogsTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (workoutRepTimingsRefs)
+                        await $_getPrefetchedData<
+                          WorkoutSetLog,
+                          $WorkoutSetLogsTable,
+                          WorkoutRepTiming
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WorkoutSetLogsTableReferences
+                              ._workoutRepTimingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WorkoutSetLogsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).workoutRepTimingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.setLogId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -26684,7 +27185,321 @@ typedef $$WorkoutSetLogsTableProcessedTableManager =
         bool workoutLogId,
         bool blockItemId,
         bool exerciseId,
+        bool workoutRepTimingsRefs,
       })
+    >;
+typedef $$WorkoutRepTimingsTableCreateCompanionBuilder =
+    WorkoutRepTimingsCompanion Function({
+      Value<int> id,
+      required int setLogId,
+      required int repIndex,
+      required int activeMs,
+    });
+typedef $$WorkoutRepTimingsTableUpdateCompanionBuilder =
+    WorkoutRepTimingsCompanion Function({
+      Value<int> id,
+      Value<int> setLogId,
+      Value<int> repIndex,
+      Value<int> activeMs,
+    });
+
+final class $$WorkoutRepTimingsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $WorkoutRepTimingsTable,
+          WorkoutRepTiming
+        > {
+  $$WorkoutRepTimingsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $WorkoutSetLogsTable _setLogIdTable(_$AppDatabase db) =>
+      db.workoutSetLogs.createAlias(
+        $_aliasNameGenerator(
+          db.workoutRepTimings.setLogId,
+          db.workoutSetLogs.id,
+        ),
+      );
+
+  $$WorkoutSetLogsTableProcessedTableManager get setLogId {
+    final $_column = $_itemColumn<int>('set_log_id')!;
+
+    final manager = $$WorkoutSetLogsTableTableManager(
+      $_db,
+      $_db.workoutSetLogs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_setLogIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$WorkoutRepTimingsTableFilterComposer
+    extends Composer<_$AppDatabase, $WorkoutRepTimingsTable> {
+  $$WorkoutRepTimingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repIndex => $composableBuilder(
+    column: $table.repIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeMs => $composableBuilder(
+    column: $table.activeMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WorkoutSetLogsTableFilterComposer get setLogId {
+    final $$WorkoutSetLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setLogId,
+      referencedTable: $db.workoutSetLogs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutSetLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.workoutSetLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WorkoutRepTimingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorkoutRepTimingsTable> {
+  $$WorkoutRepTimingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repIndex => $composableBuilder(
+    column: $table.repIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeMs => $composableBuilder(
+    column: $table.activeMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WorkoutSetLogsTableOrderingComposer get setLogId {
+    final $$WorkoutSetLogsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setLogId,
+      referencedTable: $db.workoutSetLogs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutSetLogsTableOrderingComposer(
+            $db: $db,
+            $table: $db.workoutSetLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WorkoutRepTimingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorkoutRepTimingsTable> {
+  $$WorkoutRepTimingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get repIndex =>
+      $composableBuilder(column: $table.repIndex, builder: (column) => column);
+
+  GeneratedColumn<int> get activeMs =>
+      $composableBuilder(column: $table.activeMs, builder: (column) => column);
+
+  $$WorkoutSetLogsTableAnnotationComposer get setLogId {
+    final $$WorkoutSetLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.setLogId,
+      referencedTable: $db.workoutSetLogs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutSetLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workoutSetLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WorkoutRepTimingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WorkoutRepTimingsTable,
+          WorkoutRepTiming,
+          $$WorkoutRepTimingsTableFilterComposer,
+          $$WorkoutRepTimingsTableOrderingComposer,
+          $$WorkoutRepTimingsTableAnnotationComposer,
+          $$WorkoutRepTimingsTableCreateCompanionBuilder,
+          $$WorkoutRepTimingsTableUpdateCompanionBuilder,
+          (WorkoutRepTiming, $$WorkoutRepTimingsTableReferences),
+          WorkoutRepTiming,
+          PrefetchHooks Function({bool setLogId})
+        > {
+  $$WorkoutRepTimingsTableTableManager(
+    _$AppDatabase db,
+    $WorkoutRepTimingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorkoutRepTimingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorkoutRepTimingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorkoutRepTimingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> setLogId = const Value.absent(),
+                Value<int> repIndex = const Value.absent(),
+                Value<int> activeMs = const Value.absent(),
+              }) => WorkoutRepTimingsCompanion(
+                id: id,
+                setLogId: setLogId,
+                repIndex: repIndex,
+                activeMs: activeMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int setLogId,
+                required int repIndex,
+                required int activeMs,
+              }) => WorkoutRepTimingsCompanion.insert(
+                id: id,
+                setLogId: setLogId,
+                repIndex: repIndex,
+                activeMs: activeMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$WorkoutRepTimingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({setLogId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (setLogId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.setLogId,
+                                referencedTable:
+                                    $$WorkoutRepTimingsTableReferences
+                                        ._setLogIdTable(db),
+                                referencedColumn:
+                                    $$WorkoutRepTimingsTableReferences
+                                        ._setLogIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$WorkoutRepTimingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WorkoutRepTimingsTable,
+      WorkoutRepTiming,
+      $$WorkoutRepTimingsTableFilterComposer,
+      $$WorkoutRepTimingsTableOrderingComposer,
+      $$WorkoutRepTimingsTableAnnotationComposer,
+      $$WorkoutRepTimingsTableCreateCompanionBuilder,
+      $$WorkoutRepTimingsTableUpdateCompanionBuilder,
+      (WorkoutRepTiming, $$WorkoutRepTimingsTableReferences),
+      WorkoutRepTiming,
+      PrefetchHooks Function({bool setLogId})
     >;
 typedef $$OwnerImportEntriesTableCreateCompanionBuilder =
     OwnerImportEntriesCompanion Function({
@@ -34478,6 +35293,8 @@ class $AppDatabaseManager {
       $$WorkoutBlockItemsTableTableManager(_db, _db.workoutBlockItems);
   $$WorkoutSetLogsTableTableManager get workoutSetLogs =>
       $$WorkoutSetLogsTableTableManager(_db, _db.workoutSetLogs);
+  $$WorkoutRepTimingsTableTableManager get workoutRepTimings =>
+      $$WorkoutRepTimingsTableTableManager(_db, _db.workoutRepTimings);
   $$OwnerImportEntriesTableTableManager get ownerImportEntries =>
       $$OwnerImportEntriesTableTableManager(_db, _db.ownerImportEntries);
   $$QuotesTableTableManager get quotes =>

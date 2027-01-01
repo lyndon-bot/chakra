@@ -15,6 +15,17 @@ import 'package:zen_monkey/theme/zen_tokens.dart';
 
 import 'support/workout_test_support.dart';
 
+/// Mutable monotonic elapsed-time source for deterministic set timing tests.
+final class _FakeMonotonicClock {
+  Duration now = Duration.zero;
+
+  Duration call() => now;
+
+  void advance(Duration delta) {
+    now += delta;
+  }
+}
+
 final class _FakeSessions implements WorkoutSessionRepository {
   final Map<String, List<Completer<WorkoutSet?>>> queued = {};
   final Map<String, WorkoutSet?> immediate = {};
@@ -24,6 +35,7 @@ final class _FakeSessions implements WorkoutSessionRepository {
   int? recentLimit;
   int? recentExcludeSessionId;
   final List<WorkoutSetDraft> loggedSets = [];
+  final Map<int, WorkoutSetDraft> updatedSets = {};
 
   void queuePrevious(String exerciseId, Completer<WorkoutSet?> completer) {
     queued.putIfAbsent(exerciseId, () => []).add(completer);
@@ -63,6 +75,11 @@ final class _FakeSessions implements WorkoutSessionRepository {
   }
 
   @override
+  Future<void> updateSet(int setId, WorkoutSetDraft draft) async {
+    updatedSets[setId] = draft;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     throw UnimplementedError('fake session repository');
   }
@@ -79,10 +96,14 @@ WorkoutSet _previousSet({
   LocalDate? localDate,
   DateTime? completedAtUtc,
   RecordOrigin origin = RecordOrigin.manual,
+  int? timingActiveMs,
+  List<WorkoutSetRepTiming> repTimings = const [],
+  bool incomplete = false,
 }) {
   final date = localDate ?? LocalDate(2026, 12, 20);
-  final completed =
+  final timestamp =
       completedAtUtc ?? DateTime.utc(date.year, date.month, date.day, 12, 30);
+  final completed = incomplete ? null : timestamp;
   return WorkoutSet(
     id: id,
     workoutLogId: workoutLogId,
@@ -97,8 +118,10 @@ WorkoutSet _previousSet({
     rpe: rpe,
     completedAtUtc: completed,
     origin: origin,
-    createdAtUtc: completed,
-    updatedAtUtc: completed,
+    createdAtUtc: timestamp,
+    updatedAtUtc: timestamp,
+    timingActiveMs: timingActiveMs,
+    repTimings: repTimings,
   );
 }
 
@@ -137,6 +160,8 @@ void main() {
     String? fixedExerciseId = 'Leg_Press',
     WorkoutSet? existingSet,
     double textScale = 1,
+    FixedLocalDayService? clock,
+    _FakeMonotonicClock? timingClock,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -150,13 +175,14 @@ void main() {
               sessionRepository: sessions,
               library: library,
               catalog: catalog,
-              localDayService: FixedLocalDayService(),
+              localDayService: clock ?? FixedLocalDayService(),
               vocabulary: vocabulary,
               locale: 'en',
               sessionId: sessionId,
               localDate: LocalDate(2026, 12, 31),
               existingSet: existingSet,
               fixedExerciseId: fixedExerciseId,
+              setTimingClock: timingClock?.call,
             ),
           ),
         ),
@@ -524,7 +550,12 @@ void main() {
     expect(find.text('Recently logged exercises'), findsNothing);
 
     await selectDropdown(tester, 'workout.set.load_mode', 'External');
-    await tester.tap(find.byKey(const ValueKey('workout.set.choose_exercise')));
+    final chooseExercise = find.byKey(
+      const ValueKey('workout.set.choose_exercise'),
+    );
+    await tester.ensureVisible(chooseExercise);
+    await tester.pumpAndSettle();
+    await tester.tap(chooseExercise);
     await settleAsync(tester);
     await tester.enterText(
       find.byKey(const ValueKey('workout.library.search')),
@@ -765,6 +796,485 @@ void main() {
       expect(sessions.loggedSets, hasLength(1));
       expect(sessions.loggedSets.single.durationSeconds, 4);
       // The stopwatch was disposed with the route, so no ticker remains.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'new set shows Start set and Mark rep, and time before Start is not counted',
+    (tester) async {
+      final sessions = _FakeSessions();
+      final clock = FixedLocalDayService(
+        nowUtc: DateTime.utc(2026, 12, 31, 12),
+        localDate: LocalDate(2026, 12, 31),
+      );
+      final monotonic = _FakeMonotonicClock();
+      await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+
+      expect(
+        find.byKey(const ValueKey('workout.set.timing.helper')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Timing starts with Start set'),
+        findsOneWidget,
+      );
+      expect(find.text('Start set'), findsOneWidget);
+      expect(find.text('Mark rep'), findsOneWidget);
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const ValueKey('workout.set.timing.mark_rep')),
+            )
+            .onPressed,
+        isNull,
+        reason: 'Mark rep is unavailable before Start set',
+      );
+
+      await enterField(tester, 'workout.set.reps', '10');
+      // Time before the explicit Start set tap must not be captured.
+      monotonic.advance(const Duration(seconds: 5));
+      final start = find.byKey(const ValueKey('workout.set.timing.start'));
+      await tester.ensureVisible(start);
+      await tester.pumpAndSettle();
+      await tester.tap(start);
+      await tester.pump();
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const ValueKey('workout.set.timing.mark_rep')),
+            )
+            .onPressed,
+        isNotNull,
+      );
+
+      monotonic.advance(const Duration(milliseconds: 1500));
+      final save = find.byKey(const ValueKey('workout.set.save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await settleAsync(tester);
+
+      expect(sessions.loggedSets, hasLength(1));
+      final draft = sessions.loggedSets.single;
+      expect(draft.completedAtUtc, isNotNull);
+      expect(draft.timingActiveMs, 1500);
+      expect(draft.repTimings, isEmpty);
+      expect(
+        draft.durationSeconds,
+        isNull,
+        reason: 'set timing must not populate the manual duration field',
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets('new set saved without Start set stays untimed', (tester) async {
+    final sessions = _FakeSessions();
+    final clock = FixedLocalDayService(
+      nowUtc: DateTime.utc(2026, 12, 31, 12),
+      localDate: LocalDate(2026, 12, 31),
+    );
+    final monotonic = _FakeMonotonicClock();
+    await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+    await enterField(tester, 'workout.set.reps', '10');
+
+    // Real elapsed foreground time without Start set must not be captured.
+    monotonic.advance(const Duration(seconds: 8));
+    final save = find.byKey(const ValueKey('workout.set.save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await settleAsync(tester);
+
+    final draft = sessions.loggedSets.single;
+    expect(draft.completedAtUtc, isNotNull);
+    expect(draft.timingActiveMs, isNull);
+    expect(draft.repTimings, isEmpty);
+    expect(draft.durationSeconds, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('completed new set saves matching Mark rep intervals and total', (
+    tester,
+  ) async {
+    final sessions = _FakeSessions();
+    final clock = FixedLocalDayService(
+      nowUtc: DateTime.utc(2026, 12, 31, 12),
+      localDate: LocalDate(2026, 12, 31),
+    );
+    final monotonic = _FakeMonotonicClock();
+    await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+    await enterField(tester, 'workout.set.reps', '2');
+
+    final start = find.byKey(const ValueKey('workout.set.timing.start'));
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pump();
+    monotonic.advance(const Duration(milliseconds: 500));
+    final mark = find.byKey(const ValueKey('workout.set.timing.mark_rep'));
+    await tester.ensureVisible(mark);
+    await tester.pumpAndSettle();
+    await tester.tap(mark);
+    await tester.pump();
+    monotonic.advance(const Duration(milliseconds: 300));
+    await tester.tap(mark);
+    await tester.pump();
+    expect(find.text('Reps marked: 2'), findsOneWidget);
+    // Extra active time after the last mark is still part of the set total.
+    monotonic.advance(const Duration(milliseconds: 100));
+
+    final save = find.byKey(const ValueKey('workout.set.save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await settleAsync(tester);
+
+    final draft = sessions.loggedSets.single;
+    expect(draft.timingActiveMs, 900);
+    expect(
+      draft.repTimings.map((mark) => (mark.repIndex, mark.activeMs)).toList(),
+      [(0, 500), (1, 300)],
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('mismatched mark count keeps set timing but omits rep rows', (
+    tester,
+  ) async {
+    final sessions = _FakeSessions();
+    final clock = FixedLocalDayService(
+      nowUtc: DateTime.utc(2026, 12, 31, 12),
+      localDate: LocalDate(2026, 12, 31),
+    );
+    final monotonic = _FakeMonotonicClock();
+    await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+    await enterField(tester, 'workout.set.reps', '3');
+
+    final start = find.byKey(const ValueKey('workout.set.timing.start'));
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pump();
+    monotonic.advance(const Duration(milliseconds: 200));
+    final mark = find.byKey(const ValueKey('workout.set.timing.mark_rep'));
+    await tester.ensureVisible(mark);
+    await tester.pumpAndSettle();
+    await tester.tap(mark);
+    await tester.pump();
+    monotonic.advance(const Duration(milliseconds: 300));
+    await tester.tap(mark);
+    await tester.pump();
+
+    final save = find.byKey(const ValueKey('workout.set.save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await settleAsync(tester);
+
+    final draft = sessions.loggedSets.single;
+    expect(draft.timingActiveMs, 500);
+    expect(draft.repTimings, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets(
+    'set timing saves without marks and marks without reps are omitted',
+    (tester) async {
+      final sessions = _FakeSessions();
+      final clock = FixedLocalDayService(
+        nowUtc: DateTime.utc(2026, 12, 31, 12),
+        localDate: LocalDate(2026, 12, 31),
+      );
+      final monotonic = _FakeMonotonicClock();
+      await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+      await enterField(tester, 'workout.set.reps', '2');
+
+      final start = find.byKey(const ValueKey('workout.set.timing.start'));
+      await tester.ensureVisible(start);
+      await tester.pumpAndSettle();
+      await tester.tap(start);
+      await tester.pump();
+      monotonic.advance(const Duration(milliseconds: 750));
+
+      final save = find.byKey(const ValueKey('workout.set.save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await settleAsync(tester);
+      final noMarks = sessions.loggedSets.single;
+      expect(noMarks.timingActiveMs, 750);
+      expect(noMarks.repTimings, isEmpty);
+
+      // A mark without saved reps keeps timing but does not write rep rows.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      await pumpEditor(
+        tester,
+        sessions,
+        clock: clock,
+        timingClock: _FakeMonotonicClock(),
+      );
+      await enterField(tester, 'workout.set.reps', '');
+      await enterField(tester, 'workout.set.duration', '30');
+      final startAgain = find.byKey(const ValueKey('workout.set.timing.start'));
+      await tester.ensureVisible(startAgain);
+      await tester.pumpAndSettle();
+      await tester.tap(startAgain);
+      await tester.pump();
+      final mark = find.byKey(const ValueKey('workout.set.timing.mark_rep'));
+      await tester.ensureVisible(mark);
+      await tester.pumpAndSettle();
+      await tester.tap(mark);
+      await tester.pump();
+      final saveAgain = find.byKey(const ValueKey('workout.set.save'));
+      await tester.ensureVisible(saveAgain);
+      await tester.pumpAndSettle();
+      await tester.tap(saveAgain);
+      await settleAsync(tester);
+
+      expect(sessions.loggedSets, hasLength(2));
+      final noReps = sessions.loggedSets.last;
+      expect(noReps.reps, isNull);
+      expect(noReps.durationSeconds, 30);
+      expect(noReps.timingActiveMs, 0);
+      expect(noReps.repTimings, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets('incomplete new set save discards timing and rep marks', (
+    tester,
+  ) async {
+    final sessions = _FakeSessions();
+    final clock = FixedLocalDayService(
+      nowUtc: DateTime.utc(2026, 12, 31, 12),
+      localDate: LocalDate(2026, 12, 31),
+    );
+    final monotonic = _FakeMonotonicClock();
+    await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+    await enterField(tester, 'workout.set.reps', '1');
+
+    final start = find.byKey(const ValueKey('workout.set.timing.start'));
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pump();
+    monotonic.advance(const Duration(milliseconds: 400));
+    final mark = find.byKey(const ValueKey('workout.set.timing.mark_rep'));
+    await tester.ensureVisible(mark);
+    await tester.pumpAndSettle();
+    await tester.tap(mark);
+    await tester.pump();
+    final toggle = find.byKey(const ValueKey('workout.set.completed'));
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pump();
+
+    final save = find.byKey(const ValueKey('workout.set.save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await settleAsync(tester);
+
+    final draft = sessions.loggedSets.single;
+    expect(draft.completedAtUtc, isNull);
+    expect(draft.timingActiveMs, isNull);
+    expect(draft.repTimings, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets(
+    'editing a completed set hides timing controls and preserves it',
+    (tester) async {
+      final sessions = _FakeSessions();
+      final clock = FixedLocalDayService(
+        nowUtc: DateTime.utc(2026, 12, 31, 12),
+        localDate: LocalDate(2026, 12, 31),
+      );
+      final existing = _previousSet(
+        id: 7,
+        workoutLogId: 55,
+        exerciseId: 'Leg_Press',
+        reps: 1,
+        load: const WorkoutLoad.none(),
+        rpe: null,
+        localDate: LocalDate(2026, 12, 30),
+        timingActiveMs: 1234,
+        repTimings: const [
+          WorkoutSetRepTiming(id: 3, setLogId: 7, repIndex: 0, activeMs: 700),
+        ],
+      );
+      await pumpEditor(tester, sessions, existingSet: existing, clock: clock);
+
+      expect(
+        find.byKey(const ValueKey('workout.set.timing.start')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('workout.set.timing.mark_rep')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('workout.set.timing.helper')),
+        findsNothing,
+      );
+
+      final save = find.byKey(const ValueKey('workout.set.save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await settleAsync(tester);
+
+      expect(sessions.loggedSets, isEmpty);
+      final draft = sessions.updatedSets[7]!;
+      expect(draft.timingActiveMs, 1234);
+      expect(
+        draft.repTimings.map((mark) => (mark.repIndex, mark.activeMs)).toList(),
+        [(0, 700)],
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'changing a completed set to incomplete clears its timing draft',
+    (tester) async {
+      final sessions = _FakeSessions();
+      final clock = FixedLocalDayService(
+        nowUtc: DateTime.utc(2026, 12, 31, 12),
+        localDate: LocalDate(2026, 12, 31),
+      );
+      final existing = _previousSet(
+        id: 7,
+        workoutLogId: 55,
+        exerciseId: 'Leg_Press',
+        reps: 1,
+        load: const WorkoutLoad.none(),
+        rpe: null,
+        localDate: LocalDate(2026, 12, 30),
+        timingActiveMs: 1234,
+        repTimings: const [
+          WorkoutSetRepTiming(id: 3, setLogId: 7, repIndex: 0, activeMs: 700),
+        ],
+      );
+      await pumpEditor(tester, sessions, existingSet: existing, clock: clock);
+
+      final toggle = find.byKey(const ValueKey('workout.set.completed'));
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
+      await tester.pump();
+      final save = find.byKey(const ValueKey('workout.set.save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await settleAsync(tester);
+
+      final draft = sessions.updatedSets[7]!;
+      expect(draft.completedAtUtc, isNull);
+      expect(draft.timingActiveMs, isNull);
+      expect(draft.repTimings, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets('editing an existing incomplete set never creates timing', (
+    tester,
+  ) async {
+    final sessions = _FakeSessions();
+    final clock = FixedLocalDayService(
+      nowUtc: DateTime.utc(2026, 12, 31, 12),
+      localDate: LocalDate(2026, 12, 31),
+    );
+    final existing = _previousSet(
+      id: 7,
+      workoutLogId: 55,
+      exerciseId: 'Leg_Press',
+      reps: 5,
+      load: const WorkoutLoad.none(),
+      rpe: null,
+      localDate: LocalDate(2026, 12, 30),
+      incomplete: true,
+    );
+    await pumpEditor(tester, sessions, existingSet: existing, clock: clock);
+    expect(
+      find.byKey(const ValueKey('workout.set.timing.start')),
+      findsNothing,
+    );
+
+    final toggle = find.byKey(const ValueKey('workout.set.completed'));
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pump();
+    final save = find.byKey(const ValueKey('workout.set.save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await settleAsync(tester);
+
+    final draft = sessions.updatedSets[7]!;
+    expect(draft.completedAtUtc, isNotNull);
+    expect(draft.timingActiveMs, isNull);
+    expect(draft.repTimings, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets(
+    'set timing pauses while the app is not resumed and resumes when it returns',
+    (tester) async {
+      final sessions = _FakeSessions();
+      final clock = FixedLocalDayService(
+        nowUtc: DateTime.utc(2026, 12, 31, 12),
+        localDate: LocalDate(2026, 12, 31),
+      );
+      final monotonic = _FakeMonotonicClock();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpEditor(tester, sessions, clock: clock, timingClock: monotonic);
+      await enterField(tester, 'workout.set.reps', '10');
+
+      final start = find.byKey(const ValueKey('workout.set.timing.start'));
+      await tester.ensureVisible(start);
+      await tester.pumpAndSettle();
+      await tester.tap(start);
+      await tester.pump();
+
+      monotonic.advance(const Duration(milliseconds: 2000));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      monotonic.advance(const Duration(seconds: 10));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      monotonic.advance(const Duration(milliseconds: 1000));
+
+      final save = find.byKey(const ValueKey('workout.set.save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await settleAsync(tester);
+
+      final draft = sessions.loggedSets.single;
+      expect(
+        draft.timingActiveMs,
+        3000,
+        reason: '2s before background plus 1s after resume',
+      );
+      expect(draft.repTimings, isEmpty);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     },
