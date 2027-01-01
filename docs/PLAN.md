@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.14 (2027-01-01; Zen Monkey v1.2.1 bugfix published; F-036 owner-approved/merged; post-1.2.0 F-034/F-027/F-032/F-031 implemented on develop for the bundled next release, Tester review pending; no production tag for the bundle)
+**Plan version:** 3.15 (2027-01-01; Zen Monkey v1.2.1 bugfix published; F-036 owner-approved/merged; F-034/F-027/F-032/F-031 implemented and Tester-verified on develop for the bundled next release; fresh review pre-release and production approval pending)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -76,11 +76,14 @@ B-016). F-036's 3D visual passes were owner-approved, merged (merge `cc903a6`), 
 how-to card and WebP idle optimization added (`73da7f8`); latest F-036 review candidate
 `review-9d4bb2a`. The owner then chose to bundle F-036 with F-034/F-027/F-032/F-031 rather than
 release F-036 alone (D-68), and answered the remaining F-027/F-031 design gates (D-69/D-70).
-All four features are implemented on develop: read-only formula reference, real-boot quote
-loading view, schema v5 explicit Start/Mark set timing, and protocol-v2 consent-gated shared
-queue/latest-set room. Integrated analyzer is clean and the local full suite passed **974
-tests**; Tester verification, device/UAT evidence, docs evidence, and a fresh review
-pre-release are still required. No production tag/main push is authorized for this bundle.
+All four features are implemented and Tester-verified on develop: read-only formula reference,
+real-boot quote loading view, schema v5 explicit Start/Mark set timing, and protocol-v2
+consent-gated shared queue/latest-set room. Integrated analyzer is clean and the local full
+suite passed **974 tests**; Tester verified B-018 malformed-input hardening at `dba899e` and
+passes F-027/F-031/F-032/F-034/F-036. Device UAT and paired-emulator evidence are recorded in
+[PHASE10_BUNDLE_EVIDENCE.md](PHASE10_BUNDLE_EVIDENCE.md). A fresh review pre-release from the
+final reviewed commit is still required; no production tag/main push is authorized for this
+bundle.
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,

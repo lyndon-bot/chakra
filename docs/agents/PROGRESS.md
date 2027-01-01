@@ -1465,6 +1465,25 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — Bundle Tester sign-off, device UAT, and B-018 closure
+
+- [Tester final, `dba899e`] F-027/F-031/F-032/F-034/F-036 PASS after B-018 fixes; B-018 marked
+  done. Tester confirmed finite/whole 1–5 monkeyStage, completedSets ≤ totalSets, catch-all
+  decode fail-closed behavior, and the F-027 rep-edit invariant. Analyzer clean; targeted 29/29
+  passed; full suite 974 passed (Tester independently inspected and ran).
+- [Device UAT, review build] `1.3.0+18` review build installed on review emulators 5558/5560:
+  v4→v5 DB migration on 5558 confirmed schema 5 and 36 tables; F-027 saved set
+  `3/4 Sit-Up` with timing_active_ms 12602 and rep rows 1258/990; F-034 read-only page opened;
+  Bluetooth pairing (host/guest) completed protocol-v2 hello/consent, host queue, guest
+  read-only queue, partner active-item count/latest-set summary, and Stop sharing clearing the
+  room. Screenshots and DB notes are local under private/review/bundle-1.3.0. No production
+  release or main push.
+- [Release handoff] Final reviewed code commit is `dba899e`; fresh review pre-release and live
+  final-build installation are next. Owner production release approval remains required; B-012
+  startup/phone confirmation and P1.8/F-028 legal/ES gates remain open.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

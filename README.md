@@ -20,10 +20,10 @@ no upload, and no link-preview host. Release page:
 The F-036 3D visual-pass integration (rasters for avatar/idle/body/exercise imagery) was
 owner-approved and merged to `develop` after v1.2.1; it is **not** part of v1.2.1. The owner
 chose to bundle F-036 with the remaining approved features F-034/F-027/F-032/F-031 in a later
-production release. Those four features are now implemented on `develop` (read-only formula
+production release. Those four features are now implemented and Tester-verified on `develop` (read-only formula
 reference, automatic schema-v5 set timing, real-boot quote loading view, and consent-gated
-protocol-v2 shared queue), with Tester review and a fresh review pre-release pending; no new
-production release has been published.
+protocol-v2 shared queue); a fresh review pre-release is pending and no new production release
+has been published.
 
 ## Local development
 
