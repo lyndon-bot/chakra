@@ -154,6 +154,51 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('wrappers preserve button semantics and labels', (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _wrap(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ZenFilledButton(
+                key: const Key('sem-filled'),
+                onPressed: () {},
+                child: const Text('Filled label'),
+              ),
+              ZenOutlinedButton(
+                key: const Key('sem-outlined'),
+                onPressed: () {},
+                child: const Text('Outlined label'),
+              ),
+              ZenTextButton(
+                key: const Key('sem-text'),
+                onPressed: () {},
+                child: const Text('Text label'),
+              ),
+            ],
+          ),
+        ),
+      );
+      for (final (key, label) in [
+        ('sem-filled', 'Filled label'),
+        ('sem-outlined', 'Outlined label'),
+        ('sem-text', 'Text label'),
+      ]) {
+        final node = tester.getSemantics(find.byKey(Key(key)));
+        expect(node.label, contains(label));
+        expect(
+          node.getSemanticsData().flagsCollection.isButton,
+          isTrue,
+          reason: label,
+        );
+      }
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('reduced motion keeps the button static while still tapping', (
     tester,
   ) async {

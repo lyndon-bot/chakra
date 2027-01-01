@@ -241,12 +241,28 @@ class _TutorialTopBarState extends State<_TutorialTopBar> {
               container: true,
               label: 'Swipe down to close',
               child: ExcludeSemantics(
-                child: Transform.rotate(
-                  angle: math.pi / 2,
-                  child: const ZenFrameAnimation(
-                    key: Key('first-use-tutorial-coach-swipe'),
-                    package: zenGestureSwipeAnimation,
-                    size: 28,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: ZenColors.focusCanvas,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: ZenColors.shadow,
+                        blurRadius: 10,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Transform.rotate(
+                    angle: math.pi / 2,
+                    child: const ZenFrameAnimation(
+                      key: Key('first-use-tutorial-coach-swipe'),
+                      package: zenGestureSwipeAnimation,
+                      size: 28,
+                    ),
                   ),
                 ),
               ),
