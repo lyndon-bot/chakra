@@ -2,8 +2,9 @@
 
 **Date:** 2027-01-01 (America/Mexico_City)
 **Owner direction:** "revert the 3d body to a 2d image across the application."
-**Status:** implemented and full-suite tested on branch `fix/body-2d-map` (based on the
-published v1.3.0 `main`); no patch/production release approval is implied.
+**Status:** implemented on `fix/body-2d-map` and **shipped in the v1.4.0 production release**
+on 2027-01-01 (workflow run `53187277329`); see
+[PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 
 ## Scope
 

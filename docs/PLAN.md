@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.20 (2027-01-01; v1.3.0 production release published; T6 launch/ambient/shimmer/wipe/sound and the shared body-map 2D reversion are approved for production as v1.4.0; publication in progress)
+**Plan version:** 3.21 (2027-01-01; v1.3.0 and v1.4.0 production releases published; T6 launch/ambient/shimmer/wipe/sound and the shared body-map 2D reversion shipped in v1.4.0)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -117,8 +117,9 @@ layers, 24-frame shimmer, 12-frame wipe over the 300 ms tab crossfade, and 9
 generated WAVs with a local Android SoundPool channel and manifest-driven event
 map/gains/rate limits/silent-mode rules. Analyzer clean; 1013/1013 tests passed.
 The owner subsequently authorized the production release in D-74; v1.4.0+19
-is being prepared and published from main. See
-[PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md).
+was published on 2027-01-01 from main (tag `v1.4.0`, workflow run `53187277329`).
+See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and
+[PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
@@ -577,7 +578,7 @@ before Phase 2 are explicitly gated.
 | **D-71** | v1.3.0 production release and T5 feature-ID resolution | **Owner-approved 2027-01-01:** after T5 Tester PASS, the owner directed "merge and give me a deploy" and selected Production v1.3.0 release in the deploy-channel confirmation. T5 is recorded as the owner-approved F-036 interactive-motion extension (no new F-ID created), merged to develop at 56d6978. Authorized: merge develop→main, update v1.3.0 production release notes for F-027/F-031/F-032/F-034/F-036 + T5, tag v1.3.0, and publish through the production workflow. Existing legal/device follow-ups remain documented and are not waived. | v1.3.0 production release | Approver + Router |
 | **D-72** | Post-v1.3.0 shared body-map 2D revert | **Owner-directed 2027-01-01:** "revert the 3d body to a 2d image across the application." Shared muscle body maps use the accepted 2D SVG body and layer diagrams everywhere; the 3D body-atlas app assets are removed from packaging while render masters remain archived. 3D avatar and exercise-technique passes remain unchanged. No production/patch release approval is implied. | Post-v1.3.0 patch candidate | Approver + Router + Coder |
 | **D-73** | T6 launch, ambient, shimmer, wipe, and offline sound implementation | **Owner-directed 2027-01-01:** implement the companion T6 motion set in Zen Monkey: app-open garden reveal, three ambient scroll layers with manifest parallax/opacity and reduced-motion hide, loading-card shimmer, tab mist wipe over the 300 ms crossfade, and the 9-file offline sound library with event map/gains/rate limits/silent-mode rules. Implemented on `feature/t6-motion-sound` stacked on `fix/body-2d-map`; review and any public/patch release remain separate owner decisions. | Review branch; no release | Approver + Router + Coder |
-| **D-74** | v1.4.0 production release of T6 + 2D body-map revert | **Owner-approved 2027-01-01:** after reviewing the implementation and review build, the owner directed "push a deploy to production when done." Authorized: release T6 launch/ambient/shimmer/wipe/sound plus the D-72 2D body-map revert as v1.4.0 (1.4.0+19), merge the release branch to main, push main and tag v1.4.0, and run the production workflow. Independent Tester review and audible sound/silent-mode/perf checks were not completed before this owner direction and remain documented follow-ups; owner API 34 production data is not to be modified by the release step. | v1.4.0 production release | Approver + Router + Coder |
+| **D-74** | v1.4.0 production release of T6 + 2D body-map revert | **Owner-approved 2027-01-01:** after reviewing the implementation and review build, the owner directed "push a deploy to production when done." Authorized: release T6 launch/ambient/shimmer/wipe/sound plus the D-72 2D body-map revert as v1.4.0 (1.4.0+19), merge the release branch to main, push main and tag v1.4.0, and run the production workflow. **Outcome:** published 2027-01-01 as v1.4.0 from main merge/tag commit `6ff5710`, workflow run `53187277329`, artifact SHA-256 `9d44b766…4bf1`. Independent Tester review and audible sound/silent-mode/perf checks were not completed before this owner direction and remain documented follow-ups; owner API 34 production data was not modified by the release step. | v1.4.0 production release (published) | Approver + Router + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

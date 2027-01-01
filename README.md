@@ -5,21 +5,24 @@ dependency and no `INTERNET` permission in the release app.
 
 ## Current release
 
-[Zen Monkey v1.3.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.3.0) is the current
-stable production release (Android, production-signed, published 2027-01-01; version `1.3.0+18`,
-108,617,908 bytes, SHA-256 `b43952ea5c02527243948ad5e7e5a5db174a64119e532e1c6d83cfa238140fc3`).
-It bundles the F-027 set/rep timing schema v5, F-031 consent-gated shared dual mode v2, F-032
-real-boot quote loading view, F-034 read-only formula reference, F-036 3D visual passes and
-production exercise illustrations, and the T5 interaction-animation extension (loading loop,
-tutorial tap/swipe coach-marks, add burst, chakra ignite, scoreboard idle glow, and shared button
-press feedback). The production app has zero `INTERNET`, no account, no upload, and no
-link-preview host. Release page:
-<https://github.com/lyndon-bot/chakra/releases/tag/v1.3.0>; checksum: `SHA256SUMS-v1.3.0.txt`.
-See [docs/PHASE12_V1_3_0_RELEASE_EVIDENCE.md](docs/PHASE12_V1_3_0_RELEASE_EVIDENCE.md).
+[Zen Monkey v1.4.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.4.0) is the current
+stable production release (Android, production-signed, published 2027-01-01; version `1.4.0+19`,
+140,973,459 bytes, SHA-256 `9d44b766e2f3618eca46219004f98fea8d66db247172fe2a60c5dcde0eff4bf1`).
+It adds the T6 interactive-motion and ambient extension (silent app-open garden reveal, three
+ambient parallax layers, loading-card shimmer, tab mist wipe) and the offline nine-sound library
+with manifest-driven gains, rate limits, silent-mode rules, and reduced-motion behavior. Shared
+muscle body maps now use the accepted 2D SVG baseline (3D avatar and exercise-technique
+illustrations remain). It includes all v1.3.0 features: the F-027 set/rep timing schema v5,
+F-031 consent-gated shared dual mode v2, F-032 real-boot quote loading view, F-034 read-only
+formula reference, F-036 3D visual passes and production exercise illustrations, and the T5
+interaction-animation extension. The production app has zero `INTERNET`, no account, no upload,
+and no link-preview host. Release page:
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.4.0>; checksum: `SHA256SUMS-v1.4.0.txt`.
+See [docs/PHASE15_V1_4_0_RELEASE_EVIDENCE.md](docs/PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 
 The previous stable release is
-[v1.2.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.2.1) (bugfix for the duplicate
-exercise-detail header, full v1.2.0 feature set).
+[v1.3.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.3.0) (F-027/F-031/F-032/F-034/F-036
+plus T5 interaction animations).
 
 ## Local development
 
@@ -139,7 +142,7 @@ Stable production releases are separate: pushing a `vMAJOR.MINOR.PATCH` tag on `
 `pubspec.yaml`) triggers
 [`.github/workflows/production-release.yml`](.github/workflows/production-release.yml), which builds
 and audits the release-mode production APK and publishes a normal GitHub Release. The production
-entrypoint is the full Zen Monkey app; the current stable production release is **v1.2.0**.
+entrypoint is the full Zen Monkey app; the current stable production release is **v1.4.0**.
 
 - **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
 - **Review assets:** `zen-monkey-review-profile-<sha>.apk` and `SHA256SUMS-<sha>.txt`.

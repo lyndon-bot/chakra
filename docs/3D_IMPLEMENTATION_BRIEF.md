@@ -117,15 +117,16 @@ avatar and exercise-technique passes are unchanged. See
   shared button widget, tab controller, log-save paths, and D-07 reward
   grants. Respect silent mode; never autoplay on launch.
 
-**Integration status (T6 candidate):** implemented on
-`feature/t6-motion-sound` (stacked on `fix/body-2d-map`), not yet independently
-reviewed or released. Assets are packaged under `assets/anim/` and
-`assets/sound/`; launch reveal is opt-in through production `main.dart`;
-ambient layers sit behind the shell; shimmer covers card-level loading states;
-the 300 ms tab crossfade is paired with the mist wipe and `tab_swipe.wav`; and
-the native local SoundPool channel implements the manifest's events, gains,
-rate limits, silent-mode/media-volume rules, reduced-motion cap, and
-never-autoplay gate. See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md).
+**Integration status (T6, shipped in v1.4.0):** assets are packaged under
+`assets/anim/` and `assets/sound/`; launch reveal is opt-in through production
+`main.dart`; ambient layers sit behind the shell; shimmer covers card-level
+loading states; the 300 ms tab crossfade is paired with the mist wipe and
+`tab_swipe.wav`; and the native local SoundPool channel implements the
+manifest's events, gains, rate limits, silent-mode/media-volume rules,
+reduced-motion cap, and never-autoplay gate. Published in the v1.4.0
+production release on 2027-01-01 (workflow run `53187277329`). See
+[PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and
+[PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 
 ## 3. Hard constraints (don't regress)
 

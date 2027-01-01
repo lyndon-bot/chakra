@@ -1530,6 +1530,26 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   real-device performance confirmation remain open. No release/tag/push/merge
   to `main`/`develop` is authorized.
 
+## 2027-01-01 — v1.4.0 production release (T6 + 2D body-map baseline)
+
+- [Owner/Approver] D-74: owner directed "push a deploy to production when done."
+  Authorized v1.4.0+19 containing T6 launch/ambient/shimmer/wipe/sound and the
+  D-72 2D body-map revert; owner API 34 production data was not modified.
+- [Coder/Release] Merged `feature/t6-motion-sound` into `main` (`6ff5710`) and
+  fast-forwarded `develop`; pushed main, develop, feature branch, and tag
+  `v1.4.0`. Production workflow run `53187277329` completed success and
+  published [v1.4.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.4.0).
+  Published APK: 140,973,459 bytes, SHA-256
+  `9d44b766e2f3618eca46219004f98fea8d66db247172fe2a60c5dcde0eff4bf1`,
+  production certificate `3446dedd…eef0`, zero `INTERNET`, version 1.4.0+19,
+  all T6 frame/sound assets present, no private profile/PDF assets. Download
+  checksum verified; CI for main and develop passed. Evidence:
+  [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](../PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
+- [Open follow-ups] Independent Tester review of T6 and audible/silent-mode/
+  real-device performance confirmation were not completed before the owner's
+  direct production direction and remain documented, not waived. Existing
+  legal/device/branch-protection/design gates remain open.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

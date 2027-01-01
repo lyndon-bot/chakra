@@ -5,12 +5,13 @@
 motion set: the 36-frame app-open garden reveal, three ambient scroll layers,
 24-frame loading-card shimmer, 12-frame tab mist wipe, and the 9-file synthesized
 sound library with manifest-driven event/gain/rate-limit/silent-mode rules.
-**Status:** implemented on `feature/t6-motion-sound` (stacked on the unmerged
-`fix/body-2d-map` branch); **not released** and not merged to `main`/`develop`.
-Local analyzer/test and review-emulator spot checks are recorded below;
-independent Tester review, full device UAT (especially audible sound and
-mid-animation frame timing), and any production/patch release decision remain
-open.
+**Status:** implemented and **shipped in the v1.4.0 production release**
+(published 2027-01-01; main merge/tag commit `6ff5710`, workflow run
+`53187277329`). See [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md)
+for published artifact verification. Local analyzer/test and review-emulator
+spot checks are recorded below; independent Tester review and full device UAT
+(especially audible sound and mid-animation frame timing) remain open
+follow-ups.
 
 ## Branches and commits
 
@@ -122,7 +123,7 @@ the corrected dimensions/rules. Frame bytes were not changed. App and
 - **App-open integration:** the full `ZenMonkeyApp` boot test with
   `showLaunchReveal: true` confirms the launch overlay covers the boot canvas
   and removes itself after the hold.
-- **Review build:** all-ABI review-signed profile APK at
+- **Pre-release review build:** all-ABI review-signed profile APK at
   `build/app/outputs/flutter-apk/app-profile.apk` — **168,929,136 bytes**
   (168.9 MB); SHA-256
   `fae0e808d11a5b8162d78a997674a98ae1a783c958be754aca840f0614faf675`;

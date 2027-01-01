@@ -2,7 +2,7 @@
 
 **Branch:** `feature/t5-interaction-animations` (integrated from `feature/3d-visual-passes`) · companion to `3D_IMPLEMENTATION_BRIEF.md`
 **Status:** implemented, Tester PASS, merged to develop at `56d6978`, and shipped in the v1.3.0 production release as the owner-approved F-036 interactive-motion extension (D-71). See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
-**T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library are implemented on `feature/t6-motion-sound` (stacked on the unmerged `fix/body-2d-map` branch). This is a post-v1.3.0 candidate; independent review and release approval remain open. See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md).
+**T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library shipped in the v1.4.0 production release (tag `v1.4.0`, workflow run `53187277329`). See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
 celebrations ~600 ms, loading cycles 1000–4000 ms; entrances `easeOut`, exits
