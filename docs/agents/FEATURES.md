@@ -110,14 +110,14 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 - **F-024** (Phase 8A core implemented; Tester-reviewed via Phase 8A/batch reviews) immersive active-exercise focus.
 - **F-025** (batch 2; Tester done) previous-performance autofill + contextual exercise suggestions.
 - **F-026** (batch 2; Tester done) quick plan/start/mark-set executor.
-- **F-027** (deferred; timing/schema contract gate) automatic set/rep timing capture.
+- **F-027** (owner approved schema v5 design/implementation 2027-01-01; post-1.2.0) automatic set/rep timing capture.
 - **F-028** (batch 2; Tester done within approved non-medical scope; owner threshold/copy/legal gates remain) form/injury-risk warnings.
 - **F-029** (first batch; Tester done; scoped local plate-color scan, user confirmation, no food naming/calories) on-device meal-photo support.
 - **F-030** (batch 2 in-session slice; Tester done; persistence/timing deferred) per-exercise and session pause/stop across timed kinds (no nutrition timer).
-- **F-031** (deferred until B-011 physical check; consent/protocol gate) shared exercise/machine queue with dual independent local logging.
-- **F-032** (deferred until B-012) startup quote/animation loading screen.
+- **F-031** (B-011 physical check reported passed 2027-01-01; post-1.2.0 under consent/protocol gate) shared exercise/machine queue with dual independent local logging.
+- **F-032** (owner approved real-boot quote loading view 2027-01-01; post-1.2.0, no artificial delay/B-012 watch) startup quote/animation loading screen.
 - **F-033** (first batch; Tester done) first-run guided tutorial with replay.
-- **F-034** (deferred until formulas stabilize) preferences-only read-only formula/explain mode.
+- **F-034** (owner approved read-only fields 2027-01-01; implement post-1.2.0) preferences-only read-only formula/explain mode.
 - **F-035** (audited/done for approved batches; [CROSS_MODULE_CONSISTENCY.md](../CROSS_MODULE_CONSISTENCY.md) + static guards; deferred features excluded) cross-module consistency matrix.
 
 See [PHASE8_PLAN.md](../PHASE8_PLAN.md) for risks, gates, and the full owner decision list.

@@ -113,6 +113,25 @@ delta; inferred import-date confidence is not displayed. No schema change and no
 engine. The headline should explicitly say this is training volume by muscle group, not muscle
 size or medical advice.
 
+
+
+### Owner decisions (2027-01-01)
+
+- **v1.2.0 release approved:** merge `develop` → `main` and publish the production v1.2.0 release
+  through the existing signed tag workflow. Owner accepted the current F-022 quote notification
+  content (attribution/license/P1.8 gate; English-only) and current F-028 scoped neutral load
+  check (25% week-prefix threshold, EN copy, Progress → Workouts, transient current-week dismiss).
+  P1.8 legal/credits/ES review, final F-028 legal/Exercise-Scientist/ES review, and B-012 owner-
+  phone confirmation remain documented gates/follow-ups for the release.
+- **F-034:** approve proposed read-only Preferences-only formula reference fields; no editing/raw
+  dumps/cheats. Post-1.2.0 work.
+- **F-027:** authorize schema v5 design/implementation for automatic set/rep timing capture;
+  dedicated timing/migration design required. Post-1.2.0 work.
+- **F-032:** implement a real-boot quote loading view (no artificial delay) now that the owner has
+  approved; post-1.2.0 with startup budget measurement.
+- **F-031:** owner reports B-011 physical two-phone check passed; proceed with shared dual
+  mode in a post-1.2.0 phase under the approved field/consent protocol.
+
 ### Required owner/Approver decisions
 
 1. **IDs/scope:** approve/collapse F-020–F-035.

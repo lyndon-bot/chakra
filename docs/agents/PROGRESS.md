@@ -1309,6 +1309,17 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — Owner release approval and remaining-wave decisions
+
+- Owner reviewed the local 1.2.0+15 candidate and approved **publishing v1.2.0 now** via develop →
+  main → tag/GitHub Actions, accepting current F-022 quote/gate content and scoped F-028 neutral
+  load-check behavior while P1.8/legal/ES and final F-028 legal/Exercise-Scientist/ES reviews stay
+  documented gates. Owner also approved F-034 read-only formula-reference fields, authorized F-027
+  schema v5 timing design/implementation, approved F-032 real-boot quote loading, and reported
+  B-011 physical check passed to proceed with F-031 post-release. — Approver — ✅
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
