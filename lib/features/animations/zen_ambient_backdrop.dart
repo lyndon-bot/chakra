@@ -6,6 +6,8 @@
 /// Ambient layers are omitted entirely when reduced motion is requested.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +15,9 @@ import 'zen_animation_package.dart';
 
 /// Immutable ambient layer metadata mirroring the T6 manifests.
 const double zenAmbientTileExtent = 512;
+
+/// Frames decoded ahead of the visible ambient frame.
+const int _ambientPrefetchAhead = 4;
 
 /// Builds the three-layer living background behind the app shell.
 class ZenAmbientBackdrop extends StatelessWidget {
@@ -27,21 +32,22 @@ class ZenAmbientBackdrop extends StatelessWidget {
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (reduceMotion) return const SizedBox.shrink();
-    return TickerMode(
-      enabled: TickerMode.valuesOf(context).enabled,
-      child: IgnorePointer(
-        child: RepaintBoundary(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              for (final package in zenAmbientAnimations)
-                _ZenAmbientLayer(
-                  key: ValueKey<String>('zen-ambient-${package.name}'),
-                  package: package,
-                  scrollOffset: scrollOffset,
-                ),
-            ],
-          ),
+    // Do not decode/prefetch ambient frames while this subtree is muted by a
+    // covered route or the launch overlay; resuming rebuilds the layers and
+    // warms them for the visible surface.
+    if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final package in zenAmbientAnimations)
+              _ZenAmbientLayer(
+                key: ValueKey<String>('zen-ambient-${package.name}'),
+                package: package,
+                scrollOffset: scrollOffset,
+              ),
+          ],
         ),
       ),
     );
@@ -66,6 +72,8 @@ class _ZenAmbientLayerState extends State<_ZenAmbientLayer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   int _frameIndex = 0;
+  bool _prefetchedInitialFrames = false;
+  final Set<int> _prefetchInFlight = <int>{};
 
   @override
   void initState() {
@@ -78,14 +86,57 @@ class _ZenAmbientLayerState extends State<_ZenAmbientLayer>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefetchedInitialFrames) return;
+    _prefetchedInitialFrames = true;
+    _prefetchAround(0);
+  }
+
+  @override
   void didUpdateWidget(covariant _ZenAmbientLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.package == widget.package) return;
     _frameIndex = 0;
+    _prefetchInFlight.clear();
     _controller
       ..stop()
       ..duration = widget.package.totalDuration
       ..repeat();
+    _prefetchAround(0);
+  }
+
+  ImageProvider _frameProvider(int index) {
+    // Match the decoder key that Image.asset(cacheWidth: 256, scale: 0.5)
+    // used previously, so prefetched frames are served from the same cache.
+    return ResizeImage.resizeIfNeeded(
+      256,
+      null,
+      ExactAssetImage(widget.package.frameAsset(index), scale: 0.5),
+    );
+  }
+
+  void _prefetchAround(int currentFrame) {
+    final package = widget.package;
+    for (var step = 1; step <= _ambientPrefetchAhead; step++) {
+      final index = (currentFrame + step) % package.frameCount;
+      _prefetchFrame(index);
+    }
+  }
+
+  void _prefetchFrame(int index) {
+    if (!mounted || !_prefetchInFlight.add(index)) return;
+    unawaited(_precacheFrame(index));
+  }
+
+  Future<void> _precacheFrame(int index) async {
+    try {
+      await precacheImage(_frameProvider(index), context);
+    } catch (_) {
+      // Prefetch is an optimization; the visible Image still loads on demand.
+    } finally {
+      _prefetchInFlight.remove(index);
+    }
   }
 
   void _onTick() {
@@ -96,6 +147,7 @@ class _ZenAmbientLayerState extends State<_ZenAmbientLayer>
     );
     if (next == _frameIndex) return;
     setState(() => _frameIndex = next);
+    _prefetchAround(next);
   }
 
   @override
@@ -137,29 +189,39 @@ class _ZenAmbientLayerState extends State<_ZenAmbientLayer>
                   child: SizedBox(
                     width: viewportWidth + zenAmbientTileExtent,
                     height: viewportHeight + zenAmbientTileExtent,
-                    child: Image.asset(
-                      package.frameAsset(_frameIndex),
-                      key: ValueKey<String>(
-                        'zen-animation-${package.name}-$_frameIndex',
-                      ),
-                      fit: BoxFit.none,
-                      alignment: Alignment.topLeft,
-                      repeat: ImageRepeat.repeat,
-                      gaplessPlayback: true,
-                      // Apply the manifest's capped opacity in the image
-                      // paint instead of a full-screen Opacity saveLayer.
-                      opacity: AlwaysStoppedAnimation<double>(opacity),
-                      // Decode these decorative layers at half resolution and
-                      // compensate with the scale so the logical 512 px tile
-                      // (and wrap bound) stays unchanged. This quarter-sized
-                      // decoded image set avoids continuous cache eviction
-                      // and keeps the living background GPU/CPU-light.
-                      cacheWidth: 256,
-                      scale: 0.5,
-                      filterQuality: FilterQuality.low,
-                      excludeFromSemantics: true,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const SizedBox.shrink(),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image(
+                          // Keep the Image element mounted across frame swaps;
+                          // changing its key would discard gapless playback
+                          // and flash an empty layer every 83 ms.
+                          key: ValueKey<String>(
+                            'zen-animation-image-${package.name}',
+                          ),
+                          image: _frameProvider(_frameIndex),
+                          fit: BoxFit.none,
+                          alignment: Alignment.topLeft,
+                          repeat: ImageRepeat.repeat,
+                          gaplessPlayback: true,
+                          // Apply the manifest's capped opacity in the image
+                          // paint instead of a full-screen Opacity saveLayer.
+                          opacity: AlwaysStoppedAnimation<double>(opacity),
+                          filterQuality: FilterQuality.low,
+                          excludeFromSemantics: true,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const SizedBox.shrink(),
+                        ),
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          child: SizedBox.shrink(
+                            key: ValueKey<String>(
+                              'zen-animation-${package.name}-$_frameIndex',
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

@@ -97,6 +97,34 @@ void main() {
       0.35,
       0.22,
     ]);
+    final stableImageKeys = [
+      'zen-animation-image-ambient_far_stars',
+      'zen-animation-image-ambient_mid_petals',
+      'zen-animation-image-ambient_near_leaves',
+    ];
+    final elementsBefore = [
+      for (final key in stableImageKeys)
+        tester.element(find.byKey(ValueKey<String>(key))),
+    ];
+    final providersBefore = [
+      for (final key in stableImageKeys)
+        tester.widget<Image>(find.byKey(ValueKey<String>(key))).image,
+    ];
+
+    await tester.pump(const Duration(milliseconds: 90));
+
+    for (var i = 0; i < stableImageKeys.length; i++) {
+      final imageFinder = find.byKey(ValueKey<String>(stableImageKeys[i]));
+      expect(tester.element(imageFinder), same(elementsBefore[i]));
+      expect(
+        tester.widget<Image>(imageFinder).image,
+        isNot(equals(providersBefore[i])),
+      );
+    }
+    expect(
+      find.byKey(const ValueKey('zen-animation-ambient_far_stars-1')),
+      findsOneWidget,
+    );
 
     scroll.value = 1000;
     await tester.pump();
@@ -131,6 +159,26 @@ void main() {
       ),
     );
     expect(find.byType(Opacity), findsNothing);
+  });
+
+  testWidgets('ambient backdrop is skipped while its ticker mode is muted', (
+    tester,
+  ) async {
+    final scroll = ValueNotifier<double>(0);
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      _wrap(
+        TickerMode(
+          enabled: false,
+          child: SizedBox(
+            width: 400,
+            height: 600,
+            child: ZenAmbientBackdrop(scrollOffset: scroll),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(Image), findsNothing);
   });
 
   testWidgets('shimmer keeps 512:320 geometry and static fallback', (

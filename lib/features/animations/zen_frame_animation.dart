@@ -8,9 +8,14 @@
 /// Ticker muting/offstage saves work through Flutter's normal [TickerMode].
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'zen_animation_package.dart';
+
+/// Frames decoded ahead of the visible frame to keep playback smooth.
+const int _zenFramePrefetchAhead = 4;
 
 /// Displays a [ZenAnimationPackage] as a sequence of bundled image frames.
 class ZenFrameAnimation extends StatefulWidget {
@@ -56,6 +61,7 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
   ZenAnimationPackage? _configuredPackage;
   Duration? _configuredDuration;
   int _frameIndex = 0;
+  final Set<int> _prefetchInFlight = <int>{};
 
   @override
   void initState() {
@@ -99,6 +105,7 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
     final package = widget.package;
     _controller.stop();
     _controller.duration = widget.durationOverride ?? package.totalDuration;
+    _prefetchInFlight.clear();
     if (_reduceMotion ?? false) {
       _frameIndex = package.reducedMotionFrame ?? 0;
       return;
@@ -108,6 +115,44 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
       _controller.repeat();
     } else {
       _controller.forward(from: 0);
+    }
+    _prefetchAround(0);
+  }
+
+  ImageProvider _frameProvider(int index) {
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final decodeWidth =
+        widget.cacheWidth ?? (widget.size * devicePixelRatio).ceil();
+    return ResizeImage.resizeIfNeeded(
+      decodeWidth,
+      null,
+      AssetImage(widget.package.frameAsset(index)),
+    );
+  }
+
+  void _prefetchAround(int currentFrame) {
+    if (_reduceMotion ?? false) return;
+    final package = widget.package;
+    for (var step = 1; step <= _zenFramePrefetchAhead; step++) {
+      var index = currentFrame + step;
+      if (package.loop) index %= package.frameCount;
+      if (index >= package.frameCount) continue;
+      _prefetchFrame(index);
+    }
+  }
+
+  void _prefetchFrame(int index) {
+    if (!mounted || !_prefetchInFlight.add(index)) return;
+    unawaited(_precacheFrame(index));
+  }
+
+  Future<void> _precacheFrame(int index) async {
+    try {
+      await precacheImage(_frameProvider(index), context);
+    } catch (_) {
+      // Prefetch is an optimization; the visible Image still loads on demand.
+    } finally {
+      _prefetchInFlight.remove(index);
     }
   }
 
@@ -120,6 +165,7 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
     );
     if (next == _frameIndex) return;
     setState(() => _frameIndex = next);
+    _prefetchAround(next);
   }
 
   void _onStatus(AnimationStatus status) {
@@ -148,24 +194,38 @@ class _ZenFrameAnimationState extends State<ZenFrameAnimation>
       // motion; the surrounding feedback keeps its static confirmation.
       return const SizedBox.shrink();
     }
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final decodeWidth =
-        widget.cacheWidth ?? (widget.size * devicePixelRatio).ceil();
     final height = widget.size / package.aspectRatio;
     return SizedBox(
       width: widget.size,
       height: height,
-      child: Image.asset(
-        package.frameAsset(frame),
-        key: ValueKey<String>('zen-animation-${package.name}-$frame'),
-        width: widget.size,
-        height: height,
-        fit: widget.fit,
-        cacheWidth: decodeWidth,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.medium,
-        excludeFromSemantics: true,
-        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image(
+            // Stable key: changing the provider must not remount the Image
+            // state, otherwise gaplessPlayback cannot retain the outgoing
+            // frame while the next one decodes.
+            key: ValueKey<String>('zen-animation-image-${package.name}'),
+            image: _frameProvider(frame),
+            width: widget.size,
+            height: height,
+            fit: widget.fit,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: SizedBox.shrink(
+              // Preserve the established per-frame key for tests/tooling
+              // without keying the Image itself.
+              key: ValueKey<String>('zen-animation-${package.name}-$frame'),
+            ),
+          ),
+        ],
       ),
     );
   }

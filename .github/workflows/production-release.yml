@@ -171,16 +171,15 @@ jobs:
 
           The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
-          ## New in v1.4.0
+          ## New in v1.4.1
 
-          - T6 interaction motion (owner-approved F-036 motion/ambient extension): a silent 3-second garden launch reveal, three ambient parallax layers (stars, drifting petals, soft leaf silhouettes), skeleton-shimmer loading cards, and a 300 ms tab mist wipe. All are local assets and honor reduced motion (final frame/static or hidden); the launch waits under reduced motion and no launch audio autoplays.
-          - Offline sound library: nine locally synthesized, license-clean WAVs for taps, toggles, tab swipes, card opens, log confirmations, chakra rewards, loopable loading, and soft errors. Sounds remain off by default, follow Android silent mode and media volume, cap gain at 0.5 under reduced motion, and never autoplay on launch.
-          - Shared muscle body maps now use the accepted 2D SVG baseline across the app (owner-directed D-72). The 3D body-atlas app assets were removed from packaging (render masters archived); the 3D avatar and exercise-technique illustrations remain.
-          - Version/build 1.4.0+19. No schema, account, permission, or network changes; the production app retains zero INTERNET permission. Existing local data (schema v5) is preserved.
+          - Animation smoothness hotfix: shared frame-sequence playback now keeps one stable Image state across frame changes with gapless playback, so the outgoing frame stays visible while the next frame decodes instead of remounting every frame and flashing blank. Four upcoming frames are decoded ahead (prefetch is skipped under reduced motion), and ambient layers are not built or prefetched while their subtree is muted by the launch overlay or a covered route. This covers T5/T6 frame animations: launch reveal, ambient layers, card shimmer, tab mist wipe, boot/loading loop, coach-marks, add burst, chakra ignite, and scoreboard idle glow.
+          - Version/build 1.4.1+20. No schema, account, permission, network, or data changes; the production app retains zero INTERNET permission. Existing local data (schema v5) is preserved.
+          - Includes v1.4.0: the silent T6 app-open garden launch reveal, three ambient parallax layers, skeleton-shimmer loading cards, 300 ms tab mist wipe, and the nine-file offline sound library with manifest-driven gains/rate limits/silent-mode rules; shared muscle body maps use the accepted 2D SVG baseline (3D avatar and exercise-technique illustrations remain).
 
           ## Keeping your local data
 
-          Updating from v1.3.0 preserves the local profile, workout logs, owner-import mapping rows,
+          Updating from v1.4.0 preserves the local profile, workout logs, owner-import mapping rows,
           weights, cardio entries, rewards, plans, and the local ledger; the local schema remains v5.
           No data is uploaded and no account is required. The owner-journal import remains an explicit
           local file-picker action.

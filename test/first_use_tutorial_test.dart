@@ -393,14 +393,13 @@ void main() {
     String tapFrame() {
       final finder = find.byWidgetPredicate(
         (widget) =>
-            widget is Image &&
             widget.key is ValueKey<String> &&
             (widget.key! as ValueKey<String>).value.startsWith(
               'zen-animation-gesture_tap-',
             ),
       );
       expect(finder, findsOneWidget);
-      return (tester.widget<Image>(finder).key! as ValueKey<String>).value;
+      return (tester.widget(finder).key! as ValueKey<String>).value;
     }
 
     final firstTapFrame = tapFrame();
