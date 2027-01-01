@@ -401,9 +401,11 @@ abstract interface class WorkoutSessionRepository {
   /// Replaces a set's fields.
   ///
   /// Automatic timing is never created or replaced by an update. An existing
-  /// completed set keeps its stored [WorkoutSet.timingActiveMs] and rep rows;
-  /// changing it to incomplete clears both. Existing incomplete sets stay
-  /// untimed when completed by an edit.
+  /// completed set keeps its stored [WorkoutSet.timingActiveMs]; stored rep
+  /// rows survive only while the saved rep count still matches their count.
+  /// Changing reps preserves timing but clears mismatched rep rows; changing
+  /// the set to incomplete clears both. Existing incomplete sets stay untimed
+  /// when completed by an edit.
   Future<void> updateSet(int setId, WorkoutSetDraft draft);
 
   /// Marks a set completed at [completedAtUtc] (UTC).

@@ -661,7 +661,9 @@ SharedWorkoutMessage? decodeSharedWorkoutMessage(String line) {
       );
     }
     return null;
-  } on FormatException {
+  } catch (_) {
+    // Wire input is untrusted Bluetooth data. Any malformed/unexpected value
+    // must be rejected instead of escaping to the transport listener.
     return null;
   }
 }
