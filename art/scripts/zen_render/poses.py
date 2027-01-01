@@ -435,7 +435,35 @@ STRIDE_B = _merge(
     },
 )
 
+
+# --- Ab rollout (kneeling, arms extend forward) -------------------------------
+ROLLOUT_START = {
+    "__pelvis_loc__": (0.0, 0.1, 2.55),
+    "pelvis": (8.0, 0.0, 0.0),
+    "spine": (20.0, 0.0, 0.0),
+    "hip_L": (-12.0, 0.0, 0.0),
+    "hip_R": (-12.0, 0.0, 0.0),
+    "knee_L": (95.0, 0.0, 0.0),
+    "knee_R": (95.0, 0.0, 0.0),
+    "ankle_L": (35.0, 0.0, 0.0),
+    "ankle_R": (35.0, 0.0, 0.0),
+    "shoulder_L": (-75.0, 8.0, 0.0),
+    "shoulder_R": (-75.0, -8.0, 0.0),
+    "elbow_L": (-10.0, 0.0, 0.0),
+    "elbow_R": (-10.0, 0.0, 0.0),
+}
+ROLLOUT_PEAK = _merge(
+    ROLLOUT_START,
+    {
+        "__pelvis_loc__": (0.0, 0.3, 2.15),
+        "spine": (32.0, 0.0, 0.0),
+        "shoulder_L": (-112.0, 8.0, 0.0),
+        "shoulder_R": (-112.0, -8.0, 0.0),
+    },
+)
+
 # Family table: name → (start, peak, prop, camera_yaw_deg, camera_z, ortho_scale)
+
 FAMILIES: dict[str, dict] = {
     "bench_press": {
         "start": BENCH_PRESS_START, "peak": BENCH_PRESS_PEAK,
@@ -504,6 +532,10 @@ FAMILIES: dict[str, dict] = {
     "swing": {
         "start": SWING_START, "peak": SWING_PEAK,
         "prop": "kettlebell", "yaw": -12.0, "cam_z": 5.4, "scale": 11.6,
+    },
+    "rollout": {
+        "start": ROLLOUT_START, "peak": ROLLOUT_PEAK,
+        "prop": None, "yaw": -16.0, "cam_z": 3.0, "scale": 9.5,
     },
     "wrist_grip": {
         "start": FARMER_START, "peak": FARMER_PEAK,

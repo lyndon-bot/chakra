@@ -62,14 +62,19 @@ regenerable from the branch.
 
 ### Exercise imagery
 - 199 `start`/`peak` pairs + 13 `main` singles, 512×512 WebP q90, matching
-  the current `repdb/` naming exactly.
-- `family_map.json` records slug → pose family (curl, squat, hinge, press,
-  row, pull-up, fly, lunge, leg-machine, crunch, bridge, push-up, swing,
-  carry, floor-stretch, cardio, …) with equipment props (barbell, dumbbells,
-  kettlebell, bench, pull-up frame, cable column).
+  the current `repdb/` naming exactly (1:1 with the 411 source files).
+- `family_map.json` records slug → pose family (22 families: curl, squat,
+  hinge, press, row, pull-up, fly, lunge, leg-machine, calf, crunch, bridge,
+  push-up, swing, carry, rollout, childs-pose, seated-twist, standing-stretch,
+  cardio, triceps, lateral-raise) with equipment props (barbell, dumbbells,
+  kettlebell, ab wheel, bench, pull-up frame, cable column).
 - Stylized warm mannequin on warm-paper backdrop — intentionally iconic, not
   photographic. If the Approver prefers the real photos to stay, this package
   can instead serve the wiki/how-to detail pages.
+- Mapping caveats (spot-check before integration): `pistol-squat` uses the
+  generic two-leg squat pose; `donkey-calf-raise` rides the leg-machine
+  family; bodyweight squat variants carry no bar via `PROP_OVERRIDE`;
+  `barbell-ab-rollout`/`ab-wheel-rollout` use the kneeling rollout pose.
 
 ## 3. Integration checklist for the implementing agent
 

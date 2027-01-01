@@ -40,6 +40,7 @@ FAM_PATTERNS: list[tuple[str, str]] = [
     ("lunge", r"lunge|step-up|split-squat|box-jump"),
     ("leg_machine", r"leg-curl|leg-extension|calf-raise|hip-adduction"),
     ("calf_raise", r"seated-calf|standing-calf"),
+    ("rollout", r"ab-wheel-rollout|ab-rollout"),
     ("crunch", r"crunch|sit-up|ab-wheel|plank|leg-raise|russian-twist|mountain-climber|dead-bug|heel-touches|flutter-kicks|scissor-kicks|cocoon|bench-leg-pull-in|hanging-knee-raise|hanging-pike|inchworm"),
     ("hip_thrust", r"glute-bridge|hip-thrust|donkey|kickback"),
     ("push_up", r"push-up|pushup|burpee"),
@@ -133,6 +134,12 @@ def build_props(coll, kind: str | None, bench: bool, objs) -> list:
         mid = (objs["wrist_L"].matrix_world.translation + objs["wrist_R"].matrix_world.translation) / 2.0
         kb.location = (mid.x, mid.y, mid.z - 0.3)
         made.append(kb)
+    elif kind == "ab_wheel":
+        wheel = props.ab_wheel(coll)
+        bpy.context.view_layer.update()
+        mid = (objs["wrist_L"].matrix_world.translation + objs["wrist_R"].matrix_world.translation) / 2.0
+        wheel.location = (mid.x, mid.y, 0.16)
+        made.append(wheel)
     elif kind == "pullup_frame":
         made.append(props.pullup_frame(coll))
     elif kind == "cable":
@@ -234,6 +241,12 @@ def main() -> None:
     outroot = os.path.abspath(args.outroot)
     os.makedirs(outroot, exist_ok=True)
     mapping: dict[str, str] = {}
+    PROP_OVERRIDE = {
+        "ab-wheel-rollout": "ab_wheel", "barbell-ab-rollout": "barbell",
+        "bodyweight-squat": None, "jump-squat": None, "pistol-squat": None,
+        "sissy-squat": None, "goblet-squat": "kettlebell", "db-squat": "dumbbells",
+        "dumbbell-split-squat": "dumbbells", "kettlebell-pistol-squat": "kettlebell",
+    }
 
     for slug in slugs:
         fam_name = slug_family(slug)
@@ -258,7 +271,7 @@ def main() -> None:
             # Rebuild props per phase (positions depend on pose).
             for o in list(prop_coll.objects):
                 bpy.data.objects.remove(o, do_unlink=True)
-            build_props(prop_coll, fam.get("prop"), bool(fam.get("bench")), objs)
+            build_props(prop_coll, PROP_OVERRIDE.get(slug, fam.get("prop")), bool(fam.get("bench")), objs)
             bpy.context.view_layer.update()
             scene.render.filepath = os.path.join(outroot, f"{slug}-{phase}.webp")
             bpy.ops.render.render(write_still=True)
