@@ -8,6 +8,7 @@ import 'package:zen_monkey/data/repositories/drift_workout_plan_repository.dart'
 import 'package:zen_monkey/data/repositories/drift_workout_session_repository.dart';
 import 'package:zen_monkey/data/repositories/local_day.dart';
 import 'package:zen_monkey/data/repositories/repository_types.dart';
+import 'package:zen_monkey/data/repositories/workout_session_repository.dart';
 import 'package:zen_monkey/data/repositories/workout_types.dart';
 import 'package:zen_monkey/features/workout/exercise_library_page.dart';
 import 'package:zen_monkey/features/workout/workout_module_page.dart';
@@ -104,6 +105,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
+  }
+
+  Future<void> settleDrift(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
   }
 
   testWidgets(
@@ -263,22 +274,31 @@ void main() {
 
     expect(find.text('Leg Press'), findsAtLeastNWidgets(1));
 
-    await tester.enterText(
-      find.byKey(const ValueKey('workout.session.duration')),
-      '35',
+    // Saving a set auto-starts the rest timer with ±15s and skip controls.
+    expect(find.byKey(const ValueKey('workout.rest.pill')), findsOneWidget);
+    expect(find.text('01:30'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('workout.rest.plus')));
+    await tester.pumpAndSettle();
+    expect(find.text('01:45'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('workout.rest.minus')));
+    await tester.pumpAndSettle();
+    expect(find.text('01:30'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('workout.rest.skip')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rest complete'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('workout.rest.remaining')))
+          .data,
+      '00:00',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey('workout.session.rpe')),
-      '8',
-    );
+
+    // Focus/Gym Mode tracks duration with the app timer. Advance the
+    // injected clock to simulate a 35-minute session; the finish action
+    // persists the computed minutes without a manual duration field.
+    env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(minutes: 35)));
     await tester.pump();
     final finish = find.byKey(const ValueKey('workout.session.finish'));
-    await tester.scrollUntilVisible(
-      finish,
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
     await tester.tap(finish);
     await tester.pumpAndSettle();
 
@@ -295,7 +315,8 @@ void main() {
       final detail = await env.sessions.readSession(sessions.single.id);
       expect(detail, isNotNull);
       expect(detail!.session.durationMin, 35);
-      expect(detail.session.rpe, 8);
+      // RPE is edited later in history; focus mode records duration itself.
+      expect(detail.session.rpe, isNull);
       final set = detail.sets.single;
       expect(set.exerciseId, 'Leg_Press');
       expect(set.reps, 10);
@@ -435,6 +456,128 @@ void main() {
       find.text('This exercise is not available in the approved library.'),
       findsOneWidget,
     );
+    await disposeModule(tester);
+  });
+
+  testWidgets('gym mode elapsed timer pauses and resumes without drift', (
+    tester,
+  ) async {
+    final env = createEnv();
+    await pumpModule(tester, env, initialSection: WorkoutSection.log);
+    await tester.tap(find.byKey(const ValueKey('workout.log.start')));
+    await settleDrift(tester);
+
+    final elapsedFinder = find.byKey(const ValueKey('workout.mode.elapsed'));
+    expect(tester.widget<Text>(elapsedFinder).data, '00:00');
+
+    env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(seconds: 65)));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(tester.widget<Text>(elapsedFinder).data, '01:05');
+
+    await tester.tap(find.byKey(const ValueKey('workout.session.pause')));
+    await tester.pumpAndSettle();
+    env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(seconds: 30)));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(tester.widget<Text>(elapsedFinder).data, '01:05');
+
+    await tester.tap(find.byKey(const ValueKey('workout.session.pause')));
+    await tester.pumpAndSettle();
+    env.clock.set(nowUtc: env.clock.nowUtc().add(const Duration(seconds: 30)));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(tester.widget<Text>(elapsedFinder).data, '01:35');
+
+    await tester.tap(find.byKey(const ValueKey('workout.session.discard')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Discard'));
+    await settleDrift(tester);
+    await disposeModule(tester);
+  });
+
+  testWidgets('gym mode system back asks before leaving an active session', (
+    tester,
+  ) async {
+    final env = createEnv();
+    await pumpModule(tester, env, initialSection: WorkoutSection.log);
+    await tester.tap(find.byKey(const ValueKey('workout.log.start')));
+    await settleDrift(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this workout?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Discard'));
+    await settleDrift(tester);
+
+    await tester.runAsync(() async {
+      final sessions = await env.sessions
+          .watchSessions(
+            dateRange: LocalDateRange(
+              start: LocalDate(2026, 12, 1),
+              end: LocalDate(2026, 12, 31),
+            ),
+          )
+          .first;
+      expect(sessions, isEmpty);
+    });
+    await disposeModule(tester);
+  });
+
+  testWidgets('history editing keeps manual duration, RPE, and notes', (
+    tester,
+  ) async {
+    final env = createEnv();
+    late int sessionId;
+    await tester.runAsync(() async {
+      sessionId = await env.sessions.recordSession(
+        WorkoutSessionDraft(
+          planId: null,
+          kind: WorkoutKind.strength,
+          localDate: LocalDate(2026, 12, 30),
+          startedAtUtc: env.clock.nowUtc(),
+          durationMin: 20,
+          effortTier: EffortTier.steady,
+          rpe: 8,
+          notes: 'Original note',
+          origin: RecordOrigin.manual,
+        ),
+      );
+    });
+    await pumpModule(tester, env, initialSection: WorkoutSection.log);
+
+    await tester.tap(find.byKey(ValueKey('workout.session.card.$sessionId')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('workout.session.duration')),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('workout.session.duration')),
+      '25',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('workout.session.rpe')),
+      '7.5',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('workout.session.notes')),
+      'Edited in history',
+    );
+    await tester.pump();
+    final finish = find.byKey(const ValueKey('workout.session.finish'));
+    await tester.ensureVisible(finish);
+    await tester.pumpAndSettle();
+    await tester.tap(finish);
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async {
+      final detail = await env.sessions.readSession(sessionId);
+      expect(detail, isNotNull);
+      expect(detail!.session.durationMin, 25);
+      expect(detail.session.rpe, 7.5);
+      expect(detail.session.notes, 'Edited in history');
+    });
     await disposeModule(tester);
   });
 }

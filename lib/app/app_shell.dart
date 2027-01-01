@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/repositories/exercise_library_repository.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
@@ -8,6 +9,8 @@ import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/local_profile_reset.dart';
+import '../data/repositories/localization_repository.dart';
+import '../domain/hydration/hydration_service.dart';
 import '../data/repositories/meal_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/repositories/sleep_repository.dart';
@@ -16,11 +19,13 @@ import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
 import '../domain/avatar/monkey_appearance.dart';
 import '../features/milestones/milestones_quotes_page.dart';
+import '../features/nutrition/meal_editor_page.dart';
 import '../features/nutrition/nutrition_module_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/profile/profile_settings_page.dart';
 import '../features/sleep_water/sleep_water_module_page.dart';
 import '../features/workout/workout_module_page.dart';
+import '../features/workout/workout_session_page.dart';
 import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_tokens.dart';
 import 'app_screens.dart';
@@ -116,14 +121,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     AppScreens.wellbeing,
     AppScreens.profile,
   ];
-  static const List<String> _labels = [
-    'Home',
-    'Training',
-    'Nutrition',
-    'Wellbeing',
-    'Profile',
-  ];
-
   int _tabIndex = 0;
 
   @override
@@ -195,6 +192,68 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _openMealEditor() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => MealEditorPage(
+          mealRepository: widget.mealRepository,
+          localDayService: widget.localDayService,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addWaterCup() async {
+    try {
+      await HydrationService(
+        hydrationRepository: widget.hydrationRepository,
+        localDayService: widget.localDayService,
+      ).logOneCup();
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('One cup added for today.')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not add a cup right now.')),
+      );
+    }
+  }
+
+  Future<void> _openWorkoutMode() async {
+    try {
+      final vocabulary =
+          widget.workoutVocabulary ?? await WorkoutVocabulary.load();
+      final catalog =
+          widget.workoutCatalog ??
+          await widget.exerciseTaxonomy.readCatalog(locale: kDefaultLocale);
+      if (!mounted) return;
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => WorkoutSessionPage(
+            sessionRepository: widget.workoutSessionRepository,
+            planRepository: widget.workoutPlanRepository,
+            library: widget.exerciseLibrary,
+            catalog: catalog,
+            localDayService: widget.localDayService,
+            vocabulary: vocabulary,
+            locale: kDefaultLocale,
+            ownerImporter: widget.integrations.ownerJournalImporter,
+            focusMode: true,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The workout content is unavailable right now.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
@@ -207,11 +266,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         exerciseTaxonomy: widget.exerciseTaxonomy,
         goalRepository: widget.integrations.goalRepository,
         goalService: widget.integrations.goalService,
+        quoteRepository: widget.integrations.quoteRepository,
         exerciseWiki: widget.exerciseWiki,
         weightRepository: widget.integrations.weightRepository,
         workoutSessionRepository: widget.workoutSessionRepository,
         weightUnit: widget.profile.weightUnit,
         appearanceSeed: monkeyAppearanceSeedForProfile(widget.profile),
+        onStartWorkout: _openWorkoutMode,
+        onLogMeal: _openMealEditor,
+        onAddWater: _addWaterCup,
       ),
       WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,
@@ -249,55 +312,110 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.spa_outlined, size: 20, color: ZenColors.brand),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                _labels[_tabIndex],
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: ZenColors.surface,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: _ZenTabStack(index: _tabIndex, children: pages),
+        ),
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: ZenColors.surface,
+            border: Border(top: BorderSide(color: ZenColors.line, width: 0.8)),
+            boxShadow: [
+              BoxShadow(
+                color: ZenColors.shadow,
+                blurRadius: 24,
+                offset: Offset(0, -4),
               ),
-            ),
-          ],
+            ],
+          ),
+          child: NavigationBar(
+            selectedIndex: _tabIndex,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            onDestinationSelected: _selectTab,
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.fitness_center_outlined),
+                selectedIcon: Icon(Icons.fitness_center_rounded),
+                label: 'Training',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.restaurant_outlined),
+                selectedIcon: Icon(Icons.restaurant_rounded),
+                label: 'Nutrition',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.self_improvement_outlined),
+                selectedIcon: Icon(Icons.self_improvement_rounded),
+                label: 'Wellbeing',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
-      body: IndexedStack(index: _tabIndex, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: _selectTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+    );
+  }
+}
+
+/// State-preserving animated tab stack.
+///
+/// All five destinations remain mounted (like `IndexedStack`) so streams,
+/// scroll positions, and in-progress local state survive tab changes. The
+/// incoming destination fades/slides in; inactive destinations ignore pointer
+/// events, hide semantics, and pause their tickers.
+class _ZenTabStack extends StatelessWidget {
+  const _ZenTabStack({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < children.length; i++)
+          Offstage(
+            offstage: i != index,
+            child: TickerMode(
+              enabled: i == index,
+              child: AnimatedOpacity(
+                opacity: i == index ? 1 : 0,
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                child: AnimatedSlide(
+                  offset: i == index ? Offset.zero : const Offset(0, 0.018),
+                  duration: duration,
+                  curve: Curves.easeOutCubic,
+                  child: children[i],
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.fitness_center_outlined),
-            selectedIcon: Icon(Icons.fitness_center),
-            label: 'Training',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.restaurant_outlined),
-            selectedIcon: Icon(Icons.restaurant),
-            label: 'Nutrition',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.self_improvement_outlined),
-            selectedIcon: Icon(Icons.self_improvement),
-            label: 'Wellbeing',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

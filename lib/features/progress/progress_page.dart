@@ -20,6 +20,7 @@ import '../../domain/cardio/cardio_points.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import 'workout_progress_tab.dart';
 
 /// Body & Cardio progress page.
 class ProgressPage extends StatelessWidget {
@@ -30,6 +31,7 @@ class ProgressPage extends StatelessWidget {
     required this.sessionRepository,
     required this.localDayService,
     required this.preferredWeightUnit,
+    this.initialTabIndex = 0,
   });
 
   /// Local weight/body-composition repository.
@@ -44,14 +46,19 @@ class ProgressPage extends StatelessWidget {
   /// User's preferred display unit.
   final WeightUnit preferredWeightUnit;
 
+  /// Initial tab: 0 = Body, 1 = Cardio, 2 = Workouts.
+  final int initialTabIndex;
+
   @override
   Widget build(BuildContext context) {
+    final initial = initialTabIndex.clamp(0, 2);
     return DefaultTabController(
-      length: 2,
+      length: 3,
+      initialIndex: initial,
       child: Scaffold(
         key: const ValueKey('progress.page'),
         appBar: AppBar(
-          title: const Text('Body & cardio'),
+          title: const Text('Progress'),
           bottom: const TabBar(
             tabs: [
               Tab(
@@ -63,6 +70,11 @@ class ProgressPage extends StatelessWidget {
                 key: ValueKey('progress.tab.cardio'),
                 text: 'Cardio',
                 icon: Icon(Icons.directions_run_outlined),
+              ),
+              Tab(
+                key: ValueKey('progress.tab.workouts'),
+                text: 'Workouts',
+                icon: Icon(Icons.bar_chart_rounded),
               ),
             ],
           ),
@@ -77,6 +89,10 @@ class ProgressPage extends StatelessWidget {
             _CardioTab(
               repository: sessionRepository,
               localDay: localDayService,
+            ),
+            WorkoutProgressTab(
+              sessionRepository: sessionRepository,
+              localDayService: localDayService,
             ),
           ],
         ),

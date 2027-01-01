@@ -100,4 +100,48 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
   });
+
+  testWidgets('Workouts tab shows empty workout progress state', (
+    tester,
+  ) async {
+    final db = openMemoryDatabase();
+    addTearDown(db.close);
+    final localDay = FixedLocalDayService();
+    final weightRepository = DriftWeightRepository(db, localDay);
+    final sessionRepository = DriftWorkoutSessionRepository(
+      db,
+      localDayService: localDay,
+      exerciseReferences: AssetExerciseDataSource(),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildZenTheme(),
+        home: ProgressPage(
+          weightRepository: weightRepository,
+          sessionRepository: sessionRepository,
+          localDayService: localDay,
+          preferredWeightUnit: WeightUnit.kg,
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('progress.tab.workouts')));
+    await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, find.text('Workout totals'));
+    expect(
+      find.byKey(const ValueKey('workout.progress.summary')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('workout.progress.empty')),
+      findsOneWidget,
+    );
+    expect(find.text('Sessions'), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+  });
 }

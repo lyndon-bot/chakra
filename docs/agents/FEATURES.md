@@ -95,3 +95,29 @@ Additional known gaps/decisions:
 - A feature can move to `done` only after Tester or Approver verification; code completion alone is
   not sign-off.
 - No worker may create an F-ID. Return proposed features to the Planner.
+
+## Owner-requested feature wave (2026-12-31; proposed F-020–F-035, risk-gated)
+
+The owner requested the following wave during the Phase 8 facelift review. The Planner proposed
+IDs F-020–F-035 and the Design/UX role supplied interaction specs; these IDs are **not
+Tester/Approver-approved for code dispatch beyond the safe Phase 8A facelift**. High-risk items
+need explicit owner decisions recorded in [PHASE8_PLAN.md](../PHASE8_PLAN.md).
+
+- F-020 haptic-first feedback service (no custom audio near-term).
+- F-021 logged-activity confirmation + authoritative points/balance reveal.
+- F-022 opt-in local daily-wisdom notification (not server push; permission/content gate).
+- F-023 muscle-group training-load/volume drill-down (not muscle-size claim).
+- F-024 immersive active-exercise focus refinement (gap-review Gym Mode).
+- F-025 previous-performance autofill + contextual exercise suggestions.
+- F-026 quick plan/start/mark-set executor.
+- F-027 automatic set/rep timing capture (timing contract/migration gate).
+- F-028 form/injury-risk warnings (blocked: no medical/injury data or form sensors; legal/safety gate).
+- F-029 on-device meal-photo recognition (blocked/pending licensed model + camera/backup/privacy).
+- F-030 per-exercise and session pause/stop across timed kinds (no nutrition timer).
+- F-031 shared exercise/machine queue with dual independent local logging (B-011/consent/protocol gate).
+- F-032 startup quote/animation loading screen (do not add before B-012 startup measurement).
+- F-033 first-run guided tutorial with replay.
+- F-034 preferences-only read-only formula/explain mode.
+- F-035 cross-module consistency matrix (only approved pieces).
+
+See [PHASE8_PLAN.md](../PHASE8_PLAN.md) for risks, gates, and the full owner decision list.

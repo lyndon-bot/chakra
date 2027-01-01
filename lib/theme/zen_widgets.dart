@@ -27,8 +27,15 @@ class ZenCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: ZenColors.line),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: ZenColors.line.withValues(alpha: 0.8)),
+        boxShadow: const [
+          BoxShadow(
+            color: ZenColors.shadow,
+            blurRadius: 22,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -101,10 +108,18 @@ class ZenInfoCard extends StatelessWidget {
   }
 }
 
-/// Page heading with an optional supporting line.
+/// Page heading with a single large title, optional eyebrow, supporting line,
+/// and an optional trailing widget. Every top-level destination uses exactly
+/// one of these instead of a second shell AppBar heading.
 class ZenPageHeading extends StatelessWidget {
   /// Creates a page heading.
-  const ZenPageHeading({super.key, required this.title, this.subtitle});
+  const ZenPageHeading({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.eyebrow,
+    this.trailing,
+  });
 
   /// Visible heading text.
   final String title;
@@ -112,30 +127,59 @@ class ZenPageHeading extends StatelessWidget {
   /// Optional supporting text.
   final String? subtitle;
 
+  /// Optional small uppercase context line above the title.
+  final String? eyebrow;
+
+  /// Optional trailing action or status widget aligned with the title.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final textTheme = Theme.of(context).textTheme;
+    final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (eyebrow != null) ...[
+          Text(
+            eyebrow!.toUpperCase(),
+            style: textTheme.labelSmall?.copyWith(
+              color: ZenColors.brandDeep,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         Semantics(
           header: true,
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              height: 1.1,
+            ),
           ),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 8),
           Text(
             subtitle!,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            style: textTheme.bodyMedium?.copyWith(
               color: ZenColors.muted,
-              height: 1.4,
+              height: 1.45,
             ),
           ),
         ],
+      ],
+    );
+    if (trailing == null) return heading;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: heading),
+        const SizedBox(width: 12),
+        trailing!,
       ],
     );
   }
@@ -144,22 +188,34 @@ class ZenPageHeading extends StatelessWidget {
 /// Section label used inside cards and forms.
 class ZenSectionTitle extends StatelessWidget {
   /// Creates a section title.
-  const ZenSectionTitle(this.title, {super.key});
+  const ZenSectionTitle(this.title, {super.key, this.trailing});
 
   /// Visible section title.
   final String title;
 
+  /// Optional trailing action.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final label = Semantics(
       header: true,
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           color: ZenColors.brandDeep,
+          letterSpacing: -0.1,
         ),
       ),
+    );
+    if (trailing == null) return label;
+    return Row(
+      children: [
+        Expanded(child: label),
+        const SizedBox(width: 8),
+        trailing!,
+      ],
     );
   }
 }

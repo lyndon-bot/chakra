@@ -7,6 +7,7 @@ import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'quote_card_view.dart';
+import 'quotes_library_page.dart';
 
 /// Standalone integration entrypoint for P2.6 milestone and quote cards.
 ///
@@ -211,6 +212,25 @@ class _MilestonesQuotesViewState extends State<MilestonesQuotesView> {
           style: textTheme.bodyLarge?.copyWith(
             color: ZenColors.muted,
             height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('milestones-browse-quotes'),
+            onPressed: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => QuotesLibraryPage(
+                    quoteRepository: widget.quoteRepository,
+                    initialLocale: _locale,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.library_books_outlined, size: 18),
+            label: const Text('Browse quote library'),
           ),
         ),
         const SizedBox(height: 16),

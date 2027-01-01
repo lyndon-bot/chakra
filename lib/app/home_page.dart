@@ -21,6 +21,7 @@ import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/goal_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/localization_repository.dart';
+import '../data/repositories/quote_repository.dart';
 import '../data/repositories/repository_types.dart';
 import '../data/repositories/weight_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
@@ -36,6 +37,8 @@ import '../features/charts/charts_module_view.dart';
 import '../features/economy/economy_scoreboard_page.dart';
 import '../features/encouragement/encouragement_card.dart';
 import '../features/goals/goals_module_view.dart';
+import '../features/milestones/daily_quote_card.dart';
+import '../features/milestones/quotes_library_page.dart';
 import '../features/insights/insights.dart';
 import '../features/progress/progress_page.dart';
 import '../features/wiki/wiki_views.dart';
@@ -56,11 +59,15 @@ class HomePage extends StatefulWidget {
     required this.exerciseTaxonomy,
     required this.goalRepository,
     required this.goalService,
+    required this.quoteRepository,
     this.exerciseWiki,
     this.weightRepository,
     this.workoutSessionRepository,
     this.weightUnit = WeightUnit.kg,
     this.appearanceSeed = 0,
+    this.onStartWorkout,
+    this.onLogMeal,
+    this.onAddWater,
   });
 
   /// P2.4 avatar domain service.
@@ -87,6 +94,9 @@ class HomePage extends StatefulWidget {
   /// P2.8 D-08 goals domain service.
   final GoalService goalService;
 
+  /// Local accepted quote repository used by the daily reflection card.
+  final QuoteRepository quoteRepository;
+
   /// Optional local exercise/muscle wiki repository (P2.12). When present,
   /// heatmap cells open canonical muscle-group wiki sheets.
   final ExerciseWikiRepository? exerciseWiki;
@@ -103,6 +113,15 @@ class HomePage extends StatefulWidget {
   /// Stable per-profile seed for the data-driven monkey appearance.
   final int appearanceSeed;
 
+  /// Opens the dedicated workout focus mode from the Home quick action.
+  final VoidCallback? onStartWorkout;
+
+  /// Opens the meal color editor from the Home quick action.
+  final VoidCallback? onLogMeal;
+
+  /// Logs one manual cup from the Home quick action.
+  final VoidCallback? onAddWater;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -113,20 +132,20 @@ class _HomePageState extends State<HomePage> {
   int _chartsGeneration = 0;
   bool _refreshingAvatar = false;
   Object? _avatarError;
-  late Future<MonkeyActivitySnapshot> _monkeyActivityFuture;
+  late Future<_HomeGlance> _glanceFuture;
 
   @override
   void initState() {
     super.initState();
     _avatarStream = widget.avatarService.watchState();
-    _monkeyActivityFuture = _loadMonkeyActivity();
+    _glanceFuture = _loadHomeGlance();
     _invalidationSubscription = widget.analyticsEngine.source.invalidations
         .listen(
           (_) {
             if (!mounted) return;
             setState(() {
               _chartsGeneration++;
-              _monkeyActivityFuture = _loadMonkeyActivity();
+              _glanceFuture = _loadHomeGlance();
             });
           },
           onError: (Object error, StackTrace stackTrace) {
@@ -135,41 +154,42 @@ class _HomePageState extends State<HomePage> {
         );
   }
 
-  Future<MonkeyActivitySnapshot> _loadMonkeyActivity() async {
+  Future<_HomeGlance> _loadHomeGlance() async {
     final today = widget.localDayService.localDateAt(
       widget.localDayService.nowUtc(),
     );
-    var streak = 0;
+    int? balance;
+    int? streak;
     var completedPractice = 0;
     try {
       final scoreboard = await widget.economyRepository.readScoreboard(
         today: today,
       );
+      balance = scoreboard.balance;
       streak = scoreboard.currentWorkoutStreak;
       completedPractice = scoreboard.completedPracticeCount;
     } catch (_) {
-      // Appearance falls back to empty scoreboard activity.
+      // Leave header values unknown instead of presenting a false zero.
     }
     var strength = 0;
     var cardio = 0;
     var mobility = 0;
     var other = 0;
+    var recentSessions = const <WorkoutSession>[];
+    int? sessionsLast7;
+    int? minutesLast7;
+    int? sessionsWithDurationLast7;
     final repository = widget.workoutSessionRepository;
     if (repository != null) {
       try {
-        final startUtc = DateTime.utc(
-          today.year,
-          today.month,
-          today.day,
-        ).subtract(const Duration(days: 29));
+        final startDate = _homeAddDays(today, -29);
         final sessions = await repository
             .watchSessions(
-              dateRange: LocalDateRange(
-                start: LocalDate(startUtc.year, startUtc.month, startUtc.day),
-                end: today,
-              ),
+              dateRange: LocalDateRange(start: startDate, end: today),
             )
             .first;
+        final weekStart = _homeAddDays(today, -6);
+        final recent = <WorkoutSession>[];
         for (final session in sessions) {
           switch (session.kind) {
             case WorkoutKind.strength:
@@ -181,18 +201,53 @@ class _HomePageState extends State<HomePage> {
             case WorkoutKind.other:
               other++;
           }
+          if (session.localDate.isBefore(weekStart) ||
+              session.localDate.isAfter(today)) {
+            continue;
+          }
+          final detail = await repository.readSession(session.id);
+          if (detail == null) continue;
+          // An empty in-progress row is not a completed/logged session for
+          // the header or momentum card. Rows with time or any completed set
+          // remain honest, including owner-imported sessions without timers.
+          if (detail.session.durationMin == null &&
+              !detail.sets.any((set) => set.isCompleted)) {
+            continue;
+          }
+          recent.add(detail.session);
         }
+        recentSessions = List.unmodifiable(recent);
+        sessionsLast7 = recent.length;
+        var minutes = 0;
+        var withDuration = 0;
+        for (final session in recent) {
+          final duration = session.durationMin;
+          if (duration != null) {
+            minutes += duration;
+            withDuration++;
+          }
+        }
+        minutesLast7 = minutes;
+        sessionsWithDurationLast7 = withDuration;
       } catch (_) {
-        // Activity counts are visual-only and optional.
+        // Session data is unavailable; keep these values unknown.
       }
     }
-    return MonkeyActivitySnapshot(
-      workoutStreak: streak,
-      completedPracticeCount: completedPractice,
-      strengthSessions: strength,
-      cardioSessions: cardio,
-      mobilitySessions: mobility,
-      otherSessions: other,
+    return _HomeGlance(
+      activity: MonkeyActivitySnapshot(
+        workoutStreak: streak ?? 0,
+        completedPracticeCount: completedPractice,
+        strengthSessions: strength,
+        cardioSessions: cardio,
+        mobilitySessions: mobility,
+        otherSessions: other,
+      ),
+      balance: balance,
+      currentWorkoutStreak: streak,
+      sessionsLast7: sessionsLast7,
+      minutesLast7: minutesLast7,
+      sessionsWithDurationLast7: sessionsWithDurationLast7,
+      recentSessions: recentSessions,
     );
   }
 
@@ -221,44 +276,107 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Future<void> _openProgress(int initialTabIndex) async {
+    final weight = widget.weightRepository;
+    final sessions = widget.workoutSessionRepository;
+    if (weight == null || sessions == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ProgressPage(
+          weightRepository: weight,
+          sessionRepository: sessions,
+          localDayService: widget.localDayService,
+          preferredWeightUnit: widget.weightUnit,
+          initialTabIndex: initialTabIndex,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openQuoteLibrary() {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => QuotesLibraryPage(
+          quoteRepository: widget.quoteRepository,
+          initialLocale: kDefaultLocale,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return SingleChildScrollView(
-      key: const Key('home-dashboard'),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ZenPageHeading(
-            title: 'Home',
-            subtitle:
-                'Your local practice at a glance. Nothing here leaves this '
-                'device.',
-          ),
-          const SizedBox(height: 20),
-          Semantics(
-            header: true,
-            child: const ZenSectionTitle('Monkey avatar'),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'A calm companion shaped by your recent logs. Missing data '
-            'stays visible as not enough data.',
-            style: textTheme.bodySmall?.copyWith(
-              color: ZenColors.muted,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 12),
-          KeyedSubtree(
-            key: const Key('home-avatar-section'),
-            child: StreamBuilder<AvatarDerivedState?>(
-              stream: _avatarStream,
-              builder: (context, snapshot) {
-                return FutureBuilder<MonkeyActivitySnapshot>(
-                  future: _monkeyActivityFuture,
-                  builder: (context, activitySnapshot) {
+    final today = widget.localDayService.localDateAt(
+      widget.localDayService.nowUtc(),
+    );
+    return FutureBuilder<_HomeGlance>(
+      future: _glanceFuture,
+      builder: (context, glanceSnapshot) {
+        final glance = glanceSnapshot.data;
+        return SingleChildScrollView(
+          key: const Key('home-dashboard'),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ZenPageHeading(
+                eyebrow: _homeDateLabel(today),
+                title: 'Home',
+                subtitle:
+                    'Your local practice at a glance. Nothing here leaves '
+                    'this device.',
+              ),
+              const SizedBox(height: 18),
+              _TodayHero(
+                glance: glance,
+                onStartWorkout: widget.onStartWorkout,
+                onLogMeal: widget.onLogMeal,
+                onAddWater: widget.onAddWater,
+              ),
+              const SizedBox(height: 22),
+              ZenReveal(
+                delay: const Duration(milliseconds: 40),
+                child: DailyQuoteCard(
+                  key: const Key('home-daily-quote'),
+                  quoteRepository: widget.quoteRepository,
+                  localDayService: widget.localDayService,
+                  locale: kDefaultLocale,
+                  onBrowseAll: _openQuoteLibrary,
+                ),
+              ),
+              if (widget.workoutSessionRepository != null) ...[
+                const SizedBox(height: 22),
+                ZenReveal(
+                  delay: const Duration(milliseconds: 80),
+                  child: _WorkoutMomentumCard(
+                    key: const Key('home.workout.momentum'),
+                    glance: glance,
+                    today: today,
+                    onOpenTrends: () => _openProgress(2),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 26),
+              Semantics(
+                header: true,
+                child: const ZenSectionTitle('Monkey avatar'),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'A calm companion shaped by your recent logs. Missing data '
+                'stays visible as not enough data.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              KeyedSubtree(
+                key: const Key('home-avatar-section'),
+                child: StreamBuilder<AvatarDerivedState?>(
+                  stream: _avatarStream,
+                  builder: (context, snapshot) {
                     return MonkeyAvatarModuleView(
                       state: snapshot.data,
                       loading: _refreshingAvatar,
@@ -266,98 +384,691 @@ class _HomePageState extends State<HomePage> {
                       onRefresh: _refreshAvatar,
                       appearanceSeed: widget.appearanceSeed,
                       activity:
-                          activitySnapshot.data ?? MonkeyActivitySnapshot.empty,
+                          glance?.activity ?? MonkeyActivitySnapshot.empty,
                     );
                   },
-                );
-              },
-            ),
-          ),
-          if (widget.weightRepository != null &&
-              widget.workoutSessionRepository != null) ...[
-            const SizedBox(height: 20),
-            _ProgressQuickCard(
-              weightRepository: widget.weightRepository!,
-              sessionRepository: widget.workoutSessionRepository!,
-              localDayService: widget.localDayService,
-              weightUnit: widget.weightUnit,
-            ),
-          ],
-          const SizedBox(height: 16),
-          EncouragementCard(
-            engine: widget.analyticsEngine,
-            localDayService: widget.localDayService,
-            refreshToken: _chartsGeneration,
-          ),
-          const SizedBox(height: 28),
-          const Divider(height: 1, color: ZenColors.line),
-          const SizedBox(height: 20),
-          KeyedSubtree(
-            key: const Key('home-economy-section'),
-            child: EconomyModuleView(
-              embedded: true,
-              economyRepository: widget.economyRepository,
-              economyService: widget.economyService,
-              localDayService: widget.localDayService,
-            ),
-          ),
-          const SizedBox(height: 28),
-          const Divider(height: 1, color: ZenColors.line),
-          const SizedBox(height: 20),
-          KeyedSubtree(
-            key: const Key('home-goals-section'),
-            child: GoalsModuleView(
-              embedded: true,
-              goalRepository: widget.goalRepository,
-              goalService: widget.goalService,
-            ),
-          ),
-          const SizedBox(height: 28),
-          const Divider(height: 1, color: ZenColors.line),
-          const SizedBox(height: 20),
-          KeyedSubtree(
-            key: const Key('home-charts-section'),
-            child: ChartsModuleView(
-              key: ValueKey<String>('charts-generation-$_chartsGeneration'),
-              engine: widget.analyticsEngine,
-              taxonomyRepository: widget.exerciseTaxonomy,
-              locale: kDefaultLocale,
-              onOpenMuscleGroup: widget.exerciseWiki == null
-                  ? null
-                  : (groupId) {
-                      showMuscleGroupWikiSheet(
-                        context,
-                        repository: widget.exerciseWiki!,
-                        groupId: groupId,
-                        locale: kDefaultLocale,
-                      );
-                    },
-            ),
-          ),
-          const SizedBox(height: 28),
-          const Divider(height: 1, color: ZenColors.line),
-          const SizedBox(height: 20),
-          KeyedSubtree(
-            key: const Key('home-weekly-recap-section'),
-            child: WeeklyRecapView(
-              key: ValueKey<String>(
-                'weekly-recap-generation-$_chartsGeneration',
+                ),
               ),
-              engine: widget.analyticsEngine,
-            ),
+              if (widget.weightRepository != null &&
+                  widget.workoutSessionRepository != null) ...[
+                const SizedBox(height: 20),
+                _ProgressQuickCard(
+                  weightRepository: widget.weightRepository!,
+                  sessionRepository: widget.workoutSessionRepository!,
+                  localDayService: widget.localDayService,
+                  weightUnit: widget.weightUnit,
+                ),
+              ],
+              const SizedBox(height: 16),
+              EncouragementCard(
+                engine: widget.analyticsEngine,
+                localDayService: widget.localDayService,
+                refreshToken: _chartsGeneration,
+              ),
+              const SizedBox(height: 28),
+              const Divider(height: 1, color: ZenColors.line),
+              const SizedBox(height: 20),
+              KeyedSubtree(
+                key: const Key('home-economy-section'),
+                child: EconomyModuleView(
+                  embedded: true,
+                  economyRepository: widget.economyRepository,
+                  economyService: widget.economyService,
+                  localDayService: widget.localDayService,
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Divider(height: 1, color: ZenColors.line),
+              const SizedBox(height: 20),
+              KeyedSubtree(
+                key: const Key('home-goals-section'),
+                child: GoalsModuleView(
+                  embedded: true,
+                  goalRepository: widget.goalRepository,
+                  goalService: widget.goalService,
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Divider(height: 1, color: ZenColors.line),
+              const SizedBox(height: 20),
+              KeyedSubtree(
+                key: const Key('home-charts-section'),
+                child: ChartsModuleView(
+                  key: ValueKey<String>('charts-generation-$_chartsGeneration'),
+                  engine: widget.analyticsEngine,
+                  taxonomyRepository: widget.exerciseTaxonomy,
+                  locale: kDefaultLocale,
+                  onOpenMuscleGroup: widget.exerciseWiki == null
+                      ? null
+                      : (groupId) {
+                          showMuscleGroupWikiSheet(
+                            context,
+                            repository: widget.exerciseWiki!,
+                            groupId: groupId,
+                            locale: kDefaultLocale,
+                          );
+                        },
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Divider(height: 1, color: ZenColors.line),
+              const SizedBox(height: 20),
+              KeyedSubtree(
+                key: const Key('home-weekly-recap-section'),
+                child: WeeklyRecapView(
+                  key: ValueKey<String>(
+                    'weekly-recap-generation-$_chartsGeneration',
+                  ),
+                  engine: widget.analyticsEngine,
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Divider(height: 1, color: ZenColors.line),
+              const SizedBox(height: 20),
+              KeyedSubtree(
+                key: const Key('home-insights-section'),
+                child: InsightCardsView(
+                  key: ValueKey<String>(
+                    'insights-generation-$_chartsGeneration',
+                  ),
+                  engine: widget.analyticsEngine,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 28),
-          const Divider(height: 1, color: ZenColors.line),
-          const SizedBox(height: 20),
-          KeyedSubtree(
-            key: const Key('home-insights-section'),
-            child: InsightCardsView(
-              key: ValueKey<String>('insights-generation-$_chartsGeneration'),
-              engine: widget.analyticsEngine,
-            ),
+        );
+      },
+    );
+  }
+}
+
+/// Compact local summary loaded once for the header, momentum card, and the
+/// data-driven monkey appearance.
+final class _HomeGlance {
+  const _HomeGlance({
+    required this.activity,
+    required this.balance,
+    required this.currentWorkoutStreak,
+    required this.sessionsLast7,
+    required this.minutesLast7,
+    required this.sessionsWithDurationLast7,
+    required this.recentSessions,
+  });
+
+  final MonkeyActivitySnapshot activity;
+  final int? balance;
+  final int? currentWorkoutStreak;
+  final int? sessionsLast7;
+  final int? minutesLast7;
+  final int? sessionsWithDurationLast7;
+  final List<WorkoutSession> recentSessions;
+}
+
+const List<String> _homeWeekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const List<String> _homeMonths = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String _homeDateLabel(LocalDate date) {
+  final weekday = DateTime.utc(date.year, date.month, date.day).weekday;
+  final month = date.month >= 1 && date.month <= 12
+      ? _homeMonths[date.month - 1]
+      : '${date.month}';
+  return '${_homeWeekdays[weekday - 1]} · $month ${date.day}';
+}
+
+String _homeWeekdayShort(LocalDate date) {
+  final weekday = DateTime.utc(date.year, date.month, date.day).weekday;
+  return const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
+}
+
+class _TodayHero extends StatelessWidget {
+  const _TodayHero({
+    required this.glance,
+    this.onStartWorkout,
+    this.onLogMeal,
+    this.onAddWater,
+  });
+
+  final _HomeGlance? glance;
+  final VoidCallback? onStartWorkout;
+  final VoidCallback? onLogMeal;
+  final VoidCallback? onAddWater;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final hasQuickActions =
+        onStartWorkout != null || onLogMeal != null || onAddWater != null;
+    return Container(
+      key: const ValueKey('home.today.hero'),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2D4A3C), Color(0xFF1C3329), Color(0xFF13241D)],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3313241D),
+            blurRadius: 28,
+            offset: Offset(0, 12),
           ),
         ],
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.spa_outlined,
+                  size: 20,
+                  color: ZenColors.focusAccent,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'TODAY',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.64),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Your practice, in focus',
+                      style: textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _HeroStat(
+                  icon: Icons.local_fire_department_rounded,
+                  label: 'Streak',
+                  numericValue: glance?.currentWorkoutStreak,
+                  formatter: (value) => '${value.round()} days',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _HeroStat(
+                  icon: Icons.monetization_on_outlined,
+                  label: 'Zen coins',
+                  numericValue: glance?.balance,
+                  formatter: (value) => '${value.round()}',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _HeroStat(
+                  icon: Icons.event_available_rounded,
+                  label: 'Last 7 days',
+                  numericValue: glance?.sessionsLast7,
+                  formatter: (value) => '${value.round()}',
+                ),
+              ),
+            ],
+          ),
+          if (hasQuickActions) ...[
+            const SizedBox(height: 18),
+            if (onStartWorkout != null)
+              FilledButton.icon(
+                key: const ValueKey('home.quick.start'),
+                onPressed: onStartWorkout,
+                style: FilledButton.styleFrom(
+                  backgroundColor: ZenColors.focusAccent,
+                  foregroundColor: ZenColors.focusCanvas,
+                  minimumSize: const Size.fromHeight(54),
+                ),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Start workout'),
+              ),
+            if (onLogMeal != null || onAddWater != null) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  if (onLogMeal != null)
+                    Expanded(
+                      child: _HeroSecondaryAction(
+                        key: const ValueKey('home.quick.meal'),
+                        icon: Icons.restaurant_outlined,
+                        label: 'Log meal',
+                        onTap: onLogMeal!,
+                      ),
+                    ),
+                  if (onLogMeal != null && onAddWater != null)
+                    const SizedBox(width: 8),
+                  if (onAddWater != null)
+                    Expanded(
+                      child: _HeroSecondaryAction(
+                        key: const ValueKey('home.quick.water'),
+                        icon: Icons.water_drop_outlined,
+                        label: 'Add water',
+                        onTap: onAddWater!,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({
+    required this.icon,
+    required this.label,
+    required this.numericValue,
+    required this.formatter,
+  });
+
+  final IconData icon;
+  final String label;
+  final num? numericValue;
+  final String Function(num value) formatter;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final style = textTheme.titleLarge?.copyWith(
+      color: Colors.white,
+      fontWeight: FontWeight.w800,
+      height: 1.05,
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(icon, size: 15, color: ZenColors.focusAccent),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.64),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          if (numericValue != null)
+            ZenAnimatedNumber(
+              value: numericValue!,
+              formatter: formatter,
+              style: style,
+            )
+          else
+            Text('—', style: style),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroSecondaryAction extends StatelessWidget {
+  const _HeroSecondaryAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        backgroundColor: Colors.white.withValues(alpha: 0.06),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      ),
+      icon: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+  }
+}
+
+class _WorkoutMomentumCard extends StatelessWidget {
+  const _WorkoutMomentumCard({
+    super.key,
+    required this.glance,
+    required this.today,
+    required this.onOpenTrends,
+  });
+
+  final _HomeGlance? glance;
+  final LocalDate today;
+  final VoidCallback onOpenTrends;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final sessionsKnown = glance?.sessionsLast7 != null;
+    final hasDuration = (glance?.sessionsWithDurationLast7 ?? 0) > 0;
+    return ZenCard(
+      key: const ValueKey('home.workout.momentum'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: ZenColors.surfaceWarm,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.insights_rounded,
+                  size: 19,
+                  color: ZenColors.brand,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Workout momentum',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: ZenColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      'Your last 7 days, kept on this device.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: ZenColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'View workout trends',
+                onPressed: onOpenTrends,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _MomentumStat(
+                  label: 'Sessions',
+                  value: glance?.sessionsLast7?.toString() ?? '—',
+                  numericValue: glance?.sessionsLast7,
+                  formatter: (value) => '${value.round()}',
+                  note: sessionsKnown ? 'logged sessions' : 'unavailable',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _MomentumStat(
+                  label: 'Minutes',
+                  value: hasDuration ? '${glance!.minutesLast7} min' : '—',
+                  numericValue: hasDuration ? glance!.minutesLast7 : null,
+                  formatter: (value) => '${value.round()} min',
+                  note: !sessionsKnown
+                      ? 'unavailable'
+                      : hasDuration
+                      ? 'app-tracked'
+                      : 'timer not recorded',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 70,
+            child: _MiniWeekBars(
+              today: today,
+              sessions: glance?.recentSessions ?? const [],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              const Icon(
+                Icons.bar_chart_rounded,
+                size: 16,
+                color: ZenColors.muted,
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  'See weekly sets, minutes, and volume in Progress.',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: ZenColors.muted,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey('home.workout.trends'),
+                onPressed: onOpenTrends,
+                child: const Text('See trends'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MomentumStat extends StatelessWidget {
+  const _MomentumStat({
+    required this.label,
+    required this.value,
+    required this.numericValue,
+    required this.formatter,
+    required this.note,
+  });
+
+  final String label;
+  final String value;
+  final num? numericValue;
+  final String Function(num value) formatter;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final style = textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      color: ZenColors.brandDeep,
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: ZenColors.surfaceWarm,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+          ),
+          const SizedBox(height: 4),
+          if (numericValue != null)
+            ZenAnimatedNumber(
+              value: numericValue!,
+              formatter: formatter,
+              style: style,
+            )
+          else
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: Text(value, key: ValueKey(value), style: style),
+            ),
+          const SizedBox(height: 2),
+          Text(
+            note,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniWeekBars extends StatelessWidget {
+  const _MiniWeekBars({required this.today, required this.sessions});
+
+  final LocalDate today;
+  final List<WorkoutSession> sessions;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final days = [
+      for (var offset = 6; offset >= 0; offset--) _homeAddDays(today, -offset),
+    ];
+    final counts = <String, int>{};
+    for (final session in sessions) {
+      counts[session.localDate.iso8601] =
+          (counts[session.localDate.iso8601] ?? 0) + 1;
+    }
+    final values = [for (final day in days) counts[day.iso8601] ?? 0];
+    final maxCount = values.fold<int>(
+      1,
+      (max, value) => value > max ? value : max,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var index = 0; index < days.length; index++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey('source-${today.iso8601}-$index'),
+                        tween: Tween<double>(
+                          begin: 0,
+                          end: values[index] == 0
+                              ? 0.12
+                              : values[index] / maxCount,
+                        ),
+                        duration:
+                            (MediaQuery.maybeOf(context)?.disableAnimations ??
+                                false)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 550),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, height, child) {
+                          return Container(
+                            height: 8 + height * 44,
+                            width: 16,
+                            decoration: BoxDecoration(
+                              color: values[index] == 0
+                                  ? ZenColors.surfaceWarm
+                                  : ZenColors.brand,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _homeWeekdayShort(days[index]),
+                    style: textTheme.labelSmall?.copyWith(
+                      color: ZenColors.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

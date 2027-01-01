@@ -36,8 +36,15 @@ class WorkoutCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: ZenColors.line),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: ZenColors.line.withValues(alpha: 0.8)),
+        boxShadow: const [
+          BoxShadow(
+            color: ZenColors.shadow,
+            blurRadius: 20,
+            offset: Offset(0, 7),
+          ),
+        ],
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -64,9 +71,11 @@ class WorkoutPageHeading extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              height: 1.1,
+            ),
           ),
         ),
         if (subtitle != null) ...[

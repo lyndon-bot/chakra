@@ -1148,4 +1148,60 @@ const _uiLabels = <String, Map<String, String>>{
     'en': 'Stored data could not be read safely.',
     'es': 'No se pudieron leer los datos guardados de forma segura.',
   },
+  'workout.mode.eyebrow': {'en': 'Workout mode', 'es': 'Modo entrenamiento'},
+  'workout.mode.quick': {'en': 'Quick workout', 'es': 'Entrenamiento rápido'},
+  'workout.mode.elapsed': {'en': 'Elapsed', 'es': 'Tiempo'},
+  'workout.mode.paused': {'en': 'Paused', 'es': 'En pausa'},
+  'workout.mode.pause': {'en': 'Pause timer', 'es': 'Pausar tiempo'},
+  'workout.mode.resume': {'en': 'Resume timer', 'es': 'Reanudar tiempo'},
+  'workout.mode.sets': {'en': 'Sets', 'es': 'Series'},
+  'workout.mode.exercises': {'en': 'Exercises', 'es': 'Ejercicios'},
+  'workout.mode.rest': {'en': 'Rest', 'es': 'Descanso'},
+  'workout.mode.rest_complete': {
+    'en': 'Rest complete',
+    'es': 'Descanso completado',
+  },
+  'workout.mode.rest_paused': {'en': 'Rest paused', 'es': 'Descanso en pausa'},
+  'workout.mode.rest_hint': {
+    'en': 'Rest starts after you save a set.',
+    'es': 'El descanso empieza al guardar una serie.',
+  },
+  'workout.mode.skip_rest': {'en': 'Skip', 'es': 'Saltar'},
+  'workout.mode.close': {'en': 'Close workout', 'es': 'Cerrar entrenamiento'},
+  'workout.mode.sets_title': {
+    'en': 'Session sets',
+    'es': 'Series de la sesión',
+  },
+  'workout.mode.no_plan': {
+    'en':
+        'Pick an exercise and log your first set. The timer is already running.',
+    'es':
+        'Elige un ejercicio y registra tu primera serie. El tiempo ya está corriendo.',
+  },
+  'workout.mode.details_hint': {
+    'en':
+        'Duration is tracked by the app timer. RPE, effort, and notes can be edited later in history.',
+    'es':
+        'La duración se registra con el temporizador de la app. El RPE, esfuerzo y notas se pueden editar luego en el historial.',
+  },
+  'workout.mode.finish_hint': {
+    'en': 'Saving records the elapsed time and completes this session.',
+    'es':
+        'Al guardar se registra el tiempo transcurrido y se completa la sesión.',
+  },
+  'workout.mode.discard_confirm': {
+    'en': 'Close and discard this workout?',
+    'es': '¿Cerrar y descartar este entrenamiento?',
+  },
+  'workout.mode.continue': {'en': 'Keep going', 'es': 'Seguir entrenando'},
+  'workout.mode.quick_start': {
+    'en': 'Start empty workout',
+    'es': 'Iniciar entrenamiento vacío',
+  },
+  'workout.mode.quick_start_hint': {
+    'en':
+        'No plan? Start a focused session and add any exercise from the library.',
+    'es':
+        '¿Sin plan? Inicia una sesión enfocada y añade cualquier ejercicio de la biblioteca.',
+  },
 };

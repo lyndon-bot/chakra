@@ -1179,6 +1179,34 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — Phase 8A facelift + Phase 8B feature-wave planning
+
+- [Phase 8A · D-61] Implemented nav/theme facelift: removed duplicate shell AppBar, state-preserving
+  animated tab stack, modern cards/typography/buttons/status bars; Home Today hero + quick actions
+  (Start workout direct to Gym Mode, Log meal direct to MealEditorPage, Add water logs a cup),
+  Daily reflection + quote library, Workout momentum card, Workouts progress tab (4/12/26-week
+  charts), Gym Mode (elapsed/pause/rest/±15/skip/finish-stored duration, PopScope discard guard),
+  and share-card duration rollover. New domain/widget tests; light history editor regression test
+  restored — Coder — ✅ implemented; review
+- [Subagents/roles] Planner produced a dependency-aware Phase 8B proposal (proposed F-020–F-035)
+  and decision list; Design/UX produced motion, feedback, notification-permission, loader, tutorial
+  and Gym Mode specs; Tester independently verified analyzer + 677 tests and recommended review,
+  with findings fixed (back leak, unknown-as-zero, quick-start responsiveness, tab-only quick
+  actions, empty-row counts, coverage text, reduced-motion, status bars). No feature-wave code was
+  written pending decisions — Planner/Design/Tester/Coder — ✅ / 🔄
+- [Verification] Analyzer clean; **677 tests passed**; production-signed local candidate
+  **1.2.0+12** (80,544,034 bytes, SHA-256 `ff7f427c…b2ce28`, zero `INTERNET`, no new dependency or
+  permission) installed on API 34; owner data verified (103 logs / 2,545 sets / 957 owner entries /
+  2,060 coins; quotes 62; wiki intact). No new commit/tag/push or release. See
+  [PHASE8_EVIDENCE.md](../PHASE8_EVIDENCE.md) and [PHASE8_PLAN.md](../PHASE8_PLAN.md) — Coder/Tester —
+  🔄 review
+- [Phase 8B decisions pending] Local notifications/permission, meal-photo model, injury-risk
+  wording/data, shared dual-mode protocol, timing persistence/schema, and read-only explain mode
+  need owner/Approver answers recorded in PHASE8_PLAN; no medical/safety/model claims or invented
+  data will be implemented — Planner/Approver — ⏳
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

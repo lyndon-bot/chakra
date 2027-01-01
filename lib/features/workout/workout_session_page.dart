@@ -5,7 +5,11 @@
 /// fields. There is no rewards/economy calculation in this feature.
 library;
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
@@ -40,6 +44,7 @@ class WorkoutSessionPage extends StatefulWidget {
     this.sessionId,
     this.planId,
     this.ownerImporter,
+    this.focusMode = false,
   });
 
   /// Session repository.
@@ -72,6 +77,14 @@ class WorkoutSessionPage extends StatefulWidget {
   /// Optional owner-import service for source muscle groups and remapping.
   final OwnerJournalImporter? ownerImporter;
 
+  /// Whether this is the dedicated Start Workout focus mode.
+  ///
+  /// Focus mode is used for new in-progress sessions: it presents an immersive
+  /// timer-first header, auto rest timer, and focused set logging, while still
+  /// persisting every set immediately. Reviewing/editing history keeps the
+  /// standard editor layout (`focusMode: false`).
+  final bool focusMode;
+
   @override
   State<WorkoutSessionPage> createState() => _WorkoutSessionPageState();
 }
@@ -97,6 +110,16 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
   bool _createdHere = false;
   String? _errorText;
 
+  Timer? _ticker;
+  bool _paused = false;
+  DateTime? _pausedAt;
+  Duration _pausedAccumulated = Duration.zero;
+  Duration _elapsed = Duration.zero;
+  int? _restTotalSeconds;
+  int _restRemainingSeconds = 0;
+  DateTime? _restEndsAt;
+  bool _restComplete = false;
+
   @override
   void initState() {
     super.initState();
@@ -106,10 +129,17 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         ? widget.ownerImporter!.watchSessionEntries(widget.sessionId!)
         : null;
     _initialize();
+    if (widget.focusMode) {
+      _ticker = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => _syncTimers(),
+      );
+    }
   }
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _durationController.dispose();
     _rpeController.dispose();
     _notesController.dispose();
@@ -171,6 +201,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         _sessionStream = widget.sessionRepository.watchSession(
           detail.session.id,
         );
+        _elapsed = _computeElapsed(_now());
         _loading = false;
       });
     } on RepositoryInvariantException catch (error) {
@@ -200,10 +231,20 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       _errorText = null;
     });
     try {
-      final durationText = _durationController.text.trim();
-      final duration = durationText.isEmpty ? null : int.tryParse(durationText);
-      if (durationText.isNotEmpty && duration == null) {
-        throw const _SessionFormException('number');
+      int? duration;
+      if (widget.focusMode) {
+        final elapsedNow = _computeElapsed(_now());
+        _elapsed = elapsedNow;
+        duration = math.max(
+          1,
+          math.min(24 * 60, (elapsedNow.inSeconds / 60).round()),
+        );
+      } else {
+        final durationText = _durationController.text.trim();
+        duration = durationText.isEmpty ? null : int.tryParse(durationText);
+        if (durationText.isNotEmpty && duration == null) {
+          throw const _SessionFormException('number');
+        }
       }
       final rpeText = _rpeController.text.trim();
       final rpe = rpeText.isEmpty ? null : double.tryParse(rpeText);
@@ -223,6 +264,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       );
       await widget.sessionRepository.updateSession(sessionId, draft);
       if (!mounted) return;
+      _ticker?.cancel();
       Navigator.of(context).pop(true);
     } on _SessionFormException {
       if (!mounted) return;
@@ -264,14 +306,14 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     return null;
   }
 
-  Future<void> _openSetEditor({
+  Future<bool> _openSetEditor({
     WorkoutSet? existingSet,
     WorkoutBlockItem? plannedItem,
     int? roundIndex,
     required int suggestedSetIndex,
   }) async {
     final sessionId = _sessionId;
-    if (sessionId == null) return;
+    if (sessionId == null) return false;
     final now = widget.localDayService.nowUtc().toUtc();
     final capturedDate = widget.localDayService.localDateAt(now);
     final placed = plannedItem != null
@@ -279,7 +321,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         : existingSet?.blockItemId != null
         ? _locateBlockItem(existingSet!.blockItemId!)
         : null;
-    await Navigator.of(context).push<bool>(
+    final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => SetEditorPage(
           sessionRepository: widget.sessionRepository,
@@ -300,6 +342,14 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         ),
       ),
     );
+    if (saved == true && widget.focusMode && mounted && !_paused) {
+      final restSeconds = _restSecondsFor(
+        plannedItem: plannedItem,
+        existingSet: existingSet,
+      );
+      if (restSeconds > 0) _startRestTimer(restSeconds);
+    }
+    return saved == true;
   }
 
   Future<void> _restoreSet(WorkoutSetDraft draft) async {
@@ -601,8 +651,591 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
     }
   }
 
+  DateTime _now() => widget.localDayService.nowUtc().toUtc();
+
+  Duration _computeElapsed(DateTime now) {
+    final start = _startedAtUtc;
+    if (start == null) return Duration.zero;
+    var value = now.difference(start) - _pausedAccumulated;
+    final pausedAt = _pausedAt;
+    if (_paused && pausedAt != null) {
+      value -= now.difference(pausedAt);
+    }
+    return value.isNegative ? Duration.zero : value;
+  }
+
+  /// Updates the timer display once per second. It never calls `setState`
+  /// when the visible second and rest second are unchanged, which keeps
+  /// static/frozen clocks (tests, waiting screens) from scheduling frames.
+  void _syncTimers() {
+    if (!mounted || !widget.focusMode) return;
+    final now = _now();
+    var changed = false;
+    final elapsedNow = _computeElapsed(now);
+    if (elapsedNow.inSeconds != _elapsed.inSeconds) {
+      _elapsed = elapsedNow;
+      changed = true;
+    }
+    final restEndsAt = _restEndsAt;
+    if (restEndsAt != null) {
+      final remaining = restEndsAt.difference(now);
+      if (remaining <= Duration.zero) {
+        _restEndsAt = null;
+        _restRemainingSeconds = 0;
+        _restComplete = true;
+        changed = true;
+        _playRestCompleteCue();
+      } else {
+        final next = remaining.inMilliseconds == 0
+            ? 0
+            : (remaining.inMilliseconds / 1000).ceil();
+        if (next != _restRemainingSeconds) {
+          _restRemainingSeconds = next;
+          changed = true;
+        }
+      }
+    }
+    if (changed) setState(() {});
+  }
+
+  void _playRestCompleteCue() {
+    HapticFeedback.mediumImpact().ignore();
+    SystemSound.play(SystemSoundType.alert).ignore();
+  }
+
+  void _startRestTimer(int seconds) {
+    final total = seconds.clamp(1, 3600);
+    final now = _now();
+    setState(() {
+      _restTotalSeconds = total;
+      _restRemainingSeconds = total;
+      _restEndsAt = _paused ? null : now.add(Duration(seconds: total));
+      _restComplete = false;
+    });
+  }
+
+  void _adjustRestTimer(int deltaSeconds) {
+    final total = _restTotalSeconds;
+    if (total == null) return;
+    final now = _now();
+    final restEndsAt = _restEndsAt;
+    final current = restEndsAt == null
+        ? _restRemainingSeconds
+        : math.max(
+            0,
+            (restEndsAt.difference(now).inMilliseconds / 1000).ceil(),
+          );
+    final next = math.max(0, math.min(3600, current + deltaSeconds));
+    setState(() {
+      _restRemainingSeconds = next;
+      _restTotalSeconds = math.max(total, next);
+      if (next > 0) _restComplete = false;
+      if (next == 0) {
+        _restEndsAt = null;
+        _restComplete = true;
+      } else if (!_paused) {
+        _restEndsAt = now.add(Duration(seconds: next));
+      } else {
+        _restEndsAt = null;
+      }
+    });
+  }
+
+  void _skipRestTimer() {
+    setState(() {
+      if (_restTotalSeconds == null) return;
+      _restRemainingSeconds = 0;
+      _restEndsAt = null;
+      _restComplete = true;
+    });
+  }
+
+  void _togglePause() {
+    final now = _now();
+    setState(() {
+      if (_paused) {
+        final pausedAt = _pausedAt;
+        if (pausedAt != null) {
+          _pausedAccumulated += now.difference(pausedAt);
+        }
+        _pausedAt = null;
+        _paused = false;
+        _elapsed = _computeElapsed(now);
+        if (_restTotalSeconds != null &&
+            _restRemainingSeconds > 0 &&
+            !_restComplete) {
+          _restEndsAt = now.add(Duration(seconds: _restRemainingSeconds));
+        }
+      } else {
+        _elapsed = _computeElapsed(now);
+        _pausedAt = now;
+        _paused = true;
+        final restEndsAt = _restEndsAt;
+        if (restEndsAt != null) {
+          _restRemainingSeconds = math.max(
+            0,
+            (restEndsAt.difference(now).inMilliseconds / 1000).ceil(),
+          );
+          _restEndsAt = null;
+        }
+      }
+    });
+  }
+
+  int _restSecondsFor({
+    WorkoutBlockItem? plannedItem,
+    WorkoutSet? existingSet,
+  }) {
+    final blockItemId = existingSet?.blockItemId;
+    final item =
+        plannedItem ??
+        (blockItemId == null ? null : _locateBlockItem(blockItemId)?.item);
+    return item?.restSeconds ?? 90;
+  }
+
+  Widget _buildPlanAndSetsContent(BuildContext context, List<WorkoutSet> sets) {
+    final vocab = widget.vocabulary;
+    final locale = widget.locale;
+    final plan = _plan;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (plan != null && plan.blocks.isNotEmpty) ...[
+          WorkoutSectionTitle(vocab.text('workout.session.planned', locale)),
+          const SizedBox(height: 8),
+          for (final block in plan.blocks) ...[
+            _buildPlannedBlock(context, block, sets),
+            const SizedBox(height: 10),
+          ],
+        ],
+        WorkoutSectionTitle(vocab.text('workout.session.sets', locale)),
+        const SizedBox(height: 8),
+        if (sets.isEmpty)
+          Text(
+            vocab.text('workout.session.no_sets', locale),
+            style: const TextStyle(color: ZenColors.muted),
+          )
+        else
+          for (final set in sets) ...[
+            _SetCard(
+              key: ValueKey('workout.set.${set.id}'),
+              set: set,
+              library: widget.library,
+              vocabulary: vocab,
+              locale: locale,
+              onEdit: () => _openSetEditor(
+                existingSet: set,
+                suggestedSetIndex: set.setIndex,
+              ),
+              onDelete: () => _deleteSet(set),
+            ),
+            const SizedBox(height: 8),
+          ],
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const ValueKey('workout.session.add_set'),
+          onPressed: () => _openSetEditor(
+            suggestedSetIndex: _nextSetIndex(sets, adHocOnly: true),
+          ),
+          icon: const Icon(Icons.add),
+          label: Text(vocab.text('workout.session.add_set', locale)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlanAndSetsStream(BuildContext context) {
+    return StreamBuilder<WorkoutSessionDetail?>(
+      stream: _sessionStream,
+      builder: (context, snapshot) {
+        final sets = snapshot.data?.sets ?? const <WorkoutSet>[];
+        return _buildPlanAndSetsContent(context, sets);
+      },
+    );
+  }
+
+  Widget _buildFocusScaffold(BuildContext context) {
+    final vocab = widget.vocabulary;
+    final locale = widget.locale;
+    if (_loading) {
+      return const Scaffold(
+        backgroundColor: ZenColors.focusCanvas,
+        body: Center(
+          child: CircularProgressIndicator(color: ZenColors.focusAccent),
+        ),
+      );
+    }
+    if (_sessionId == null) {
+      return Scaffold(
+        backgroundColor: ZenColors.focusCanvas,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                _errorText ?? '',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: ZenColors.focusInk),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return StreamBuilder<WorkoutSessionDetail?>(
+      stream: _sessionStream,
+      builder: (context, snapshot) {
+        final sets = snapshot.data?.sets ?? const <WorkoutSet>[];
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) unawaited(_discardSession());
+          },
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+              systemNavigationBarColor: ZenColors.paper,
+              systemNavigationBarIconBrightness: Brightness.dark,
+            ),
+            child: Scaffold(
+              key: const ValueKey('workout.mode.page'),
+              backgroundColor: ZenColors.focusCanvas,
+              body: Column(
+                children: [
+                  _buildFocusHeader(context, sets, vocab, locale),
+                  Expanded(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: ZenColors.paper,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: _buildFocusContent(
+                              context,
+                              sets,
+                              vocab,
+                              locale,
+                            ),
+                          ),
+                          _buildFocusFooter(context, vocab, locale),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFocusHeader(
+    BuildContext context,
+    List<WorkoutSet> sets,
+    WorkoutVocabulary vocab,
+    String locale,
+  ) {
+    final completed = sets.where((set) => set.isCompleted).toList();
+    final exerciseCount = completed.map((set) => set.exerciseId).toSet().length;
+    final title =
+        _plan?.summary.name ?? vocab.text('workout.mode.quick', locale);
+    final hasRest = _restTotalSeconds != null;
+    return Container(
+      key: const ValueKey('workout.mode.header'),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ZenColors.focusSurface, ZenColors.focusCanvas],
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    key: const ValueKey('workout.session.discard'),
+                    tooltip: vocab.text('workout.mode.close', locale),
+                    onPressed: _discardSession,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: ZenColors.focusMuted,
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          vocab
+                              .text('workout.mode.eyebrow', locale)
+                              .toUpperCase(),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: ZenColors.focusAccent,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.3,
+                              ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: ZenColors.focusInk,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('workout.session.pause'),
+                    tooltip: vocab.text(
+                      _paused ? 'workout.mode.resume' : 'workout.mode.pause',
+                      locale,
+                    ),
+                    onPressed: _togglePause,
+                    icon: Icon(
+                      _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                      color: ZenColors.focusInk,
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        label:
+                            '${vocab.text(_paused ? 'workout.mode.paused' : 'workout.mode.elapsed', locale)} ${_formatClock(_elapsed)}',
+                        child: ExcludeSemantics(
+                          child: Text(
+                            _formatClock(_elapsed),
+                            key: const ValueKey('workout.mode.elapsed'),
+                            style: TextStyle(
+                              fontSize: 46,
+                              height: 1,
+                              fontWeight: FontWeight.w800,
+                              color: _paused
+                                  ? ZenColors.focusMuted
+                                  : ZenColors.focusInk,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    AnimatedSwitcher(
+                      duration:
+                          (MediaQuery.maybeOf(context)?.disableAnimations ??
+                              false)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      child: Text(
+                        vocab
+                            .text(
+                              _paused
+                                  ? 'workout.mode.paused'
+                                  : 'workout.mode.elapsed',
+                              locale,
+                            )
+                            .toUpperCase(),
+                        key: ValueKey(_paused),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: _paused
+                              ? ZenColors.focusAccent
+                              : ZenColors.focusMuted,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _FocusHeaderStat(
+                        icon: Icons.check_circle_outline_rounded,
+                        label: vocab.text('workout.mode.sets', locale),
+                        value: '${completed.length}',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _FocusHeaderStat(
+                        icon: Icons.fitness_center_rounded,
+                        label: vocab.text('workout.mode.exercises', locale),
+                        value: '$exerciseCount',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (hasRest) ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: _FocusRestPill(
+                    totalSeconds: _restTotalSeconds!,
+                    remainingSeconds: _restRemainingSeconds,
+                    paused: _paused,
+                    complete: _restComplete,
+                    label: vocab.text(
+                      _paused
+                          ? 'workout.mode.rest_paused'
+                          : _restComplete
+                          ? 'workout.mode.rest_complete'
+                          : 'workout.mode.rest',
+                      locale,
+                    ),
+                    skipLabel: vocab.text('workout.mode.skip_rest', locale),
+                    onMinus: () => _adjustRestTimer(-15),
+                    onPlus: () => _adjustRestTimer(15),
+                    onSkip: _skipRestTimer,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFocusContent(
+    BuildContext context,
+    List<WorkoutSet> sets,
+    WorkoutVocabulary vocab,
+    String locale,
+  ) {
+    return ListView(
+      key: const ValueKey('workout.mode.content'),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+      children: [
+        if (_errorText != null) ...[
+          Container(
+            key: const ValueKey('workout.session.error'),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: ZenColors.error.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: ZenColors.error),
+            ),
+            child: Text(
+              _errorText!,
+              style: const TextStyle(color: ZenColors.error),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (_plan == null || _plan!.blocks.isEmpty) ...[
+          WorkoutCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.touch_app_outlined,
+                  color: ZenColors.brand,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    vocab.text('workout.mode.no_plan', locale),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: ZenColors.ink,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+        _buildPlanAndSetsContent(context, sets),
+        const SizedBox(height: 12),
+        Text(
+          vocab.text('workout.mode.details_hint', locale),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: ZenColors.muted, height: 1.4),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFocusFooter(
+    BuildContext context,
+    WorkoutVocabulary vocab,
+    String locale,
+  ) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: ZenColors.surface,
+        border: Border(top: BorderSide(color: ZenColors.line, width: 0.8)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          child: FilledButton.icon(
+            key: const ValueKey('workout.session.finish'),
+            onPressed: _saving ? null : _finish,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              backgroundColor: ZenColors.brandDeep,
+            ),
+            icon: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.check_rounded),
+            label: Text(vocab.text('workout.session.finish', locale)),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.focusMode) {
+      return _buildFocusScaffold(context);
+    }
     final vocab = widget.vocabulary;
     final locale = widget.locale;
     return Scaffold(
@@ -784,67 +1417,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                StreamBuilder<WorkoutSessionDetail?>(
-                  stream: _sessionStream,
-                  builder: (context, snapshot) {
-                    final sets = snapshot.data?.sets ?? const <WorkoutSet>[];
-                    final plan = _plan;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (plan != null && plan.blocks.isNotEmpty) ...[
-                          WorkoutSectionTitle(
-                            vocab.text('workout.session.planned', locale),
-                          ),
-                          const SizedBox(height: 8),
-                          for (final block in plan.blocks) ...[
-                            _buildPlannedBlock(context, block, sets),
-                            const SizedBox(height: 10),
-                          ],
-                        ],
-                        WorkoutSectionTitle(
-                          vocab.text('workout.session.sets', locale),
-                        ),
-                        const SizedBox(height: 8),
-                        if (sets.isEmpty)
-                          Text(
-                            vocab.text('workout.session.no_sets', locale),
-                            style: const TextStyle(color: ZenColors.muted),
-                          )
-                        else
-                          for (final set in sets) ...[
-                            _SetCard(
-                              key: ValueKey('workout.set.${set.id}'),
-                              set: set,
-                              library: widget.library,
-                              vocabulary: vocab,
-                              locale: locale,
-                              onEdit: () => _openSetEditor(
-                                existingSet: set,
-                                suggestedSetIndex: set.setIndex,
-                              ),
-                              onDelete: () => _deleteSet(set),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                        const SizedBox(height: 8),
-                        OutlinedButton.icon(
-                          key: const ValueKey('workout.session.add_set'),
-                          onPressed: () => _openSetEditor(
-                            suggestedSetIndex: _nextSetIndex(
-                              sets,
-                              adHocOnly: true,
-                            ),
-                          ),
-                          icon: const Icon(Icons.add),
-                          label: Text(
-                            vocab.text('workout.session.add_set', locale),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
+                _buildPlanAndSetsStream(context),
                 const SizedBox(height: 16),
                 FilledButton(
                   key: const ValueKey('workout.session.finish'),
@@ -855,6 +1428,251 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
             ),
     );
   }
+}
+
+String _formatClock(Duration duration) {
+  final totalSeconds = math.max(0, duration.inSeconds);
+  final hours = totalSeconds ~/ 3600;
+  final minutes = (totalSeconds % 3600) ~/ 60;
+  final seconds = totalSeconds % 60;
+  String two(int value) => value.toString().padLeft(2, '0');
+  if (hours > 0) {
+    return '$hours:${two(minutes)}:${two(seconds)}';
+  }
+  return '${two(minutes)}:${two(seconds)}';
+}
+
+class _FocusHeaderStat extends StatelessWidget {
+  const _FocusHeaderStat({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 17, color: ZenColors.focusAccent),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: ZenColors.focusMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  value,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: ZenColors.focusInk,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FocusRestPill extends StatelessWidget {
+  const _FocusRestPill({
+    required this.totalSeconds,
+    required this.remainingSeconds,
+    required this.paused,
+    required this.complete,
+    required this.label,
+    required this.skipLabel,
+    required this.onMinus,
+    required this.onPlus,
+    required this.onSkip,
+  });
+
+  final int totalSeconds;
+  final int remainingSeconds;
+  final bool paused;
+  final bool complete;
+  final String label;
+  final String skipLabel;
+  final VoidCallback onMinus;
+  final VoidCallback onPlus;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final fraction = totalSeconds <= 0
+        ? 0.0
+        : (remainingSeconds / totalSeconds).clamp(0.0, 1.0);
+    return Container(
+      key: const ValueKey('workout.rest.pill'),
+      padding: const EdgeInsets.fromLTRB(10, 7, 4, 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            height: 34,
+            child: Semantics(
+              label: 'Rest timer',
+              child: ExcludeSemantics(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: complete ? 1 : fraction),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 600),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, _) {
+                    return CustomPaint(
+                      painter: _RestRingPainter(
+                        progress: value,
+                        complete: complete,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: ZenColors.focusMuted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  _formatClock(Duration(seconds: remainingSeconds)),
+                  key: const ValueKey('workout.rest.remaining'),
+                  style: TextStyle(
+                    fontSize: 19,
+                    height: 1.05,
+                    fontWeight: FontWeight.w800,
+                    color: complete
+                        ? ZenColors.focusAccent
+                        : ZenColors.focusInk,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('workout.rest.minus'),
+            tooltip: label,
+            onPressed: paused || complete ? null : onMinus,
+            color: ZenColors.focusInk,
+            disabledColor: ZenColors.focusMuted.withValues(alpha: 0.4),
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.remove_rounded, size: 18),
+          ),
+          IconButton(
+            key: const ValueKey('workout.rest.plus'),
+            tooltip: label,
+            onPressed: onPlus,
+            color: ZenColors.focusInk,
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.add_rounded, size: 18),
+          ),
+          TextButton(
+            key: const ValueKey('workout.rest.skip'),
+            onPressed: onSkip,
+            style: TextButton.styleFrom(
+              foregroundColor: ZenColors.focusInk,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 34),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(skipLabel),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RestRingPainter extends CustomPainter {
+  const _RestRingPainter({required this.progress, required this.complete});
+
+  final double progress;
+  final bool complete;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2 - 2;
+    final track = Paint()
+      ..color = Colors.white.withValues(alpha: 0.14)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+    final arc = Paint()
+      ..color = complete ? ZenColors.focusAccent : ZenColors.focusAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(center, radius, track);
+    if (complete) {
+      canvas.drawCircle(center, radius, arc);
+      return;
+    }
+    final sweep = (progress.clamp(0.0, 1.0)) * math.pi * 2;
+    if (sweep > 0) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        sweep,
+        false,
+        arc,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RestRingPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.complete != complete;
 }
 
 IconData _sessionBlockIcon(WorkoutBlockType type) {

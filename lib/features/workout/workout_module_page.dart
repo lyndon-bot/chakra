@@ -365,6 +365,7 @@ class WorkoutPlansTab extends StatelessWidget {
           locale: locale,
           planId: planId,
           ownerImporter: ownerImporter,
+          focusMode: true,
         ),
       ),
     );
@@ -402,6 +403,68 @@ class WorkoutPlansTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+          child: Container(
+            key: const ValueKey('workout.plans.quick_start_card'),
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF2D4A3C), Color(0xFF1C3329)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x2213241D),
+                  blurRadius: 20,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  vocabulary.text('workout.mode.quick', locale),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  vocabulary.text('workout.mode.quick_start_hint', locale),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  key: const ValueKey('workout.plans.quick_start'),
+                  onPressed: () => _startSession(context),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ZenColors.focusAccent,
+                    foregroundColor: ZenColors.focusCanvas,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 12,
+                    ),
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: Text(
+                    vocabulary.text('workout.mode.quick_start', locale),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: Row(
             children: [
@@ -409,7 +472,7 @@ class WorkoutPlansTab extends StatelessWidget {
                 child: Text(
                   vocabulary.text('workout.plans.title', locale),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: ZenColors.brandDeep,
                   ),
                 ),
@@ -727,6 +790,7 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
           vocabulary: widget.vocabulary,
           locale: widget.locale,
           ownerImporter: widget.ownerImporter,
+          focusMode: true,
         ),
       ),
     );
