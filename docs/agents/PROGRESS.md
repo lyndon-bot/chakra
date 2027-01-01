@@ -1272,6 +1272,31 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — Phase 8B batch 3 (F-022 local daily-wisdom notifications)
+
+- [F-022] Added opt-in local daily-wisdom notifications: pure 60-day device-local 08:00 planner,
+  quote/attribution/license/gate content with generic fallback, SharedPreferences store, inexact
+  plugin scheduler/timezone adapters, serialized permission/refresh/disable service, settings
+  toggle with P1.8 disclosure/copy, Android desugaring/manifest/icon. No network, exact-alarm, or
+  boot receiver. — Coder — ✅
+- [Tester review] Initial F-022 review blocked on B-013 (plugin boot receiver replayed missed
+  one-shot alarms → catch-up), flagged B-014 preference persistence, timezone/cancelAll/partial
+  residuals. Fixed: removed boot receiver + RECEIVE_BOOT_COMPLETED; hardened enable/disable/load
+  persistence with rollback/cleanup; fixed-offset GMT±HH:MM locations; copy qualifies device-local
+  date. Tester follow-up verdict **F-022 DONE**; 39 targeted tests and **895 full tests** pass. — Tester
+- [B-015] Release device verification found the custom notification icon was stripped by release
+  resource optimization; added `res/raw/keep.xml` tools:keep. Final APK contains
+  `drawable/ic_stat_daily_wisdom`; API 34 toggle scheduled 60 inexact alarms, disabling cleared
+  pending alarms/cache, permission prompt/denial behaved honestly; owner DB unchanged. Tester
+  re-check confirmed B-015 fix/F-022 done. B-013/B-014/B-015 record in BUGS.md as done.
+- [Candidate] Production-signed **1.2.0+15** (83,948,554 bytes, SHA-256
+  `0818b32a…ff9f8c56f`, zero INTERNET/no exact alarms/no boot receiver; POST_NOTIFICATIONS+VIBRATE)
+  installed/cold-launched on API 34 with owner data preserved (103 logs / 2,545 sets / 957 owner
+  entries / 2,060 coins / 62 quotes / schema 4). No release/tag/main push. See
+  PHASE8B_BATCH3_EVIDENCE.md — Router — ✅ pending commit/backup
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

@@ -10,6 +10,8 @@ import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import '../feedback/feedback_service.dart';
 import '../feedback/zen_activity_scope.dart';
+import '../notifications/daily_wisdom_notification_section.dart';
+import '../notifications/daily_wisdom_notification_service.dart';
 import '../tutorial/first_use_tutorial.dart';
 import 'owner_journal_import_page.dart';
 import 'profile_form.dart';
@@ -25,6 +27,7 @@ class ProfileSettingsPage extends StatefulWidget {
     required this.profileReset,
     this.ownerJournalImporter,
     this.feedbackService,
+    this.notifications,
   });
 
   /// Current local profile being edited.
@@ -46,6 +49,11 @@ class ProfileSettingsPage extends StatefulWidget {
   /// Optional F-020 feedback service. When null the page reads the shared
   /// service from [ZenActivityScope].
   final FeedbackService? feedbackService;
+
+  /// Optional F-022 local daily-wisdom notification service. When null the
+  /// page reads [ZenActivityScope.notifications]; when that is also null the
+  /// reminder section is hidden (tests/embedding).
+  final DailyWisdomNotificationService? notifications;
 
   @override
   State<ProfileSettingsPage> createState() => _ProfileSettingsPageState();
@@ -178,6 +186,9 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
     final textTheme = Theme.of(context).textTheme;
     final feedback =
         widget.feedbackService ?? ZenActivityScope.maybeRead(context)?.feedback;
+    final notifications =
+        widget.notifications ??
+        ZenActivityScope.maybeRead(context)?.notifications;
     return Scaffold(
       appBar: AppBar(title: const Text('Profile & settings')),
       body: SafeArea(
@@ -273,6 +284,10 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                     );
                   },
                 ),
+              ],
+              if (notifications != null) ...[
+                const SizedBox(height: 28),
+                DailyWisdomNotificationSection(service: notifications),
               ],
               const SizedBox(height: 28),
               const ZenSectionTitle('Guided tour'),

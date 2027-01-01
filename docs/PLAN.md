@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.11 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 published; Phase 8A verified; Phase 8B batches 1–2 Tester-signed-off; F-022/F-034/F-035 and deferred gates pending)
+**Plan version:** 3.11 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 published; Phase 8A verified; Phase 8B batches 1–3 Tester-signed-off (F-022 final 1.2.0+15 candidate); F-034/F-035 and deferred gates pending)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -58,6 +58,17 @@ P1.8 quote legal/credit and Spanish localization review remain before F-006/comm
 P5.3 design review/wiring, B-010/B-011/B-012 device confirmations, and full legal/native-Spanish
 review of the credits remain open. No owner profile/journal data is seeded into public
 artifacts; public APKs remain data-free (D-51).
+
+**Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
+opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
+local quote content with attribution/license/P1.8 gate + generic fallback, permission requested
+only on opt-in, settings toggle, no network/exact alarms. Tester initially blocked on the plugin
+boot receiver replaying missed one-shot alarms (B-013); the boot receiver and
+`RECEIVE_BOOT_COMPLETED` were removed, and preference failure handling was hardened (B-014).
+Follow-up Tester verdict **done** (39 targeted/894 full tests, analyzer clean). Remaining gates:
+P1.8 legal/credits/ES review, actual device permission/delivery/reboot QA, timezone-change and
+profile-UTC residuals; F-034 read-only explain mode still awaits exact-field/formula approval,
+F-035 consistency and deferred F-027/F-031/F-032 remain. No release/tag/main push.
 
 **Phase 8B batch 2 (2026-12-31, local candidate 1.2.0+14, not released):** Implemented F-025
 previous-performance autofill and recent-exercise suggestions, F-026 in-memory quick workout

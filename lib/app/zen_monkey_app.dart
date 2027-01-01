@@ -18,6 +18,7 @@ import '../features/feedback/activity_feedback_overlay.dart';
 import '../features/feedback/feedback_service.dart';
 import '../features/feedback/feedback_settings.dart';
 import '../features/feedback/zen_activity_scope.dart';
+import '../features/notifications/daily_wisdom_notification_service.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/tutorial/first_use_tutorial.dart';
 import '../features/workout/workout_vocabulary.dart';
@@ -52,6 +53,7 @@ class ZenMonkeyApp extends StatefulWidget {
     this.workoutCatalog,
     this.exerciseWiki,
     this.feedbackService,
+    this.dailyWisdomNotifications,
   });
 
   /// Local profile repository (source of truth for onboarding vs shell).
@@ -112,6 +114,14 @@ class ZenMonkeyApp extends StatefulWidget {
   /// no-platform service so widget tests stay hermetic and silent.
   final FeedbackService? feedbackService;
 
+  /// Optional F-022 opt-in local daily-wisdom notification service.
+  ///
+  /// Production passes the `shared_preferences`/local-notification-backed
+  /// service constructed in `main.dart`. When omitted (tests/embedding) the
+  /// Profile → Edit profile & settings reminder section stays hidden and no
+  /// notification platform calls are made.
+  final DailyWisdomNotificationService? dailyWisdomNotifications;
+
   @override
   State<ZenMonkeyApp> createState() => _ZenMonkeyAppState();
 }
@@ -127,6 +137,18 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
     WidgetsBinding.instance.addObserver(this);
     _useFeedback(widget.feedbackService);
     unawaited(widget.integrations.start());
+    _scheduleNotificationStart();
+  }
+
+  /// Starts the optional reminder refresh after the first frame so the
+  /// 60-day scheduling refresh never blocks `runApp` or the first frame.
+  void _scheduleNotificationStart() {
+    final notifications = widget.dailyWisdomNotifications;
+    if (notifications == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(notifications.start());
+    });
   }
 
   void _useFeedback(FeedbackService? supplied) {
@@ -150,12 +172,19 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
       if (_ownsFeedback) _feedback.dispose();
       _useFeedback(widget.feedbackService);
     }
+    if (oldWidget.dailyWisdomNotifications != widget.dailyWisdomNotifications) {
+      _scheduleNotificationStart();
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(widget.integrations.refresh());
+      final notifications = widget.dailyWisdomNotifications;
+      if (notifications != null) {
+        unawaited(notifications.refresh());
+      }
     }
   }
 
@@ -172,6 +201,7 @@ class _ZenMonkeyAppState extends State<ZenMonkeyApp>
     return ZenActivityScope(
       feedback: _feedback,
       economy: widget.integrations.economy,
+      notifications: widget.dailyWisdomNotifications,
       child: MaterialApp(
         title: 'Zen Monkey',
         debugShowCheckedModeBanner: false,

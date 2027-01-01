@@ -16,6 +16,9 @@ import 'data/repositories/drift_workout_plan_repository.dart';
 import 'data/repositories/drift_workout_session_repository.dart';
 import 'features/feedback/feedback_service.dart';
 import 'features/feedback/feedback_settings.dart';
+import 'features/notifications/daily_wisdom_notification_service.dart';
+import 'features/notifications/daily_wisdom_notification_settings.dart';
+import 'features/notifications/daily_wisdom_scheduler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,6 +78,16 @@ Future<void> main() async {
     exerciseReferenceCatalog: exerciseData,
   );
 
+  // F-022 opt-in local daily-wisdom reminders. Off by default; construction and
+  // startup are non-blocking. The service loads its preference and refreshes
+  // the 60-day schedule only after the first frame (see ZenMonkeyApp).
+  final dailyWisdomNotifications = DailyWisdomNotificationService(
+    store: const SharedPreferencesDailyWisdomNotificationSettingsStore(),
+    scheduler: FlutterLocalNotificationsScheduler(),
+    timeZoneProvider: const FlutterLocalTimeZoneProvider(),
+    quoteRepository: integrations.quoteRepository,
+  );
+
   // Explicit local seeding of the accepted P1.8 quote library. This validates
   // the whole approved asset before writing and never seeds a profile or
   // starter history. If the local asset cannot be seeded, the app still opens
@@ -111,6 +124,7 @@ Future<void> main() async {
       hydrationRepository: hydrationRepository,
       integrations: integrations,
       feedbackService: feedbackService,
+      dailyWisdomNotifications: dailyWisdomNotifications,
     ),
   );
 }

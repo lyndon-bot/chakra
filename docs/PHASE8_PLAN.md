@@ -5,8 +5,9 @@
 candidate verified. Phase 8B first batch (F-020/F-021 feedback + points reveal, F-023 muscle
 progress, F-029 local plate-color scan, F-033 tutorial) is implemented and integrated in the
 **local 1.2.0+13 candidate**; both material Tester findings were fixed and the Tester gave the
-first batch a final **done** verdict. Batch 2 (F-025/F-026/F-028/F-030) also has a Tester
-**done** verdict after fixes; remaining safe-first features and release decisions are pending. **No new production tag or release is authorized by this plan.**
+first batch a final **done** verdict. Batch 2 (F-025/F-026/F-028/F-030) also has a Tester **done** verdict after fixes. Batch 3
+(F-022) now has a Tester **done** verdict after boot catch-up/preference fixes; F-034/F-035 and
+deferred gates remain pending. **No new production tag or release is authorized by this plan.**
 **Owner direction:** the owner reviewed v1.1.0 and requested a modern facelift, missing
 quote/progress surfaces, a dedicated workout mode with timers/durations carried into sharing, and
 then a further feature wave (below). The owner asked for subagents and role discipline; the
@@ -57,7 +58,7 @@ specification. Phase 8A partially covered F-023/F-024/F-026; F-023 is now fully 
 |---|---|---|
 | F-020 | Central haptic-first feedback service; no custom audio dependency near-term | **Done** (first batch; Tester signed off): haptics default on, sounds off, Preferences toggles, injected platform. Device haptic feel/persistence remains manual QA. |
 | F-021 | Activity confirmation animation + authoritative points/balance reveal from ledger events | **Done** (first batch; Tester signed off): ledger-only reveal, explicit-save scope, onSaved ordering, queue pairing, regression tests. |
-| F-022 | Opt-in local daily-wisdom quote notification (not server push) | **Pending**; owner approved local-only, opt-in, 08:00, inexact; P1.8 content gate. |
+| F-022 | Opt-in local daily-wisdom quote notification (not server push) | **Batch 3 Tester done** (local-only, off-by-default, 08:00 device-local, inexact, 60-day window, no boot catch-up); P1.8 legal/credits/ES copy gates remain. |
 | F-023 | Muscle-group training-load/volume drill-down across months/years | **Done** (first batch; Tester signed off): adopted Data Analyst contract, 4th Progress tab, engine from both Home entries. |
 | F-024 | Immersive active-exercise focus refinement | Phase 8A core implemented; final gap review pending. |
 | F-025 | Previous-performance autofill + contextual exercise suggestions | **Batch 2 Tester done**; implementation in local 1.2.0+14 candidate. |

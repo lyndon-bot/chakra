@@ -17,6 +17,16 @@
         android:required="false"
         tools:replace="android:required" />
 
+    <!-- F-022 opt-in local daily-wisdom reminders. Android 13+ notification
+         permission is requested only when the user turns the reminder on.
+         Delivery is inexact, so no exact-alarm permission is declared. The
+         plugin boot receiver is intentionally not declared: it replays past
+         one-shot alarms after a reboot, which would create catch-up
+         notifications. The 60-day schedule refreshes on app open/resume;
+         after a device restart the user reopens Zen Monkey to restore it.
+         No custom alarm or background code exists. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:label="Zen Monkey"
         android:name="${applicationName}"
@@ -43,6 +53,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- F-022 local scheduled reminders (flutter_local_notifications).
+             The boot receiver is intentionally absent to avoid catch-up
+             notifications after downtime/reboot. The schedule is refreshed on
+             app launch/resume. No notification actions/foreground service are
+             used. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

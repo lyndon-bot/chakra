@@ -105,7 +105,7 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 
 - **F-020** (first batch; Tester done) haptic-first feedback service (no custom audio near-term).
 - **F-021** (first batch; Tester done) logged-activity confirmation + authoritative points/balance reveal.
-- **F-022** (pending; owner approved local-only, opt-in, 08:00, inexact; P1.8 content gate) local daily-wisdom notification.
+- **F-022** (batch 3; Tester done; final 1.2.0+15 candidate; local-only, opt-in, 08:00 device-local, inexact, no boot catch-up; P1.8 content/legal/ES gates remain) local daily-wisdom notification.
 - **F-023** (first batch; Tester done) muscle-group training-load/volume drill-down (not muscle-size claim).
 - **F-024** (Phase 8A core implemented; gap review) immersive active-exercise focus.
 - **F-025** (batch 2; Tester done) previous-performance autofill + contextual exercise suggestions.
