@@ -328,6 +328,38 @@ void main() {
     await disposeModule(tester);
   });
 
+  testWidgets('scoreboard coin carries the T5 idle-glow package', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildZenTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: EconomyModuleView(
+            economyRepository: repository,
+            economyService: service,
+            localDayService: localDay,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      find.byKey(const ValueKey('economy-chakra-idle-glow')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('zen-animation-chakra_idle_glow-0')),
+      findsOneWidget,
+    );
+    await disposeModule(tester);
+  });
+
   testWidgets('standalone scoreboard page provides the app bar entrypoint', (
     tester,
   ) async {
