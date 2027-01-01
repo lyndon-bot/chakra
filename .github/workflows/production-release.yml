@@ -171,6 +171,38 @@ jobs:
 
           The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
+          ## New in v1.1.0
+
+          - Owner-imported sessions now count toward workout analytics.
+          - Body composition tracking for weight, optional body-fat %, self-rated muscle density
+            (1–5), and derived lean mass.
+          - Cardio logging with effort-weighted points and daily/weekly charts.
+          - Local encouragement, wider entrance/animation of images, numbers, and charts, plus the
+            Zen Monkey app icon and splash artwork.
+          - Exercise positioning guidance and 14 vetted direct tutorial video links with a search
+            fallback for every other exercise.
+          - Full paired-phone Bluetooth shared-workout room with live monkey stage, minimal session
+            presence, and short cheers.
+          - Profile → Sources & licenses with bilingual visible credits, bundled source notices, and
+            the package-license page.
+          - Workout sharing: a fun card is rendered locally as a PNG and handed to Android's share
+            sheet with a caption. Choose WhatsApp (when installed) to post the image inline. The app
+            uploads nothing and does not create link-preview embeds.
+          - Data-driven Zen Monkey appearance: a stable per-profile seed chooses the monkey's colour
+            palette, form, proportions, and base outfit. Completed practice, recent strength/cardio/
+            mobility activity, workout streak, visual levels, and the Fivefold Garden stage then
+            evolve the colour, form, height, and clothing as the monkey progresses.
+          - Interactive muscle-group coverage: the Home coverage card now shows a front/back body
+            image plus tappable group illustrations with live coverage percentages.
+          - Production wiki-table seeding from the approved local exercise/muscle/term knowledge
+            base.
+
+          ## Keeping your local data
+
+          Updating from v1.0.2 preserves the local profile, workout logs, owner-import mapping rows,
+          weights, cardio entries, rewards, and the local ledger. No data is uploaded and no account
+          is required. The owner-journal import remains an explicit local file-picker action.
+
           ## Imported exercise mapping (v1.0.2+)
 
           Updating from v1.0.1 keeps existing sessions, sets, and rewards. Re-import the same private
@@ -185,7 +217,7 @@ jobs:
 
           ## Production scope
 
-          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, avatar, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging, nutrition/sleep/water tracking, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases.
+          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, data-driven avatar and interactive coverage, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging and image sharing, nutrition/sleep/water tracking, cardio/body composition, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases. Workout sharing uses Android's share chooser and never makes a network call from Zen Monkey; no link-preview web host is used.
           EOF
 
       - name: Publish stable GitHub release

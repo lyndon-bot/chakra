@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/usage_event_repository.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import '../profile/profile_form.dart';
@@ -72,13 +73,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
             children: [
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
-                      'assets/branding/zen_monkey_icon.png',
-                      width: 28,
-                      height: 28,
-                      semanticLabel: 'Zen Monkey app icon',
+                  ZenReveal(
+                    beginOffset: Offset.zero,
+                    beginScale: 0.9,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/branding/zen_monkey_icon.png',
+                        width: 28,
+                        height: 28,
+                        semanticLabel: 'Zen Monkey app icon',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

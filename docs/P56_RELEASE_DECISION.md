@@ -1,7 +1,16 @@
 # P5.6 — v1.1.0 release decision packet
 
-**Status:** Awaiting explicit owner/Approver decision. **No `v1.1.0` tag, merge to `main`, push,
-or public release has been performed.**
+**Superseded approval update (2026-12-31):** The owner explicitly selected **Production v1.1.0
+on GitHub** and **Image + caption via the Android share sheet** after directing the Phase 7
+follow-up features. The hold recommendation below was for the earlier 1.1.0+7 packet and is
+superseded by that approval. The release candidate is now **1.1.0+11** (668 tests,
+79,936,270 bytes, SHA-256 `9c65f5a6…9e8e8ef1`); see [PHASE7_EVIDENCE.md](PHASE7_EVIDENCE.md)
+for final verification and known follow-ups. The owner-approved production release is being
+completed through the existing tag/workflow process.
+
+**Original packet status (superseded above):** This 1.1.0+7 packet was awaiting explicit
+owner/Approver decision and no tag/merge/push had been performed at the time it was written; the
+owner later approved a production v1.1.0 release after the Phase 7 follow-up.
 **Prepared:** 2026-12-31 (America/Mexico_City)
 **Current local candidate:** `1.1.0+7` (`versionCode=7`), built from local commit `b6dc301`
 (`feat: add visible credits and source notices (P5.4, 1.1.0+7)`).

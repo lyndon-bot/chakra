@@ -129,6 +129,32 @@ void main() {
       reason: 'link resolver is limited to YouTube',
     );
 
+    // The owner-approved WhatsApp/image sharing path is the only place allowed
+    // to import share_plus. It may hand a locally rendered png and caption to
+    // Android's share sheet; it must not add a network or in-app web path.
+    final shareFiles = productionDartFiles
+        .where(
+          (file) => file.readAsStringSync().contains('package:share_plus/'),
+        )
+        .map((file) => file.path.replaceAll('\\', '/'))
+        .toList();
+    expect(shareFiles, [
+      'lib/features/workout/workout_share.dart',
+    ], reason: 'only the local workout share bridge may use share_plus');
+    for (final path in shareFiles) {
+      final source = File(path).readAsStringSync();
+      expect(
+        source,
+        contains("mimeType: 'image/png'"),
+        reason: 'workout sharing must hand off a locally generated png',
+      );
+      expect(
+        source,
+        contains('SharePlus.instance.share'),
+        reason: 'workout sharing uses the system share sheet',
+      );
+    }
+
     final ioImporters = productionDartFiles
         .where((file) => file.readAsStringSync().contains("import 'dart:io';"))
         .map((file) => file.path.replaceAll('\\', '/'))

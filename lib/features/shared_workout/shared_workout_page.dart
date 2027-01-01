@@ -666,6 +666,13 @@ class _RoomParticipant extends StatelessWidget {
         const SizedBox(height: 6),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 280),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
+              child: child,
+            ),
+          ),
           child: SvgPicture.asset(
             stageInfo.asset,
             key: ValueKey('shared.monkey.$label.$stage'),

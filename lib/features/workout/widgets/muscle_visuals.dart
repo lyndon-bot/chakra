@@ -13,6 +13,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../data/repositories/exercise_library_repository.dart';
 import '../../../data/repositories/exercise_taxonomy_repository.dart';
+import '../../../theme/zen_animations.dart';
 import '../../../theme/zen_tokens.dart';
 import '../muscle_group_visuals.dart';
 import '../workout_vocabulary.dart';
@@ -89,10 +90,14 @@ class MuscleGroupSearchTile extends StatelessWidget {
                     SizedBox(
                       height: 84,
                       width: double.infinity,
-                      child: SvgPicture.asset(
-                        asset,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
+                      child: ZenReveal(
+                        beginOffset: Offset.zero,
+                        beginScale: 0.92,
+                        child: SvgPicture.asset(
+                          asset,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                     ),
                     if (selected)
@@ -623,61 +628,65 @@ class _BodyMapView extends StatelessWidget {
         targetLayers.add(meta);
       }
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 230),
-          child: AspectRatio(
-            aspectRatio: muscleBodyAspectRatio(view),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                SvgPicture.asset(
-                  muscleBodyBaseAsset(view),
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-                for (final meta in supportingLayers)
-                  Positioned.fill(
-                    child: ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        ZenColors.clay.withValues(alpha: 0.58),
-                        BlendMode.srcIn,
-                      ),
-                      child: SvgPicture.asset(
-                        meta.layerAsset,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
+    return ZenReveal(
+      beginOffset: Offset.zero,
+      beginScale: 0.95,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 230),
+            child: AspectRatio(
+              aspectRatio: muscleBodyAspectRatio(view),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  SvgPicture.asset(
+                    muscleBodyBaseAsset(view),
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                  for (final meta in supportingLayers)
+                    Positioned.fill(
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          ZenColors.clay.withValues(alpha: 0.58),
+                          BlendMode.srcIn,
+                        ),
+                        child: SvgPicture.asset(
+                          meta.layerAsset,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                     ),
-                  ),
-                for (final meta in targetLayers)
-                  Positioned.fill(
-                    child: ColorFiltered(
-                      colorFilter: const ColorFilter.mode(
-                        ZenColors.brand,
-                        BlendMode.srcIn,
-                      ),
-                      child: SvgPicture.asset(
-                        meta.layerAsset,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
+                  for (final meta in targetLayers)
+                    Positioned.fill(
+                      child: ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          ZenColors.brand,
+                          BlendMode.srcIn,
+                        ),
+                        child: SvgPicture.asset(
+                          meta.layerAsset,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: ZenColors.muted),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+          ),
+        ],
+      ),
     );
   }
 }

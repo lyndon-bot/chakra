@@ -13,6 +13,7 @@ import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../data/repositories/exercise_types.dart';
 import '../../data/repositories/exercise_wiki_repository.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../wiki/wiki_claims.dart';
 import '../wiki/wiki_copy.dart';
@@ -359,13 +360,17 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                               'workout.library.muscle_search.open',
                             ),
                             onPressed: _openMuscleSearch,
-                            icon: SizedBox(
-                              width: 18,
-                              height: 28,
-                              child: SvgPicture.asset(
-                                muscleBodyBaseAsset(MuscleBodyView.front),
-                                fit: BoxFit.contain,
-                                excludeFromSemantics: true,
+                            icon: ZenReveal(
+                              beginOffset: Offset.zero,
+                              beginScale: 0.9,
+                              child: SizedBox(
+                                width: 18,
+                                height: 28,
+                                child: SvgPicture.asset(
+                                  muscleBodyBaseAsset(MuscleBodyView.front),
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
+                                ),
                               ),
                             ),
                             label: Text(

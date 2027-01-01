@@ -6,6 +6,7 @@ import '../../data/repositories/economy_repository.dart';
 import '../../data/repositories/local_day.dart';
 import '../../domain/economy/zen_coin_rules.dart';
 import '../../domain/economy/zen_economy_service.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'economy_format.dart';
@@ -469,9 +470,10 @@ class _BalanceCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    '$balance',
-                    key: const Key('economy-balance-value'),
+                  ZenAnimatedNumber(
+                    value: balance,
+                    formatter: (value) => '${value.round()}',
+                    textKey: const Key('economy-balance-value'),
                     style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: ZenColors.ink,
@@ -506,21 +508,29 @@ class _BalanceCard extends StatelessWidget {
                     label: 'Lifetime earned',
                     value: '${scoreboard.totalEarned}',
                     valueKey: const Key('economy-earned-value'),
+                    numericValue: scoreboard.totalEarned,
+                    numberFormatter: (value) => '${value.round()}',
                   ),
                   _StatTile(
                     label: 'Lifetime spent',
                     value: '${scoreboard.totalSpent}',
                     valueKey: const Key('economy-spent-value'),
+                    numericValue: scoreboard.totalSpent,
+                    numberFormatter: (value) => '${value.round()}',
                   ),
                   _StatTile(
                     label: 'Day streak',
                     value: '${scoreboard.currentWorkoutStreak}',
                     valueKey: const Key('economy-streak-value'),
+                    numericValue: scoreboard.currentWorkoutStreak,
+                    numberFormatter: (value) => '${value.round()}',
                   ),
                   _StatTile(
                     label: 'Completed practice',
                     value: '${scoreboard.completedPracticeCount}',
                     valueKey: const Key('economy-practice-value'),
+                    numericValue: scoreboard.completedPracticeCount,
+                    numberFormatter: (value) => '${value.round()}',
                   ),
                   _StatTile(
                     label: 'Last practice',
@@ -542,15 +552,23 @@ class _StatTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.valueKey,
+    this.numericValue,
+    this.numberFormatter,
   });
 
   final String label;
   final String value;
   final Key valueKey;
+  final num? numericValue;
+  final String Function(num value)? numberFormatter;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final style = textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      color: ZenColors.ink,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -560,14 +578,15 @@ class _StatTile extends StatelessWidget {
           style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          key: valueKey,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: ZenColors.ink,
-          ),
-        ),
+        if (numericValue != null && numberFormatter != null)
+          ZenAnimatedNumber(
+            value: numericValue!,
+            formatter: numberFormatter!,
+            textKey: valueKey,
+            style: style,
+          )
+        else
+          Text(value, key: valueKey, style: style),
       ],
     );
   }

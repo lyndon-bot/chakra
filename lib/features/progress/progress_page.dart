@@ -17,6 +17,7 @@ import '../../data/repositories/weight_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
 import '../../domain/cardio/cardio_points.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 
@@ -175,6 +176,10 @@ class _BodyTabState extends State<_BodyTab> {
                                 ? '—'
                                 : '${_decimal(latest.weightIn(widget.unit), 1)} '
                                       '${widget.unit.name}',
+                            numericValue: latest?.weightIn(widget.unit),
+                            numberFormatter: (value) =>
+                                '${_decimal(value.toDouble(), 1)} '
+                                '${widget.unit.name}',
                             note: latest == null
                                 ? 'No entry yet'
                                 : _shortDate(latest.localDate),
@@ -186,6 +191,9 @@ class _BodyTabState extends State<_BodyTab> {
                             value: latest?.bodyFatPct == null
                                 ? '—'
                                 : '${_decimal(latest!.bodyFatPct!, 1)}%',
+                            numericValue: latest?.bodyFatPct,
+                            numberFormatter: (value) =>
+                                '${_decimal(value.toDouble(), 1)}%',
                             note: 'Optional self-entry',
                           ),
                           _MetricTile(
@@ -195,6 +203,8 @@ class _BodyTabState extends State<_BodyTab> {
                             value: latest?.muscleDensityRating == null
                                 ? '—'
                                 : '${latest!.muscleDensityRating}/5',
+                            numericValue: latest?.muscleDensityRating,
+                            numberFormatter: (value) => '${value.round()}/5',
                             note: 'Self-rating',
                           ),
                           _MetricTile(
@@ -205,6 +215,10 @@ class _BodyTabState extends State<_BodyTab> {
                                 ? '—'
                                 : '${_decimal(latest!.leanMassIn(widget.unit)!, 1)} '
                                       '${widget.unit.name}',
+                            numericValue: latest?.leanMassIn(widget.unit),
+                            numberFormatter: (value) =>
+                                '${_decimal(value.toDouble(), 1)} '
+                                '${widget.unit.name}',
                             note: latest?.bodyFatPct == null
                                 ? 'Needs body fat'
                                 : 'From weight and body fat',
@@ -538,12 +552,16 @@ class _MetricTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.note,
+    this.numericValue,
+    this.numberFormatter,
   });
 
   final double width;
   final String label;
   final String value;
   final String note;
+  final num? numericValue;
+  final String Function(num value)? numberFormatter;
 
   @override
   Widget build(BuildContext context) {
@@ -564,17 +582,27 @@ class _MetricTile extends StatelessWidget {
               style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
             ),
             const SizedBox(height: 6),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: Text(
-                value,
-                key: ValueKey(value),
+            if (numericValue != null && numberFormatter != null)
+              ZenAnimatedNumber(
+                value: numericValue!,
+                formatter: numberFormatter!,
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: ZenColors.brandDeep,
                 ),
+              )
+            else
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  value,
+                  key: ValueKey(value),
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: ZenColors.brandDeep,
+                  ),
+                ),
               ),
-            ),
             const SizedBox(height: 2),
             Text(
               note,
@@ -645,105 +673,109 @@ class _BodyTrendChart extends StatelessWidget {
     };
     return SizedBox(
       height: 190,
-      child: LineChart(
-        LineChartData(
-          minX: 0,
-          maxX: lastIndex.toDouble(),
-          minY: minY,
-          maxY: maxY,
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            horizontalInterval: interval,
-            getDrawingHorizontalLine: (_) =>
-                const FlLine(color: ZenColors.line, strokeWidth: 1),
-          ),
-          borderData: FlBorderData(
-            show: true,
-            border: const Border(
-              left: BorderSide(color: ZenColors.line),
-              bottom: BorderSide(color: ZenColors.line),
+      child: ZenChartReveal(
+        child: LineChart(
+          LineChartData(
+            minX: 0,
+            maxX: lastIndex.toDouble(),
+            minY: minY,
+            maxY: maxY,
+            gridData: FlGridData(
+              show: true,
+              drawVerticalLine: false,
+              horizontalInterval: interval,
+              getDrawingHorizontalLine: (_) =>
+                  const FlLine(color: ZenColors.line, strokeWidth: 1),
             ),
-          ),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
+            borderData: FlBorderData(
+              show: true,
+              border: const Border(
+                left: BorderSide(color: ZenColors.line),
+                bottom: BorderSide(color: ZenColors.line),
+              ),
             ),
-            rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 42,
-                interval: interval,
-                getTitlesWidget: (value, meta) => SideTitleWidget(
-                  meta: meta,
-                  space: 4,
-                  child: Text(
-                    _decimal(value, value >= 10 ? 0 : 1),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: ZenColors.muted,
+            titlesData: FlTitlesData(
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 42,
+                  interval: interval,
+                  getTitlesWidget: (value, meta) => SideTitleWidget(
+                    meta: meta,
+                    space: 4,
+                    child: Text(
+                      _decimal(value, value >= 10 ? 0 : 1),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: ZenColors.muted,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 28,
-                interval: 1,
-                getTitlesWidget: (value, meta) {
-                  final index = value.round();
-                  if ((value - index).abs() > 0.001 ||
-                      index < 0 ||
-                      index >= points.length ||
-                      (labelInterval > 1 && index % labelInterval != 0)) {
-                    return const SizedBox.shrink();
-                  }
-                  return SideTitleWidget(
-                    meta: meta,
-                    space: 4,
-                    child: Text(
-                      _shortDate(points[index].date),
-                      style: const TextStyle(
-                        fontSize: 9,
-                        color: ZenColors.muted,
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 28,
+                  interval: 1,
+                  getTitlesWidget: (value, meta) {
+                    final index = value.round();
+                    if ((value - index).abs() > 0.001 ||
+                        index < 0 ||
+                        index >= points.length ||
+                        (labelInterval > 1 && index % labelInterval != 0)) {
+                      return const SizedBox.shrink();
+                    }
+                    return SideTitleWidget(
+                      meta: meta,
+                      space: 4,
+                      child: Text(
+                        _shortDate(points[index].date),
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: ZenColors.muted,
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          lineTouchData: const LineTouchData(enabled: true),
-          lineBarsData: [
-            LineChartBarData(
-              spots: [
-                for (var i = 0; i < points.length; i++)
-                  FlSpot(i.toDouble(), points[i].value),
-              ],
-              isCurved: true,
-              color: colors,
-              barWidth: 3,
-              isStrokeCapRound: true,
-              dotData: FlDotData(
-                show: true,
-                getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                  radius: 3.5,
-                  color: colors,
-                  strokeWidth: 1.5,
-                  strokeColor: ZenColors.surface,
+                    );
+                  },
                 ),
               ),
-              belowBarData: BarAreaData(
-                show: true,
-                color: colors.withValues(alpha: 0.08),
-              ),
             ),
-          ],
+            lineTouchData: const LineTouchData(enabled: true),
+            lineBarsData: [
+              LineChartBarData(
+                spots: [
+                  for (var i = 0; i < points.length; i++)
+                    FlSpot(i.toDouble(), points[i].value),
+                ],
+                isCurved: true,
+                color: colors,
+                barWidth: 3,
+                isStrokeCapRound: true,
+                dotData: FlDotData(
+                  show: true,
+                  getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                    radius: 3.5,
+                    color: colors,
+                    strokeWidth: 1.5,
+                    strokeColor: ZenColors.surface,
+                  ),
+                ),
+                belowBarData: BarAreaData(
+                  show: true,
+                  color: colors.withValues(alpha: 0.08),
+                ),
+              ),
+            ],
+          ),
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
         ),
       ),
     );
@@ -855,6 +887,9 @@ class _CardioTabState extends State<_CardioTab> {
                             key: const ValueKey('cardio.latest.points'),
                             label: 'Last 7 days',
                             value: _decimal(summary.last7Points, 0),
+                            numericValue: summary.last7Points,
+                            numberFormatter: (value) =>
+                                _decimal(value.toDouble(), 0),
                             note: 'cardio points',
                           ),
                           _MetricTile(
@@ -862,6 +897,8 @@ class _CardioTabState extends State<_CardioTab> {
                             key: const ValueKey('cardio.latest.minutes'),
                             label: 'Cardio minutes',
                             value: '${summary.last7Minutes}',
+                            numericValue: summary.last7Minutes,
+                            numberFormatter: (value) => '${value.round()}',
                             note: '${summary.last7Sessions} sessions',
                           ),
                           _MetricTile(
@@ -869,6 +906,13 @@ class _CardioTabState extends State<_CardioTab> {
                             key: const ValueKey('cardio.latest.improvement'),
                             label: 'Vs prior 7 days',
                             value: improvementText,
+                            numericValue:
+                                summary.hasAnyData && improvement != null
+                                ? improvement * 100
+                                : null,
+                            numberFormatter: (value) =>
+                                '${value >= 0 ? '+' : ''}'
+                                '${_decimal(value.toDouble(), 0)}%',
                             note:
                                 '${_decimal(summary.prior7Points, 0)} pts before',
                           ),
@@ -1006,93 +1050,97 @@ class _CardioBarChart extends StatelessWidget {
     final maxY = math.max(maxValue * 1.2, 1.0).toDouble();
     return SizedBox(
       height: 170,
-      child: BarChart(
-        BarChartData(
-          minY: 0,
-          maxY: maxY,
-          alignment: BarChartAlignment.spaceAround,
-          barTouchData: BarTouchData(enabled: true),
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) =>
-                const FlLine(color: ZenColors.line, strokeWidth: 1),
-          ),
-          borderData: FlBorderData(
-            show: true,
-            border: const Border(
-              left: BorderSide(color: ZenColors.line),
-              bottom: BorderSide(color: ZenColors.line),
+      child: ZenChartReveal(
+        child: BarChart(
+          BarChartData(
+            minY: 0,
+            maxY: maxY,
+            alignment: BarChartAlignment.spaceAround,
+            barTouchData: BarTouchData(enabled: true),
+            gridData: FlGridData(
+              show: true,
+              drawVerticalLine: false,
+              getDrawingHorizontalLine: (_) =>
+                  const FlLine(color: ZenColors.line, strokeWidth: 1),
             ),
-          ),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
+            borderData: FlBorderData(
+              show: true,
+              border: const Border(
+                left: BorderSide(color: ZenColors.line),
+                bottom: BorderSide(color: ZenColors.line),
+              ),
             ),
-            rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 34,
-                interval: math.max(maxY / 3, 1).toDouble(),
-                getTitlesWidget: (value, meta) => SideTitleWidget(
-                  meta: meta,
-                  space: 4,
-                  child: Text(
-                    _decimal(value, 0),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: ZenColors.muted,
+            titlesData: FlTitlesData(
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 34,
+                  interval: math.max(maxY / 3, 1).toDouble(),
+                  getTitlesWidget: (value, meta) => SideTitleWidget(
+                    meta: meta,
+                    space: 4,
+                    child: Text(
+                      _decimal(value, 0),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: ZenColors.muted,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 28,
-                interval: 1,
-                getTitlesWidget: (value, meta) {
-                  final index = value.round();
-                  if ((value - index).abs() > 0.001 ||
-                      index < 0 ||
-                      index >= labels.length) {
-                    return const SizedBox.shrink();
-                  }
-                  return SideTitleWidget(
-                    meta: meta,
-                    space: 4,
-                    child: Text(
-                      labels[index],
-                      style: const TextStyle(
-                        fontSize: 9,
-                        color: ZenColors.muted,
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 28,
+                  interval: 1,
+                  getTitlesWidget: (value, meta) {
+                    final index = value.round();
+                    if ((value - index).abs() > 0.001 ||
+                        index < 0 ||
+                        index >= labels.length) {
+                      return const SizedBox.shrink();
+                    }
+                    return SideTitleWidget(
+                      meta: meta,
+                      space: 4,
+                      child: Text(
+                        labels[index],
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: ZenColors.muted,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
+            barGroups: [
+              for (var i = 0; i < values.length; i++)
+                BarChartGroupData(
+                  x: i,
+                  barRods: [
+                    BarChartRodData(
+                      toY: values[i],
+                      width: 14,
+                      color: highlightLast && i == values.length - 1
+                          ? ZenColors.gold
+                          : ZenColors.brand,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ],
+                ),
+            ],
           ),
-          barGroups: [
-            for (var i = 0; i < values.length; i++)
-              BarChartGroupData(
-                x: i,
-                barRods: [
-                  BarChartRodData(
-                    toY: values[i],
-                    width: 14,
-                    color: highlightLast && i == values.length - 1
-                        ? ZenColors.gold
-                        : ZenColors.brand,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ],
-              ),
-          ],
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
         ),
       ),
     );

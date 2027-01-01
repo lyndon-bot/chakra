@@ -358,6 +358,16 @@ const _creditsCopy = <String, _CreditsCopy>{
                 'playback are not bundled.',
           ),
           _CreditEntry(
+            title: 'Workout share images',
+            holder: 'Android share sheet and WhatsApp (when installed)',
+            license: 'System share sheet; no upload or link-preview service',
+            detail:
+                'Workout cards are rendered locally as PNG images with a '
+                'caption and handed to the share chooser. Notes, profile name, '
+                'and raw logs are excluded. The app itself uploads nothing; '
+                'WhatsApp or another chosen app handles delivery.',
+          ),
+          _CreditEntry(
             title: 'Local-only profile, journal, and shared workout',
             holder: 'Zen Monkey',
             license: 'No account, cloud relay, or analytics network',
@@ -377,7 +387,7 @@ const _creditsCopy = <String, _CreditsCopy>{
             holder: 'Flutter and package authors',
             license: 'Package licenses are listed in the license page',
             detail:
-                'Flutter, Drift, Riverpod, url_launcher, '
+                'Flutter, Drift, Riverpod, url_launcher, share_plus, '
                 'flutter_classic_bluetooth, and other packages retain their '
                 'respective licenses. Their notices are provided through the '
                 'license page and require no network connection.',
@@ -515,6 +525,17 @@ const _creditsCopy = <String, _CreditsCopy>{
                 'reproducción dentro de la app.',
           ),
           _CreditEntry(
+            title: 'Imágenes para compartir entrenamientos',
+            holder:
+                'Menú de compartir de Android y WhatsApp (si está instalado)',
+            license: 'Menú del sistema; sin subida ni vista previa de enlace',
+            detail:
+                'Las tarjetas de entrenamiento se generan localmente como PNG '
+                'con una leyenda y se entregan al selector de apps. Se excluyen '
+                'notas, nombre del perfil y registros internos. La app no sube '
+                'nada; WhatsApp u otra app elegida se encarga del envío.',
+          ),
+          _CreditEntry(
             title: 'Perfil, diario y entrenamiento compartido locales',
             holder: 'Zen Monkey',
             license: 'Sin cuentas, nube, relé ni analítica de red',
@@ -536,7 +557,7 @@ const _creditsCopy = <String, _CreditsCopy>{
             license:
                 'Las licencias de paquetes están en la página de licencias',
             detail:
-                'Flutter, Drift, Riverpod, url_launcher, '
+                'Flutter, Drift, Riverpod, url_launcher, share_plus, '
                 'flutter_classic_bluetooth y otros paquetes conservan sus '
                 'licencias. Sus avisos se muestran en la página de licencias y no '
                 'requieren conexión de red.',

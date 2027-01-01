@@ -10,6 +10,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../analytics/analytics.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'chart_copy.dart';
@@ -78,7 +79,15 @@ class DimensionRadarCard extends StatelessWidget {
               const SizedBox(height: 12),
               SizedBox(
                 height: 250,
-                child: ExcludeSemantics(child: RadarChart(_radarData())),
+                child: ZenChartReveal(
+                  child: ExcludeSemantics(
+                    child: RadarChart(
+                      _radarData(),
+                      duration: const Duration(milliseconds: 650),
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 6),
               Text(

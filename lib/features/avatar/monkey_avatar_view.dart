@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../domain/avatar/avatar_types.dart';
+import '../../domain/avatar/monkey_appearance.dart';
 import '../../theme/zen_tokens.dart';
 import 'avatar_stage_info.dart';
 
@@ -18,7 +21,13 @@ import 'avatar_stage_info.dart';
 /// status text live in [MonkeyAvatarModuleView] outside the art.
 class MonkeyAvatarView extends StatelessWidget {
   /// Creates the avatar view.
-  const MonkeyAvatarView({super.key, required this.state, this.size = 260});
+  const MonkeyAvatarView({
+    super.key,
+    required this.state,
+    this.size = 260,
+    this.appearanceSeed = 0,
+    this.activity = MonkeyActivitySnapshot.empty,
+  });
 
   /// Derived read model, or `null` before the first computation. A null model
   /// shows the neutral Stage 1 base with "not enough data" semantics.
@@ -27,18 +36,52 @@ class MonkeyAvatarView extends StatelessWidget {
   /// Width of the avatar card; height follows the approved 600×760 asset.
   final double size;
 
+  /// Stable per-profile seed for the data-driven appearance.
+  final int appearanceSeed;
+
+  /// Local activity counts used only for visual appearance.
+  final MonkeyActivitySnapshot activity;
+
   @override
   Widget build(BuildContext context) {
     final stageNumber = state?.displayStageNumber ?? 1;
     final stage = avatarStageInfoFor(stageNumber);
     final confirmed = state?.hasConfirmedStage ?? false;
     final levels = state?.visualLevels ?? const AvatarVisualLevels();
+    final appearance = MonkeyAppearance.derive(
+      seed: appearanceSeed,
+      levels: levels,
+      stageNumber: stageNumber,
+      activity: activity,
+    );
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final label = confirmed
         ? 'Zen Monkey avatar, ${stage.name}'
         : 'Zen Monkey avatar, neutral Still Seed base, not enough data yet';
     final aspect = 760 / 600;
+
+    final stageLayer = Stack(
+      fit: StackFit.expand,
+      children: [
+        SvgPicture.asset(
+          'assets/avatars/stage_${stage.number}_scene.svg',
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        ),
+        Positioned.fill(
+          child: _MonkeyFigure(
+            appearance: appearance,
+            stageNumber: stage.number,
+          ),
+        ),
+        SvgPicture.asset(
+          'assets/avatars/stage_${stage.number}_front.svg',
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        ),
+      ],
+    );
 
     final art = SizedBox(
       width: size,
@@ -51,14 +94,19 @@ class MonkeyAvatarView extends StatelessWidget {
             AnimatedSwitcher(
               duration: reduceMotion
                   ? Duration.zero
-                  : const Duration(milliseconds: 180),
+                  : const Duration(milliseconds: 280),
               switchInCurve: Curves.easeOut,
               switchOutCurve: Curves.easeIn,
-              child: SvgPicture.asset(
-                stage.asset,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.94, end: 1).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
                 key: ValueKey('avatar-stage-${stage.number}'),
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
+                child: stageLayer,
               ),
             ),
             if (levels.zenAura != null)
@@ -116,6 +164,242 @@ class MonkeyAvatarView extends StatelessWidget {
       label: label,
       child: ExcludeSemantics(child: art),
     );
+  }
+}
+
+/// Seeded figure layer: approved split figure, hue shift, proportions, outfit.
+class _MonkeyFigure extends StatelessWidget {
+  const _MonkeyFigure({required this.appearance, required this.stageNumber});
+
+  final MonkeyAppearance appearance;
+  final int stageNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final motion = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 650);
+    final figure = SvgPicture.asset(
+      'assets/avatars/stage_${stageNumber}_figure.svg',
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    );
+    final clothing = appearance.clothing;
+    final content = Stack(
+      fit: StackFit.expand,
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: appearance.hueRotationDegrees),
+          duration: motion,
+          curve: Curves.easeOutCubic,
+          builder: (context, hue, child) => ColorFiltered(
+            colorFilter: ColorFilter.matrix(_hueRotationMatrix(hue)),
+            child: child,
+          ),
+          child: figure,
+        ),
+        if (clothing.isNotEmpty)
+          Positioned.fill(
+            child: CustomPaint(
+              key: ValueKey(
+                'avatar-clothing-${clothing.map((item) => item.id).join('-')}',
+              ),
+              painter: _MonkeyClothingPainter(clothing),
+            ),
+          ),
+      ],
+    );
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 1.0, end: appearance.widthScale),
+      duration: motion,
+      curve: Curves.easeOutCubic,
+      builder: (context, width, child) => TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.9, end: appearance.heightScale),
+        duration: motion,
+        curve: Curves.easeOutCubic,
+        builder: (context, height, child) => Transform(
+          alignment: Alignment.bottomCenter,
+          transform: Matrix4.diagonal3Values(width, height, 1),
+          child: child,
+        ),
+        child: child,
+      ),
+      child: content,
+    );
+  }
+}
+
+List<double> _hueRotationMatrix(double degrees) {
+  final radians = degrees * math.pi / 180;
+  final cos = math.cos(radians);
+  final sin = math.sin(radians);
+  return [
+    0.213 + cos * 0.787 - sin * 0.213,
+    0.715 - cos * 0.715 - sin * 0.715,
+    0.072 - cos * 0.072 + sin * 0.928,
+    0,
+    0,
+    0.213 - cos * 0.213 + sin * 0.143,
+    0.715 + cos * 0.285 + sin * 0.140,
+    0.072 - cos * 0.072 - sin * 0.283,
+    0,
+    0,
+    0.213 - cos * 0.213 - sin * 0.787,
+    0.715 - cos * 0.715 + sin * 0.715,
+    0.072 + cos * 0.928 + sin * 0.072,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+}
+
+class _MonkeyClothingPainter extends CustomPainter {
+  const _MonkeyClothingPainter(this.items);
+
+  final List<MonkeyClothingItem> items;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 600, size.height / 760);
+    for (final item in items) {
+      final stroke = Paint()
+        ..color = _itemColor(item)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      switch (item.kind) {
+        case MonkeyClothingKind.headband:
+          stroke
+            ..strokeWidth = 14
+            ..color = _itemColor(item, alpha: 0.94);
+          final path = Path()
+            ..moveTo(250, 247)
+            ..quadraticBezierTo(300, 224, 350, 247);
+          canvas.drawPath(path, stroke);
+          canvas.drawCircle(
+            const Offset(350, 247),
+            9,
+            Paint()..color = _itemColor(item, alpha: 0.94),
+          );
+        case MonkeyClothingKind.glasses:
+          stroke.strokeWidth = 5;
+          final lens = Paint()..color = _itemColor(item, alpha: 0.18);
+          for (final center in const [Offset(263, 309), Offset(337, 309)]) {
+            canvas.drawCircle(center, 24, lens);
+            canvas.drawCircle(center, 24, stroke);
+          }
+          canvas.drawLine(
+            const Offset(287, 307),
+            const Offset(313, 307),
+            stroke,
+          );
+        case MonkeyClothingKind.blossomCrown:
+          for (final center in const [
+            Offset(252, 229),
+            Offset(300, 205),
+            Offset(348, 229),
+          ]) {
+            _petalFlower(canvas, center, item);
+          }
+        case MonkeyClothingKind.scarf:
+          stroke
+            ..strokeWidth = 24
+            ..color = _itemColor(item, alpha: 0.92);
+          final wrap = Path()
+            ..moveTo(248, 391)
+            ..quadraticBezierTo(300, 421, 352, 391);
+          canvas.drawPath(wrap, stroke);
+          final tail = Path()
+            ..moveTo(340, 402)
+            ..quadraticBezierTo(360, 438, 338, 470);
+          stroke.strokeWidth = 16;
+          canvas.drawPath(tail, stroke);
+        case MonkeyClothingKind.beads:
+          final bead = Paint()..color = _itemColor(item, alpha: 0.95);
+          final accent = Paint()
+            ..color = _itemColor(item, alpha: 0.95, accent: true);
+          for (var i = 0; i <= 8; i++) {
+            final t = i / 8;
+            final x = 250 + t * 100;
+            final y = 402 + math.sin(t * math.pi) * 34;
+            canvas.drawCircle(Offset(x, y), 6.5, bead);
+            if (i % 2 == 0) canvas.drawCircle(Offset(x, y), 2.2, accent);
+          }
+        case MonkeyClothingKind.sash:
+          stroke
+            ..strokeWidth = 15
+            ..color = _itemColor(item, alpha: 0.72);
+          final sash = Path()
+            ..moveTo(365, 413)
+            ..quadraticBezierTo(315, 478, 237, 570);
+          canvas.drawPath(sash, stroke);
+        case MonkeyClothingKind.wristbands:
+          final band = Paint()..color = _itemColor(item, alpha: 0.92);
+          canvas.save();
+          canvas.translate(204, 570);
+          canvas.rotate(-0.35);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              const Rect.fromLTWH(-17, -6, 34, 12),
+              const Radius.circular(5),
+            ),
+            band,
+          );
+          canvas.restore();
+          canvas.save();
+          canvas.translate(396, 570);
+          canvas.rotate(0.35);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              const Rect.fromLTWH(-17, -6, 34, 12),
+              const Radius.circular(5),
+            ),
+            band,
+          );
+          canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  Color _itemColor(
+    MonkeyClothingItem item, {
+    double alpha = 1,
+    bool accent = false,
+  }) {
+    return HSLColor.fromAHSL(
+      alpha,
+      accent ? item.accentHue : item.hue,
+      item.saturation,
+      item.lightness,
+    ).toColor();
+  }
+
+  void _petalFlower(Canvas canvas, Offset center, MonkeyClothingItem item) {
+    final petal = Paint()..color = _itemColor(item, alpha: 0.9);
+    final core = Paint()..color = _itemColor(item, accent: true);
+    for (var i = 0; i < 5; i++) {
+      final angle = i * math.pi * 2 / 5;
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(angle);
+      canvas.drawOval(const Rect.fromLTWH(-3.2, -15, 6.4, 12), petal);
+      canvas.restore();
+    }
+    canvas.drawCircle(center, 4.2, core);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MonkeyClothingPainter oldDelegate) {
+    return oldDelegate.items != items;
   }
 }
 

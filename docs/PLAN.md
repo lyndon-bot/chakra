@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.7 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, and v1.0.2 stable releases published; Phase 5 post-release hardening and Phase 6 owner-directed expansion underway)
+**Plan version:** 3.8 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 release scope; Phase 5 hardening and Phase 6/7 owner-directed expansion implemented)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -36,28 +36,27 @@ in the app. **v1.0.2** (commit `0cdbcb2`, main merge `5d661b8`, run `53025938682
 <https://github.com/lyndon-bot/chakra/releases/tag/v1.0.2> adds schema v3
 `owner_import_entries`, source muscle-group display, deterministic similarity matching for every
 exercise, and in-app remapping from session detail and Training -> Log -> Exercise mappings;
-source-group/remap decisions are D-52. **Phase 5 post-release hardening has started** (see
-[PHASE5_PLAN.md](PHASE5_PLAN.md)); no v1.1.0 tag is authorized yet. **Phase 6** (owner-directed
-expansion under D-53–D-59), **P5.1/P5.2**, a proposed **P5.3** mapping, and **P5.4** credits are
-implemented as a local **1.1.0+7** candidate: analyzer clean, **655 tests** passed,
-production-signed candidate APK (79,355,217 bytes, SHA-256 `49fe2759…4faee7f`) audited and
-installed in place on API 34 with owner data preserved. 1.1.0+6 was the last build installed on
-both emulators for paired Bluetooth room verification. P5.1 API 36 full smoke passed on the
-1.1.0+4 build; P5.2 seeds the accepted wiki tables (2,985 claims, 106 citations, 4,115 direct
-links, 120 terms, 748 table-storable aliases, 12,402 localized rows) idempotently at startup. The
-Bluetooth room was verified end-to-end across a paired API 34 + API 36 emulator pair on 1.1.0+6
-(host/guest, presence, cheers, and live session summary); physical two-phone confirmation is
-still recommended. P5.3's 63-region visual-ID map (28 mapped / 35 explicitly unresolved, Design
-review pending) is included in +7 as data-only and not wired to runtime highlighting. P5.4 adds
-Profile → Sources & licenses with bilingual credits and bundled source notices; legal and
-native-Spanish review remain open. Explicit Approver release approval remains the final gate.
-See [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md), and
-[P56_RELEASE_DECISION.md](P56_RELEASE_DECISION.md).
-Outstanding gates are not waived: P1.6 remote `main`/`develop` branch protection still needs a
-GitHub admin; P1.8 quote legal/credit and Spanish localization review remain before
-F-006/commercial use; review/wiring of the proposed 63-region visual-ID mapping and the
-legal/native-Spanish review of P5.4 credits remain pending. No owner profile/journal data is
-seeded into public artifacts; public APKs remain data-free (D-51).
+source-group/remap decisions are D-52. **Phase 5 post-release hardening is implemented** (see
+[PHASE5_PLAN.md](PHASE5_PLAN.md)). On 2026-12-31 the owner explicitly approved a **production
+v1.1.0 GitHub release** after the Phase 7 follow-up. **Phase 6** (owner-directed expansion under
+D-53–D-59), **P5.1/P5.2**, the proposed **P5.3** mapping, **P5.4** credits, and **Phase 7**
+(offline workout-image sharing, interactive coverage image, broader motion, and seeded
+data-driven monkey appearance) are implemented as the **1.1.0+11** release candidate:
+analyzer clean, **668 tests** passed, production-signed APK (79,936,270 bytes, SHA-256
+`9c65f5a6…9e8e8ef1`) audited and installed on API 34 with owner data preserved (103 logs /
+2,545 sets / 957 owner entries / 2,060 coins; wiki tables intact). P5.1 API 36 full smoke passed
+on 1.1.0+4; P5.2 seeds 2,985 wiki claims; the paired Bluetooth room was verified end-to-end on
+1.1.0+6 (physical two-phone confirmation still recommended). P5.3 is data-only (28 mapped /
+35 explicitly unresolved, Design review pending). P5.4 and Phase 7 add Profile → Sources &
+licenses with bilingual credits/notices and WhatsApp-ready local image sharing through Android's
+share chooser; no link-preview embed host and no `INTERNET` permission were added.
+See [PHASE7_EVIDENCE.md](PHASE7_EVIDENCE.md), [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md),
+[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md), and [P56_RELEASE_DECISION.md](P56_RELEASE_DECISION.md).
+Known follow-ups are not waived: P1.6 remote branch protection still needs a GitHub admin;
+P1.8 quote legal/credit and Spanish localization review remain before F-006/commercial use;
+P5.3 design review/wiring, B-010/B-011/B-012 device confirmations, and full legal/native-Spanish
+review of the credits remain open. No owner profile/journal data is seeded into public
+artifacts; public APKs remain data-free (D-51).
 
 **Accepted Phase 1 deliverables (through 2026-12-30):** P1.0 scaffold and P1.1–P1.3 design
 foundation merged to `develop`; P1.6 CI/PR template and P1.11 contract merged to `develop`; P1.13
@@ -443,6 +442,7 @@ before Phase 2 are explicitly gated.
 | **D-57** | Positional emphasis guidance | **Owner-directed 2026-12-31:** "include positional aspects to the exercises and how that effects muscle growth." A curated guide groups 12 exercise families by angle, grip, stance, or body position and compares each variant's approved catalog target regions at runtime. The UI labels this general setup information, not a promise of muscle growth or medical advice; no new anatomical claims or wiki review states were created. | Phase 6; v1.1 candidate | Approver + Coder |
 | **D-58** | Two-phone Bluetooth shared workout | **Owner-directed 2026-12-31**, selection "full two-phone synchronized workout": paired phones connect over authenticated Bluetooth Classic RFCOMM with a custom Zen Monkey service UUID. The room shares only monkey stage, workout kind, completed/total set counts, duration, and short cheers; each phone retains its own local workout log, and notes/profile details/raw logs are never sent. Runtime uses Bluetooth connect for hosting and the paired list, and connect + scan for the guest RFCOMM connect because the plugin cancels discovery first; the scan grant is never-for-location on Android 12+, while Android 30 and below maps it to the plugin's capped legacy location declarations. Advertising remains removed and Bluetooth hardware optional. App use works without Bluetooth. Both phones must be paired in Android settings first. Verified end-to-end on a paired API 34 + API 36 emulator pair (presence, cheers, live session summary); physical two-phone confirmation is still recommended. | Phase 6; v1.1 candidate | Approver + Coder |
 | **D-59** | Encouragement, motion, and app icon | **Owner-directed 2026-12-31:** "build an encouragement system" and "improve the UI ... animated and interactive", plus "make icon for the application." Home adds a local data-aware encouragement card (existing analytics only, no network, no rewards) with user-cyclable messages. Shared page transitions, interactive chart tooltips, animated metric switches, and launcher/adaptive/splash icon artwork use the existing local SVG avatar. No schema or permission changes; no private data added. | Phase 6; v1.1 candidate | Approver + Coder |
+| **D-60** | Phase 7 offline sharing, interactive coverage, broader motion, and seeded monkey appearance | **Owner-directed 2026-12-31:** "add an ability to share workouts with fun images over whatsapp embedings", "muslce group coverage should be an interactive image", "animate all images and numbers and charts", "give me a new release to use", and "make the zen monkey data driven, aspects of its color, shape, height, clothing items ... based on the times, activites, streaks ... randomly started from a seed ... as the monkey moves along its progression tree." **Implementation:** (1) locally rendered workout PNG + caption handed to Android's share chooser, where WhatsApp appears when installed; no upload, no link-preview web host, zero `INTERNET`; (2) Avatar coverage becomes a front/back coverage image plus tappable group illustrations and animated percentages; (3) shared finite reveal/count-up/chart animations cover production images, headline numbers, and all fl_chart charts; (4) `MonkeyAppearance` derives a stable per-profile seeded colour/form/height/outfit identity and evolves it from completed practice count, recent strength/cardio/mobility counts, workout streak, visual levels, and Fivefold Garden stage, rendered from approved scene/figure/front split art plus original clothing overlays. **Release:** the owner explicitly selected **Production v1.1.0 on GitHub** and image+caption sharing via the Android share sheet; no link-preview embeds were added. Evidence: [PHASE7_EVIDENCE.md](PHASE7_EVIDENCE.md). | Phase 7; v1.1.0 release | Approver + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

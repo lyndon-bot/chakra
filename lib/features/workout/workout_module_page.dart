@@ -25,6 +25,7 @@ import 'plan_editor_page.dart';
 import '../shared_workout/shared_workout_page.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_session_page.dart';
+import 'workout_share.dart';
 import 'workout_vocabulary.dart';
 
 /// Sections of the workout module.
@@ -615,6 +616,7 @@ class WorkoutLogTab extends StatefulWidget {
 class _WorkoutLogTabState extends State<WorkoutLogTab> {
   int _rangeDays = 30;
   Stream<List<WorkoutSession>>? _stream;
+  int? _sharingSessionId;
 
   @override
   void initState() {
@@ -728,6 +730,46 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
         ),
       ),
     );
+  }
+
+  Future<void> _shareSession(WorkoutSession session) async {
+    if (_sharingSessionId != null) return;
+    setState(() => _sharingSessionId = session.id);
+    try {
+      final detail = await widget.sessionRepository.readSession(session.id);
+      if (detail == null) {
+        throw StateError('The workout is no longer available.');
+      }
+      var stageNumber = 1;
+      final avatar = widget.avatarService;
+      if (avatar != null) {
+        final state = await avatar.readState();
+        stageNumber = state?.displayStageNumber ?? 1;
+      }
+      final summary = await buildWorkoutShareSummary(
+        detail: detail,
+        library: widget.library,
+        catalog: widget.catalog,
+        vocabulary: widget.vocabulary,
+        locale: widget.locale,
+        stageNumber: stageNumber,
+      );
+      if (!mounted) return;
+      await showWorkoutShareSheet(context, summary: summary);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.locale == 'es'
+                ? 'No se pudo preparar el entrenamiento para compartir.'
+                : 'Could not prepare this workout for sharing.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sharingSessionId = null);
+    }
   }
 
   @override
@@ -858,6 +900,24 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                                         .titleSmall
                                         ?.copyWith(fontWeight: FontWeight.w700),
                                   ),
+                                ),
+                                IconButton(
+                                  key: ValueKey('workout.share.${session.id}'),
+                                  tooltip: widget.locale == 'es'
+                                      ? 'Compartir entrenamiento'
+                                      : 'Share workout',
+                                  onPressed: _sharingSessionId == null
+                                      ? () => _shareSession(session)
+                                      : null,
+                                  icon: _sharingSessionId == session.id
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(Icons.share_outlined),
                                 ),
                                 const Icon(Icons.chevron_right),
                               ],

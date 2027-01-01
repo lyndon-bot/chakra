@@ -18,9 +18,9 @@ Future<void> _pumpUntilFound(
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 80)),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
   }
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
 }
 
 void main() {

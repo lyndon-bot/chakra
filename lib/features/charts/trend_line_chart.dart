@@ -9,6 +9,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../analytics/analytics.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'chart_copy.dart';
@@ -82,7 +83,15 @@ class TrendLineChartCard extends StatelessWidget {
               const SizedBox(height: 12),
               SizedBox(
                 height: 220,
-                child: ExcludeSemantics(child: LineChart(_lineData())),
+                child: ZenChartReveal(
+                  child: ExcludeSemantics(
+                    child: LineChart(
+                      _lineData(),
+                      duration: const Duration(milliseconds: 650),
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+                ),
               ),
             ] else ...[
               const SizedBox(height: 14),

@@ -14,6 +14,7 @@ import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/usage_event_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
+import '../domain/avatar/monkey_appearance.dart';
 import '../features/milestones/milestones_quotes_page.dart';
 import '../features/nutrition/nutrition_module_page.dart';
 import '../features/profile/profile_page.dart';
@@ -210,6 +211,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         weightRepository: widget.integrations.weightRepository,
         workoutSessionRepository: widget.workoutSessionRepository,
         weightUnit: widget.profile.weightUnit,
+        appearanceSeed: monkeyAppearanceSeedForProfile(widget.profile),
       ),
       WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,

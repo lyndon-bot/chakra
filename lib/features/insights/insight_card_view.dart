@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../analytics/analytics.dart';
 import '../../data/repositories/analytics_source_repository.dart';
+import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'insight_contributor_sheet.dart';
@@ -153,9 +154,14 @@ class InsightCardView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  formatInsightMetricValue(value, data.metricId, copy),
-                  key: ValueKey<String>('insight-value-${data.metricId}'),
+                ZenAnimatedNumber(
+                  value: value,
+                  formatter: (animated) => formatInsightMetricValue(
+                    animated.toDouble(),
+                    data.metricId,
+                    copy,
+                  ),
+                  textKey: ValueKey<String>('insight-value-${data.metricId}'),
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: ZenColors.ink,

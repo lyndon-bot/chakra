@@ -24,8 +24,10 @@ import '../data/repositories/localization_repository.dart';
 import '../data/repositories/repository_types.dart';
 import '../data/repositories/weight_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
+import '../data/repositories/workout_types.dart';
 import '../domain/avatar/avatar_domain_service.dart';
 import '../domain/avatar/avatar_types.dart';
+import '../domain/avatar/monkey_appearance.dart';
 import '../domain/economy/zen_economy_service.dart';
 import '../domain/cardio/cardio_points.dart';
 import '../domain/goals/goal_service.dart';
@@ -37,6 +39,7 @@ import '../features/goals/goals_module_view.dart';
 import '../features/insights/insights.dart';
 import '../features/progress/progress_page.dart';
 import '../features/wiki/wiki_views.dart';
+import '../theme/zen_animations.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 
@@ -57,6 +60,7 @@ class HomePage extends StatefulWidget {
     this.weightRepository,
     this.workoutSessionRepository,
     this.weightUnit = WeightUnit.kg,
+    this.appearanceSeed = 0,
   });
 
   /// P2.4 avatar domain service.
@@ -96,6 +100,9 @@ class HomePage extends StatefulWidget {
   /// User's preferred weight display unit.
   final WeightUnit weightUnit;
 
+  /// Stable per-profile seed for the data-driven monkey appearance.
+  final int appearanceSeed;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -106,21 +113,87 @@ class _HomePageState extends State<HomePage> {
   int _chartsGeneration = 0;
   bool _refreshingAvatar = false;
   Object? _avatarError;
+  late Future<MonkeyActivitySnapshot> _monkeyActivityFuture;
 
   @override
   void initState() {
     super.initState();
     _avatarStream = widget.avatarService.watchState();
+    _monkeyActivityFuture = _loadMonkeyActivity();
     _invalidationSubscription = widget.analyticsEngine.source.invalidations
         .listen(
           (_) {
             if (!mounted) return;
-            setState(() => _chartsGeneration++);
+            setState(() {
+              _chartsGeneration++;
+              _monkeyActivityFuture = _loadMonkeyActivity();
+            });
           },
           onError: (Object error, StackTrace stackTrace) {
             // Chart refresh stays on the last local data; retry is available.
           },
         );
+  }
+
+  Future<MonkeyActivitySnapshot> _loadMonkeyActivity() async {
+    final today = widget.localDayService.localDateAt(
+      widget.localDayService.nowUtc(),
+    );
+    var streak = 0;
+    var completedPractice = 0;
+    try {
+      final scoreboard = await widget.economyRepository.readScoreboard(
+        today: today,
+      );
+      streak = scoreboard.currentWorkoutStreak;
+      completedPractice = scoreboard.completedPracticeCount;
+    } catch (_) {
+      // Appearance falls back to empty scoreboard activity.
+    }
+    var strength = 0;
+    var cardio = 0;
+    var mobility = 0;
+    var other = 0;
+    final repository = widget.workoutSessionRepository;
+    if (repository != null) {
+      try {
+        final startUtc = DateTime.utc(
+          today.year,
+          today.month,
+          today.day,
+        ).subtract(const Duration(days: 29));
+        final sessions = await repository
+            .watchSessions(
+              dateRange: LocalDateRange(
+                start: LocalDate(startUtc.year, startUtc.month, startUtc.day),
+                end: today,
+              ),
+            )
+            .first;
+        for (final session in sessions) {
+          switch (session.kind) {
+            case WorkoutKind.strength:
+              strength++;
+            case WorkoutKind.cardio:
+              cardio++;
+            case WorkoutKind.mobility:
+              mobility++;
+            case WorkoutKind.other:
+              other++;
+          }
+        }
+      } catch (_) {
+        // Activity counts are visual-only and optional.
+      }
+    }
+    return MonkeyActivitySnapshot(
+      workoutStreak: streak,
+      completedPracticeCount: completedPractice,
+      strengthSessions: strength,
+      cardioSessions: cardio,
+      mobilitySessions: mobility,
+      otherSessions: other,
+    );
   }
 
   @override
@@ -183,11 +256,19 @@ class _HomePageState extends State<HomePage> {
             child: StreamBuilder<AvatarDerivedState?>(
               stream: _avatarStream,
               builder: (context, snapshot) {
-                return MonkeyAvatarModuleView(
-                  state: snapshot.data,
-                  loading: _refreshingAvatar,
-                  error: snapshot.hasError ? snapshot.error : _avatarError,
-                  onRefresh: _refreshAvatar,
+                return FutureBuilder<MonkeyActivitySnapshot>(
+                  future: _monkeyActivityFuture,
+                  builder: (context, activitySnapshot) {
+                    return MonkeyAvatarModuleView(
+                      state: snapshot.data,
+                      loading: _refreshingAvatar,
+                      error: snapshot.hasError ? snapshot.error : _avatarError,
+                      onRefresh: _refreshAvatar,
+                      appearanceSeed: widget.appearanceSeed,
+                      activity:
+                          activitySnapshot.data ?? MonkeyActivitySnapshot.empty,
+                    );
+                  },
                 );
               },
             ),
@@ -388,6 +469,10 @@ class _ProgressQuickCardState extends State<_ProgressQuickCard> {
                                 ? '—'
                                 : '${latest.weightIn(widget.weightUnit).toStringAsFixed(1)} '
                                       '${widget.weightUnit.name}',
+                            numericValue: latest?.weightIn(widget.weightUnit),
+                            numberFormatter: (value) =>
+                                '${value.toDouble().toStringAsFixed(1)} '
+                                '${widget.weightUnit.name}',
                           );
                         },
                       ),
@@ -413,6 +498,10 @@ class _ProgressQuickCardState extends State<_ProgressQuickCard> {
                             value:
                                 '${summary.last7Points.round()} pts · '
                                 '${summary.last7Minutes} min',
+                            numericValue: summary.last7Points,
+                            numberFormatter: (value) =>
+                                '${value.round()} pts · '
+                                '${summary.last7Minutes} min',
                           );
                         },
                       ),
@@ -429,34 +518,45 @@ class _ProgressQuickCardState extends State<_ProgressQuickCard> {
 }
 
 class _MiniStat extends StatelessWidget {
-  const _MiniStat({required this.label, required this.value});
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    this.numericValue,
+    this.numberFormatter,
+  });
 
   final String label;
   final String value;
+  final num? numericValue;
+  final String Function(num value)? numberFormatter;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      child: Column(
-        key: ValueKey(value),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+    final style = textTheme.labelLarge?.copyWith(
+      color: ZenColors.brandDeep,
+      fontWeight: FontWeight.w700,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.labelSmall?.copyWith(color: ZenColors.muted),
+        ),
+        const SizedBox(height: 2),
+        if (numericValue != null && numberFormatter != null)
+          ZenAnimatedNumber(
+            value: numericValue!,
+            formatter: numberFormatter!,
+            style: style,
+          )
+        else
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: Text(value, key: ValueKey(value), style: style),
           ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: textTheme.labelLarge?.copyWith(
-              color: ZenColors.brandDeep,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }
