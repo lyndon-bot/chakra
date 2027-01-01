@@ -171,31 +171,17 @@ jobs:
 
           The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
-          ## New in v1.1.0
+          ## New in v1.2.1
 
-          - Owner-imported sessions now count toward workout analytics.
-          - Body composition tracking for weight, optional body-fat %, self-rated muscle density
-            (1–5), and derived lean mass.
-          - Cardio logging with effort-weighted points and daily/weekly charts.
-          - Local encouragement, wider entrance/animation of images, numbers, and charts, plus the
-            Zen Monkey app icon and splash artwork.
-          - Exercise positioning guidance and 14 vetted direct tutorial video links with a search
-            fallback for every other exercise.
-          - Full paired-phone Bluetooth shared-workout room with live monkey stage, minimal session
-            presence, and short cheers.
-          - Profile → Sources & licenses with bilingual visible credits, bundled source notices, and
-            the package-license page.
-          - Workout sharing: a fun card is rendered locally as a PNG and handed to Android's share
-            sheet with a caption. Choose WhatsApp (when installed) to post the image inline. The app
-            uploads nothing and does not create link-preview embeds.
-          - Data-driven Zen Monkey appearance: a stable per-profile seed chooses the monkey's colour
-            palette, form, proportions, and base outfit. Completed practice, recent strength/cardio/
-            mobility activity, workout streak, visual levels, and the Fivefold Garden stage then
-            evolve the colour, form, height, and clothing as the monkey progresses.
-          - Interactive muscle-group coverage: the Home coverage card now shows a front/back body
-            image plus tappable group illustrations with live coverage percentages.
-          - Production wiki-table seeding from the approved local exercise/muscle/term knowledge
-            base.
+          - Fixed the duplicate exercise-detail header (B-017): the loading wrapper and loaded
+            detail page no longer nest two Scaffolds, so Exercise detail shows one AppBar.
+          - Version/build 1.2.1+16 includes the full v1.2.0 production feature set: modernized
+            navigation/theme, daily reflection and quotes, workout progress, dedicated timer-driven
+            Gym Mode, logged-activity and points feedback, muscle-group analytics, local plate-color
+            meal scanning, first-use tutorial, smart set autofill, quick workout planner, neutral
+            training-load check, manual pause/stop timing controls, opt-in local daily-wisdom
+            notifications, and the cross-module consistency audit.
+          - No schema, data, dependency, permission, or network changes.
 
           ## Keeping your local data
 
