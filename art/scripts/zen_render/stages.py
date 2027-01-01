@@ -44,7 +44,7 @@ STAGES: dict[int, StageConfig] = {
         robe=palette.STAGE_ROBES[1][0], robe_deep=palette.STAGE_ROBES[1][1],
         sash="#93A79B", eyes="closed", stars=26, arch_leaves=5,
         leaf_colors=[palette.LEAF_GOLD, "#A08E62"], halo_rings=0,
-        lotus_scale=0.78, seedling=True, blossoms=0, exposure=-0.15,
+        lotus_scale=0.78, lotus_color="#D8DCC8", lotus_center="#F6DFA1", seedling=True, blossoms=0, exposure=-0.15,
         key_energy=330.0, key_color="#F2E8D8",
     ),
     2: StageConfig(

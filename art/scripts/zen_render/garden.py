@@ -101,7 +101,7 @@ def build_arch(
         z = 0.4 + 3.05 * math.sin(t) * 1.28
         if leaf_proto is None:
             leaf_proto = geo.leaf(
-                "arch_leaf_proto", 0.42, 0.13,
+                "arch_leaf_proto", 0.5, 0.16,
                 materials.clay(
                     f"arch_leaf_{i}", rng.choice(leaf_colors), roughness=0.9, specular=0.2
                 ),
@@ -144,23 +144,24 @@ def build_halo_rings(
 
 def build_mandala_fan(
     coll: bpy.types.Collection,
-    petals: int = 14,
-    center_z: float = 4.15,
-    radius: float = 1.55,
+    petals: int = 15,
+    center_z: float = 4.05,
+    radius: float = 1.42,
 ) -> list[bpy.types.Object]:
     mat = materials.clay("mandala_leaf", palette.HALO_GOLD, roughness=0.75, specular=0.3,
                          emission_hex=palette.HALO_GOLD, emission_strength=0.25)
-    proto = geo.leaf("mandala_proto", 1.35, 0.30, mat, curl=0.10, coll=coll)
+    proto = geo.leaf("mandala_proto", 1.32, 0.28, mat, curl=0.10, coll=coll)
     fan = [proto]
     for i in range(petals):
-        a = math.radians(-78 + 156 * i / max(petals - 1, 1))
+        a = math.radians(-72 + 144 * i / max(petals - 1, 1))
         x = radius * math.sin(a)
         z = center_z + radius * math.cos(a) * 0.92
+        # Rotate about Y so each leaf radiates outward in the XZ plane.
         if i == 0:
             proto.location = (x, 1.55, z)
-            proto.rotation_euler = (0.0, 0.0, -a)
+            proto.rotation_euler = (0.0, a, 0.0)
             continue
-        dup = geo.copy_obj(proto, f"mandala_petal_{i}", loc=(x, 1.55, z), rot=(0.0, 0.0, -a), coll=coll)
+        dup = geo.copy_obj(proto, f"mandala_petal_{i}", loc=(x, 1.55, z), rot=(0.0, a, 0.0), coll=coll)
         fan.append(dup)
     return fan
 
@@ -195,17 +196,17 @@ def build_lotus(
         f"lotus_petal_{petal_color}", petal_color, roughness=0.8, specular=0.25,
         emission_hex=petal_color, emission_strength=0.12,
     )
-    rings = [(8, 0.34, math.radians(52)), (6, 0.22, math.radians(28))]
+    rings = [(7, 0.52, math.radians(58)), (5, 0.36, math.radians(30))]
     for ring_idx, (count, size, tilt) in enumerate(rings):
         proto = geo.leaf(
-            f"lotus_proto_{ring_idx}", size, size * 0.42, petal_mat, curl=0.2, coll=coll
+            f"lotus_proto_{ring_idx}", size, size * 0.46, petal_mat, curl=0.3, coll=coll
         )
         for i in range(count):
-            a = 2 * math.pi * i / count + ring_idx * 0.26
-            x = center[0] + math.sin(a) * (0.16 if ring_idx == 1 else 0.06) * scale
-            y = center[1] + 0.05 * ring_idx
-            z = center[2]
-            rot = (tilt * math.cos(0), 0.0, -a)
+            a = 2 * math.pi * i / count + ring_idx * 0.32
+            x = center[0] + math.sin(a) * (0.20 if ring_idx == 1 else 0.08) * scale
+            y = center[1] + 0.06 * ring_idx
+            z = center[2] + (0.02 if ring_idx == 0 else 0.06) * scale
+            rot = (tilt, 0.0, -a)
             if i == 0:
                 proto.location = (x, y, z)
                 proto.rotation_euler = rot
