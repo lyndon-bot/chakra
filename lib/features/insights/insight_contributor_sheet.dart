@@ -15,6 +15,7 @@ import 'insight_copy.dart';
 import 'insight_data.dart';
 import 'insight_formatters.dart';
 import 'insight_visuals.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Opens the contributor detail bottom sheet for [data].
 Future<void> showInsightContributorSheet({
@@ -256,7 +257,7 @@ class _InsightContributorSheetState extends State<_InsightContributorSheet> {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              OutlinedButton.icon(
+                              ZenOutlinedButton.icon(
                                 key: const Key('insight-contributors-retry'),
                                 onPressed: _retry,
                                 icon: const Icon(Icons.refresh),
@@ -582,7 +583,7 @@ class _ContextSection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    OutlinedButton.icon(
+                    ZenOutlinedButton.icon(
                       key: const Key('insight-context-retry'),
                       onPressed: onRetry,
                       icon: const Icon(Icons.refresh),

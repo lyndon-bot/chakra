@@ -15,6 +15,7 @@ import 'quick_workout.dart';
 import 'quick_workout_copy.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Card listing the fixed quick-plan targets and live completed-set progress.
 class QuickWorkoutListCard extends StatelessWidget {
@@ -199,7 +200,7 @@ class _QuickExerciseRowState extends State<_QuickExerciseRow> {
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
+              child: ZenOutlinedButton.icon(
                 key: ValueKey('workout.quick.add_set.${target.exerciseId}'),
                 onPressed: widget.onAddSet,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),

@@ -14,6 +14,7 @@ import '../../theme/zen_tokens.dart';
 import 'meal_plate_scan_analyzer.dart';
 import 'meal_plate_scan_service.dart';
 import 'nutrition_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Opens the local plate-color scan sheet and returns the confirmed colors.
 ///
@@ -235,7 +236,7 @@ class _MealPlateScanSheetState extends State<MealPlateScanSheet> {
     final onPressed = _busy ? null : _choosePhoto;
     final icon = const Icon(Icons.add_photo_alternate_outlined);
     if (primary) {
-      return FilledButton.icon(
+      return ZenFilledButton.icon(
         key: const ValueKey('meal-plate-scan-choose'),
         onPressed: onPressed,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
@@ -243,7 +244,7 @@ class _MealPlateScanSheetState extends State<MealPlateScanSheet> {
         label: const Text('Choose photo'),
       );
     }
-    return OutlinedButton.icon(
+    return ZenOutlinedButton.icon(
       key: const ValueKey('meal-plate-scan-choose'),
       onPressed: onPressed,
       icon: icon,
@@ -434,13 +435,13 @@ class _MealPlateScanSheetState extends State<MealPlateScanSheet> {
       spacing: 8,
       overflowSpacing: 8,
       children: [
-        OutlinedButton(
+        ZenOutlinedButton(
           key: const ValueKey('meal-plate-scan-cancel'),
           onPressed: _cancel,
           child: const Text('Cancel'),
         ),
         if (showConfirm)
-          FilledButton(
+          ZenFilledButton(
             key: const ValueKey('meal-plate-scan-confirm'),
             onPressed: _busy || _selected.isEmpty ? null : _confirm,
             child: const Text('Use these colors'),

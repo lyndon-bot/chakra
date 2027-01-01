@@ -14,6 +14,7 @@ import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'wiki_badges.dart';
 import 'wiki_copy.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Empty-state note used across wiki sheets.
 class WikiEmptyNote extends StatelessWidget {
@@ -449,7 +450,7 @@ class _ExerciseWikiEvidenceSectionState
               children: [
                 WikiEmptyNote(message: copy.text('wiki.error')),
                 const SizedBox(height: 8),
-                OutlinedButton(
+                ZenOutlinedButton(
                   onPressed: _retry,
                   child: Text(copy.text('wiki.retry')),
                 ),
@@ -472,7 +473,7 @@ class _ExerciseWikiEvidenceSectionState
               if (widget.onOpenEntry != null) ...[
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
+                  child: ZenOutlinedButton.icon(
                     key: const ValueKey('workout.detail.open_wiki'),
                     onPressed: widget.onOpenEntry,
                     icon: const Icon(Icons.menu_book_outlined),

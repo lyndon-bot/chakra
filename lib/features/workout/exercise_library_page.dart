@@ -26,6 +26,7 @@ import 'widgets/exercise_video_card.dart';
 import 'widgets/muscle_visuals.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Interactive browse/search/filter list of approved exercises.
 class ExerciseBrowser extends StatefulWidget {
@@ -299,7 +300,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                                   ),
                             ),
                             const SizedBox(height: 4),
-                            TextButton.icon(
+                            ZenTextButton.icon(
                               key: const ValueKey('workout.library.glossary'),
                               onPressed: () => showWikiGlossarySheet(
                                 context,
@@ -356,7 +357,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                             'workout.library.muscle_search.open_tooltip',
                             locale,
                           ),
-                          child: FilledButton.tonalIcon(
+                          child: ZenFilledButton.tonalIcon(
                             key: const ValueKey(
                               'workout.library.muscle_search.open',
                             ),
@@ -421,7 +422,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                             visualDensity: VisualDensity.compact,
                           ),
                         if (_hasFilters)
-                          TextButton(
+                          ZenTextButton(
                             key: const ValueKey(
                               'workout.library.clear_filters',
                             ),
@@ -558,7 +559,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
               children: [
                 Text(_errorText!, textAlign: TextAlign.center),
                 const SizedBox(height: 12),
-                OutlinedButton(
+                ZenOutlinedButton(
                   onPressed: _reload,
                   child: Text(vocab.text('workout.retry', locale)),
                 ),
@@ -656,7 +657,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
             ),
             if (_hasFilters) ...[
               const SizedBox(height: 12),
-              OutlinedButton(
+              ZenOutlinedButton(
                 key: const ValueKey('workout.library.empty_clear'),
                 onPressed: _clearFilters,
                 child: Text(

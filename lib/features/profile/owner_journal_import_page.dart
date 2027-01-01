@@ -9,6 +9,7 @@ import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../domain/owner_import/owner_journal_parser.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// A locally selected owner-journal file and its display name.
 final class OwnerJournalPickedFile {
@@ -247,7 +248,7 @@ class _OwnerJournalImportPageState extends State<OwnerJournalImportPage> {
                     'fabricated.',
               ),
               const SizedBox(height: 20),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const Key('owner-import-choose-file'),
                 onPressed: _busy ? null : _chooseFile,
                 style: OutlinedButton.styleFrom(
@@ -335,7 +336,7 @@ class _OwnerJournalImportPageState extends State<OwnerJournalImportPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                FilledButton.icon(
+                ZenFilledButton.icon(
                   key: const Key('owner-import-confirm'),
                   onPressed:
                       _busy || _imported || preview.importableSessionCount == 0

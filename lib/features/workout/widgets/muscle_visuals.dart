@@ -19,6 +19,7 @@ import '../../visuals/visual_pass_assets.dart';
 import '../muscle_group_visuals.dart';
 import '../workout_vocabulary.dart';
 import 'workout_widgets.dart';
+import '../../../theme/zen_buttons.dart';
 
 /// Tappable group illustration used inside the visual muscle search sheet.
 class MuscleGroupSearchTile extends StatelessWidget {
@@ -366,7 +367,7 @@ class _MuscleSearchSheetState extends State<MuscleSearchSheet> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      TextButton.icon(
+                      ZenTextButton.icon(
                         key: const ValueKey('workout.muscle_search.clear'),
                         onPressed: _clear,
                         icon: const Icon(

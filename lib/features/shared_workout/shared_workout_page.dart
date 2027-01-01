@@ -31,6 +31,7 @@ import '../workout/exercise_library_page.dart';
 import '../workout/workout_format.dart';
 import '../workout/workout_session_page.dart';
 import '../workout/workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 enum _RoomPhase { handshake, consent, room }
 
@@ -953,14 +954,14 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                 Text(_error!, style: const TextStyle(color: ZenColors.error)),
               ],
               const SizedBox(height: 14),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const ValueKey('shared.host'),
                 onPressed: _startHost,
                 icon: const Icon(Icons.wifi_tethering),
                 label: const Text('Start a room'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const ValueKey('shared.join'),
                 onPressed: _joinMode ? null : _loadDevices,
                 icon: const Icon(Icons.link),
@@ -1004,7 +1005,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => _joinDevice(device),
                       ),
-                  TextButton(
+                  ZenTextButton(
                     key: const ValueKey('shared.cancel'),
                     onPressed: _leaveRoom,
                     child: const Text('Back to start'),
@@ -1069,7 +1070,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextButton(
+              ZenTextButton(
                 key: const ValueKey('shared.cancel'),
                 onPressed: _leaveRoom,
                 child: const Text('Cancel room'),
@@ -1105,7 +1106,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextButton(
+              ZenTextButton(
                 key: const ValueKey('shared.stop_sharing'),
                 onPressed: _stopSharing,
                 child: const Text('Stop sharing'),
@@ -1188,27 +1189,27 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                OutlinedButton(
+                ZenOutlinedButton(
                   key: const ValueKey('shared.stop_sharing'),
                   onPressed: _stopSharing,
                   child: const Text('Stop sharing'),
                 ),
               ] else ...[
-                FilledButton.icon(
+                ZenFilledButton.icon(
                   key: const ValueKey('shared.consent.accept'),
                   onPressed: _acceptConsent,
                   icon: const Icon(Icons.verified_user_outlined),
                   label: const Text('Share workout data'),
                 ),
                 const SizedBox(height: 8),
-                OutlinedButton.icon(
+                ZenOutlinedButton.icon(
                   key: const ValueKey('shared.consent.decline'),
                   onPressed: _declineConsent,
                   icon: const Icon(Icons.block),
                   label: const Text("Don't share"),
                 ),
                 const SizedBox(height: 4),
-                TextButton(
+                ZenTextButton(
                   key: const ValueKey('shared.stop_sharing'),
                   onPressed: _stopSharing,
                   child: const Text('Stop sharing'),
@@ -1248,7 +1249,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                 ),
               ),
             ),
-            TextButton(
+            ZenTextButton(
               key: const ValueKey('shared.disconnect'),
               onPressed: _stopSharing,
               child: const Text('Stop sharing'),
@@ -1343,7 +1344,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                 ],
               ),
               const SizedBox(height: 14),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const ValueKey('shared.workout'),
                 onPressed: () =>
                     _openWorkout(newSession: _localSessionId == null),
@@ -1355,7 +1356,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
                 ),
               ),
               if (_localSessionId != null)
-                TextButton(
+                ZenTextButton(
                   key: const ValueKey('shared.workout.new'),
                   onPressed: () => _openWorkout(newSession: true),
                   child: const Text('Start a new local workout'),
@@ -1437,7 +1438,7 @@ class _SharedWorkoutPageState extends State<SharedWorkoutPage> {
             children: [
               const Expanded(child: ZenSectionTitle('Shared queue')),
               if (isHost)
-                TextButton.icon(
+                ZenTextButton.icon(
                   key: const ValueKey('shared.queue.add'),
                   onPressed: atLimit ? null : _addExercise,
                   icon: const Icon(Icons.add, size: 18),

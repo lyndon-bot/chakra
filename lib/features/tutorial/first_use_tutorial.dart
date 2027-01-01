@@ -9,6 +9,7 @@ import '../../theme/zen_widgets.dart';
 import '../animations/zen_animation_package.dart';
 import '../animations/zen_frame_animation.dart';
 import 'first_use_tutorial_steps.dart';
+import '../../theme/zen_buttons.dart';
 
 export 'first_use_tutorial_steps.dart';
 
@@ -278,7 +279,7 @@ class _TutorialTopBarState extends State<_TutorialTopBar> {
                     ),
                   ),
                 ),
-                TextButton(
+                ZenTextButton(
                   key: const Key('first-use-tutorial-skip'),
                   onPressed: widget.onSkip,
                   style: TextButton.styleFrom(
@@ -676,7 +677,7 @@ class _TutorialFooter extends StatelessWidget {
         spacing: 12,
         overflowSpacing: 8,
         children: [
-          OutlinedButton(
+          ZenOutlinedButton(
             key: const Key('first-use-tutorial-back'),
             onPressed: onBack,
             style: OutlinedButton.styleFrom(
@@ -685,7 +686,7 @@ class _TutorialFooter extends StatelessWidget {
             ),
             child: const Text('Back'),
           ),
-          FilledButton(
+          ZenFilledButton(
             key: Key(
               isLast ? 'first-use-tutorial-begin' : 'first-use-tutorial-next',
             ),

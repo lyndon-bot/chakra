@@ -19,6 +19,7 @@ import 'widgets/workout_block_widgets.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Creates or edits a custom workout plan with structured blocks.
 class PlanEditorPage extends StatefulWidget {
@@ -611,7 +612,7 @@ class _PlanEditorPageState extends State<PlanEditorPage> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        OutlinedButton.icon(
+                        ZenOutlinedButton.icon(
                           key: const ValueKey('workout.plan.add_exercise'),
                           onPressed: _addExercise,
                           icon: const Icon(Icons.format_list_numbered),
@@ -619,7 +620,7 @@ class _PlanEditorPageState extends State<PlanEditorPage> {
                             vocab.text('workout.plan.add_exercise', locale),
                           ),
                         ),
-                        OutlinedButton.icon(
+                        ZenOutlinedButton.icon(
                           key: const ValueKey('workout.plan.add_superset'),
                           onPressed: () => _addBlock(WorkoutBlockType.superset),
                           icon: const Icon(Icons.link),
@@ -627,7 +628,7 @@ class _PlanEditorPageState extends State<PlanEditorPage> {
                             vocab.text('workout.plan.add_superset', locale),
                           ),
                         ),
-                        OutlinedButton.icon(
+                        ZenOutlinedButton.icon(
                           key: const ValueKey('workout.plan.add_circuit'),
                           onPressed: () => _addBlock(WorkoutBlockType.circuit),
                           icon: const Icon(Icons.all_inclusive),
@@ -638,7 +639,7 @@ class _PlanEditorPageState extends State<PlanEditorPage> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    FilledButton(
+                    ZenFilledButton(
                       key: const ValueKey('workout.plan.save'),
                       onPressed: _saving ? null : _save,
                       child: Text(vocab.text('workout.plan.save', locale)),
@@ -1071,7 +1072,7 @@ class _PlanBlockCard extends StatelessWidget {
           ],
           if (structured) ...[
             const SizedBox(height: 8),
-            OutlinedButton.icon(
+            ZenOutlinedButton.icon(
               key: ValueKey('workout.plan.add_position.$blockIndex'),
               onPressed: onAddPosition,
               icon: const Icon(Icons.add),

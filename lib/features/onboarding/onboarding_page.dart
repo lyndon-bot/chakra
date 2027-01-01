@@ -6,6 +6,7 @@ import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import '../profile/profile_form.dart';
+import '../../theme/zen_buttons.dart';
 
 /// First-run local profile onboarding (F-012).
 ///
@@ -131,7 +132,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              FilledButton(
+              ZenFilledButton(
                 key: const Key('onboarding-submit'),
                 onPressed: _saving ? null : _submit,
                 style: FilledButton.styleFrom(

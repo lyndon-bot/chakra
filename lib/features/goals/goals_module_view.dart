@@ -22,6 +22,7 @@ import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'goal_editor_page.dart';
 import 'goal_format.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Embeddable goals dashboard.
 class GoalsModuleView extends StatefulWidget {
@@ -191,12 +192,12 @@ class _GoalsModuleViewState extends State<GoalsModuleView> {
           'create a new goal afterwards. No source logs are deleted.',
         ),
         actions: [
-          TextButton(
+          ZenTextButton(
             key: const Key('goal-archive-cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          ZenFilledButton(
             key: const Key('goal-archive-confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Archive'),
@@ -233,12 +234,12 @@ class _GoalsModuleViewState extends State<GoalsModuleView> {
           'records stay unchanged.',
         ),
         actions: [
-          TextButton(
+          ZenTextButton(
             key: const Key('goal-delete-cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          ZenFilledButton(
             key: const Key('goal-delete-confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Delete'),
@@ -464,7 +465,7 @@ class _NoActiveGoalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          ZenFilledButton.icon(
             key: const Key('goals-create-button'),
             onPressed: onCreated,
             style: FilledButton.styleFrom(
@@ -543,7 +544,7 @@ class _MultipleActiveCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  TextButton(
+                  ZenTextButton(
                     key: ValueKey<String>('goal-archive-${goal.id}'),
                     onPressed: busy ? null : () => onArchive(goal),
                     child: const Text('Archive'),
@@ -742,7 +743,7 @@ class _ActiveGoalCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
+                child: ZenOutlinedButton.icon(
                   key: const Key('goal-edit-button'),
                   onPressed: busy ? null : onEdit,
                   style: OutlinedButton.styleFrom(
@@ -754,7 +755,7 @@ class _ActiveGoalCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: TextButton.icon(
+                child: ZenTextButton.icon(
                   key: const Key('goal-archive-button'),
                   onPressed: busy ? null : onArchive,
                   style: TextButton.styleFrom(
@@ -960,7 +961,7 @@ class _HistoryGoalCard extends StatelessWidget {
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton.icon(
+            child: ZenTextButton.icon(
               key: ValueKey<String>('goal-delete-${goal.id}'),
               onPressed: busy ? null : onDelete,
               icon: const Icon(Icons.delete_outline, size: 18),
@@ -1117,7 +1118,7 @@ class _GoalsErrorCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          ZenOutlinedButton.icon(
             key: const Key('goals-retry-button'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),

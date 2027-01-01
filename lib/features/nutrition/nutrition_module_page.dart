@@ -9,6 +9,7 @@ import '../../theme/zen_tokens.dart';
 import 'meal_editor_page.dart';
 import 'nutrition_domain.dart';
 import 'nutrition_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Production nutrition feature entrypoint for F-003 (P2.2).
 ///
@@ -97,12 +98,12 @@ class _NutritionModulePageState extends State<NutritionModulePage> {
             'This removes the meal log from this device. This cannot be undone.',
           ),
           actions: [
-            TextButton(
+            ZenTextButton(
               key: const Key('cancel-delete-button'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ZenFilledButton(
               key: const Key('confirm-delete-button'),
               style: FilledButton.styleFrom(
                 backgroundColor: ZenColors.error,
@@ -169,7 +170,7 @@ class _NutritionModulePageState extends State<NutritionModulePage> {
             onToday: _selectedDate == today ? null : () => _selectDate(today),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
+          ZenFilledButton.icon(
             key: const Key('add-meal-button'),
             onPressed: () => _openEditor(),
             style: FilledButton.styleFrom(
@@ -295,7 +296,7 @@ class _DayNavigator extends StatelessWidget {
                     ),
                   )
                 else
-                  TextButton(
+                  ZenTextButton(
                     key: const Key('today-button'),
                     onPressed: onToday,
                     style: TextButton.styleFrom(
@@ -689,14 +690,14 @@ class _MealCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: Key('edit-meal-${meal.id}'),
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined, size: 18),
                 label: const Text('Edit'),
               ),
               const SizedBox(width: 4),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: Key('delete-meal-${meal.id}'),
                 onPressed: onDelete,
                 style: TextButton.styleFrom(foregroundColor: ZenColors.error),
@@ -856,7 +857,7 @@ class _LoadErrorCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(
+          ZenTextButton(
             key: const Key('retry-meals-button'),
             onPressed: onRetry,
             child: const Text('Try again'),

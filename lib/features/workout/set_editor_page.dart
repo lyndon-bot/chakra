@@ -24,6 +24,7 @@ import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
 import 'workout_previous_performance.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Logs a new set or edits an existing one.
 class SetEditorPage extends StatefulWidget {
@@ -702,7 +703,7 @@ class _SetEditorPageState extends State<SetEditorPage>
                     ),
                   if (_canChooseExercise) ...[
                     const SizedBox(height: 8),
-                    OutlinedButton.icon(
+                    ZenOutlinedButton.icon(
                       key: const ValueKey('workout.set.choose_exercise'),
                       onPressed: _chooseExercise,
                       icon: const Icon(Icons.search),
@@ -882,13 +883,13 @@ class _SetEditorPageState extends State<SetEditorPage>
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  FilledButton.icon(
+                  ZenFilledButton.icon(
                     key: const ValueKey('workout.set.timing.start'),
                     onPressed: _setTiming.hasStarted ? null : _startSetTiming,
                     icon: const Icon(Icons.play_arrow_rounded),
                     label: Text(vocab.text('workout.set.timing.start', locale)),
                   ),
-                  OutlinedButton.icon(
+                  ZenOutlinedButton.icon(
                     key: const ValueKey('workout.set.timing.mark_rep'),
                     onPressed: _setTiming.hasStarted && !_setTiming.isStopped
                         ? _markRep
@@ -1017,7 +1018,7 @@ class _SetEditorPageState extends State<SetEditorPage>
               onChanged: (value) => setState(() => _completed = value),
             ),
             const SizedBox(height: 8),
-            FilledButton(
+            ZenFilledButton(
               key: const ValueKey('workout.set.save'),
               onPressed: _saving ? null : _save,
               child: Text(vocab.text('workout.session.save_set', locale)),

@@ -10,6 +10,7 @@ import 'profile_store.dart';
 import 'stage_data.dart';
 import 'taxonomy_data.dart';
 import 'zen_economy.dart';
+import '../theme/zen_buttons.dart';
 
 const _serif = 'serif';
 const _months = [
@@ -1417,7 +1418,7 @@ class _SaveCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 onPressed: canSave ? onSave : null,
                 icon: const Icon(Icons.bookmark_add_outlined),
                 label: Text(
@@ -1432,7 +1433,7 @@ class _SaveCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (saved != null)
-                TextButton(onPressed: onRemove, child: const Text('Remove')),
+                ZenTextButton(onPressed: onRemove, child: const Text('Remove')),
             ],
           ),
         ],
@@ -1541,7 +1542,7 @@ class _HotSwapCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          OutlinedButton(
+          ZenOutlinedButton(
             onPressed: candidates.isEmpty ? null : onSwap,
             child: const Text('Swap'),
           ),
@@ -2058,13 +2059,13 @@ class _GardenHud extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                TextButton.icon(
+                ZenTextButton.icon(
                   onPressed: onOpenStages,
                   icon: const Icon(Icons.auto_awesome_outlined, size: 16),
                   label: const Text('Preview all five'),
                 ),
                 const Spacer(),
-                TextButton.icon(
+                ZenTextButton.icon(
                   onPressed: onOpenLedger,
                   icon: const Icon(Icons.receipt_long_outlined, size: 16),
                   label: const Text('Zen ledger'),
@@ -2834,7 +2835,7 @@ class _PracticeCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 onPressed: canComplete ? onComplete : null,
                 icon: Icon(
                   completed

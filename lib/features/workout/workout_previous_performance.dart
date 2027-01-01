@@ -14,6 +14,7 @@ import '../../theme/zen_tokens.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Formats a previous completed set for the compact "Last time" card.
 ///
@@ -109,7 +110,7 @@ class PreviousPerformanceCard extends StatelessWidget {
               ).textTheme.bodyMedium?.copyWith(color: ZenColors.ink),
             ),
             const SizedBox(height: 4),
-            TextButton(
+            ZenTextButton(
               key: const ValueKey('workout.set.apply_last'),
               onPressed: onApply,
               child: Text(

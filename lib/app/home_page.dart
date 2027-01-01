@@ -45,6 +45,7 @@ import '../features/wiki/wiki_views.dart';
 import '../theme/zen_animations.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
+import '../theme/zen_buttons.dart';
 
 /// Home tab with avatar, Zen Coin scoreboard, and muscle-group charts.
 class HomePage extends StatefulWidget {
@@ -661,7 +662,7 @@ class _TodayHero extends StatelessWidget {
           if (hasQuickActions) ...[
             const SizedBox(height: 18),
             if (onStartWorkout != null)
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const ValueKey('home.quick.start'),
                 onPressed: onStartWorkout,
                 style: FilledButton.styleFrom(
@@ -785,7 +786,7 @@ class _HeroSecondaryAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
+    return ZenOutlinedButton.icon(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         foregroundColor: Colors.white,
@@ -921,7 +922,7 @@ class _WorkoutMomentumCard extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(
+              ZenTextButton(
                 key: const ValueKey('home.workout.trends'),
                 onPressed: onOpenTrends,
                 child: const Text('See trends'),

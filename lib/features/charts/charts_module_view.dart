@@ -20,6 +20,7 @@ import 'comparison_bar_chart.dart';
 import 'dimension_radar_chart.dart';
 import 'muscle_heatmap.dart';
 import 'trend_line_chart.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Embeddable dashboard with heatmap, radar, trend, and comparison charts.
 class ChartsModuleView extends StatefulWidget {
@@ -216,7 +217,7 @@ class _ErrorCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          ZenOutlinedButton.icon(
             key: const Key('charts-retry-button'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),

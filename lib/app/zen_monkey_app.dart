@@ -27,6 +27,7 @@ import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 import 'app_shell.dart';
 import 'zen_monkey_integrations.dart';
+import '../theme/zen_buttons.dart';
 
 /// Production Zen Monkey app.
 ///
@@ -435,7 +436,7 @@ class _ProfileGateState extends State<_ProfileGate> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      FilledButton(
+                      ZenFilledButton(
                         key: const Key('profile-retry'),
                         onPressed: _retry,
                         child: const Text('Try again'),

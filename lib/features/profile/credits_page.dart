@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../../theme/zen_tokens.dart';
 import '../visuals/visual_pass_assets.dart';
 import '../../theme/zen_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Content notices bundled with the app and shown through the license page.
 const contentNoticeAssets = <String, String>{
@@ -134,7 +135,7 @@ class _CreditsPageState extends State<CreditsPage> {
                 const SizedBox(height: 14),
               ],
               const SizedBox(height: 4),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const Key('credits-open-licenses'),
                 onPressed: _openLicenses,
                 style: FilledButton.styleFrom(

@@ -14,6 +14,7 @@ import '../../domain/milestones/quote_day_index.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Home dashboard daily reflection card.
 class DailyQuoteCard extends StatefulWidget {
@@ -63,7 +64,7 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
           'Daily reflection',
           trailing: widget.onBrowseAll == null
               ? null
-              : TextButton.icon(
+              : ZenTextButton.icon(
                   key: const ValueKey('daily-quote-browse'),
                   onPressed: widget.onBrowseAll,
                   icon: const Icon(Icons.library_books_outlined, size: 17),
@@ -293,7 +294,7 @@ class _DailyQuoteBody extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      TextButton.icon(
+                      ZenTextButton.icon(
                         key: const ValueKey('daily-quote-commentary'),
                         onPressed: onToggleCommentary,
                         style: TextButton.styleFrom(
