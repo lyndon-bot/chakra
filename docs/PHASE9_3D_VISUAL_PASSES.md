@@ -3,39 +3,91 @@
 **Date:** 2027-01-01 (America/Mexico_City)
 **Owner direction:** integrate the 3D render proposal from `feature/3d-visual-passes`
 (`bbb8e90`) and fix the duplicate exercise-detail UI (`B-017`).
-**Status:** F-036 proposal assets are **not** approved to replace the accepted SVG/photo
-assets. Integration is on `review/3d-visual-passes` behind a staged toggle; the accepted
-assets stay in place for side-by-side comparison. Review build/pre-release and Approver/Design
-sign-off must happen before any merge that flips the default.
+**Status:** **Owner-approved 2027-01-01**; merged into `develop` (merge commit `cc903a6`).
+Tester PASS on F-036 engineering and B-017. The accepted SVG/photo baselines remain packaged;
+the 3D passes are the default rendering. Production release of F-036 is still pending:
+idle-frame packaging has been optimized to WebP, the production technique illustrations card is
+implemented, the final suite passed **910 tests**, and a fresh review candidate plus separate
+production release approval are required.
 
 ## Scope (F-036)
 
-1. **Avatar raster passes:** staged `stage_N_scene.webp`, `stage_N_figure.webp`,
-   `stage_N_front.webp` replace the SVG stack layers in `MonkeyAvatarView` under the staged
-   toggle; preserve the hue filter, seeded width/height transforms, five `avatar-layer-*`
-   painters, stage `AnimatedSwitcher`, clip radius, and semantics.
-2. **Idle flipbook:** 24 transparent frames per stage at ~12 fps; blink on frames 17–18 where
-   present, breath cycle and tail phase from the renderer; reduced motion shows static
-   `f0000`; code never uses network or new permissions.
-3. **Body atlas:** staged body front/back PNGs (587×1137 / 596×1133) and the 21 white-alpha
-   `layer_<group>.png` masks replace base/highlight SVG consumption in production coverage,
-   exercise detail body maps, muscle-search visuals, and review previews; `lower-back`, `ribs`,
-   and `serratus` remain `hasBodyLayer: false` until approved.
-4. **Exercise imagery:** stage the 411 512×512 WebP renders separately and map review/gate
-   diagram paths to them. Production exercise detail does not currently render RepDB diagrams;
-   that (and other accepted SVG-only surfaces such as workout share/room) is a follow-up
-   decision, not silently changed here.
-5. **Visual QA:** compare staged 3D renders with accepted SVG/photo baselines, preserve keys,
-   labels, semantics, reduced-motion behavior, no `INTERNET`, no schema changes.
+1. **Avatar raster passes:** `stage_N_scene/figure/front.webp` replace the SVG stack layers in
+   `MonkeyAvatarView`; the hue filter, seeded width/height transforms, five `avatar-layer-*`
+   painters, stage `AnimatedSwitcher`, clip radius, and semantics are preserved.
+2. **Idle flipbook:** 24 transparent frames per stage at ~12 fps; blink/breath/tail phase from the
+   renderer; reduced motion holds `f0000`; the loop pauses offstage through `TickerMode` and
+   never uses network or new permissions.
+3. **Body atlas:** body front/back PNGs (587×1137 / 596×1133) and 21 white-alpha
+   `layer_<group>.png` masks drive coverage, exercise-detail body maps, muscle-search visuals,
+   and review previews; `lower-back`, `ribs`, and `serratus` remain `hasBodyLayer: false`.
+4. **Exercise imagery:** 411 512×512 WebP renders replace the review/gate diagram paths under the
+   toggle. The production `ExerciseDetailPage` now has a localized "How to complete" card with
+   the 3D technique illustrations, labeled/base-movement notes, credits, and the English
+   step-flow context (implemented in `73da7f8`).
+5. **Stage art surfaces:** share card, shared room, and review previews use the same staged
+   scene/figure/front art through `AvatarStageArt`.
 
-## Boundaries and gates
+## Implementation
 
-- F-036 asset replacement requires Approver + Design sign-off after inspecting the review build
-  and unstable pre-release (P-017/P-018/P-019); current accepted assets remain the default on
-  `develop`/`main`.
-- B-017 is an owner-reported bug; its nested-Scaffold fix and regression test belong to the
-  shipped code and are separately verified.
-- No production tag/release without explicit owner approval. No new schema, dependencies, or
-  permissions for F-036.
-- Exercise render caveats from the 3D handoff (pistol-squat generic pose, donkey-calf-raise
-  family, squat prop overrides, rollout family, core/abs overlap) are noted for visual review.
+- Branch `review/3d-visual-passes` was based on `develop` `25adadb` (B-017 fix) and merged
+  `feature/3d-visual-passes` (`bbb8e90`) for the procedural pipeline, render masters, handoff,
+  and brief. Owner approval merged it into `develop`; no F-036 production release yet.
+- Assets (accepted baselines remain in place):
+  - `assets/avatars/3d/stage_{1..5}_{scene,figure,front}.webp` — 15 files.
+  - `assets/avatars/idle/stage_{1..5}/f0000..f0023.webp` + `manifest.json` — 120 frames,
+    600×760 RGBA. Packaging optimization: PNG masters (~28.3 MB total) were packed to WebP
+    quality 92 (~1.67 MB total) with `art/scripts/pack_idle_webp.py`; the lossless PNG
+    masters remain in `art/renders/stage_N/figure_idle/`.
+  - `assets/taxonomy/3d/body_{front,back}.png` + `layer_<group>.png` — 23 files (2 bases + 21
+    masks), matching `hasBodyLayer: true`; the three no-layer groups are intentionally absent.
+  - `assets/exercises/repdb_3d/*.webp` — 411 files with exact filename parity to `repdb/`.
+- Toggle: `kUse3dVisualPasses` in `lib/features/visuals/visual_pass_assets.dart` reads
+  `ZEN_3D_VISUAL_PASSES` and defaults to `true`; build with
+  `--dart-define=ZEN_3D_VISUAL_PASSES=false` for an accepted-baseline A/B build.
+- Key code:
+  - `monkey_avatar_view.dart`: 3D scene/figure/front layers, 24-frame idle loop (83 ms frames,
+    220 ms crossfades), reduced-motion f0000, hue/clothing/transform preservation, and
+    TickerMode-aware timer disposal.
+  - `visual_pass_assets.dart`: path selectors, `VisualAsset` SVG/raster wrapper, and
+    `AvatarStageArt` full-stage stack for share/shared-room/review.
+  - `muscle_coverage_image.dart`, `muscle_visuals.dart`, and exercise review/body maps consume
+    the staged atlas through the existing `ColorFiltered`/`AnimatedOpacity` chain.
+  - `exercise_how_to_repository.dart` + `exercise_how_to_card.dart`: local production how-to data
+    loader and the new production detail card (illustrations, base-movement labels, credits,
+    numbered step flow, English-source note).
+  - Credits and attribution: production `Sources & licenses` includes a project-generated 3D
+    visual-passes entry; review copy/footers continue to name the accepted baseline credits
+    (Ryan Graves, CC BY 4.0, via flutter_body_atlas; Exercise data by RepDB (repdb.co)).
+- Tests: `visual_pass_assets_test.dart` (staged counts/name parity/WebP frame checks/diagram
+  mapping), `visual_pass_widget_test.dart` (idle cadence, reduced motion, TickerMode pause,
+  AvatarStageArt raster layers), `exercise_how_to_repository_test.dart`, production detail
+  how-to widget test, B-017 single-AppBar regression, and reduced-motion wrappers for full-shell
+  tests. No checked-in golden files exist; `flutter test --update-goldens` had no F-036
+  baselines to change.
+
+## Review and release evidence
+
+- **Tester (engineering): PASS** on review commits `36ae4c7`/`32560f1`: 907 tests and targeted
+  A/B checks; B-017 independently verified. Tester did not (and could not) approve asset
+  replacement; the owner supplied that approval on 2027-01-01.
+- **Unstable review pre-releases:** [review-36ae4c7](https://github.com/lyndon-bot/chakra/releases/tag/review-36ae4c7)
+  (126,239,524 bytes, SHA-256 `53f9eab8…`) and
+  [review-32560f1](https://github.com/lyndon-bot/chakra/releases/tag/review-32560f1)
+  (126,239,524 bytes, SHA-256 `5cf10e7c3a6ad4651c0efd81acea6562d180aec0fb412dd1e890101dd9d83a75`,
+  run `53107502907`); checksum and review-cert verification passed. These pre-release assets
+  were built before the post-approval production-card/WebP follow-ups; a fresh review release
+  will be produced for the next production candidate.
+- **Live review build:** full-app profile build installed on a fresh
+  `Pixel_8_API_36_Review` emulator (separate from owner-data API 34); verified avatar idle
+  animation (pixel changes between frames), B-017 single detail header, and review-gate exercise
+  imagery. Screenshots are local under `private/review/phase9/`.
+- **B-017 fix:** develop commits `25adadb`/`5940436`; Tester done; v1.2.1 production release
+  `efc2473` published separately as a bugfix (83,948,550 bytes, SHA-256
+  `fa50b22b4fef40e9432b83b53a3c39238011f38ca063379ac19fccf36924ddd6`, run `53109029739`) and
+  installed over the owner API 34 app with data preserved.
+- **Final verification:** full suite **910 tests passed** (analyzer clean) after the production
+  card/WebP idle follow-ups; targeted A/B tests 20/20 with default and
+  `ZEN_3D_VISUAL_PASSES=false`. A fresh review build/pre-release for the F-036 release candidate
+  and an explicit owner approval for its production release are still required, along with a
+  decision on removing/retaining packaged baseline art and final legal/credit wording.

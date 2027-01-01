@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.12 (2027-01-01; Zen Monkey v1.2.0 published from `main` tag workflow; Phase 8A/8B batches 1–3 and F-035 audited; post-1.2.0 F-034/F-027/F-032/F-031 approved for next phase)
+**Plan version:** 3.13 (2027-01-01; Zen Monkey v1.2.1 bugfix published; v1.2.0 previously; Phase 8A/8B and F-035 complete; F-036 3D passes owner-approved and merged to develop with follow-ups; post-1.2.0 F-034/F-027/F-032/F-031 still approved for later phases)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
