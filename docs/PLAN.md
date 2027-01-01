@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.8 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 release scope; Phase 5 hardening and Phase 6/7 owner-directed expansion implemented)
+**Plan version:** 3.8 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 stable release published; Phase 5 hardening and Phase 6/7 owner-directed expansion implemented)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -41,10 +41,11 @@ source-group/remap decisions are D-52. **Phase 5 post-release hardening is imple
 v1.1.0 GitHub release** after the Phase 7 follow-up. **Phase 6** (owner-directed expansion under
 D-53–D-59), **P5.1/P5.2**, the proposed **P5.3** mapping, **P5.4** credits, and **Phase 7**
 (offline workout-image sharing, interactive coverage image, broader motion, and seeded
-data-driven monkey appearance) are implemented as the **1.1.0+11** release candidate:
-analyzer clean, **668 tests** passed, production-signed APK (79,936,270 bytes, SHA-256
-`9c65f5a6…9e8e8ef1`) audited and installed on API 34 with owner data preserved (103 logs /
-2,545 sets / 957 owner entries / 2,060 coins; wiki tables intact). P5.1 API 36 full smoke passed
+data-driven monkey appearance) are published as **v1.1.0** (release commit `e5801c2`, workflow run `53061486010`, release URL
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0>): analyzer clean, **668 tests** passed,
+production-signed APK audited and installed on API 34 with owner data preserved (103 logs /
+2,545 sets / 957 owner entries / 2,060 coins; wiki tables intact). Published APK: 79,936,270
+bytes, SHA-256 `1d850a67…b1f2ed3`. P5.1 API 36 full smoke passed
 on 1.1.0+4; P5.2 seeds 2,985 wiki claims; the paired Bluetooth room was verified end-to-end on
 1.1.0+6 (physical two-phone confirmation still recommended). P5.3 is data-only (28 mapped /
 35 explicitly unresolved, Design review pending). P5.4 and Phase 7 add Profile → Sources &

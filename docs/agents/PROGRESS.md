@@ -1151,6 +1151,34 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2026-12-31 — Phase 7 release (v1.1.0)
+
+- [Phase 7] Implemented owner-directed offline workout image sharing (local 360×640 card →
+  1080×1920 PNG + caption handed to Android's share chooser for WhatsApp; no upload or
+  link-preview host), interactive muscle-group coverage image with tappable group tiles and
+  animated percentage detail, shared finite image/number/chart motion (ZenReveal,
+  ZenAnimatedNumber, ZenChartReveal, fl_chart durations), and `MonkeyAppearance` seeded from the
+  immutable local profile identity/time with practice/activity/streak/level/stage-driven colour,
+  form, height, and clothing from split approved stage assets plus original overlays — Coder — ✅
+- [Verification] Analyzer clean; **668 tests passed**; privacy/offline guard still permits only
+  `workout_share.dart` to import share_plus with PNG/mime and zero `INTERNET`; production-signed
+  APK 1.1.0+11 audited (79,936,270 bytes, production certificate, no private data); API 34 install
+  preserved owner data (103 logs / 2,545 sets / 957 owner entries / 2,060 coins) and verified the
+  interactive coverage and Android share chooser with a generated PNG/caption. See
+  `docs/PHASE7_EVIDENCE.md` — Coder — ✅
+- [Release] Merged `develop` to `main` at `e5801c2`, tagged `v1.1.0` (tag object
+  `ba9a65a`), production workflow run `53061486010` succeeded, and the release was published:
+  <https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0>. Published APK 79,936,270 bytes,
+  SHA-256 `1d850a6755040d121ca343b627b9dbf33b74d362462465ea88d95243fb1f2ed3`; downloaded artifact
+  audited and installed over API 34 owner data. Release notes include Phase 6/7 features and the
+  offline-sharing boundary — Coder/Approver — ✅
+- [Open follow-ups] WhatsApp itself was not installed on the emulator (share chooser verified);
+  physical two-phone Bluetooth check (B-011), B-012 cold-start device confirmation, B-010 phone
+  confirmation, P5.3 design review/wiring, legal/native-Spanish review, and P1.6 branch protection
+  remain open and were not waived — Coder/Approver — 🔄
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

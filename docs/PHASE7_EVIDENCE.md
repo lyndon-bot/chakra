@@ -5,8 +5,10 @@
 **Owner approval:** The owner explicitly selected **Production v1.1.0 on GitHub** and
 **Image + caption via the Android share sheet** when asked how to handle the new build and
 WhatsApp sharing. No link-preview web host or `INTERNET` permission is added.
-**Status:** Implemented and verified locally; production `v1.1.0` tag/release pending the final
-push of this candidate. No private owner data is included in Git or the APK.
+**Status:** Implemented, verified, and **published as production `v1.1.0`** on 2026-12-31 local time
+(2027-01-01 UTC). No private owner data is included in Git or the APK.
+**Published release:** <https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0> (run
+`53061486010`). See §6 for the published asset hash and verification.
 
 ## 1. What shipped
 
@@ -34,7 +36,7 @@ push of this candidate. No private owner data is included in Git or the APK.
   - Existing avatar, progress, economy, charts, insights, and full-app tests were kept passing.
 - Privacy/offline guard still passes; production manifest remains zero-`INTERNET`.
 
-## 3. Final APK audit
+## 3. Final local candidate audit
 
 - Local production-signed APK: `build/app/outputs/flutter-apk/app-release.apk`
 - Version: `1.1.0+11` (versionCode 11), package `com.lyndonbot.zen_monkey`
@@ -50,7 +52,7 @@ push of this candidate. No private owner data is included in Git or the APK.
   rejects `INTERNET` and private profile content.
 - APK remains data-free: no owner journal/database/profile is bundled.
 
-## 4. Device verification
+## 4. Device verification (local candidate and published artifact)
 
 - API 34 (`emulator-5554`) production-signed +11 installed in place over the owner-data candidate.
 - Owner data preserved after install: **103 logs / 2,545 sets / 957 owner-import entries /
@@ -85,8 +87,25 @@ push of this candidate. No private owner data is included in Git or the APK.
   design review/wiring**, and **B-010 v1.0.2 owner phone confirmation** remain open follow-ups.
 - The release remains subject to this repository's production workflow checks/signing.
 
-## 6. Release publication
+## 6. Release publication (published)
 
-The owner explicitly approved a production `v1.1.0` GitHub release. Publication details
-(tag/run/release URL and verified published SHA-256) are recorded in [RELEASES.md](RELEASES.md)
-and appended here after the workflow completes.
+- Tag: **`v1.1.0`** on `main`, tag object `ba9a65a88d453d9a59d12712b81961652407dc47`, release
+  commit **`e5801c2b2f0216d0c9fdcd5a56a20b75dbdc20ee`**.
+- Production workflow run: **`53061486010`**, conclusion **success**:
+  <https://github.com/lyndon-bot/chakra/actions/runs/53061486010>.
+- CI runs for the release commit on `develop` (`53061478664`) and `main` (`53061481762`) also
+  concluded success.
+- Published release: <https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0>
+  (published 2027-01-01T00:30:29Z; 2026-12-31 18:30:29 America/Mexico_City).
+- Published asset `zen-monkey-production-v1.1.0.apk`, **79,936,270 bytes**, SHA-256
+  **`1d850a6755040d121ca343b627b9dbf33b74d362462465ea88d95243fb1f2ed3`**.
+- Published checksum file `SHA256SUMS-v1.1.0.txt` (99 bytes), SHA-256
+  `26342258d09e066da3e5c54953cb73befdbddb9346aa9b993e61241d787633c8`, listing the APK hash
+  above.
+- The downloaded published APK was audited: versionCode 11 / versionName 1.1.0, no `INTERNET`,
+  production certificate `3446dedd5f3af11a81338ead1713767a3f3302db1c374b3ee8f68b503e27eef0`,
+  no private profile/journal/raw PDF entries. It was installed over the API 34 owner data
+  (103 logs / 2,545 sets / 957 owner mappings / 2,060 coins; schema v4, wiki rows intact) and
+  cold-launched successfully (8.4s measured). The local candidate hash was `9c65f5a6…9e8e8ef1`;
+  the workflow rebuild from the same tag/commit produced the published hash above with the same
+  byte size. The verified published hash is authoritative for downloads.

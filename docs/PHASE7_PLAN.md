@@ -1,7 +1,8 @@
 # Phase 7 — v1.1.0 Release Follow-Up (Share, Interaction, Motion, Seeded Monkey)
 
 **Owner-directed:** 2026-12-31 (America/Mexico_City)
-**Version target:** production `v1.1.0` (versionCode 9 local candidate)
+**Version:** production `v1.1.0` (final versionCode 11; local candidate 1.1.0+11)
+**Status:** Implemented, verified, and published as production v1.1.0 (run `53061486010`).
 **Approval:** The owner explicitly selected **Production v1.1.0 on GitHub** and
 **Image + caption via the Android share sheet** when asked how to handle the new
 build and WhatsApp sharing. No link-preview web host is added; the app remains

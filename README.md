@@ -3,6 +3,16 @@
 A local-only Android wellness-habit app built with Flutter. It has no runtime network
 dependency and no `INTERNET` permission in the release app.
 
+## Current release
+
+[Zen Monkey v1.1.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0) is the current
+stable production release (Android, production-signed). It adds offline workout-image sharing via
+Android's share chooser (choose WhatsApp to post inline), interactive muscle-group coverage,
+broader image/number/chart motion, and a data-driven seeded monkey whose colour, form, height,
+and clothing evolve with practice, activity, streak, and stage. The production app still has zero
+`INTERNET`, no account, no upload, and no link-preview host. Release notes are on the GitHub
+release; the APK checksum is published alongside it as `SHA256SUMS-v1.1.0.txt`.
+
 ## Local development
 
 Toolchain: FVM 4.4.1, Flutter 3.41.9 (Dart 3.11.5), OpenJDK 17, Android SDK 36.
@@ -121,7 +131,7 @@ Stable production releases are separate: pushing a `vMAJOR.MINOR.PATCH` tag on `
 `pubspec.yaml`) triggers
 [`.github/workflows/production-release.yml`](.github/workflows/production-release.yml), which builds
 and audits the release-mode production APK and publishes a normal GitHub Release. The production
-entrypoint is still the Phase 1 scaffold, so no stable production release exists yet.
+entrypoint is the full Zen Monkey app; the current stable production release is **v1.1.0**.
 
 - **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
 - **Review assets:** `zen-monkey-review-profile-<sha>.apk` and `SHA256SUMS-<sha>.txt`.

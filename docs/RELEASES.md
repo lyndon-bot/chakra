@@ -1,6 +1,6 @@
 # Release channels
 
-**Status:** Unstable review channel active; **stable production v1.0.2 published 2026-12-31**; a local **Phase 6 + P5.2 + Bluetooth fix + P5.3 mapping proposal + P5.4 credits candidate 1.1.0+7** is built and emulator-verified but is **not tagged or published** (D-36/D-37, P-018/P-019). v1.0.0 was the initial stable release on 2026-12-30; v1.0.1 was the owner-import crash hotfix; v1.0.2 is the owner-approved imported-exercise mapping, source muscle-group, and in-app remap follow-up. All three production versions share the production key and update in place.
+**Status:** Unstable review channel active; **stable production v1.1.0 published 2026-12-31** (run `53061486010`, release commit `e5801c2`), including Phase 6, P5.1/P5.2, P5.3 data-only mapping, P5.4 credits, and Phase 7 offline sharing/interactive coverage/motion/seeded monkey. v1.0.0 was the initial stable release on 2026-12-30; v1.0.1 was the owner-import crash hotfix; v1.0.2 was the owner-approved imported-exercise mapping, source muscle-group, and in-app remap follow-up. The production versions share the production key and update in place.
 **Workflows:** [`.github/workflows/review-release.yml`](../.github/workflows/review-release.yml),
 [`.github/workflows/production-release.yml`](../.github/workflows/production-release.yml)  
 **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
@@ -29,19 +29,24 @@ over v1.0.0, `7447c5c`, run `53012496776`) remains available, as does the initia
 [v1.0.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.0.0) at `adef190` (run
 `52903572499`, 2026-12-30); see [PHASE4_RELEASE_EVIDENCE.md](PHASE4_RELEASE_EVIDENCE.md).
 
-A local **Phase 6 + P5.2 + Bluetooth fix + P5.3 mapping proposal + P5.4 credits candidate**
-(`versionName=1.1.0`, `versionCode=7`) is documented in
-[PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md) and [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). It is
-production-signed locally, not committed to a release tag, and not published. P5.2 adds
-idempotent local seeding of the accepted wiki tables on startup; P5.3 adds a design-review-
-pending 63-region visual-ID mapping proposal (28 mapped / 35 unresolved; data-only, not yet
-wired to highlighting); P5.4 adds Profile → Sources & licenses with bilingual credits, bundled
-source notices, and Flutter's license page. The +6 build restored the Bluetooth scan grant needed
-by the plugin's guest RFCOMM path (`neverForLocation` on API 31+; the plugin's legacy location
-declarations capped at API 30 remain for older Android); `BLUETOOTH_ADVERTISE` is removed. The
-APK still has zero `INTERNET`; Bluetooth hardware is optional. The in-app credits do not replace
-the open legal and native-Spanish review gates. A v1.1.0 tag remains subject to explicit
-Approver approval.
+**Stable release [v1.1.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0)** was published
+from `main` commit `e5801c2b2f0216d0c9fdcd5a56a20b75dbdc20ee` by production run `53061486010` on
+2026-12-31 (2027-01-01 UTC), after explicit owner approval of a production GitHub release and
+image+caption sharing via Android's share sheet. It includes the Phase 6 owner-directed expansion
+(D-53–D-59), P5.1/P5.2 API-36 and wiki seeding, P5.3's design-review-pending 63-region visual-ID
+mapping (28 mapped / 35 unresolved; data-only, not yet wired to highlighting), P5.4
+Profile → Sources & licenses bilingual credits/notices, the Bluetooth scan-grant fix, and Phase 7:
+locally rendered workout share cards handed to Android's share chooser for WhatsApp; interactive
+muscle-group coverage images; broader finite image/number/chart motion; and a stable per-profile
+seeded monkey appearance that evolves with practice, activity mix, streak, visual levels, and
+progression stage. The APK has zero `INTERNET`; no link-preview host, upload, or account is added.
+Local checks: analyzer clean, 668 tests, production-signed candidate and published APK audited,
+published artifact installed over API 34 owner data with all data preserved. Published APK:
+79,936,270 bytes, SHA-256 `1d850a6755040d121ca343b627b9dbf33b74d362462465ea88d95243fb1f2ed3`.
+See [PHASE7_EVIDENCE.md](PHASE7_EVIDENCE.md), [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), and
+[PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md). Legal/native-Spanish review, P5.3 design review/wiring,
+B-010/B-011/B-012 device confirmations, and P1.6 branch protection remain open follow-ups and
+were not waived by the release approval.
 
 Both workflows explicitly reject release assets that contain a profile file, seed, or raw journal.
 

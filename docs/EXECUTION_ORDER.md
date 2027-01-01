@@ -1,6 +1,6 @@
 # Router Execution Order — Zen Monkey v1.0
 
-**Queue version:** 4.3 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, and v1.0.2 stable releases published; Phase 5 hardening and Phase 6 owner-directed expansion underway)
+**Queue version:** 4.4 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 stable releases published; Phase 5 hardening, Phase 6 expansion, and Phase 7 follow-up released)
 
 **Authority:** [PLAN.md](PLAN.md) is the source of truth; this file is the numbered queue the Router feeds
 to Workers. If the two disagree, stop and fix PLAN.md first.  
@@ -78,6 +78,25 @@ and not wired to runtime highlighting; P5.4 credits are in +7, while legal/nativ
 review, mapping review/wiring, and release approval remain. See [PHASE6_PLAN.md](PHASE6_PLAN.md),
 [PHASE6_EVIDENCE.md](PHASE6_EVIDENCE.md), [PHASE5_EVIDENCE.md](PHASE5_EVIDENCE.md), and the
 [P5.6 release decision packet](P56_RELEASE_DECISION.md).
+
+**Current state update (2026-12-31, Phase 7 release published):** The owner directed Phase 7
+(offline workout-image sharing for WhatsApp, interactive muscle-group coverage image, broader
+image/number/chart motion, and a seeded data-driven monkey appearance that evolves with practice,
+activity, streak, levels, and stage) and explicitly approved **Production v1.1.0 on GitHub** with
+**image + caption via the Android share sheet** (no link-preview web host/embeds). Candidate
+**1.1.0+11** passed analyzer clean and **668 tests**, production-signed APK audit (79,936,270 bytes,
+zero `INTERNET`, no private data), and API 34 verification (owner data preserved: 103 logs /
+2,545 sets / 957 owner entries / 2,060 coins; share chooser image+caption opened; generated
+1080×1920 PNG; coverage selection and seeded appearance reviewed). It was committed as
+`e5801c2`, merged to `main`, tagged **`v1.1.0`**, and published by production workflow run
+`53061486010` on 2026-12-31 (2027-01-01 UTC):
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.1.0>. Published APK:
+79,936,270 bytes, SHA-256 `1d850a6755040d121ca343b627b9dbf33b74d362462465ea88d95243fb1f2ed3`;
+downloaded artifact audited and installed over API 34 owner data. CI for `develop`/`main` on the
+release commit succeeded. See [PHASE7_EVIDENCE.md](PHASE7_EVIDENCE.md) and
+[PHASE7_PLAN.md](PHASE7_PLAN.md). Known follow-ups remain B-010/B-011/B-012 device confirmations,
+P5.3 design review/wiring, full legal/native-Spanish review, and P1.6 branch protection; the
+owner's release approval did not waive them.
 
 **Review handoff gate (P-017):** Before asking the Approver to review any gate, branch, or task,
 install and leave open a current review build on the emulator (`emulator-5554`), and state the
