@@ -146,7 +146,53 @@ void main() {
             'type': 'presence',
             'monkeyStage': 2,
             'sentAtUtc': '2027-01-01T20:00:00Z',
+            'session': {
+              'kind': 'strength',
+              'durationMin': 20,
+              'completedSets': 3,
+              'totalSets': 2,
+            },
+          }),
+        ),
+        isNull,
+      );
+      expect(
+        decodeSharedWorkoutMessage(
+          jsonEncode({
+            'protocol': 2,
+            'type': 'presence',
+            'monkeyStage': 2,
+            'sentAtUtc': '2027-01-01T20:00:00Z',
             'activeItem': {'queueItemId': 'item-1', 'completedSets': -1},
+          }),
+        ),
+        isNull,
+      );
+      expect(
+        decodeSharedWorkoutMessage(
+          '{"protocol":2,"type":"presence","monkeyStage":1e999,'
+          '"sentAtUtc":"2027-01-01T20:00:00Z"}',
+        ),
+        isNull,
+      );
+      expect(
+        decodeSharedWorkoutMessage(
+          jsonEncode({
+            'protocol': 2,
+            'type': 'presence',
+            'monkeyStage': 0,
+            'sentAtUtc': '2027-01-01T20:00:00Z',
+          }),
+        ),
+        isNull,
+      );
+      expect(
+        decodeSharedWorkoutMessage(
+          jsonEncode({
+            'protocol': 2,
+            'type': 'presence',
+            'monkeyStage': 2.5,
+            'sentAtUtc': '2027-01-01T20:00:00Z',
           }),
         ),
         isNull,

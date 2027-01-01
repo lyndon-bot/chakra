@@ -944,25 +944,36 @@ void main() {
       expect(detail.sets.single.timingActiveMs, 5000);
       expect(detail.sets.single.repTimings, hasLength(2));
 
-      // Editing a completed set never replaces its stored timing or reps, even
-      // when the draft tries to supply different values and rep counts.
+      // Editing a completed set never replaces its stored timing or rep rows
+      // when the rep count is unchanged, even if the draft supplies values.
       await env.sessions.updateSet(
         setId,
         _setDraft(
           sessionId: sessionId,
           exerciseId: 'Barbell_Curl',
-          reps: 5,
+          reps: 2,
           timingActiveMs: 999,
           repTimings: const [WorkoutRepTimingDraft(repIndex: 0, activeMs: 10)],
         ),
       );
       detail = (await env.sessions.readSession(sessionId))!;
-      expect(detail.sets.single.reps, 5);
+      expect(detail.sets.single.reps, 2);
       expect(detail.sets.single.timingActiveMs, 5000);
       expect(
         detail.sets.single.repTimings.map((row) => row.activeMs).toList(),
         [1200, 1100],
       );
+
+      // Changing the saved rep count preserves set timing but drops rep rows
+      // that no longer match the saved count (D-69 invariant).
+      await env.sessions.updateSet(
+        setId,
+        _setDraft(sessionId: sessionId, exerciseId: 'Barbell_Curl', reps: 5),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.reps, 5);
+      expect(detail.sets.single.timingActiveMs, 5000);
+      expect(detail.sets.single.repTimings, isEmpty);
 
       // An existing completed set made incomplete clears timing and rep rows.
       await env.sessions.updateSet(

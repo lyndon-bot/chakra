@@ -149,6 +149,7 @@ final class SharedWorkoutSessionSummary {
       return null;
     }
     if (duration != null && !_isNonNegativeWhole(duration)) return null;
+    if (completed > total) return null;
     return SharedWorkoutSessionSummary(
       kind: kind,
       durationMin: duration == null ? null : (duration as num).toInt(),
@@ -289,7 +290,7 @@ final class SharedWorkoutPresence {
   /// Parses a presence update; returns `null` for malformed input.
   static SharedWorkoutPresence? fromJson(Map<dynamic, dynamic> raw) {
     final stage = raw['monkeyStage'];
-    if (stage is! num) return null;
+    if (!_isNonNegativeWhole(stage) || stage < 1 || stage > 5) return null;
     final rawTime = raw['sentAtUtc'];
     final sentAt = rawTime is String
         ? DateTime.tryParse(rawTime)?.toUtc()
@@ -306,7 +307,7 @@ final class SharedWorkoutPresence {
       if (activeItem == null) return null;
     }
     return SharedWorkoutPresence(
-      monkeyStage: stage.toInt().clamp(1, 5),
+      monkeyStage: (stage as num).toInt(),
       session: session,
       activeItem: activeItem,
       sentAtUtc: sentAt,
@@ -612,7 +613,9 @@ int? peekSharedWorkoutProtocolVersion(String line) {
     if (version is! num || !version.isFinite) return null;
     if (!_isNonNegativeWhole(version)) return null;
     return version.toInt();
-  } on FormatException {
+  } catch (_) {
+    // Wire input is untrusted Bluetooth data. Any malformed/unexpected value
+    // must be rejected instead of escaping to the transport listener.
     return null;
   }
 }

@@ -1448,6 +1448,23 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — Tester bundle review and F-031 malformed-input fix
+
+- [Tester review, bundle 173667a] F-027, F-032, F-034, F-036 and integration/v1.2.1
+  isolation PASS; F-031 had one blocking malformed-input defect (B-018): malformed
+  `monkeyStage` could throw through `toInt()`, and session summaries accepted
+  `completedSets > totalSets`. Targeted 129 tests passed; full suite 974 evidence inspected.
+  Non-blocking F-027 nuance: editing reps on a completed set originally preserved rep rows whose
+  count no longer matched saved reps.
+- [B-018 fixed] Shared protocol now validates finite whole 1–5 stage, rejects
+  `completedSets > totalSets`, and wraps decode in a catch-all for untrusted Bluetooth input;
+  malformed raw JSON tests added. F-027 updateSet now preserves timing/rep rows only while the
+  saved reps still match the stored rep-row count; changing reps preserves timing but clears
+  mismatched rep rows. Targeted protocol/page and repository tests pass; Tester re-check and
+  final full-suite rerun pending.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

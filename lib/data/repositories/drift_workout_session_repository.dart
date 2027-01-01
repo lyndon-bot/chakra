@@ -302,6 +302,17 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
     final load = loadToColumns(draft.load);
     final now = _localDay.nowUtc().toUtc();
     final clearsTiming = draft.completedAtUtc == null;
+    // F-027 invariant: stored rep rows must match the saved rep count. Editing
+    // reps on a completed set preserves timing but removes rep rows when they
+    // would no longer match; repeat edits with the same count are preserved.
+    final existingRepRows = await (_database.select(
+      _database.workoutRepTimings,
+    )..where((table) => table.setLogId.equals(setId))).get();
+    final keepsRepRows =
+        !clearsTiming &&
+        draft.reps != null &&
+        draft.reps == existing.reps &&
+        existingRepRows.length == draft.reps;
     await _database.transaction(() async {
       await (_database.update(
         _database.workoutSetLogs,
@@ -330,7 +341,7 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
           updatedAt: Value(now),
         ),
       );
-      if (clearsTiming) {
+      if (!keepsRepRows) {
         await (_database.delete(
           _database.workoutRepTimings,
         )..where((table) => table.setLogId.equals(setId))).go();
