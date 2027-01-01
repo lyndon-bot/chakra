@@ -7,9 +7,11 @@
 Tester PASS on F-036 engineering and B-017. The accepted SVG/photo baselines remain packaged;
 the 3D passes are the default rendering. Idle-frame packaging is optimized to WebP, the
 production technique-illustrations card is implemented, the final copy/localization fixes are
-in, and the latest review candidate is `review-9d4bb2a` (CI run `53116536392` succeeded). The
-owner chose on 2027-01-01 to bundle F-036 with the remaining approved features
-F-034/F-027/F-032/F-031 before its production release; no F-036 production release exists.
+in, and the latest review candidate is `review-9d4bb2a` (CI run `53116536392` succeeded). F-036
+was bundled with F-034/F-027/F-032/F-031 and the owner-approved T5 interaction-animation
+extension and shipped in the v1.3.0 production release (tag `v1.3.0`, main merge `cda8555`,
+workflow run `53168022136`, 2027-01-01). See
+[PHASE12_V1_3_0_RELEASE_EVIDENCE.md](PHASE12_V1_3_0_RELEASE_EVIDENCE.md).
 
 ## Scope (F-036)
 

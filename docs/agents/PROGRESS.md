@@ -1484,6 +1484,21 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — T5 interaction animations and v1.3.0 production release
+
+- [Coder/Router] Integrated the T5 interaction-animation packages, loading/tutorial/feedback/
+  scoreboard wiring, shared button feedback across 155 production call sites, and polished
+  atlas/exercise assets. Merged to `develop` at `56d6978`; release prep at `78ded37`; main merge
+  `cda8555`; tag `v1.3.0`.
+- [Tester] Independent re-review PASS at `9cadec0`; analyze clean, 995/995 tests. Device UAT on
+  review emulators covered the scoreboard idle glow, tutorial tap/swipe coach-marks, water-add
+  burst, and release build/signing.
+- [Approver] D-71 approved the Production v1.3.0 release and recorded T5 as the F-036
+  interactive-motion extension. Production workflow run `53168022136` succeeded; release
+  `zen-monkey-production-v1.3.0.apk` is 108,617,908 bytes, SHA-256
+  `b43952ea5c02527243948ad5e7e5a5db174a64119e532e1c6d83cfa238140fc3`, production-signed,
+  zero `INTERNET`. The owner API 34 data was not modified by the release step.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

@@ -3,9 +3,7 @@
 **Date:** 2027-01-01 (America/Mexico_City)
 **Owner direction:** D-68 — bundle F-036 with the remaining approved features before the next
 production release; D-69/D-70 — explicit F-027 Start/Mark semantics and F-031 protocol-v2
-shared scope. **Status:** implemented, analyzed, full-suite tested, and Tester-reviewed on
-`develop`; fresh review release and production approval are separate gates. **No production
-tag/main push is authorized by this evidence.**
+shared scope. **Status:** implemented, analyzed, full-suite tested, Tester-reviewed, and **published in the v1.3.0 production release** on 2027-01-01 (tag `v1.3.0`, main merge `cda8555`, workflow run `53168022136`; see [PHASE12_V1_3_0_RELEASE_EVIDENCE.md](PHASE12_V1_3_0_RELEASE_EVIDENCE.md)).
 
 ## Feature commits and docs
 

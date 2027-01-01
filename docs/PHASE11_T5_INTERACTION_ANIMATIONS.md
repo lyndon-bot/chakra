@@ -4,12 +4,12 @@
 **Owner direction:** direct 2027-01-01 request to integrate the companion T5 work
 from `feature/3d-visual-passes` (`c47ecce`) into Zen Monkey: six frame packages,
 the procedural button press contract, and the polished muscle/exercise renders.
-**Status:** implemented, Tester PASS, and merged to `develop` at `56d6978`. The
-owner directed a production v1.3.0 deploy and selected Production v1.3.0 release
-in the deploy-channel confirmation; T5 is recorded as the owner-approved F-036
-interactive-motion extension (D-71, no separate F-ID). Production publication is
-in progress through the main/tag workflow; see `docs/RELEASES.md` for the final
-release record.
+**Status:** implemented, Tester PASS, merged to `develop` at `56d6978`, and
+**published in the v1.3.0 production release** on 2027-01-01 ([GitHub release](https://github.com/lyndon-bot/chakra/releases/tag/v1.3.0)).
+T5 is recorded as the owner-approved F-036 interactive-motion extension (D-71, no
+separate F-ID). See `docs/RELEASES.md` and
+`docs/PHASE12_V1_3_0_RELEASE_EVIDENCE.md` for the production artifact and
+release evidence.
 
 ## Commits
 
@@ -157,7 +157,7 @@ installed on or altered. Evidence screenshots are local under
 
 - **Feature/Approval gate:** resolved by owner direction D-71: T5 is recorded as
   the owner-approved F-036 interactive-motion extension (no separate F-ID), was
-  merged to `develop` at `56d6978`, and is approved for the v1.3.0 production
+  merged to `develop` at `56d6978`, and shipped in the v1.3.0 production
   release. Legal/device follow-ups outside this feature remain documented and
   are not waived.
 - **Packaging footprint:** the six frame packages remain RGBA PNG as delivered

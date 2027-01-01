@@ -87,7 +87,7 @@ grants; idle_glow on the scoreboard coin; procedural button press at
 100 ms easeIn / 150 ms easeOut with a 200 ms ripple. All honor
 `MediaQuery.disableAnimations` per their manifests.
 
-**Integration status (owner-approved for v1.3.0):** the six packages are
+**Integration status (shipped in v1.3.0):** the six packages are
 packaged under `assets/anim/`, played by `ZenFrameAnimation`, and wired into the
 F-032 root loading view, tutorial coach-marks, the F-021 confirmation overlay
 (burst/ignite), and the embedded/standalone scoreboard coin. The shared button

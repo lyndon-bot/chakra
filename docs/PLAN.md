@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.16 (2027-01-01; Zen Monkey v1.3.0 production release approved after T5 Tester PASS; T5 interaction animations merged to develop as the owner-approved F-036 interactive-motion extension; v1.3.0 publication in progress)
+**Plan version:** 3.17 (2027-01-01; Zen Monkey v1.3.0 production release published; T5 interaction animations shipped as the owner-approved F-036 interactive-motion extension; F-027/F-031/F-032/F-034/F-036 + T5 bundle released)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -85,15 +85,18 @@ passes F-027/F-031/F-032/F-034/F-036. Device UAT and paired-emulator evidence ar
 final reviewed commit is still required; no production tag/main push is authorized for this
 bundle.
 
-**v1.3.0 production release approved (2027-01-01):** After T5 interaction animations
+**v1.3.0 production release published (2027-01-01):** After T5 interaction animations
 passed independent Tester re-review (analyzer clean; 995 tests), the owner directed
 "merge and give me a deploy" and selected **Production v1.3.0 release** in the
 deploy-channel confirmation. T5 is recorded as the owner-approved F-036
 interactive-motion extension (no separate F-ID was requested), was merged to
-`develop` as `56d6978`, and production release preparation updates the workflow
-notes for the full F-027/F-031/F-032/F-034/F-036 + T5 bundle. This is the owner's
-explicit production release approval (D-71); publication is through the existing
-`main` + `v1.3.0` tag workflow. Known legal/device follow-ups are not waived.
+`develop` as `56d6978`, and shipped in the full F-027/F-031/F-032/F-034/F-036 + T5
+bundle. Production workflow run `53168022136` succeeded from main merge `cda8555`:
+tag `v1.3.0`, artifact `zen-monkey-production-v1.3.0.apk`, 108,617,908 bytes,
+SHA-256 `b43952ea5c02527243948ad5e7e5a5db174a64119e532e1c6d83cfa238140fc3`,
+production certificate `3446dedd…eef0`, zero `INTERNET`. Evidence:
+[PHASE12_V1_3_0_RELEASE_EVIDENCE.md](PHASE12_V1_3_0_RELEASE_EVIDENCE.md). Known
+legal/device follow-ups are not waived.
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,

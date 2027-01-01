@@ -5,25 +5,21 @@ dependency and no `INTERNET` permission in the release app.
 
 ## Current release
 
-[Zen Monkey v1.2.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.2.1) is the current
-stable production release (Android, production-signed, published 2027-01-01). It is a bugfix
-release for the duplicate exercise-detail header and includes the full v1.2.0 feature set: the
-modernized navigation/theme facelift, daily reflection and quote library, workout progress over
-time, dedicated timer-driven Gym Mode, logged/points feedback, muscle-group training-load
-progress, local plate-color meal scanning, first-use tutorial, smart set autofill, quick workout
-planner, neutral load check, manual pause/stop timers, opt-in local daily-wisdom notifications,
-and the cross-module consistency audit. The production app still has zero `INTERNET`, no account,
-no upload, and no link-preview host. Release page:
-<https://github.com/lyndon-bot/chakra/releases/tag/v1.2.1>; checksum:
-`SHA256SUMS-v1.2.1.txt`. The release notes include the v1.2.1 bugfix section.
+[Zen Monkey v1.3.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.3.0) is the current
+stable production release (Android, production-signed, published 2027-01-01; version `1.3.0+18`,
+108,617,908 bytes, SHA-256 `b43952ea5c02527243948ad5e7e5a5db174a64119e532e1c6d83cfa238140fc3`).
+It bundles the F-027 set/rep timing schema v5, F-031 consent-gated shared dual mode v2, F-032
+real-boot quote loading view, F-034 read-only formula reference, F-036 3D visual passes and
+production exercise illustrations, and the T5 interaction-animation extension (loading loop,
+tutorial tap/swipe coach-marks, add burst, chakra ignite, scoreboard idle glow, and shared button
+press feedback). The production app has zero `INTERNET`, no account, no upload, and no
+link-preview host. Release page:
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.3.0>; checksum: `SHA256SUMS-v1.3.0.txt`.
+See [docs/PHASE12_V1_3_0_RELEASE_EVIDENCE.md](docs/PHASE12_V1_3_0_RELEASE_EVIDENCE.md).
 
-The F-036 3D visual-pass integration (rasters for avatar/idle/body/exercise imagery) was
-owner-approved and merged to `develop` after v1.2.1; it is **not** part of v1.2.1. The owner
-chose to bundle F-036 with the remaining approved features F-034/F-027/F-032/F-031 in a later
-production release. Those four features are now implemented and Tester-verified on `develop` (read-only formula
-reference, automatic schema-v5 set timing, real-boot quote loading view, and consent-gated
-protocol-v2 shared queue); a fresh review pre-release is pending and no new production release
-has been published.
+The previous stable release is
+[v1.2.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.2.1) (bugfix for the duplicate
+exercise-detail header, full v1.2.0 feature set).
 
 ## Local development
 
