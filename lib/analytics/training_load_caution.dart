@@ -194,12 +194,17 @@ final class TrainingLoadCautionSelector {
   /// Number of previous local weeks in the baseline.
   static const int baselineWeeks = 4;
 
-  /// Exact integer form of `current >= 1.25 * mean(baselines)`.
+  /// Percentage above the four-baseline average that triggers the check.
   ///
-  /// With four baselines, `1.25 * (sum / 4) = 5 * sum / 16`, so equality
-  /// triggers without floating-point rounding error.
-  static const int _thresholdNumerator = 5;
-  static const int _thresholdDenominator = 16;
+  /// The owner accepted the current F-028 scoped 25% week-prefix threshold.
+  static const int thresholdPercentAboveBaseline = 25;
+
+  /// Exact integer form of `current >= (1 + threshold / 100) * mean(...)`.
+  ///
+  /// With four baselines, `(1 + 25/100) * (sum / 4) = 5 * sum / 16`, so
+  /// equality triggers without floating-point rounding error.
+  static const int _thresholdNumerator = 100 + thresholdPercentAboveBaseline;
+  static const int _thresholdDenominator = 100 * baselineWeeks;
 
   /// Evaluates the caution for [today] using five anchored M-WRK-04 weeks.
   ///

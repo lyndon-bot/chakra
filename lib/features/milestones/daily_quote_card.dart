@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/quote_repository.dart';
+import '../../domain/milestones/quote_day_index.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
@@ -50,13 +51,9 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
     final textTheme = Theme.of(context).textTheme;
     final now = widget.localDayService.nowUtc();
     final today = widget.localDayService.localDateAt(now);
-    final dayIndex =
-        DateTime.utc(
-          today.year,
-          today.month,
-          today.day,
-        ).millisecondsSinceEpoch ~/
-        Duration.millisecondsPerDay;
+    final dayIndex = localCalendarDayIndex(
+      DateTime(today.year, today.month, today.day),
+    );
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return Column(
@@ -121,9 +118,10 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
                     'seed it locally.',
               );
             }
-            final index =
-                ((dayIndex + _offset) % quotes.length + quotes.length) %
-                quotes.length;
+            final index = dailyQuoteIndexForDay(
+              dayIndex: dayIndex + _offset,
+              quoteCount: quotes.length,
+            );
             final quote = quotes[index];
             return AnimatedSwitcher(
               duration: reduceMotion

@@ -13,6 +13,7 @@ import '../feedback/zen_activity_scope.dart';
 import '../notifications/daily_wisdom_notification_section.dart';
 import '../notifications/daily_wisdom_notification_service.dart';
 import '../tutorial/first_use_tutorial.dart';
+import 'formula_reference_page.dart';
 import 'owner_journal_import_page.dart';
 import 'profile_form.dart';
 
@@ -108,6 +109,14 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
 
     if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  void _openFormulaReference() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => const FormulaReferencePage(),
+      ),
+    );
   }
 
   void _openOwnerImport() {
@@ -233,6 +242,28 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 child: Text(_busy ? 'Saving…' : 'Save changes'),
+              ),
+              const SizedBox(height: 28),
+              const ZenSectionTitle('Formula reference'),
+              const SizedBox(height: 8),
+              Text(
+                'A read-only guide to the rules the app uses for Zen Coins, '
+                'cardio points, strength volume, muscle attribution, the load '
+                'check, weekly bonuses, and the daily quote.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('open-formula-reference'),
+                onPressed: _busy ? null : _openFormulaReference,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.calculate_outlined),
+                label: const Text('How Zen Monkey calculates things'),
               ),
               if (feedback != null) ...[
                 const SizedBox(height: 28),
