@@ -1335,6 +1335,30 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — F-036 3D visual-pass review integration + B-017 fix
+
+- [B-017] Owner-reported duplicate exercise detail: fixed nested `Scaffold`/`AppBar` by extracting
+  the loaded body and keeping one header per state; regression test added. Tester PASS; marked
+  done in BUGS.md. — Router/Tester — ✅
+- [F-036] Merged the 3D render proposal branch (`bbb8e90`) into `review/3d-visual-passes`, staged
+  15 avatar WebPs, 120 idle PNGs (24 per stage), 23 body-atlas PNGs (2 bases + 21 masks), and 411
+  exercise WebPs without deleting the accepted SVG/photo baselines; compile-time toggle defaults
+  on for review and supports A/B via `--dart-define=ZEN_3D_VISUAL_PASSES=false`. Wired staged
+  passes into avatar/idle, coverage and detail body maps, share/shared-room/review stage previews,
+  and review/gate exercise diagrams; added reduced-motion, TickerMode/offstage, asset-path, and
+  B-017 regression coverage. Review copy/credits identify the staged proposal and retain baseline
+  credits. Full suite **907 tests passed**, analyzer clean; targeted A/B suite passed. — Router/Coder/Tester
+- [P-018/P-019] Unstable review pre-release published:
+  https://github.com/lyndon-bot/chakra/releases/tag/review-36ae4c7 (run `53105042250`, asset
+  `zen-monkey-review-profile-36ae4c7.apk`, 126,239,524 bytes, SHA-256 `53f9eab8…`). Later copy/test
+  commit on the review branch will publish its own pre-release; no production release/tag.
+- [P-017] Full-app profile review APK installed on fresh `Pixel_8_API_36_Review` emulator; staged
+  avatar/idle and review body/exercise imagery verified on device; B-017 single-header detail
+  verified. Tester PASS on F-036 engineering; asset replacement/merge awaits Approver/Design
+  sign-off. — Router
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

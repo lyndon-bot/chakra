@@ -222,7 +222,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.accessibility_new_rounded,
           title: 'Open exercise library',
           detail:
-              'Browse 897 maps, how-to step guides and licensed movement illustrations, the monkey stage preview, Light/Steady/Hard effort tiers, same-target hot swaps, and Zen Coin practice rewards.',
+              'Browse 897 maps, how-to step guides and movement illustrations, the monkey stage preview, Light/Steady/Hard effort tiers, same-target hot swaps, and Zen Coin practice rewards.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ExerciseLibraryPage(),
@@ -2152,7 +2152,7 @@ class _ProfileView extends StatelessWidget {
         icon: Icons.accessibility_new_rounded,
         title: 'Open exercise library',
         detail:
-            'Body maps, how-to step guides, licensed diagrams, monkey preview, Zen Coins, training growth, saved tiers, and hot swap for all 897 exercises.',
+            'Body maps, how-to step guides, diagrams, monkey preview, Zen Coins, training growth, saved tiers, and hot swap for all 897 exercises.',
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => ExerciseLibraryPage(

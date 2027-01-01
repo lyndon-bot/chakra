@@ -11,8 +11,9 @@ import '../visuals/visual_pass_assets.dart';
 
 /// Layered Zen Monkey avatar rendered from the derived D-06 read model.
 ///
-/// The approved stage SVG (`assets/avatars/stage_1.svg`–`stage_5.svg`) is the
-/// base layer. The five visual dimensions are separable, token-colored,
+/// The accepted stage SVG stack remains the fallback. On the F-036 review
+/// branch the scene/figure/front layers use staged 3D raster passes selected by
+/// `kUse3dVisualPasses`; the five visual dimensions are separable, token-colored,
 /// decorative overlay layers whose levels are supplied by the domain (widgets
 /// never compute levels or formulas). Unknown dimensions have no current layer
 /// unless the domain supplied a retained last-confirmed level; the avatar art

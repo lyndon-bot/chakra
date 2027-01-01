@@ -78,8 +78,34 @@ sign-off must happen before any merge that flips the default.
   full-shell tests. No checked-in golden files were found in `test/`; `flutter test
   --update-goldens` therefore had no F-036 baselines to change. Existing tests that counted SVG
   widgets were updated to count the cross-set visual layer.
-- Not verified/approved yet: Tester review, Approver/Design asset sign-off, review APK on a fresh
-  emulator, and unstable pre-release. `develop`/`main` remain unchanged except the separately
-  verified B-017 fix on `develop`; the review branch is not merged. On the review branch 905
-  tests pass with analyzer clean (2027-01-01); the A/B baseline build with
-  `--dart-define=ZEN_3D_VISUAL_PASSES=false` also passes targeted tests.
+- Tester independent verification 2027-01-01: **F-036 engineering PASS** and **B-017 PASS**;
+  907 full tests passed after the follow-up review-credit/regression-test commit, analyzer clean,
+  and targeted A/B tests pass with `ZEN_3D_VISUAL_PASSES=false`. The Tester verified staged
+  asset counts/names, no baseline deletions, toggle propagation, idle animation/reduced-motion
+  behavior, TickerMode pause/resume, body-map and stage-art wiring, and one Scaffold per detail
+  state. Tester did not sign off asset replacement (Approver/Design gate).
+- Tester follow-up findings addressed in the final review commit: the production credits page
+  now shows a review-only F-036 project-generated-asset disclosure; the review library footer
+  retains the full accepted baseline credits (Ryan Graves CC BY 4.0; RepDB credit); gate copy no
+  longer calls movement diagrams licensed; tests now explicitly cover TickerMode/offstage pause
+  and `AvatarStageArt` raster layers; the stale avatar-view comment was corrected.
+- Review build/pre-release (first published pass):
+  https://github.com/lyndon-bot/chakra/releases/tag/review-36ae4c7 — unstable pre-release from
+  run `53105042250`, asset `zen-monkey-review-profile-36ae4c7.apk` 126,239,524 bytes, SHA-256
+  `53f9eab8a91412f5f13050f16d74bfa91942b85f4ce814c4311c6fec10f9dac5`, review signing cert
+  `1bdd8891…`. The follow-up docs/copy commit has its own unstable pre-release from the same
+  review branch; P-018/P-019 are satisfied by the review workflow run.
+- Live review build (P-017): production full-app profile build from this branch installed on a
+  fresh `Pixel_8_API_36_Review` emulator (separate from the owner-data API 34 and existing API 36
+  AVDs); cold launch ~10 s on the loaded emulator. On-device observations: Home → Monkey avatar
+  shows the staged 3D scene/figure/front, seeded scarf, and animating idle frames (two captures
+  0.45 s apart differ inside the avatar art); the production exercise detail has one header
+  (B-017 verified) after loading; review gate exercise library and detail show staged 3D stage,
+  body-map masks, and RepDB_3d exercise diagrams. Screenshots are preserved locally under
+  `private/review/phase9/` (local evidence, not committed).
+- Still open before merge/production: Approver + Design asset sign-off; final legal/credit wording
+  for the 3D renders and any production-surface disclosure; decide whether/when to render RepDB
+  technique diagrams on the production ExerciseDetailPage (currently review/gate only); weigh the
+  review APK footprint (full profile 171,871,560 bytes; staged assets add ~35 MB; idle PNGs are
+  ~28 MB). `develop`/`main` remain unchanged except the separately verified B-017 fix on
+  `develop`; the review branch is not merged, and no production release is authorized.

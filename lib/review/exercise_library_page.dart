@@ -2875,7 +2875,7 @@ class _AttributionNote extends StatelessWidget {
     return Center(
       child: Text(
         kUse3dVisualPasses
-            ? 'Muscle artwork: staged 3D body-atlas proposal (project-generated) with accepted Ryan Graves/flutter_body_atlas baseline · Technique illustrations: staged 3D pass proposal with accepted RepDB credit retained · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
+            ? 'F-036 review proposal: staged 3D-rendered avatar, body-atlas, and technique illustrations are project-generated; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
             : 'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
         textAlign: TextAlign.center,
         style: const TextStyle(
