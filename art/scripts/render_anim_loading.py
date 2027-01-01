@@ -46,7 +46,7 @@ def main() -> None:
     coll = A.new_collection("LOADING")
     lights = A.new_collection("LIGHTS")
     A.studio(lights, target=(0.0, 0.0, 2.9), energy=340.0)
-    A.ortho_camera(lights, scale=6.2, loc=(0.0, -12.0, 3.0), target=(0.0, 0.0, 2.9))
+    A.ortho_camera(lights, scale=5.4, loc=(0.0, -12.0, 3.0), target=(0.0, 0.0, 2.85))
     A.glow_compositor(scene, threshold=0.8, size=7)
 
     cfg = STAGES[1]
@@ -56,8 +56,8 @@ def main() -> None:
     parts = monkey.build_monkey(coll, spec)
 
     lotus_objs = garden.build_lotus(
-        coll, scale=1.15, petal_color="#E8C9A0", center_color="#F6DFA1",
-        center=(0.0, -0.35, 0.30),
+        coll, scale=1.3, petal_color="#E8C9A0", center_color="#F6DFA1",
+        center=(0.0, -0.45, 0.42),
     )
     rings = garden.build_halo_rings(coll, 1, center_z=4.6)
     ring_mat = bpy.data.materials["halo_0"]

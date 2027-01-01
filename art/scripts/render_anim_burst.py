@@ -42,7 +42,7 @@ def setup(size: int, cam_scale: float, target=(0.0, 0.0, 0.0)) -> tuple:
 # --- Data-add burst ------------------------------------------------------------
 def render_burst(outdir: str) -> None:
     size, frames = 512, 18
-    scene, coll = setup(size, 3.0, target=(0.0, 0.0, 0.0))
+    scene, coll = setup(size, 2.6, target=(0.0, 0.0, 0.0))
     rng = random.Random(11)
     gold = materials.clay("burst_gold", palette.HALO_GOLD, roughness=0.7,
                           emission_hex=palette.HALO_GOLD, emission_strength=0.6)
@@ -53,20 +53,22 @@ def render_burst(outdir: str) -> None:
     petals = []
     for i in range(10):
         a = 2 * math.pi * i / 10 + rng.uniform(-0.2, 0.2)
-        speed = rng.uniform(1.5, 2.3)
-        p = geo.leaf(f"burst_petal_{i}", 0.42, 0.18, gold if i % 3 else pink, coll=coll)
+        speed = rng.uniform(0.55, 0.95)
+        p = geo.leaf(f"burst_petal_{i}", 0.52, 0.22, gold if i % 3 else pink, coll=coll)
         petals.append({
             "obj": p, "dir": (math.sin(a), math.cos(a)),
             "speed": speed, "spin": rng.uniform(-2.5, 2.5),
-            "drop": rng.uniform(0.4, 0.9),
+            "drop": rng.uniform(0.15, 0.35),
         })
     sparks = []
     for i in range(8):
         a = 2 * math.pi * (i + 0.5) / 8 + rng.uniform(-0.25, 0.25)
+        radius = rng.uniform(0.06, 0.10)
         sparks.append({
-            "obj": geo.sphere(f"burst_spark_{i}", (0, -0.2, 0), rng.uniform(0.05, 0.09), spark, coll=coll),
+            "obj": geo.sphere(f"burst_spark_{i}", (0, -0.2, 0), radius, spark, coll=coll),
             "dir": (math.sin(a), math.cos(a)),
-            "speed": rng.uniform(2.2, 3.0),
+            "speed": rng.uniform(0.9, 1.5),
+            "radius": radius,
         })
 
     os.makedirs(outdir, exist_ok=True)
@@ -83,12 +85,12 @@ def render_burst(outdir: str) -> None:
                 pet["dir"][1] * d - pet["drop"] * t * t,
             )
             pet["obj"].rotation_euler = (0.0, pet["spin"] * t, math.atan2(pet["dir"][0], pet["dir"][1]))
-            s = max(0.01, 0.25 + 0.75 * out_k) * max(0.01, scale)
+            s = max(0.15, 0.25 + 0.75 * out_k) * max(0.15, scale)
             pet["obj"].scale = (s, s, s)
         for sp in sparks:
             d = sp["speed"] * out_k
             sp["obj"].location = (sp["dir"][0] * d, -0.3, sp["dir"][1] * d - 0.6 * t * t)
-            s = max(0.01, 1.0 - end_k)
+            s = max(0.01, sp["radius"] * (1.0 - end_k))
             sp["obj"].scale = (s, s, s)
         scene.render.filepath = os.path.join(outdir, f"f{f:04d}.png")
         bpy.ops.render.render(write_still=True)
@@ -158,6 +160,7 @@ def main() -> None:
                 "trigger": "on data add; play once over the source control",
             },
             "respects_reduced_motion": "skip; show static confirmation instead",
+            "poster_frame": "f0004.png",
             "motion_research": "celebration ~600ms per motion duration scale",
         }, fh, indent=2)
 

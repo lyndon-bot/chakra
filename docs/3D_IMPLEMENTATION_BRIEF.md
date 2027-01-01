@@ -72,6 +72,20 @@ technical handoff in `docs/3D_VISUAL_PASSES_HANDOFF.md`.
   Approver A/B.
 - No code change expected — same names, format, and 512×512 size.
 - Spot-check against `family_map.json` first (caveats in §4).
+- The batch renders with full muscle definition (`--definition 1.0`). For a
+  subtler neutral mannequin re-render with `--definition 0.6`
+  (one flag, ~40 min; see MOTION_SPEC §3 for the atlas polish passes that
+  produced the current proportions).
+
+### T5 — Interaction animation packages (see docs/MOTION_SPEC.md)
+Six RGBA frame packages + manifests in `art/renders/anim/`: `loading/`
+(48f loop), `gestures/tap` + `gestures/swipe` (16f loops), `burst/` (18f
+one-shot), `chakra/ignite` (20f one-shot), `chakra/idle_glow` (12f loop).
+Wire per MOTION_SPEC: loading loop replaces the spinner; gestures on
+coach-marks; burst on workout/meal/water/sleep adds; ignite on D-07 reward
+grants; idle_glow on the scoreboard coin; procedural button press at
+100 ms easeIn / 150 ms easeOut with a 200 ms ripple. All honor
+`MediaQuery.disableAnimations` per their manifests.
 
 ## 3. Hard constraints (don't regress)
 

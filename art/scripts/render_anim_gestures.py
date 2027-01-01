@@ -60,9 +60,9 @@ def render_tap(coll: bpy.types.Collection, outdir: str) -> None:
         k = A.smooth(t)
         ring.scale = (1.0 + 0.55 * (1.0 - k),) * 3
         # Fade ring in at loop start and out before the seam.
-        fade = min(1.0, t * 6.0, max(0.0, (1.0 - t) * 4.0))
+        fade = 0.5 + 0.5 * min(1.0, t * 6.0, max(0.0, (1.0 - t) * 4.0))
         if ring_em is not None:
-            ring_em.inputs["Strength"].default_value = 2.2 * fade
+            ring_em.inputs["Strength"].default_value = 3.4 * fade
         pulse = max(0.0, math.sin(t * 2.0 * math.pi - math.pi / 2.0))
         dot.scale = (0.16 + 0.05 * pulse,) * 3
         bpy.context.scene.render.filepath = os.path.join(outdir, f"f{f:04d}.png")
@@ -72,9 +72,9 @@ def render_tap(coll: bpy.types.Collection, outdir: str) -> None:
 def render_swipe(coll: bpy.types.Collection, outdir: str) -> None:
     gold = materials.emission("swipe_gold", palette.HALO_GOLD, strength=2.4)
     trails = []
-    strengths = [1.0, 0.55, 0.3]
+    strengths = [1.0, 0.62, 0.38]
     for i, s in enumerate(strengths):
-        mat = materials.emission(f"swipe_{i}", palette.HALO_GOLD, strength=2.4 * s)
+        mat = materials.emission(f"swipe_{i}", palette.HALO_GOLD, strength=3.2 * s)
         trails.append(geo.sphere(f"swipe_dot_{i}", (0, -0.2, 0), 0.14 - i * 0.03, mat, coll=coll))
     os.makedirs(outdir, exist_ok=True)
     for f in range(FRAMES):

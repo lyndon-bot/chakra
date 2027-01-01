@@ -129,6 +129,7 @@ BACK_GROUPS = [g for g, keys in GROUPS.items() if MUSCLES[keys[0]][4] == "back"]
 def build_mannequin(
     coll: bpy.types.Collection,
     body_mat: bpy.types.Material | None = None,
+    definition: float = 1.0,
 ) -> dict[str, bpy.types.Object]:
     """Create joints, body forms, and muscle bulges. Returns objects by name.
 
@@ -203,7 +204,11 @@ def build_mannequin(
             # Deflate vs the static bbox targets: static layers are thin
             # overlays; equal-volume 3D bulges read as balloons (pass 2
             # visual refine). Keep extent ~0.8x and hug the surface.
-            scale = (tsx * 0.8, min(tsy, tsx * 0.35), tsz * 0.8 / ZS_SIZE)
+            scale = (
+                tsx * 0.8 * definition,
+                min(tsy, tsx * 0.35) * definition,
+                tsz * 0.8 * definition / ZS_SIZE,
+            )
         part(f"m_{key}", joint, loc, scale, body_mat, rot=(0.0, math.radians(rot_y), 0.0))
 
     # Neutral pose: arms slightly abducted.
