@@ -1,0 +1,21 @@
+{
+  "name": "app_launch_reveal",
+  "frames": 36,
+  "size": [
+    600,
+    760
+  ],
+  "suggested_fps": 12,
+  "loop": false,
+  "transparent": false,
+  "semantics": {
+    "use": "plays on every app open over the loading canvas",
+    "lotus_bloom_window": [
+      8,
+      29
+    ],
+    "light_ramp": "easeOutCubic over first 60%"
+  },
+  "respects_reduced_motion": "show the final frame statically",
+  "sound_pair": "none (never autoplay on launch per sound manifest)"
+}

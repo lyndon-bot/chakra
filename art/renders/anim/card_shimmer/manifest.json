@@ -1,0 +1,17 @@
+{
+  "name": "card_skeleton_shimmer",
+  "frames": 24,
+  "size": [
+    512,
+    512
+  ],
+  "suggested_fps": 12,
+  "loop": true,
+  "transparent": true,
+  "parallax_factor": null,
+  "semantics": {
+    "use": "skeleton state for loading cards",
+    "static_fallback": "f0000.png"
+  },
+  "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer"
+}

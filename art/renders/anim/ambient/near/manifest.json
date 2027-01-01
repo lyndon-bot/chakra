@@ -1,0 +1,17 @@
+{
+  "name": "ambient_near_leaves",
+  "frames": 72,
+  "size": [
+    512,
+    512
+  ],
+  "suggested_fps": 12,
+  "loop": true,
+  "transparent": true,
+  "parallax_factor": 0.75,
+  "semantics": {
+    "use": "nearest scroll layer; soft leaf silhouettes",
+    "opacity": 0.22
+  },
+  "respects_reduced_motion": "hide ambient layers; static skeleton for shimmer"
+}

@@ -87,6 +87,18 @@ grants; idle_glow on the scoreboard coin; procedural button press at
 100 ms easeIn / 150 ms easeOut with a 200 ms ripple. All honor
 `MediaQuery.disableAnimations` per their manifests.
 
+### T6 — Ambient layer + sound library (see docs/MOTION_SPEC.md)
+- App-open: `anim/launch/` (36f garden reveal, once per app open; static
+  final frame under reduced motion, no autoplay sound).
+- Scroll backgrounds: `anim/ambient/{far,mid,near}` loops with parallax
+  factors 0.15/0.4/0.75 and capped opacities; hide under reduced motion.
+- Loading cards: `anim/card_shimmer/` skeleton loop (or `f0000` static).
+- Tab switch: `anim/tab_wipe/` mist overlay during the 300 ms crossfade.
+- Sound: `art/renders/sound/` — 9 generated WAVs (268 KB, offline,
+  license-clean) + `manifest.json` event map/gains/rate limits. Wire to the
+  shared button widget, tab controller, log-save paths, and D-07 reward
+  grants. Respect silent mode; never autoplay on launch.
+
 ## 3. Hard constraints (don't regress)
 
 - **Offline/local-only:** no `INTERNET` permission, no network paths (P-001/2).
