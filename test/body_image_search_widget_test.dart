@@ -3,7 +3,6 @@ import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/data/repositories/asset_exercise_data_source.dart';
 import 'package:zen_monkey/data/repositories/exercise_library_repository.dart';
@@ -12,6 +11,7 @@ import 'package:zen_monkey/data/repositories/exercise_taxonomy_repository.dart';
 import 'package:zen_monkey/features/workout/exercise_library_page.dart';
 import 'package:zen_monkey/features/workout/widgets/muscle_visuals.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
+import 'package:zen_monkey/features/visuals/visual_pass_assets.dart';
 import 'package:zen_monkey/theme/zen_tokens.dart';
 
 final class _MemoryAssetBundle extends AssetBundle {
@@ -626,8 +626,9 @@ void main() {
     );
     expect(node.label, contains('Target: Biceps. Supporting: Forearms'));
     expect(find.textContaining('No direct body layer yet'), findsNothing);
-    // Front and back bases plus the two front highlight layers.
-    expect(find.byType(SvgPicture), findsNWidgets(4));
+    // Front and back bases plus the two front highlight layers, whichever
+    // staged or accepted asset set is selected.
+    expect(find.byType(VisualAsset), findsNWidgets(4));
     handle.dispose();
   });
 

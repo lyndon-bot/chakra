@@ -37,9 +37,17 @@ flutter:
   uses-material-design: true
   assets:
     - assets/avatars/
+    - assets/avatars/3d/
+    - assets/avatars/idle/stage_1/
+    - assets/avatars/idle/stage_2/
+    - assets/avatars/idle/stage_3/
+    - assets/avatars/idle/stage_4/
+    - assets/avatars/idle/stage_5/
     - assets/branding/
     - assets/taxonomy/
+    - assets/taxonomy/3d/
     - assets/data/
     - assets/exercises/repdb/
+    - assets/exercises/repdb_3d/
     - docs/licenses/
     - docs/ATTRIBUTIONS.md

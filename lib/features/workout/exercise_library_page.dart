@@ -7,7 +7,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
@@ -18,6 +17,7 @@ import '../../theme/zen_tokens.dart';
 import '../wiki/wiki_claims.dart';
 import '../wiki/wiki_copy.dart';
 import '../wiki/wiki_linked_text.dart';
+import '../visuals/visual_pass_assets.dart';
 import '../wiki/wiki_views.dart';
 import 'muscle_group_visuals.dart';
 import 'widgets/exercise_position_card.dart';
@@ -366,10 +366,9 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                               child: SizedBox(
                                 width: 18,
                                 height: 28,
-                                child: SvgPicture.asset(
-                                  muscleBodyBaseAsset(MuscleBodyView.front),
+                                child: VisualAsset(
+                                  bodyBaseDisplayAsset(MuscleBodyView.front),
                                   fit: BoxFit.contain,
-                                  excludeFromSemantics: true,
                                 ),
                               ),
                             ),

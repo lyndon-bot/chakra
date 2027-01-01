@@ -8,7 +8,6 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
@@ -24,6 +23,7 @@ import '../../domain/shared_workout/shared_workout_protocol.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import '../avatar/avatar_stage_info.dart';
+import '../visuals/visual_pass_assets.dart';
 import '../workout/workout_session_page.dart';
 import '../workout/workout_vocabulary.dart';
 
@@ -673,13 +673,12 @@ class _RoomParticipant extends StatelessWidget {
               child: child,
             ),
           ),
-          child: SvgPicture.asset(
-            stageInfo.asset,
+          child: AvatarStageArt(
+            stageNumber: stageInfo.number,
             key: ValueKey('shared.monkey.$label.$stage'),
             width: 128,
             height: 162,
             fit: BoxFit.contain,
-            excludeFromSemantics: true,
           ),
         ),
         const SizedBox(height: 4),

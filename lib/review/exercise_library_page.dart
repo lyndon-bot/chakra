@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../features/visuals/visual_pass_assets.dart';
 import '../theme/zen_tokens.dart';
 import 'exercise_library_data.dart';
 import 'exercise_saves.dart';
@@ -320,9 +320,18 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                 const SizedBox(height: 14),
                 _InfoCard(
                   icon: Icons.menu_book_outlined,
-                  text:
-                      'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a licensed RepDB illustration. Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.',
+                  text: kUse3dVisualPasses
+                      ? 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a staged 3D-rendered technique illustration (F-036 review proposal). Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.'
+                      : 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a licensed RepDB illustration. Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.',
                 ),
+                if (kUse3dVisualPasses) ...[
+                  const SizedBox(height: 14),
+                  const _InfoCard(
+                    icon: Icons.layers_outlined,
+                    text:
+                        'F-036 preview: staged 3D renders are shown for review. The accepted SVG/photo assets remain the baseline and are still packaged; Approver/Design sign-off is required before replacement.',
+                  ),
+                ],
                 const SizedBox(height: 14),
                 _SearchField(
                   controller: _searchController,
@@ -960,7 +969,7 @@ class _BodyMapCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _BodyMapView(
-                      baseAsset: 'assets/taxonomy/body_front.svg',
+                      baseAsset: bodyFrontDisplayAsset(),
                       label: 'Front',
                       layers: front,
                       color: family.base,
@@ -969,7 +978,7 @@ class _BodyMapCard extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: _BodyMapView(
-                      baseAsset: 'assets/taxonomy/body_back.svg',
+                      baseAsset: bodyBackDisplayAsset(),
                       label: 'Back',
                       layers: back,
                       color: family.base,
@@ -1037,7 +1046,7 @@ class _BodyMapView extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              SvgPicture.asset(baseAsset, fit: BoxFit.contain),
+              VisualAsset(baseAsset, fit: BoxFit.contain),
               for (final group in layers)
                 Positioned.fill(
                   child: ColorFiltered(
@@ -1045,8 +1054,8 @@ class _BodyMapView extends StatelessWidget {
                       color.withValues(alpha: _alphaForPercent(group.percent)),
                       BlendMode.srcIn,
                     ),
-                    child: SvgPicture.asset(
-                      'assets/taxonomy/layer_${group.id}.svg',
+                    child: VisualAsset(
+                      bodyLayerDisplayAssetForId(group.id),
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -2001,7 +2010,7 @@ class _GardenHud extends StatelessWidget {
                         child: SizedBox(
                           width: compact ? 52 : 68,
                           height: compact ? 52 : 68,
-                          child: SvgPicture.asset(stage.asset),
+                          child: AvatarStageArt(stageNumber: stage.number),
                         ),
                       ),
                     ),
@@ -2240,7 +2249,7 @@ class _MonkeyStageTile extends StatelessWidget {
                   child: SizedBox(
                     width: 58,
                     height: 58,
-                    child: SvgPicture.asset(stage.asset),
+                    child: AvatarStageArt(stageNumber: stage.number),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2604,9 +2613,11 @@ class _HowToCard extends StatelessWidget {
               style: _bodySmall,
             ),
             const SizedBox(height: 2),
-            const Text(
-              'Illustration: Exercise data by RepDB (repdb.co).',
-              style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
+            Text(
+              kUse3dVisualPasses
+                  ? 'Illustration: staged 3D-rendered technique pass (project-generated F-036 proposal); accepted RepDB baseline retained.'
+                  : 'Illustration: Exercise data by RepDB (repdb.co).',
+              style: const TextStyle(fontSize: 10.5, color: ZenColors.muted),
             ),
           ],
           const SizedBox(height: 12),
@@ -2675,7 +2686,7 @@ class _DiagramFrame extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: 1,
                 child: Image.asset(
-                  image.asset,
+                  exerciseDiagramDisplayAsset(image.asset),
                   fit: BoxFit.contain,
                   filterQuality: FilterQuality.medium,
                 ),
@@ -2861,11 +2872,17 @@ class _AttributionNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Text(
-        'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
+        kUse3dVisualPasses
+            ? 'F-036 review proposal: staged 3D-rendered avatar, body-atlas, and technique illustrations are project-generated; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
+            : 'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10, height: 1.35, color: ZenColors.muted),
+        style: const TextStyle(
+          fontSize: 10,
+          height: 1.35,
+          color: ZenColors.muted,
+        ),
       ),
     );
   }

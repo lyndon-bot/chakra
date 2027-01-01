@@ -1346,6 +1346,31 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — F-036 3D visual-pass review integration (owner-approved)
+
+- [F-036] Merged the 3D render proposal branch (`bbb8e90`) into `review/3d-visual-passes`, staged
+  15 avatar WebPs, 120 idle PNGs (24 per stage), 23 body-atlas PNGs (2 bases + 21 masks), and 411
+  exercise WebPs without deleting the accepted SVG/photo baselines; compile-time toggle defaults
+  on for review and supports A/B via `--dart-define=ZEN_3D_VISUAL_PASSES=false`. Wired staged
+  passes into avatar/idle, coverage and detail body maps, share/shared-room/review stage previews,
+  and review/gate exercise diagrams; added reduced-motion, TickerMode/offstage, asset-path, and
+  B-017 regression coverage. Review copy/credits identify the staged proposal and retain baseline
+  credits. Full suite **907 tests passed**, analyzer clean; targeted A/B suite passed. — Router/Coder/Tester
+- [P-018/P-019] Unstable review pre-releases published:
+  https://github.com/lyndon-bot/chakra/releases/tag/review-36ae4c7 and
+  https://github.com/lyndon-bot/chakra/releases/tag/review-32560f1 (latest run `53107502907`,
+  asset `zen-monkey-review-profile-32560f1.apk`, 126,239,524 bytes, SHA-256 `5cf10e7c…`).
+  Tester PASS on engineering (F-036) and B-017; no production release of F-036 at that point.
+- [P-017] Full-app profile review APK at `32560f1` installed on fresh `Pixel_8_API_36_Review`
+  emulator (installed APK SHA-256 `5cce8235…`, matching local artifact); staged avatar/idle and
+  review body/exercise imagery verified on device; B-017 single-header detail verified.
+- [Owner decision 2027-01-01] Approved replacing accepted assets and merging
+  `review/3d-visual-passes` into `develop`; approved adding 3D technique illustrations to the
+  production ExerciseDetailPage; required idle-frame packaging optimization before a production
+  release; also approved publishing v1.2.1 now as a separate B-017 bugfix release. — Approver
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

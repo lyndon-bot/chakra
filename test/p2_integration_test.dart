@@ -26,9 +26,11 @@ import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
+import 'support/reduced_motion_tests.dart';
 
 /// Integration coverage for the combined P2.0 shell + P2.1/P2.2/P2.3 modules.
 void main() {
+  useReducedMotionInTests();
   late ApprovedExerciseCatalogData catalogData;
   late WorkoutVocabulary workoutVocabulary;
   late TaxonomyCatalog workoutCatalog;

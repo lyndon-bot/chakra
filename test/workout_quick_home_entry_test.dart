@@ -21,10 +21,12 @@ import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart' show testSettings;
 import 'support/workout_test_support.dart';
+import 'support/reduced_motion_tests.dart';
 
 /// Verifies the production shell's Home "Start workout" remains a one-tap
 /// plan-less focus session and never detours through the F-026 planner.
 void main() {
+  useReducedMotionInTests();
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(configureTestSqlite);
 

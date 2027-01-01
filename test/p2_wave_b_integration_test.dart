@@ -30,11 +30,13 @@ import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
+import 'support/reduced_motion_tests.dart';
 
 /// Integration coverage for the production Phase 2 Wave B wiring:
 /// Home avatar/Zen Coin scoreboard/muscle heatmap, Profile milestone/quote
 /// content, navigation, and explicit source-event hooks.
 void main() {
+  useReducedMotionInTests();
   late ApprovedExerciseCatalogData catalogData;
   late TaxonomyCatalog workoutCatalog;
   late WorkoutVocabulary workoutVocabulary;
