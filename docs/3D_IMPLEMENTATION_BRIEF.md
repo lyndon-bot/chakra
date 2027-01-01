@@ -87,17 +87,17 @@ grants; idle_glow on the scoreboard coin; procedural button press at
 100 ms easeIn / 150 ms easeOut with a 200 ms ripple. All honor
 `MediaQuery.disableAnimations` per their manifests.
 
-**Integration status (review branch, pending feature-ID/Approver):** the six
-packages are packaged under `assets/anim/`, played by `ZenFrameAnimation`, and
-wired into the F-032 root loading view, tutorial coach-marks, the F-021
-confirmation overlay (burst/ignite), and the embedded/standalone scoreboard
-coin. The shared button wrappers implement the press/release scale contract
-while retaining the Material ripple. The final polished atlas/masks and all
-411 exercise renders were synchronized to the app assets and byte-checked
-against the render masters. See
+**Integration status (owner-approved for v1.3.0):** the six packages are
+packaged under `assets/anim/`, played by `ZenFrameAnimation`, and wired into the
+F-032 root loading view, tutorial coach-marks, the F-021 confirmation overlay
+(burst/ignite), and the embedded/standalone scoreboard coin. The shared button
+wrappers implement the press/release scale contract while retaining the Material
+ripple. The final polished atlas/masks and all 411 exercise renders were
+synchronized to the app assets and byte-checked against the render masters. T5
+passed independent Tester review and was merged to `develop` at `56d6978` as
+the owner-approved F-036 interactive-motion extension (D-71). See
 [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md)
-for evidence, adaptations, and remaining gates. This is not an Approver
-sign-off and authorises no production release.
+for evidence and adaptations.
 
 ## 3. Hard constraints (don't regress)
 

@@ -4,11 +4,12 @@
 **Owner direction:** direct 2027-01-01 request to integrate the companion T5 work
 from `feature/3d-visual-passes` (`c47ecce`) into Zen Monkey: six frame packages,
 the procedural button press contract, and the polished muscle/exercise renders.
-**Status:** implemented and verified on branch `feature/t5-interaction-animations`
-(code head `6ec2974`; independent Tester re-review **PASS** at `9cadec0`).
-**T5 feature-ID allocation, Approver sign-off, and any production release remain
-pending.** No production tag, main push, or release was made; `develop` and the
-previous `review-9594c01` candidate were not modified.
+**Status:** implemented, Tester PASS, and merged to `develop` at `56d6978`. The
+owner directed a production v1.3.0 deploy and selected Production v1.3.0 release
+in the deploy-channel confirmation; T5 is recorded as the owner-approved F-036
+interactive-motion extension (D-71, no separate F-ID). Production publication is
+in progress through the main/tag workflow; see `docs/RELEASES.md` for the final
+release record.
 
 ## Commits
 
@@ -154,11 +155,11 @@ installed on or altered. Evidence screenshots are local under
 
 ## Adaptations, limits, and remaining gates
 
-- **Feature/Approval gate:** T5 has no allocated F-ID in this integration. Per
-  the project rule that workers do not create F-IDs, allocation and Approver
-  sign-off remain pending; this branch must not be merged as release-ready until
-  that gate is resolved. No production release, v1.3.0 tag, or main push is
-  authorized by this evidence.
+- **Feature/Approval gate:** resolved by owner direction D-71: T5 is recorded as
+  the owner-approved F-036 interactive-motion extension (no separate F-ID), was
+  merged to `develop` at `56d6978`, and is approved for the v1.3.0 production
+  release. Legal/device follow-ups outside this feature remain documented and
+  are not waived.
 - **Packaging footprint:** the six frame packages remain RGBA PNG as delivered
   (masters in `art/renders/anim/`). They add ~14.4 MB to the profile APK; a
   WebP packaging pass analogous to F-036's idle pack would reduce size but was

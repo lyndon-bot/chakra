@@ -171,23 +171,24 @@ jobs:
 
           The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
-          ## New in v1.2.1
+          ## New in v1.3.0
 
-          - Fixed the duplicate exercise-detail header (B-017): the loading wrapper and loaded
-            detail page no longer nest two Scaffolds, so Exercise detail shows one AppBar.
-          - Version/build 1.2.1+16 includes the full v1.2.0 production feature set: modernized
-            navigation/theme, daily reflection and quotes, workout progress, dedicated timer-driven
-            Gym Mode, logged-activity and points feedback, muscle-group analytics, local plate-color
-            meal scanning, first-use tutorial, smart set autofill, quick workout planner, neutral
-            training-load check, manual pause/stop timing controls, opt-in local daily-wisdom
-            notifications, and the cross-module consistency audit.
-          - No schema, data, dependency, permission, or network changes.
+          - T5 interaction animations (recorded as the owner-approved F-036 interactive-motion extension): six locally rendered animation packages play the Still Seed loading loop, tutorial tap and swipe coach-marks, the one-shot workout/meal/water/sleep add burst, the D-07 Zen Coin chakra ignition, and the scoreboard coin idle glow. Reduced motion holds the documented static frame or skips the burst; no network or new permissions.
+          - Shared button feedback: 100 ms easeIn press toward 0.97 scale, 150 ms easeOut release, and the standard Material ripple, with reduced-motion static behavior.
+          - F-036 3D visual passes: 3D scene/figure/front avatar layers, WebP idle flipbook, polished body atlas and muscle masks, production exercise how-to illustrations, and all 411 exercise renders. The accepted SVG/photo baselines remain recoverable through the compile-time ZEN_3D_VISUAL_PASSES toggle.
+          - F-027 automatic set timing: schema v5 adds timing_active_ms and workout_rep_timings; explicit Start set and optional Mark rep capture foreground-active time for completed new sets only. There is no app-kill resume and no per-rep sensor inference; timing remains storage-only.
+          - F-031 shared dual mode protocol v2: explicit affirmative consent on both phones before data, host-owned queue capped at 20 canonical exercises, per-person active-item completed-set counts, latest reps/load/RPE, and immediate leave/stop revocation. No cloud, persistence, merged logs, combined rewards, or ranking.
+          - F-032 real-boot quote loading view: deterministic local approved quote, attribution, license, and P1.8 gate copy while the profile gate resolves, with honest loading/empty/error fallbacks and no artificial delay.
+          - F-034 read-only formula reference: Preferences-only explanation of Zen Coin rewards/caps, cardio points, strength volume, muscle attribution, load checks, weekly/streak bonuses, and quote day indexing, sourced from live domain helpers. No editing, raw dumps, debug controls, or cheats.
+          - B-018 hardening: malformed shared-workout presence and nested fields fail closed, and F-027 rep-timing rows clear when edited reps no longer match the stored count.
+          - Version/build 1.3.0+18. Local data remains local; the production app has zero INTERNET permission. Existing local data is preserved across the upgrade (schema v5).
 
           ## Keeping your local data
 
-          Updating from v1.0.2 preserves the local profile, workout logs, owner-import mapping rows,
-          weights, cardio entries, rewards, and the local ledger. No data is uploaded and no account
-          is required. The owner-journal import remains an explicit local file-picker action.
+          Updating from v1.2.1 preserves the local profile, workout logs, owner-import mapping rows,
+          weights, cardio entries, rewards, plans, and the local ledger; the v5 timing migration runs
+          locally on first open. No data is uploaded and no account is required. The owner-journal
+          import remains an explicit local file-picker action.
 
           ## Imported exercise mapping (v1.0.2+)
 
@@ -203,7 +204,7 @@ jobs:
 
           ## Production scope
 
-          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, data-driven avatar and interactive coverage, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging and image sharing, nutrition/sleep/water tracking, cardio/body composition, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases. Workout sharing uses Android's share chooser and never makes a network call from Zen Monkey; no link-preview web host is used.
+          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, data-driven avatar and interactive coverage, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging and image sharing, consent-gated shared dual mode, nutrition/sleep/water tracking, cardio/body composition, and local-only analytics. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases. Workout sharing uses Android's share chooser and never makes a network call from Zen Monkey; no link-preview web host is used.
           EOF
 
       - name: Publish stable GitHub release

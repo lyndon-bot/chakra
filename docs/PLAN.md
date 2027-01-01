@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.15 (2027-01-01; Zen Monkey v1.2.1 bugfix published; F-036 owner-approved/merged; F-034/F-027/F-032/F-031 implemented and Tester-verified on develop for the bundled next release; fresh review pre-release and production approval pending)
+**Plan version:** 3.16 (2027-01-01; Zen Monkey v1.3.0 production release approved after T5 Tester PASS; T5 interaction animations merged to develop as the owner-approved F-036 interactive-motion extension; v1.3.0 publication in progress)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -84,6 +84,16 @@ passes F-027/F-031/F-032/F-034/F-036. Device UAT and paired-emulator evidence ar
 [PHASE10_BUNDLE_EVIDENCE.md](PHASE10_BUNDLE_EVIDENCE.md). A fresh review pre-release from the
 final reviewed commit is still required; no production tag/main push is authorized for this
 bundle.
+
+**v1.3.0 production release approved (2027-01-01):** After T5 interaction animations
+passed independent Tester re-review (analyzer clean; 995 tests), the owner directed
+"merge and give me a deploy" and selected **Production v1.3.0 release** in the
+deploy-channel confirmation. T5 is recorded as the owner-approved F-036
+interactive-motion extension (no separate F-ID was requested), was merged to
+`develop` as `56d6978`, and production release preparation updates the workflow
+notes for the full F-027/F-031/F-032/F-034/F-036 + T5 bundle. This is the owner's
+explicit production release approval (D-71); publication is through the existing
+`main` + `v1.3.0` tag workflow. Known legal/device follow-ups are not waived.
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
@@ -539,6 +549,7 @@ before Phase 2 are explicitly gated.
 | **D-68** | F-036 production release timing | **Owner decision 2027-01-01:** bundle F-036 with the remaining approved features F-034/F-027/F-032/F-031 before the next production release. F-036 stays merged in `develop`; latest review candidate `review-9d4bb2a`; do not publish an F-036-only production release. | Next bundled release | Approver + Router |
 | **D-69** | F-027 timing capture contract | **Owner-approved 2027-01-01:** explicit **Start set** tap then foreground-active automatic timing, with optional **Mark rep** taps recording between-mark intervals; no manual pause; auto-pause/resume with app lifecycle; no app-kill resume; completed new sets persist timing; editing existing sets never creates timing; rep rows only when mark count matches saved reps; schema v5 uses `workout_set_logs.timing_active_ms` and `workout_rep_timings` (unique per set/rep index); no per-rep sensor inference; storage only, no new analytics metric/aggregate until a Data Analyst/owner contract. | Bundled next release | Approver + Planner + Coder |
 | **D-70** | F-031 shared dual-mode protocol v2 | **Owner-approved 2027-01-01:** protocol v2-only host-owned shared queue of canonical exercise IDs with optional equipment subtype (safety cap 20), per-person active-item completed-set count, latest set reps/load/RPE, existing monkey stage/session summary/cheers; explicit affirmative consent on both phones before any workout field is sent; hello/version negotiation; host queue control, guest read-only; leave/Stop sharing revokes/closes immediately, clears in-memory partner state, no auto-reconnect; no persistence of partner data, accounts, cloud, merged logs, combined rewards, or ranking. | Bundled next release | Approver + Planner + Coder |
+| **D-71** | v1.3.0 production release and T5 feature-ID resolution | **Owner-approved 2027-01-01:** after T5 Tester PASS, the owner directed "merge and give me a deploy" and selected Production v1.3.0 release in the deploy-channel confirmation. T5 is recorded as the owner-approved F-036 interactive-motion extension (no new F-ID created), merged to develop at 56d6978. Authorized: merge develop→main, update v1.3.0 production release notes for F-027/F-031/F-032/F-034/F-036 + T5, tag v1.3.0, and publish through the production workflow. Existing legal/device follow-ups remain documented and are not waived. | v1.3.0 production release | Approver + Router |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 
