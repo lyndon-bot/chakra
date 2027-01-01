@@ -1,0 +1,156 @@
+{
+  "library": "zen-monkey-interaction-sounds",
+  "version": 1,
+  "offline": true,
+  "license": "generated in-repo; no third-party samples",
+  "sounds": {
+    "tap_soft.wav": {
+      "file": "tap_soft.wav",
+      "bytes": 3572,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "toggle_on.wav": {
+      "file": "toggle_on.wav",
+      "bytes": 3130,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "toggle_off.wav": {
+      "file": "toggle_off.wav",
+      "bytes": 3130,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "tab_swipe.wav": {
+      "file": "tab_swipe.wav",
+      "bytes": 6218,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "card_open.wav": {
+      "file": "card_open.wav",
+      "bytes": 8864,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "data_add.wav": {
+      "file": "data_add.wav",
+      "bytes": 19888,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "chakra_reward.wav": {
+      "file": "chakra_reward.wav",
+      "bytes": 44144,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "loading_pad.wav": {
+      "file": "loading_pad.wav",
+      "bytes": 176444,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    },
+    "error_soft.wav": {
+      "file": "error_soft.wav",
+      "bytes": 9746,
+      "sample_rate": 22050,
+      "channels": 1,
+      "format": "pcm_s16le"
+    }
+  },
+  "event_map": {
+    "tap_soft.wav": {
+      "events": [
+        "button_press",
+        "primary_cta",
+        "card_tap"
+      ],
+      "gain": 0.8,
+      "max_per_second": 6,
+      "notes": "80 ms wooden knock; pairs with the 100 ms press scale"
+    },
+    "toggle_on.wav": {
+      "events": [
+        "toggle_enable"
+      ],
+      "gain": 0.7,
+      "max_per_second": 4
+    },
+    "toggle_off.wav": {
+      "events": [
+        "toggle_disable"
+      ],
+      "gain": 0.7,
+      "max_per_second": 4
+    },
+    "tab_swipe.wav": {
+      "events": [
+        "tab_switch",
+        "page_swipe"
+      ],
+      "gain": 0.55,
+      "max_per_second": 2,
+      "notes": "plays once during the 300 ms tab crossfade"
+    },
+    "card_open.wav": {
+      "events": [
+        "card_expand",
+        "sheet_open"
+      ],
+      "gain": 0.55,
+      "max_per_second": 3
+    },
+    "data_add.wav": {
+      "events": [
+        "workout_logged",
+        "meal_logged",
+        "water_logged",
+        "sleep_logged"
+      ],
+      "gain": 0.75,
+      "max_per_second": 1,
+      "notes": "plays with anim/burst overlay"
+    },
+    "chakra_reward.wav": {
+      "events": [
+        "zen_coin_granted",
+        "chakra_point_generated"
+      ],
+      "gain": 0.8,
+      "max_per_second": 1,
+      "notes": "singing-bowl voice; plays with anim/chakra/ignite"
+    },
+    "loading_pad.wav": {
+      "events": [
+        "loading_loop"
+      ],
+      "gain": 0.35,
+      "loop": true,
+      "notes": "loopable; stop on content ready; never autoplay on app open"
+    },
+    "error_soft.wav": {
+      "events": [
+        "form_invalid",
+        "action_unavailable"
+      ],
+      "gain": 0.6,
+      "max_per_second": 2
+    }
+  },
+  "playback_rules": {
+    "respect_silent_mode": true,
+    "respect_media_volume": true,
+    "reduced_motion_pairs": "when disableAnimations is set, keep sounds but cap gain at 0.5 and disable the loading pad",
+    "never_autoplay_on_launch": true
+  }
+}

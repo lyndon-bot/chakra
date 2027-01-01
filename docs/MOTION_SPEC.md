@@ -19,11 +19,28 @@ All packages are RGBA PNG sequences in `art/renders/anim/`; every one ships a
 | Package | Path | Frames | Loop | Use |
 |---|---|---|---|---|
 | Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | replaces the root loading spinner (currently the F-032 `BootQuoteLoadingView`) |
+| App launch reveal | `anim/launch/` | 36 @ 600×760 | once | every app open, over the loading canvas; static final frame under reduced motion |
 | Tap indicator | `anim/gestures/tap/` | 16 @ 256² | yes | tutorial coach-marks |
 | Swipe indicator | `anim/gestures/swipe/` | 16 @ 256² | yes | tutorial coach-marks |
 | Data-add burst | `anim/burst/` | 18 @ 512² | once | workout/meal/water/sleep log celebration |
 | Chakra ignite | `anim/chakra/ignite/` | 20 @ 256² | once | Zen Coin (chakra point) generation event |
 | Chakra idle glow | `anim/chakra/idle_glow/` | 12 @ 256² | yes | scoreboard coin display |
+| Ambient far stars | `anim/ambient/far/` | 48 @ 512² | yes | scroll background, parallax 0.15, opacity 0.5 |
+| Ambient mid petals | `anim/ambient/mid/` | 72 @ 512² | yes | scroll background, parallax 0.4, opacity 0.35 |
+| Ambient near leaves | `anim/ambient/near/` | 72 @ 512² | yes | scroll background, parallax 0.75, opacity 0.22 |
+| Card shimmer | `anim/card_shimmer/` | 24 @ 512×320 | yes | skeleton state for loading cards (`f0000` static fallback) |
+| Tab mist wipe | `anim/tab_wipe/` | 12 @ 512² | once | overlay during the 300 ms tab crossfade (pairs with `tab_swipe.wav`) |
+
+Ambient layer rules:
+- The three ambient layers form the app's living background for scrolling
+  surfaces: translate each by `scrollOffset × parallax_factor`, wrap at loop
+  boundaries, and keep the listed opacities so content always wins.
+- All ambient loops stop entirely under `disableAnimations` (backgrounds go
+  static); no perpetual motion elsewhere in the app.
+- Sound library (`art/renders/sound/`, 9 WAV, 268 KB, generated in-repo —
+  license-clean and offline): event map, gains, rate limits, and
+  silent-mode/volume rules are in its `manifest.json`. Never autoplay on app
+  open; the loading pad loops only while the loading loop is visible.
 
 Playback notes:
 - Loading loop: monkey breath (full cycle), lotus bloom phase-offset −π/2,
