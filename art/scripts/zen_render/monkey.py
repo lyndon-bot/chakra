@@ -168,4 +168,51 @@ def build_monkey(coll: bpy.types.Collection, spec: MonkeySpec) -> dict[str, bpy.
         "tail", tail_pts, [0.10, 0.095, 0.085, 0.07, 0.055, 0.042, 0.026], M["fur"], coll=coll
     )
 
+    add_control_empties(coll, parts)
+    return parts
+
+
+_HEAD_KEYS = {
+    "head", "cap", "face", "muzzle", "tuft",
+    "ear_L", "ear_R", "ear_in_L", "ear_in_R",
+    "eye_-1.0", "eye_1.0", "eye_hl_-1.0", "eye_hl_1.0",
+    "lid_-1.0", "lid_1.0", "nose", "smile",
+}
+_BODY_KEYS = {
+    "robe", "knee_L", "knee_R", "sash",
+    "arm_-1.0", "arm_1.0", "hand_l", "hand_r",
+}
+
+
+def _empty(coll: bpy.types.Collection, name: str, loc: tuple[float, float, float]) -> bpy.types.Object:
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_size = 0.3
+    e.location = loc
+    coll.objects.link(e)
+    return e
+
+
+def add_control_empties(
+    coll: bpy.types.Collection, parts: dict[str, bpy.types.Object]
+) -> dict[str, bpy.types.Object]:
+    """Parent parts into BODY / HEAD / TAIL control empties for animation.
+
+    Pivots: BODY scales about the seat (breathing), HEAD translates for the
+    bob, TAIL rotates about its base point. All visual transforms preserved.
+    """
+    body = _empty(coll, "CTRL_BODY", (0.0, 0.0, 0.76))
+    head = _empty(coll, "CTRL_HEAD", (0.0, 0.0, 0.0))
+    tail = _empty(coll, "CTRL_TAIL", (0.62, 0.34, 0.98))
+    for key, obj in parts.items():
+        if key in _HEAD_KEYS:
+            obj.parent = head  # head empty sits at the origin; no offset
+        elif key in _BODY_KEYS:
+            obj.parent = body
+            obj.matrix_parent_inverse = body.matrix_world.inverted()
+        elif key == "tail":
+            obj.parent = tail
+            obj.matrix_parent_inverse = tail.matrix_world.inverted()
+    parts["CTRL_BODY"] = body
+    parts["CTRL_HEAD"] = head
+    parts["CTRL_TAIL"] = tail
     return parts
