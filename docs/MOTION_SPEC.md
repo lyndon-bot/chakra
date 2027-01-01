@@ -2,7 +2,7 @@
 
 **Branch:** `feature/t5-interaction-animations` (integrated from `feature/3d-visual-passes`) · companion to `3D_IMPLEMENTATION_BRIEF.md`
 **Status:** implemented, Tester PASS, merged to develop at `56d6978`, and shipped in the v1.3.0 production release as the owner-approved F-036 interactive-motion extension (D-71). See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
-**T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library shipped in the v1.4.0 production release (tag `v1.4.0`, workflow run `53187277329`). See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
+**T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library shipped in the v1.4.0 production release (tag `v1.4.0`, workflow run `53187277329`); the animation-flicker playback hotfix shipped in v1.4.1 (tag `v1.4.1`, run `53212701794`). See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
 celebrations ~600 ms, loading cycles 1000–4000 ms; entrances `easeOut`, exits
@@ -157,6 +157,11 @@ the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
   full-screen save-layers; the opaque launch overlay pauses underlying tickers
   until its fade completes. The T5 global rule was updated to allow these
   three ambient loops.
+- Playback stability (v1.4.1): frame sequences keep a stable `Image` element
+  across frame swaps so `gaplessPlayback` retains the outgoing frame while the
+  next one decodes, prefetch four upcoming frames (except under reduced motion),
+  and skip ambient decoding while `TickerMode` is muted by a launch/covered-route
+  subtree. The per-frame `zen-animation-*` keys remain on test/tooling markers.
 - `ZenCardShimmer` replaces card-level loading spinners on Home's quote card,
   economy, workout, nutrition, sleep/water, progress, and milestone loading
   states. It preserves a semantics loading label and uses `f0000` under reduced

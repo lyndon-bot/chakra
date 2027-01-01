@@ -1550,6 +1550,28 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   direct production direction and remain documented, not waived. Existing
   legal/device/branch-protection/design gates remain open.
 
+## 2027-01-01 — v1.4.1 animation-smoothness production hotfix
+
+- [Owner/Approver] D-75: owner reported the animations flicker/are not smooth
+  and directed a production hotfix. Authorized v1.4.1+20; owner API 34 data was
+  not modified.
+- [Coder] Root-caused the flicker to per-frame `Image` keys remounting image
+  state and defeating `gaplessPlayback`; fixed with stable Image elements,
+  four-frame prefetch, stable per-frame observation markers, and ambient decode
+  skip while ticker-muted. Added regression tests for image-element identity
+  across frame swaps and muted ambient behavior. Analyzer clean; 1015/1015 tests.
+- [Release] Merged to main (`08be5c9`) and fast-forwarded develop; pushed main,
+  develop, and tag `v1.4.1`. Production workflow run `53212701794` completed
+  success and published [v1.4.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.4.1):
+  `zen-monkey-production-v1.4.1.apk`, 140,973,455 bytes, SHA-256
+  `595ed3f490adb0d309cefc992ea7d7fa6eb9993a6ed555ac6a14cbe5f9d491be`,
+  production certificate `3446dedd…eef0`, zero `INTERNET`, version 1.4.1+20,
+  T6 assets present. Checksum verified; CI main passed. Evidence:
+  [PHASE16_V1_4_1_ANIMATION_HOTFIX.md](../PHASE16_V1_4_1_ANIMATION_HOTFIX.md).
+- [Open follow-ups] Independent Tester review and audible/silent-mode/
+  real-device performance-smoothness confirmation remain documented follow-ups;
+  existing legal/device/branch-protection/design gates remain open.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

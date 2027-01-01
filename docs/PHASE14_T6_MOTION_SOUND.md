@@ -6,6 +6,8 @@ motion set: the 36-frame app-open garden reveal, three ambient scroll layers,
 24-frame loading-card shimmer, 12-frame tab mist wipe, and the 9-file synthesized
 sound library with manifest-driven event/gain/rate-limit/silent-mode rules.
 **Status:** implemented and **shipped in the v1.4.0 production release**
+(animation playback flicker fixed in the v1.4.1 hotfix; see
+[PHASE16_V1_4_1_ANIMATION_HOTFIX.md](PHASE16_V1_4_1_ANIMATION_HOTFIX.md))
 (published 2027-01-01; main merge/tag commit `6ff5710`, workflow run
 `53187277329`). See [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md)
 for published artifact verification. Local analyzer/test and review-emulator
