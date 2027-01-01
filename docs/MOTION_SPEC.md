@@ -1,6 +1,6 @@
 # Zen Monkey Motion Spec — interaction animation contract
 
-**Branch:** `feature/3d-visual-passes` · companion to `3D_IMPLEMENTATION_BRIEF.md`
+**Branch:** `feature/t5-interaction-animations` (integrated from `feature/3d-visual-passes`) · companion to `3D_IMPLEMENTATION_BRIEF.md`
 **Status:** integration implemented on the T5 review branch; T5 feature-ID allocation, Approver sign-off, and any release remain pending. See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
@@ -48,6 +48,13 @@ contract, a reference preview lives at `art/renders/review/button_press.gif`.
 | Data-add burst overlay | ~750 ms | played as frames (24 fps) | §1 |
 | Chakra ignite | ~830 ms | played as frames (24 fps) | §1 |
 | Loading loop cycle | 4000 ms | played as frames (12 fps) | §1 |
+
+**Implementation adaptation:** the Zen button theme is flat (resting elevation
+0), so the shared `Zen*` wrappers implement the 100/150 ms 0.97 press/release
+scale and retain the standard Material ripple without inventing a mismatched
+shadow; elevation is unchanged. The same measured scale/timing is covered by
+`test/zen_buttons_test.dart`, and the wrapper keys are forwarded to the inner
+Material buttons to preserve semantics/finders.
 
 Global rules:
 - **Reduced motion:** `MediaQuery.disableAnimations` ⇒ all of the above
