@@ -991,364 +991,109 @@ class ExerciseDetailPage extends StatelessWidget {
               ),
             );
           }
-          return _buildPage(context, detail);
+          return _buildBody(context, detail);
         },
       ),
     );
   }
 
   Widget _buildPage(BuildContext context, ExerciseDetail loaded) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(vocabulary.text('workout.detail.title', locale)),
+      ),
+      body: _buildBody(context, loaded),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, ExerciseDetail loaded) {
     final summary = loaded.summary;
     final wiki = wikiRepository;
     final textTheme = Theme.of(context).textTheme;
     final groupsById = {for (final g in catalog.muscleGroups) g.id: g};
     final regionsById = {for (final r in catalog.muscleRegions) r.id: r};
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(vocabulary.text('workout.detail.title', locale)),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              summary.name.text,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            summary.name.text,
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (summary.name.usedFallback) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: WorkoutFallbackChip(
+                vocabulary: vocabulary,
+                locale: locale,
               ),
             ),
-            if (summary.name.usedFallback) ...[
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: WorkoutFallbackChip(
-                  vocabulary: vocabulary,
-                  locale: locale,
-                ),
-              ),
-            ],
+          ],
+          const SizedBox(height: 4),
+          Text(
+            '${vocabulary.text('workout.detail.canonical_id', locale)}: '
+            '${summary.id}',
+            style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+          ),
+          if (summary.lastReviewed != null) ...[
             const SizedBox(height: 4),
             Text(
-              '${vocabulary.text('workout.detail.canonical_id', locale)}: '
-              '${summary.id}',
+              '${vocabulary.text('workout.detail.reviewed', locale)}: '
+              '${summary.lastReviewed!.iso8601}',
               style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
             ),
-            if (summary.lastReviewed != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                '${vocabulary.text('workout.detail.reviewed', locale)}: '
-                '${summary.lastReviewed!.iso8601}',
-                style: textTheme.bodySmall?.copyWith(color: ZenColors.muted),
+          ],
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              ExerciseClassBadge(
+                exerciseClass: summary.exerciseClass,
+                vocabulary: vocabulary,
+                locale: locale,
+              ),
+              WorkoutChip(
+                label: vocabulary.trainingCategoryLabel(
+                  summary.trainingCategory,
+                  locale,
+                ),
+              ),
+              WorkoutChip(
+                label:
+                    '${vocabulary.text('workout.detail.movement_pattern', locale)}: '
+                    '${vocabulary.movementPatternLabel(summary.movementPattern, locale)}',
+              ),
+              EquipmentFamilyChip(
+                familyId: summary.primaryEquipmentFamilyId,
+                vocabulary: vocabulary,
+                locale: locale,
               ),
             ],
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                ExerciseClassBadge(
-                  exerciseClass: summary.exerciseClass,
-                  vocabulary: vocabulary,
-                  locale: locale,
-                ),
-                WorkoutChip(
-                  label: vocabulary.trainingCategoryLabel(
-                    summary.trainingCategory,
-                    locale,
-                  ),
-                ),
-                WorkoutChip(
-                  label:
-                      '${vocabulary.text('workout.detail.movement_pattern', locale)}: '
-                      '${vocabulary.movementPatternLabel(summary.movementPattern, locale)}',
-                ),
-                EquipmentFamilyChip(
-                  familyId: summary.primaryEquipmentFamilyId,
-                  vocabulary: vocabulary,
-                  locale: locale,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ExerciseVideoCard(
+          ),
+          const SizedBox(height: 16),
+          ExerciseVideoCard(
+            exerciseId: summary.id,
+            exerciseName: summary.name.text,
+            vocabulary: vocabulary,
+            locale: locale,
+          ),
+          const SizedBox(height: 12),
+          if (_library != null) ...[
+            ExercisePositionCard(
+              key: ValueKey('positions-${summary.id}'),
               exerciseId: summary.id,
-              exerciseName: summary.name.text,
-              vocabulary: vocabulary,
+              library: _library,
+              catalog: catalog,
               locale: locale,
             ),
             const SizedBox(height: 12),
-            if (_library != null) ...[
-              ExercisePositionCard(
-                key: ValueKey('positions-${summary.id}'),
-                exerciseId: summary.id,
-                library: _library,
-                catalog: catalog,
-                locale: locale,
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (summary.summary != null && summary.summary!.text.isNotEmpty)
-              WorkoutCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: WorkoutSectionTitle(
-                            vocabulary.text('workout.detail.summary', locale),
-                          ),
-                        ),
-                        if (summary.summary!.usedFallback)
-                          WorkoutFallbackChip(
-                            vocabulary: vocabulary,
-                            locale: locale,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(summary.summary!.text, style: textTheme.bodyMedium),
-                  ],
-                ),
-              ),
-            if (summary.summary != null && summary.summary!.text.isNotEmpty)
-              const SizedBox(height: 12),
-            WorkoutCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  WorkoutSectionTitle(
-                    vocabulary.text('workout.detail.equipment', locale),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final variant in loaded.equipmentVariants)
-                        WorkoutChip(
-                          label:
-                              '${vocabulary.equipmentSubtypeLabel(variant.equipmentSubtypeId, locale)}'
-                              '${variant.isPrimary ? ' · ${vocabulary.text('workout.detail.equipment_primary', locale)}' : ''}',
-                          icon: variant.isPrimary
-                              ? Icons.check_circle_outline
-                              : Icons.circle_outlined,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            WorkoutCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  WorkoutSectionTitle(
-                    vocabulary.text('workout.detail.body_areas', locale),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final bodyAreaId in summary.bodyAreaIds)
-                        BodyAreaChip(
-                          bodyAreaId: bodyAreaId,
-                          vocabulary: vocabulary,
-                          locale: locale,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            WorkoutCard(
-              key: const ValueKey('workout.detail.body_map'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  WorkoutSectionTitle(
-                    vocabulary.text('workout.detail.affected_muscles', locale),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    vocabulary.text(
-                      'workout.detail.body_map_description',
-                      locale,
-                    ),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: ZenColors.muted,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  MuscleBodyMap(
-                    catalog: catalog,
-                    vocabulary: vocabulary,
-                    locale: locale,
-                    targetGroupIds: summary.targetMuscleGroupIds,
-                    supportingGroupIds: summary.supportingMuscleGroupIds,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            WorkoutCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  WorkoutSectionTitle(
-                    vocabulary.text('workout.detail.muscle_mapping', locale),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    vocabulary.text('workout.detail.target_groups', locale),
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final groupId in summary.targetMuscleGroupIds)
-                        if (wiki == null)
-                          WorkoutChip(
-                            label:
-                                groupsById[groupId]?.displayName.text ??
-                                groupId,
-                            icon: Icons.adjust_rounded,
-                          )
-                        else
-                          Semantics(
-                            button: true,
-                            child: InkWell(
-                              key: ValueKey('workout.detail.group.$groupId'),
-                              borderRadius: BorderRadius.circular(999),
-                              onTap: () => showMuscleGroupWikiSheet(
-                                context,
-                                repository: wiki,
-                                groupId: groupId,
-                                locale: locale,
-                              ),
-                              child: WorkoutChip(
-                                label:
-                                    groupsById[groupId]?.displayName.text ??
-                                    groupId,
-                                icon: Icons.adjust_rounded,
-                              ),
-                            ),
-                          ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    vocabulary.text('workout.detail.supporting_groups', locale),
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final groupId in summary.supportingMuscleGroupIds)
-                        if (wiki == null)
-                          WorkoutChip(
-                            label:
-                                groupsById[groupId]?.displayName.text ??
-                                groupId,
-                            icon: Icons.add_circle_outline,
-                          )
-                        else
-                          Semantics(
-                            button: true,
-                            child: InkWell(
-                              key: ValueKey('workout.detail.group.$groupId'),
-                              borderRadius: BorderRadius.circular(999),
-                              onTap: () => showMuscleGroupWikiSheet(
-                                context,
-                                repository: wiki,
-                                groupId: groupId,
-                                locale: locale,
-                              ),
-                              child: WorkoutChip(
-                                label:
-                                    groupsById[groupId]?.displayName.text ??
-                                    groupId,
-                                icon: Icons.add_circle_outline,
-                              ),
-                            ),
-                          ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    vocabulary.text(
-                      'workout.detail.region_contributions',
-                      locale,
-                    ),
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  for (final contribution in loaded.muscleContributions)
-                    if (wiki == null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
-                          ' — ${(contribution.contribution * 100).round()}%',
-                          style: textTheme.bodyMedium,
-                        ),
-                      )
-                    else
-                      Semantics(
-                        button: true,
-                        child: InkWell(
-                          key: ValueKey(
-                            'workout.detail.region.${contribution.regionId}',
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () => showMuscleRegionWikiSheet(
-                            context,
-                            repository: wiki,
-                            regionId: contribution.regionId,
-                            locale: locale,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
-                                    ' — ${(contribution.contribution * 100).round()}%',
-                                    style: textTheme.bodyMedium,
-                                  ),
-                                ),
-                                const ExcludeSemantics(
-                                  child: Icon(
-                                    Icons.link_rounded,
-                                    size: 16,
-                                    color: ZenColors.brandDeep,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
+          ],
+          if (summary.summary != null && summary.summary!.text.isNotEmpty)
             WorkoutCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1357,10 +1102,10 @@ class ExerciseDetailPage extends StatelessWidget {
                     children: [
                       Expanded(
                         child: WorkoutSectionTitle(
-                          vocabulary.text('workout.detail.technique', locale),
+                          vocabulary.text('workout.detail.summary', locale),
                         ),
                       ),
-                      if (loaded.techniqueSummary.usedFallback)
+                      if (summary.summary!.usedFallback)
                         WorkoutFallbackChip(
                           vocabulary: vocabulary,
                           locale: locale,
@@ -1368,33 +1113,290 @@ class ExerciseDetailPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    loaded.techniqueSummary.text.isEmpty
-                        ? vocabulary.text('workout.detail.no_technique', locale)
-                        : loaded.techniqueSummary.text,
-                    style: textTheme.bodyMedium,
-                  ),
+                  Text(summary.summary!.text, style: textTheme.bodyMedium),
                 ],
               ),
             ),
-            if (wiki != null) ...[
-              const SizedBox(height: 12),
-              ExerciseWikiEvidenceSection(
-                repository: wiki,
-                exerciseId: summary.id,
-                locale: locale,
-                onOpenEntry: () => showExerciseWikiSheet(
-                  context,
-                  repository: wiki,
+          if (summary.summary != null && summary.summary!.text.isNotEmpty)
+            const SizedBox(height: 12),
+          WorkoutCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                WorkoutSectionTitle(
+                  vocabulary.text('workout.detail.equipment', locale),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final variant in loaded.equipmentVariants)
+                      WorkoutChip(
+                        label:
+                            '${vocabulary.equipmentSubtypeLabel(variant.equipmentSubtypeId, locale)}'
+                            '${variant.isPrimary ? ' · ${vocabulary.text('workout.detail.equipment_primary', locale)}' : ''}',
+                        icon: variant.isPrimary
+                            ? Icons.check_circle_outline
+                            : Icons.circle_outlined,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          WorkoutCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                WorkoutSectionTitle(
+                  vocabulary.text('workout.detail.body_areas', locale),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final bodyAreaId in summary.bodyAreaIds)
+                      BodyAreaChip(
+                        bodyAreaId: bodyAreaId,
+                        vocabulary: vocabulary,
+                        locale: locale,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          WorkoutCard(
+            key: const ValueKey('workout.detail.body_map'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                WorkoutSectionTitle(
+                  vocabulary.text('workout.detail.affected_muscles', locale),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  vocabulary.text(
+                    'workout.detail.body_map_description',
+                    locale,
+                  ),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: ZenColors.muted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MuscleBodyMap(
                   catalog: catalog,
                   vocabulary: vocabulary,
-                  exerciseId: summary.id,
                   locale: locale,
+                  targetGroupIds: summary.targetMuscleGroupIds,
+                  supportingGroupIds: summary.supportingMuscleGroupIds,
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          WorkoutCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                WorkoutSectionTitle(
+                  vocabulary.text('workout.detail.muscle_mapping', locale),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  vocabulary.text('workout.detail.target_groups', locale),
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final groupId in summary.targetMuscleGroupIds)
+                      if (wiki == null)
+                        WorkoutChip(
+                          label:
+                              groupsById[groupId]?.displayName.text ?? groupId,
+                          icon: Icons.adjust_rounded,
+                        )
+                      else
+                        Semantics(
+                          button: true,
+                          child: InkWell(
+                            key: ValueKey('workout.detail.group.$groupId'),
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: () => showMuscleGroupWikiSheet(
+                              context,
+                              repository: wiki,
+                              groupId: groupId,
+                              locale: locale,
+                            ),
+                            child: WorkoutChip(
+                              label:
+                                  groupsById[groupId]?.displayName.text ??
+                                  groupId,
+                              icon: Icons.adjust_rounded,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  vocabulary.text('workout.detail.supporting_groups', locale),
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final groupId in summary.supportingMuscleGroupIds)
+                      if (wiki == null)
+                        WorkoutChip(
+                          label:
+                              groupsById[groupId]?.displayName.text ?? groupId,
+                          icon: Icons.add_circle_outline,
+                        )
+                      else
+                        Semantics(
+                          button: true,
+                          child: InkWell(
+                            key: ValueKey('workout.detail.group.$groupId'),
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: () => showMuscleGroupWikiSheet(
+                              context,
+                              repository: wiki,
+                              groupId: groupId,
+                              locale: locale,
+                            ),
+                            child: WorkoutChip(
+                              label:
+                                  groupsById[groupId]?.displayName.text ??
+                                  groupId,
+                              icon: Icons.add_circle_outline,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  vocabulary.text(
+                    'workout.detail.region_contributions',
+                    locale,
+                  ),
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (final contribution in loaded.muscleContributions)
+                  if (wiki == null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text(
+                        '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
+                        ' — ${(contribution.contribution * 100).round()}%',
+                        style: textTheme.bodyMedium,
+                      ),
+                    )
+                  else
+                    Semantics(
+                      button: true,
+                      child: InkWell(
+                        key: ValueKey(
+                          'workout.detail.region.${contribution.regionId}',
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => showMuscleRegionWikiSheet(
+                          context,
+                          repository: wiki,
+                          regionId: contribution.regionId,
+                          locale: locale,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${regionsById[contribution.regionId]?.shortName.text ?? contribution.regionId}'
+                                  ' — ${(contribution.contribution * 100).round()}%',
+                                  style: textTheme.bodyMedium,
+                                ),
+                              ),
+                              const ExcludeSemantics(
+                                child: Icon(
+                                  Icons.link_rounded,
+                                  size: 16,
+                                  color: ZenColors.brandDeep,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          WorkoutCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: WorkoutSectionTitle(
+                        vocabulary.text('workout.detail.technique', locale),
+                      ),
+                    ),
+                    if (loaded.techniqueSummary.usedFallback)
+                      WorkoutFallbackChip(
+                        vocabulary: vocabulary,
+                        locale: locale,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  loaded.techniqueSummary.text.isEmpty
+                      ? vocabulary.text('workout.detail.no_technique', locale)
+                      : loaded.techniqueSummary.text,
+                  style: textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+          if (wiki != null) ...[
+            const SizedBox(height: 12),
+            ExerciseWikiEvidenceSection(
+              repository: wiki,
+              exerciseId: summary.id,
+              locale: locale,
+              onOpenEntry: () => showExerciseWikiSheet(
+                context,
+                repository: wiki,
+                catalog: catalog,
+                vocabulary: vocabulary,
+                exerciseId: summary.id,
+                locale: locale,
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

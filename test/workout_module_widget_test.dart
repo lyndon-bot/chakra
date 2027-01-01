@@ -488,6 +488,29 @@ void main() {
     await disposeModule(tester);
   });
 
+  testWidgets('loaded exercise detail has exactly one scaffold header', (
+    tester,
+  ) async {
+    final env = createEnv();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildZenTheme(),
+        home: ExerciseDetailPage.load(
+          library: env.dataSource,
+          catalog: catalog,
+          vocabulary: vocabulary,
+          locale: 'en',
+          exerciseId: 'Barbell_Curl',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // B-017: the loading wrapper and the loaded page must not nest AppBars.
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.text('Exercise detail'), findsOneWidget);
+    await disposeModule(tester);
+  });
+
   testWidgets('gym mode elapsed timer pauses and resumes without drift', (
     tester,
   ) async {

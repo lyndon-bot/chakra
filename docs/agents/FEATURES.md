@@ -121,3 +121,4 @@ sign-off (**done**); the remaining approved work is phased as documented. High-r
 - **F-035** (audited/done for approved batches; [CROSS_MODULE_CONSISTENCY.md](../CROSS_MODULE_CONSISTENCY.md) + static guards; deferred features excluded) cross-module consistency matrix.
 
 See [PHASE8_PLAN.md](../PHASE8_PLAN.md) for risks, gates, and the full owner decision list.
+- **F-036** (proposal; owner-directed 2027-01-01; 3D assets from `feature/3d-visual-passes`/`bbb8e90`; review branch + Approver/Design asset sign-off required) 3D raster avatar passes, idle flipbook, body atlas, and exercise renders. Staged behind a toggle with accepted SVG/photo assets preserved; see [PHASE9_3D_VISUAL_PASSES.md](../PHASE9_3D_VISUAL_PASSES.md).
