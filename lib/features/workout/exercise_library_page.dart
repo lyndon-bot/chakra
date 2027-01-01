@@ -20,6 +20,7 @@ import '../wiki/wiki_linked_text.dart';
 import '../visuals/visual_pass_assets.dart';
 import '../wiki/wiki_views.dart';
 import 'muscle_group_visuals.dart';
+import 'widgets/exercise_how_to_card.dart';
 import 'widgets/exercise_position_card.dart';
 import 'widgets/exercise_video_card.dart';
 import 'widgets/muscle_visuals.dart';
@@ -1378,6 +1379,12 @@ class ExerciseDetailPage extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          ExerciseHowToCard(
+            exerciseId: summary.id,
+            exerciseName: summary.name.text,
+            vocabulary: vocabulary,
+            locale: locale,
           ),
           if (wiki != null) ...[
             const SizedBox(height: 12),

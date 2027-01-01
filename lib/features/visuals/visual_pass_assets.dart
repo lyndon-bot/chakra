@@ -3,12 +3,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../workout/muscle_group_visuals.dart';
 
-/// Compile-time switch for the F-036 3D visual-pass review.
+/// Compile-time switch for the F-036 3D visual passes.
 ///
-/// The review branch keeps the accepted SVG/photo assets in place and defaults
-/// this flag to true so the new renders can be inspected. Build with
-/// `--dart-define=ZEN_3D_VISUAL_PASSES=false` to compare the accepted baseline.
-/// Replacement of the accepted assets still requires Approver/Design sign-off.
+/// The accepted SVG/photo assets remain packaged as a baseline. Defaults to the
+/// owner-approved 3D passes; build with
+/// `--dart-define=ZEN_3D_VISUAL_PASSES=false` to compare the baseline assets.
 const bool kUse3dVisualPasses = bool.fromEnvironment(
   'ZEN_3D_VISUAL_PASSES',
   defaultValue: true,
@@ -42,7 +41,7 @@ String avatarFrontAsset(int stage) => kUse3dVisualPasses
 /// [kAvatarIdleFrameCount].
 String avatarIdleFrameAsset(int stage, int frame) {
   final wrapped = frame % kAvatarIdleFrameCount;
-  return 'assets/avatars/idle/stage_$stage/f${wrapped.toString().padLeft(4, '0')}.png';
+  return 'assets/avatars/idle/stage_$stage/f${wrapped.toString().padLeft(4, '0')}.webp';
 }
 
 /// Legible staged body base for [view].

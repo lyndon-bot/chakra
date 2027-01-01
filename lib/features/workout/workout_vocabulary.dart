@@ -324,6 +324,42 @@ const _uiLabels = <String, Map<String, String>>{
   },
   'workout.detail.summary': {'en': 'Summary', 'es': 'Resumen'},
   'workout.detail.technique': {'en': 'Technique', 'es': 'Técnica'},
+  'workout.detail.how_to': {'en': 'How to complete', 'es': 'Cómo completarlo'},
+  'workout.detail.technique_illustration': {
+    'en': 'Technique illustration',
+    'es': 'Ilustración de técnica',
+  },
+  'workout.detail.base_movement': {
+    'en': 'Base movement',
+    'es': 'Movimiento base',
+  },
+  'workout.detail.position_start': {'en': 'Start', 'es': 'Inicio'},
+  'workout.detail.position_peak': {'en': 'Peak', 'es': 'Punto alto'},
+  'workout.detail.position_main': {'en': 'Position', 'es': 'Posición'},
+  'workout.detail.position_hold': {'en': 'Hold', 'es': 'Sostén'},
+  'workout.detail.base_movement_note': {
+    'en':
+        'Base movement illustration: {movement}. Follow the steps below for this exact exercise, {exercise}.',
+    'es':
+        'Ilustración de movimiento base: {movement}. Sigue los pasos de abajo para este ejercicio exacto, {exercise}.',
+  },
+  'workout.detail.step_flow': {'en': 'Step flow', 'es': 'Secuencia de pasos'},
+  'workout.detail.steps_source': {
+    'en':
+        'Technique steps: {source}. English reference text; technique reference only, not medical advice. Stop if you feel pain.',
+    'es':
+        'Pasos de técnica: {source}. Texto de referencia en inglés; solo referencia técnica, no consejo médico. Detén el ejercicio si sientes dolor.',
+  },
+  'workout.detail.illustration_credit_3d': {
+    'en':
+        'Illustration: 3D-rendered technique pass (project-generated); accepted baseline credit retained (Exercise data by RepDB (repdb.co)).',
+    'es':
+        'Ilustración: pase técnico 3D (generado por el proyecto); se conserva el crédito de la referencia base aceptada (Exercise data by RepDB (repdb.co)).',
+  },
+  'workout.detail.illustration_credit_baseline': {
+    'en': 'Illustration: Exercise data by RepDB (repdb.co).',
+    'es': 'Ilustración: Exercise data by RepDB (repdb.co).',
+  },
   'workout.detail.classification': {
     'en': 'Classification',
     'es': 'Clasificación',

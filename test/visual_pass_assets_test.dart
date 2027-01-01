@@ -25,9 +25,12 @@ void main() {
           expect(file.existsSync(), isTrue, reason: file.path);
           final bytes = file.readAsBytesSync();
           expect(bytes.length, greaterThan(0), reason: file.path);
-          // PNG signature; the renderer's frames are 600×760 RGBA.
-          expect(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
-          expect(_pngSize(bytes), (600, 760), reason: file.path);
+          // Compact WebP pack of the 600×760 RGBA renderer frames.
+          expect(String.fromCharCodes(bytes.sublist(0, 4)), 'RIFF');
+          expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP');
+          expect(String.fromCharCodes(bytes.sublist(12, 16)), 'VP8X');
+          expect(1 + _u24(bytes, 24), 600, reason: file.path);
+          expect(1 + _u24(bytes, 27), 760, reason: file.path);
         }
         final manifest =
             jsonDecode(
@@ -41,10 +44,10 @@ void main() {
         expect(manifest['respects_reduced_motion'], contains('f0000'));
       }
       // Width/height wrapping stays stable for the loop.
-      expect(avatarIdleFrameAsset(1, 0), endsWith('/f0000.png'));
+      expect(avatarIdleFrameAsset(1, 0), endsWith('/f0000.webp'));
       expect(
         avatarIdleFrameAsset(1, kAvatarIdleFrameCount),
-        endsWith('/f0000.png'),
+        endsWith('/f0000.webp'),
       );
     },
   );
@@ -161,3 +164,6 @@ void main() {
   final data = ByteData.sublistView(bytes);
   return (data.getUint32(16), data.getUint32(20));
 }
+
+int _u24(Uint8List bytes, int offset) =>
+    bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16);

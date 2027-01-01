@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zen_monkey/data/app_database.dart';
 import 'package:zen_monkey/data/repositories/asset_exercise_data_source.dart';
 import 'package:zen_monkey/data/repositories/exercise_reference_catalog.dart';
+import 'package:zen_monkey/data/repositories/exercise_how_to_repository.dart';
 import 'package:zen_monkey/data/repositories/exercise_taxonomy_repository.dart';
 import 'package:zen_monkey/data/repositories/drift_workout_plan_repository.dart';
 import 'package:zen_monkey/data/repositories/drift_workout_session_repository.dart';
@@ -508,6 +509,56 @@ void main() {
     // B-017: the loading wrapper and the loaded page must not nest AppBars.
     expect(find.byType(AppBar), findsOneWidget);
     expect(find.text('Exercise detail'), findsOneWidget);
+    await disposeModule(tester);
+  });
+
+  testWidgets('exercise detail shows 3D how-to illustrations and steps', (
+    tester,
+  ) async {
+    final env = createEnv();
+    // Preload the cached local how-to guide so the async asset parse does not
+    // depend on real-time scheduling in the shared test process.
+    await tester.runAsync(() async {
+      await loadExerciseHowToGuide('Barbell_Curl');
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildZenTheme(),
+        home: ExerciseDetailPage.load(
+          library: env.dataSource,
+          catalog: catalog,
+          vocabulary: vocabulary,
+          locale: 'en',
+          exerciseId: 'Barbell_Curl',
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('workout.detail.how_to')), findsOneWidget);
+    expect(find.text('How to complete'), findsOneWidget);
+    expect(find.text('Step flow'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Illustration: 3D-rendered technique pass (project-generated)',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('workout.detail.illustration.Start')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('workout.detail.illustration.Peak')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Stand up with your torso upright'),
+      findsOneWidget,
+    );
     await disposeModule(tester);
   });
 

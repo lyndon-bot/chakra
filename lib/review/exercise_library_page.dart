@@ -321,7 +321,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                 _InfoCard(
                   icon: Icons.menu_book_outlined,
                   text: kUse3dVisualPasses
-                      ? 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a staged 3D-rendered technique illustration (F-036 review proposal). Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.'
+                      ? 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a 3D-rendered technique illustration (F-036). Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.'
                       : 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a licensed RepDB illustration. Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.',
                 ),
                 if (kUse3dVisualPasses) ...[
@@ -329,7 +329,7 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                   const _InfoCard(
                     icon: Icons.layers_outlined,
                     text:
-                        'F-036 preview: staged 3D renders are shown for review. The accepted SVG/photo assets remain the baseline and are still packaged; Approver/Design sign-off is required before replacement.',
+                        'F-036: 3D-rendered avatar, body-atlas, and technique illustrations are shown. Accepted SVG/photo baseline files remain packaged for A/B builds.',
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -2615,7 +2615,7 @@ class _HowToCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               kUse3dVisualPasses
-                  ? 'Illustration: staged 3D-rendered technique pass (project-generated F-036 proposal); accepted RepDB baseline retained.'
+                  ? 'Illustration: 3D-rendered technique pass (project-generated, F-036); accepted RepDB baseline retained.'
                   : 'Illustration: Exercise data by RepDB (repdb.co).',
               style: const TextStyle(fontSize: 10.5, color: ZenColors.muted),
             ),
@@ -2875,7 +2875,7 @@ class _AttributionNote extends StatelessWidget {
     return Center(
       child: Text(
         kUse3dVisualPasses
-            ? 'F-036 review proposal: staged 3D-rendered avatar, body-atlas, and technique illustrations are project-generated; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
+            ? 'F-036: 3D-rendered avatar, body-atlas, and technique illustrations are project-generated; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
             : 'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
         textAlign: TextAlign.center,
         style: const TextStyle(
