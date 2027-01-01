@@ -168,4 +168,37 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('frame swaps keep the Image mounted for gapless playback', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ZenFrameAnimation(
+          package: zenGestureTapAnimation,
+          size: 48,
+        ),
+      ),
+    );
+    final imageFinder = find.byKey(
+      const ValueKey('zen-animation-image-gesture_tap'),
+    );
+    expect(imageFinder, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('zen-animation-gesture_tap-0')),
+      findsOneWidget,
+    );
+    final imageElement = tester.element(imageFinder);
+    final firstProvider = tester.widget<Image>(imageFinder).image;
+
+    await tester.pump(const Duration(milliseconds: 70));
+
+    expect(
+      find.byKey(const ValueKey('zen-animation-gesture_tap-1')),
+      findsOneWidget,
+    );
+    expect(tester.element(imageFinder), same(imageElement));
+    expect(tester.widget<Image>(imageFinder).image, isNot(firstProvider));
+    expect(tester.widget<Image>(imageFinder).gaplessPlayback, isTrue);
+  });
 }
