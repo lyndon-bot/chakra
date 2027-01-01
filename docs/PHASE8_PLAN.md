@@ -1,9 +1,9 @@
 # Phase 8 — Post-v1.1.0 Facelift and Owner Feature Wave
 
 **Date:** 2026-12-31 (America/Mexico_City)
-**Status:** Phase 8A (facelift) implemented locally, analyzer clean, full tests passing
-(**677**), and Tester-reviewed with **review** verdict; it is a **local 1.2.0+12 candidate**
-awaiting owner direction. Phase 8B
+**Status:** Phase 8A (facelift) committed as `cc52acf` on `develop` (pushed), analyzer clean, full
+tests passing (**677**), and Tester-reviewed with **review** verdict; it is a **local 1.2.0+12
+candidate** awaiting owner direction. Phase 8B
 (owner-requested feature wave) is planned and decision-gated. **No new production tag or release is
 authorized by this plan.**
 **Owner direction:** the owner reviewed v1.1.0 and requested a modern facelift, missing

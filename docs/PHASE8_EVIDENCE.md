@@ -78,8 +78,9 @@ candidate only; **no new tag, main push, or production release is authorized by 
 - Screenshots reviewed: Home hero + Daily reflection + status/nav bars; Training quick-start card;
   Gym Mode dark timer header/light content sheet/timers; final app left installed and open on
   Home.
-- No new release/tag: `develop` has the uncommitted Phase 8A work at verification time; once
-  committed it is backed up on `develop` only, with `main`/`v1.1.0` unchanged.
+- No new release/tag: Phase 8A is committed as **`cc52acf`** on `develop` and pushed there for
+  backup. `main` remains `6eea800` and `v1.1.0` is unchanged; no production release/tag was
+  created.
 
 ## 5. Release/handoff status
 
