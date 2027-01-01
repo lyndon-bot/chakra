@@ -1371,6 +1371,33 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — v1.2.1 bugfix release + F-036 owner sign-off/merge
+
+- [B-017] Production v1.2.1 bugfix release published from `main`:
+  https://github.com/lyndon-bot/chakra/releases/tag/v1.2.1 (tag `v1.2.1`, commit `efc2473`,
+  run `53109029739`). Artifact `zen-monkey-production-v1.2.1.apk` 83,948,550 bytes, SHA-256
+  `fa50b22b4fef40e9432b83b53a3c39238011f38ca063379ac19fccf36924ddd6`, production cert
+  `3446dedd…eef0`; downloaded checksum verified and installed over the owner API 34 app with
+  data preserved (103 logs / 2,545 sets / 957 owner entries / 2,060 coins / 62 quotes / schema 4).
+  The workflow release-notes template was updated before the tag, so the v1.2.1 release body
+  now carries the corrected “New in v1.2.1” section (B-016); the historical v1.2.0 body remains
+  unchanged. — Router — ✅
+- [Owner decisions 2027-01-01] After reviewing F-036 pre-releases `review-36ae4c7` and
+  `review-32560f1`, the owner approved replacing the accepted avatar/body/exercise assets and
+  merging `review/3d-visual-passes` into `develop`; approved 3D technique illustrations on the
+  production ExerciseDetailPage; required optimized idle packaging before a production release;
+  and separately approved publishing v1.2.1 now (B-017). — Approver — ✅
+- [F-036 follow-ups] Merged `review/3d-visual-passes` into develop (`cc903a6`); implemented
+  production `ExerciseHowToCard` using approved local how-to data/3D illustrations with localized
+  labels, credits, and step flow; packed the 120 idle frames from PNG masters (28,256,548 bytes)
+  to WebP quality 92 (1,667,382 bytes) through `art/scripts/pack_idle_webp.py`; finalized
+  owner-approved credit copy and retained baseline credits; version set to `1.3.0+17` for the
+  next candidate. Full suite **910 tests passed**, analyzer clean; targeted A/B 20/20 pass.
+  No F-036 production release yet — fresh review candidate and separate release approval remain.
+  — Router/Coder/Tester
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
