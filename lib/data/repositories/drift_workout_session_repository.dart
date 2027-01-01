@@ -1,6 +1,6 @@
 /// Drift-backed workout session and completed-set repository.
 ///
-/// Sessions and sets are explicit local actions over schema v2
+/// Sessions and sets are explicit local actions over schema v5
 /// `workout_logs` / `workout_set_logs`. Actuals are stored as entered and are
 /// never reconstructed from targets. Imported rows keep their origin and are
 /// not excluded or rewarded here; the economy domain owns that decision. No
@@ -254,6 +254,8 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
             loadUnit: Value(load.unit),
             rpe: Value(draft.rpe),
             completedAt: Value(draft.completedAtUtc?.toUtc()),
+            startedAt: Value(draft.startedAtUtc?.toUtc()),
+            activeSeconds: Value(draft.activeSeconds),
             origin: Value(recordOriginToken(draft.origin)),
             createdAt: Value(now),
             updatedAt: Value(now),
@@ -300,6 +302,8 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
         loadUnit: Value(load.unit),
         rpe: Value(draft.rpe),
         completedAt: Value(draft.completedAtUtc?.toUtc()),
+        startedAt: Value(draft.startedAtUtc?.toUtc()),
+        activeSeconds: Value(draft.activeSeconds),
         origin: Value(recordOriginToken(draft.origin)),
         updatedAt: Value(now),
       ),
@@ -404,6 +408,8 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
       origin: parseRecordOrigin(row.origin),
       createdAtUtc: row.createdAt.toUtc(),
       updatedAtUtc: row.updatedAt.toUtc(),
+      startedAtUtc: row.startedAt?.toUtc(),
+      activeSeconds: row.activeSeconds,
     );
   }
 

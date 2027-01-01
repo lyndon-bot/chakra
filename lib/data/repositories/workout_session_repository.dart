@@ -88,6 +88,8 @@ final class WorkoutSet {
     required this.origin,
     required this.createdAtUtc,
     required this.updatedAtUtc,
+    this.startedAtUtc,
+    this.activeSeconds,
   });
 
   /// Stable local set ID.
@@ -134,6 +136,17 @@ final class WorkoutSet {
 
   /// UTC last-update timestamp.
   final DateTime updatedAtUtc;
+
+  /// Optional automatic set-timing start (UTC). Captured when the set editor
+  /// opens for a new or incomplete set and persisted only for completed sets.
+  /// Existing/imported rows may legitimately have no automatic timing.
+  final DateTime? startedAtUtc;
+
+  /// Optional automatic active set time in whole seconds, excluding time while
+  /// the app was not resumed. It is `>= 0` when present and is persisted only
+  /// together with [startedAtUtc] for completed sets. A per-rep average is
+  /// derived later and never stored here.
+  final int? activeSeconds;
 
   /// Whether this set counts as a completed actual set.
   bool get isCompleted => completedAtUtc != null;
@@ -230,6 +243,8 @@ final class WorkoutSetDraft {
     required this.rpe,
     required this.completedAtUtc,
     required this.origin,
+    this.startedAtUtc,
+    this.activeSeconds,
   });
 
   /// Owning session ID.
@@ -267,6 +282,17 @@ final class WorkoutSetDraft {
 
   /// Manual or imported origin.
   final RecordOrigin origin;
+
+  /// Optional automatic set-timing start (UTC). New and incomplete set editor
+  /// sessions capture this when opened; completed saves persist it with
+  /// [activeSeconds]. Both fields are saved only when [completedAtUtc] is not
+  /// null, and imported rows leave both null.
+  final DateTime? startedAtUtc;
+
+  /// Optional automatic active set time in whole seconds (`>= 0`), persisted
+  /// only alongside [startedAtUtc] and only for completed sets. Reps remain a
+  /// logged value; any per-rep average is derived later, never stored.
+  final int? activeSeconds;
 }
 
 /// Workout session repository (aggregate root: `workout_logs` + sets).

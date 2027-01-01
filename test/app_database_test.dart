@@ -87,7 +87,7 @@ void main() {
     }
   });
 
-  test('schema v4 creates all tables, indexes, and append-only triggers', () async {
+  test('schema v5 creates all tables, indexes, and append-only triggers', () async {
     final db = _memoryDatabase();
     addTearDown(db.close);
 
@@ -152,7 +152,7 @@ void main() {
       triggers,
       containsAll(['zen_transactions_no_update', 'zen_transactions_no_delete']),
     );
-    expect(db.schemaVersion, 4);
+    expect(db.schemaVersion, 5);
 
     final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(fk.data.values.first, 1);
@@ -163,7 +163,7 @@ void main() {
 
     final snapshot =
         jsonDecode(
-              File('test/drift_schemas/zen_monkey_v4.json').readAsStringSync(),
+              File('test/drift_schemas/zen_monkey_v5.json').readAsStringSync(),
             )
             as Map<String, dynamic>;
     final entities = (snapshot['entities'] as List)
@@ -284,6 +284,116 @@ void main() {
     }
     expect(threw, isTrue, reason: 'nutrition quality enum must be checked');
   });
+
+  test(
+    'F-027 automatic set timing round-trips and enforces v5 checks',
+    () async {
+      final db = _memoryDatabase();
+      addTearDown(db.close);
+      await _seedTaxonomy(db);
+
+      final workoutId = await db
+          .into(db.workoutLogs)
+          .insert(
+            WorkoutLogsCompanion.insert(
+              kind: 'strength',
+              localDate: '2026-12-31',
+            ),
+          );
+      final startedAt = DateTime.utc(2026, 12, 31, 10);
+      final setId = await db
+          .into(db.workoutSetLogs)
+          .insert(
+            WorkoutSetLogsCompanion.insert(
+              workoutLogId: workoutId,
+              exerciseId: 'Barbell_Bench_Press',
+              setIndex: 0,
+              localDate: '2026-12-31',
+              reps: const Value(10),
+              completedAt: Value(DateTime.utc(2026, 12, 31, 10, 5)),
+              startedAt: Value(startedAt),
+              activeSeconds: const Value(42),
+            ),
+          );
+      final saved = await (db.select(
+        db.workoutSetLogs,
+      )..where((row) => row.id.equals(setId))).getSingle();
+      expect(saved.startedAt?.toUtc(), startedAt);
+      expect(saved.activeSeconds, 42);
+
+      Future<int> insertSet({
+        int setIndex = 1,
+        DateTime? completedAt,
+        DateTime? startedAt,
+        int? activeSeconds,
+      }) {
+        return db
+            .into(db.workoutSetLogs)
+            .insert(
+              WorkoutSetLogsCompanion.insert(
+                workoutLogId: workoutId,
+                exerciseId: 'Barbell_Bench_Press',
+                setIndex: setIndex,
+                localDate: '2026-12-31',
+                reps: const Value(10),
+                completedAt: Value(completedAt),
+                startedAt: Value(startedAt),
+                activeSeconds: Value(activeSeconds),
+              ),
+            );
+      }
+
+      // Pre-v5/imported completed rows remain valid without automatic timing.
+      final legacyId = await insertSet(
+        setIndex: 2,
+        completedAt: DateTime.utc(2026, 12, 31, 10, 10),
+      );
+      final legacy = await (db.select(
+        db.workoutSetLogs,
+      )..where((row) => row.id.equals(legacyId))).getSingle();
+      expect(legacy.startedAt, isNull);
+      expect(legacy.activeSeconds, isNull);
+
+      // Incomplete rows stay valid without timing; timing is optional at zero.
+      await insertSet(setIndex: 3);
+      await insertSet(
+        setIndex: 4,
+        completedAt: DateTime.utc(2026, 12, 31, 10, 15),
+        startedAt: startedAt,
+        activeSeconds: 0,
+      );
+
+      await _expectInsertFails(
+        () => insertSet(
+          setIndex: 5,
+          completedAt: DateTime.utc(2026, 12, 31, 10, 20),
+          startedAt: startedAt,
+          activeSeconds: -1,
+        ),
+        'active_seconds must be non-negative',
+      );
+      await _expectInsertFails(
+        () => insertSet(
+          setIndex: 6,
+          completedAt: DateTime.utc(2026, 12, 31, 10, 25),
+          startedAt: startedAt,
+        ),
+        'started_at requires active_seconds',
+      );
+      await _expectInsertFails(
+        () => insertSet(
+          setIndex: 7,
+          completedAt: DateTime.utc(2026, 12, 31, 10, 30),
+          activeSeconds: 5,
+        ),
+        'active_seconds requires started_at',
+      );
+      await _expectInsertFails(
+        () => insertSet(setIndex: 8, startedAt: startedAt, activeSeconds: 5),
+        'incomplete sets must not carry automatic timing',
+      );
+    },
+  );
 
   test(
     'foreign keys, enum checks, contribution weights, and append-only ledger',
@@ -477,7 +587,11 @@ void main() {
       throwsA(isA<StateError>()),
     );
     await expectLater(
-      db.migration.onUpgrade(Migrator(db), 4, 5),
+      db.migration.onUpgrade(Migrator(db), 5, 6),
+      throwsA(isA<StateError>()),
+    );
+    await expectLater(
+      db.migration.onUpgrade(Migrator(db), 5, 4),
       throwsA(isA<StateError>()),
     );
   });

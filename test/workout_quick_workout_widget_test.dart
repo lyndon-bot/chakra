@@ -325,6 +325,18 @@ void main() {
       await tester.tap(saveSet);
       await settleDrift(tester);
 
+      await tester.runAsync(() async {
+        final detail = await env.sessions.readSession(sessionId);
+        expect(detail!.sets, hasLength(1));
+        expect(
+          detail.sets.single.startedAtUtc,
+          isNotNull,
+          reason: 'quick/add set saves capture automatic timing',
+        );
+        expect(detail.sets.single.activeSeconds, greaterThanOrEqualTo(1));
+      });
+      await tester.pump();
+
       expect(find.byKey(const ValueKey('workout.rest.pill')), findsOneWidget);
       expect(
         tester

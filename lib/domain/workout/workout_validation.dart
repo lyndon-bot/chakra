@@ -252,6 +252,26 @@ void validateWorkoutSetDraft(WorkoutSetDraft draft) {
       'A set needs reps or duration.',
     );
   }
+  final startedAtUtc = draft.startedAtUtc;
+  final activeSeconds = draft.activeSeconds;
+  if (activeSeconds != null && activeSeconds < 0) {
+    throw const RepositoryInvariantException(
+      'set_timing_invalid',
+      'Active set time must be non-negative when present.',
+    );
+  }
+  if ((startedAtUtc == null) != (activeSeconds == null)) {
+    throw const RepositoryInvariantException(
+      'set_timing_incomplete',
+      'Automatic set timing needs both a start time and active seconds.',
+    );
+  }
+  if (startedAtUtc != null && draft.completedAtUtc == null) {
+    throw const RepositoryInvariantException(
+      'set_timing_requires_completion',
+      'Automatic set timing is persisted only for completed sets.',
+    );
+  }
   _validateLoad(draft.load, 'set_load_invalid', 'Set');
   validateWorkoutRpe(draft.rpe, code: 'set_rpe_invalid', label: 'Set RPE');
 }

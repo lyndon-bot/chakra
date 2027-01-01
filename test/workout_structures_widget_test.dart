@@ -624,6 +624,8 @@ void main() {
 
       late int sessionId;
       late int setId;
+      DateTime? startedAtUtc;
+      int? activeSeconds;
       await tester.runAsync(() async {
         final sessions = await env.sessions
             .watchSessions(
@@ -635,7 +637,12 @@ void main() {
             .first;
         sessionId = sessions.single.id;
         final detail = await env.sessions.readSession(sessionId);
-        setId = detail!.sets.single.id;
+        final savedSet = detail!.sets.single;
+        setId = savedSet.id;
+        startedAtUtc = savedSet.startedAtUtc;
+        activeSeconds = savedSet.activeSeconds;
+        expect(startedAtUtc, isNotNull);
+        expect(activeSeconds, greaterThanOrEqualTo(1));
       });
 
       final deleteSet = find.byKey(ValueKey('workout.set.delete.$setId'));
@@ -656,6 +663,12 @@ void main() {
       expect(restored!.sets, hasLength(1));
       expect(restored!.sets.single.exerciseId, 'Leg_Press');
       expect(restored!.sets.single.reps, 10);
+      expect(
+        restored!.sets.single.startedAtUtc,
+        startedAtUtc,
+        reason: 'undo-delete restore keeps automatic timing',
+      );
+      expect(restored!.sets.single.activeSeconds, activeSeconds);
 
       await tester.tap(find.byKey(const ValueKey('workout.session.discard')));
       await tester.pumpAndSettle();

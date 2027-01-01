@@ -127,6 +127,8 @@ WorkoutSetDraft _setDraft({
   DateTime? completedAtUtc,
   bool incomplete = false,
   RecordOrigin origin = RecordOrigin.manual,
+  DateTime? startedAtUtc,
+  int? activeSeconds,
 }) {
   return WorkoutSetDraft(
     workoutLogId: sessionId,
@@ -143,6 +145,8 @@ WorkoutSetDraft _setDraft({
         ? null
         : (completedAtUtc ?? DateTime.utc(2026, 12, 30, 17, 20)),
     origin: origin,
+    startedAtUtc: startedAtUtc,
+    activeSeconds: activeSeconds,
   );
 }
 
@@ -759,6 +763,83 @@ void main() {
       await env.sessions.deleteSession(sessionId);
       expect(await env.sessions.readSession(sessionId), isNull);
       expect(await env.db.select(env.db.workoutSetLogs).get(), isEmpty);
+    },
+  );
+
+  test(
+    'automatic set timing round-trips, updates, and clears for incomplete sets',
+    () async {
+      final env = await setup();
+      final sessionId = await env.sessions.recordSession(_sessionDraft());
+      final startedAt = DateTime.utc(2026, 12, 30, 17, 5);
+      final setId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          startedAtUtc: startedAt,
+          activeSeconds: 42,
+        ),
+      );
+      var detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.startedAtUtc, startedAt);
+      expect(detail.sets.single.activeSeconds, 42);
+
+      await env.sessions.updateSet(
+        setId,
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 0,
+          reps: 9,
+          startedAtUtc: startedAt,
+          activeSeconds: 50,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.reps, 9);
+      expect(detail.sets.single.startedAtUtc, startedAt);
+      expect(detail.sets.single.activeSeconds, 50);
+
+      await env.sessions.updateSet(
+        setId,
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          setIndex: 0,
+          incomplete: true,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      expect(detail.sets.single.isCompleted, isFalse);
+      expect(detail.sets.single.startedAtUtc, isNull);
+      expect(detail.sets.single.activeSeconds, isNull);
+
+      await expectLater(
+        env.sessions.logSet(
+          _setDraft(
+            sessionId: sessionId,
+            exerciseId: 'Barbell_Curl',
+            incomplete: true,
+            startedAtUtc: startedAt,
+            activeSeconds: 5,
+          ),
+        ),
+        _invariant('set_timing_requires_completion'),
+      );
+
+      // Imported completed rows and legacy rows keep null automatic timing.
+      final importedId = await env.sessions.logSet(
+        _setDraft(
+          sessionId: sessionId,
+          exerciseId: 'Barbell_Curl',
+          origin: RecordOrigin.imported,
+        ),
+      );
+      detail = (await env.sessions.readSession(sessionId))!;
+      final imported = detail.sets.singleWhere((set) => set.id == importedId);
+      expect(imported.origin, RecordOrigin.imported);
+      expect(imported.startedAtUtc, isNull);
+      expect(imported.activeSeconds, isNull);
     },
   );
 

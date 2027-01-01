@@ -9179,6 +9179,28 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeSecondsMeta = const VerificationMeta(
+    'activeSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> activeSeconds = GeneratedColumn<int>(
+    'active_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _originMeta = const VerificationMeta('origin');
   @override
   late final GeneratedColumn<String> origin = GeneratedColumn<String>(
@@ -9229,6 +9251,8 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
     loadUnit,
     rpe,
     completedAt,
+    startedAt,
+    activeSeconds,
     origin,
     createdAt,
     updatedAt,
@@ -9346,6 +9370,21 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         ),
       );
     }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('active_seconds')) {
+      context.handle(
+        _activeSecondsMeta,
+        activeSeconds.isAcceptableOrUnknown(
+          data['active_seconds']!,
+          _activeSecondsMeta,
+        ),
+      );
+    }
     if (data.containsKey('origin')) {
       context.handle(
         _originMeta,
@@ -9429,6 +9468,14 @@ class $WorkoutSetLogsTable extends WorkoutSetLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       ),
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      ),
+      activeSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}active_seconds'],
+      ),
       origin: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}origin'],
@@ -9471,6 +9518,16 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
   final String? loadUnit;
   final double? rpe;
   final DateTime? completedAt;
+
+  /// Optional automatic set timing (F-027, schema v5): UTC instant when the
+  /// set editor opened for a new or incomplete set. Persisted only for
+  /// completed sets and only together with [activeSeconds].
+  final DateTime? startedAt;
+
+  /// Optional automatic active set time in whole seconds (>= 0), excluding
+  /// time while the app was not resumed. Never derived from manual stopwatch
+  /// input; imported and pre-v5 rows keep both timing columns null.
+  final int? activeSeconds;
   final String origin;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -9489,6 +9546,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     this.loadUnit,
     this.rpe,
     this.completedAt,
+    this.startedAt,
+    this.activeSeconds,
     required this.origin,
     required this.createdAt,
     required this.updatedAt,
@@ -9526,6 +9585,12 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
     }
+    if (!nullToAbsent || startedAt != null) {
+      map['started_at'] = Variable<DateTime>(startedAt);
+    }
+    if (!nullToAbsent || activeSeconds != null) {
+      map['active_seconds'] = Variable<int>(activeSeconds);
+    }
     map['origin'] = Variable<String>(origin);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -9560,6 +9625,12 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
+      startedAt: startedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startedAt),
+      activeSeconds: activeSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeSeconds),
       origin: Value(origin),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -9586,6 +9657,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       loadUnit: serializer.fromJson<String?>(json['loadUnit']),
       rpe: serializer.fromJson<double?>(json['rpe']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
+      activeSeconds: serializer.fromJson<int?>(json['activeSeconds']),
       origin: serializer.fromJson<String>(json['origin']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -9609,6 +9682,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       'loadUnit': serializer.toJson<String?>(loadUnit),
       'rpe': serializer.toJson<double?>(rpe),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'startedAt': serializer.toJson<DateTime?>(startedAt),
+      'activeSeconds': serializer.toJson<int?>(activeSeconds),
       'origin': serializer.toJson<String>(origin),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -9630,6 +9705,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     Value<String?> loadUnit = const Value.absent(),
     Value<double?> rpe = const Value.absent(),
     Value<DateTime?> completedAt = const Value.absent(),
+    Value<DateTime?> startedAt = const Value.absent(),
+    Value<int?> activeSeconds = const Value.absent(),
     String? origin,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -9650,6 +9727,10 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     loadUnit: loadUnit.present ? loadUnit.value : this.loadUnit,
     rpe: rpe.present ? rpe.value : this.rpe,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    startedAt: startedAt.present ? startedAt.value : this.startedAt,
+    activeSeconds: activeSeconds.present
+        ? activeSeconds.value
+        : this.activeSeconds,
     origin: origin ?? this.origin,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -9682,6 +9763,10 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      activeSeconds: data.activeSeconds.present
+          ? data.activeSeconds.value
+          : this.activeSeconds,
       origin: data.origin.present ? data.origin.value : this.origin,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -9705,6 +9790,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           ..write('loadUnit: $loadUnit, ')
           ..write('rpe: $rpe, ')
           ..write('completedAt: $completedAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('activeSeconds: $activeSeconds, ')
           ..write('origin: $origin, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -9728,6 +9815,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
     loadUnit,
     rpe,
     completedAt,
+    startedAt,
+    activeSeconds,
     origin,
     createdAt,
     updatedAt,
@@ -9750,6 +9839,8 @@ class WorkoutSetLog extends DataClass implements Insertable<WorkoutSetLog> {
           other.loadUnit == this.loadUnit &&
           other.rpe == this.rpe &&
           other.completedAt == this.completedAt &&
+          other.startedAt == this.startedAt &&
+          other.activeSeconds == this.activeSeconds &&
           other.origin == this.origin &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -9770,6 +9861,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
   final Value<String?> loadUnit;
   final Value<double?> rpe;
   final Value<DateTime?> completedAt;
+  final Value<DateTime?> startedAt;
+  final Value<int?> activeSeconds;
   final Value<String> origin;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -9788,6 +9881,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.loadUnit = const Value.absent(),
     this.rpe = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.activeSeconds = const Value.absent(),
     this.origin = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9807,6 +9902,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     this.loadUnit = const Value.absent(),
     this.rpe = const Value.absent(),
     this.completedAt = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.activeSeconds = const Value.absent(),
     this.origin = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9829,6 +9926,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Expression<String>? loadUnit,
     Expression<double>? rpe,
     Expression<DateTime>? completedAt,
+    Expression<DateTime>? startedAt,
+    Expression<int>? activeSeconds,
     Expression<String>? origin,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -9848,6 +9947,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       if (loadUnit != null) 'load_unit': loadUnit,
       if (rpe != null) 'rpe': rpe,
       if (completedAt != null) 'completed_at': completedAt,
+      if (startedAt != null) 'started_at': startedAt,
+      if (activeSeconds != null) 'active_seconds': activeSeconds,
       if (origin != null) 'origin': origin,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -9869,6 +9970,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     Value<String?>? loadUnit,
     Value<double?>? rpe,
     Value<DateTime?>? completedAt,
+    Value<DateTime?>? startedAt,
+    Value<int?>? activeSeconds,
     Value<String>? origin,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -9888,6 +9991,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
       loadUnit: loadUnit ?? this.loadUnit,
       rpe: rpe ?? this.rpe,
       completedAt: completedAt ?? this.completedAt,
+      startedAt: startedAt ?? this.startedAt,
+      activeSeconds: activeSeconds ?? this.activeSeconds,
       origin: origin ?? this.origin,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -9939,6 +10044,12 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (activeSeconds.present) {
+      map['active_seconds'] = Variable<int>(activeSeconds.value);
+    }
     if (origin.present) {
       map['origin'] = Variable<String>(origin.value);
     }
@@ -9968,6 +10079,8 @@ class WorkoutSetLogsCompanion extends UpdateCompanion<WorkoutSetLog> {
           ..write('loadUnit: $loadUnit, ')
           ..write('rpe: $rpe, ')
           ..write('completedAt: $completedAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('activeSeconds: $activeSeconds, ')
           ..write('origin: $origin, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -25947,6 +26060,8 @@ typedef $$WorkoutSetLogsTableCreateCompanionBuilder =
       Value<String?> loadUnit,
       Value<double?> rpe,
       Value<DateTime?> completedAt,
+      Value<DateTime?> startedAt,
+      Value<int?> activeSeconds,
       Value<String> origin,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -25967,6 +26082,8 @@ typedef $$WorkoutSetLogsTableUpdateCompanionBuilder =
       Value<String?> loadUnit,
       Value<double?> rpe,
       Value<DateTime?> completedAt,
+      Value<DateTime?> startedAt,
+      Value<int?> activeSeconds,
       Value<String> origin,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -26105,6 +26222,16 @@ class $$WorkoutSetLogsTableFilterComposer
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get activeSeconds => $composableBuilder(
+    column: $table.activeSeconds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26257,6 +26384,16 @@ class $$WorkoutSetLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get activeSeconds => $composableBuilder(
+    column: $table.activeSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get origin => $composableBuilder(
     column: $table.origin,
     builder: (column) => ColumnOrderings(column),
@@ -26390,6 +26527,14 @@ class $$WorkoutSetLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get activeSeconds => $composableBuilder(
+    column: $table.activeSeconds,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get origin =>
       $composableBuilder(column: $table.origin, builder: (column) => column);
 
@@ -26518,6 +26663,8 @@ class $$WorkoutSetLogsTableTableManager
                 Value<String?> loadUnit = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<int?> activeSeconds = const Value.absent(),
                 Value<String> origin = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -26536,6 +26683,8 @@ class $$WorkoutSetLogsTableTableManager
                 loadUnit: loadUnit,
                 rpe: rpe,
                 completedAt: completedAt,
+                startedAt: startedAt,
+                activeSeconds: activeSeconds,
                 origin: origin,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -26556,6 +26705,8 @@ class $$WorkoutSetLogsTableTableManager
                 Value<String?> loadUnit = const Value.absent(),
                 Value<double?> rpe = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<int?> activeSeconds = const Value.absent(),
                 Value<String> origin = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -26574,6 +26725,8 @@ class $$WorkoutSetLogsTableTableManager
                 loadUnit: loadUnit,
                 rpe: rpe,
                 completedAt: completedAt,
+                startedAt: startedAt,
+                activeSeconds: activeSeconds,
                 origin: origin,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

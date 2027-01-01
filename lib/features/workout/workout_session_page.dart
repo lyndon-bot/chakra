@@ -439,6 +439,8 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       rpe: set.rpe,
       completedAtUtc: set.completedAtUtc,
       origin: set.origin,
+      startedAtUtc: set.startedAtUtc,
+      activeSeconds: set.activeSeconds,
     );
     try {
       await widget.sessionRepository.deleteSet(set.id);

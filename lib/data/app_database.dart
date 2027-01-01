@@ -337,6 +337,16 @@ class WorkoutSetLogs extends Table {
   TextColumn get loadUnit => text().nullable()();
   RealColumn get rpe => real().nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
+
+  /// Optional automatic set timing (F-027, schema v5): UTC instant when the
+  /// set editor opened for a new or incomplete set. Persisted only for
+  /// completed sets and only together with [activeSeconds].
+  DateTimeColumn get startedAt => dateTime().nullable()();
+
+  /// Optional automatic active set time in whole seconds (>= 0), excluding
+  /// time while the app was not resumed. Never derived from manual stopwatch
+  /// input; imported and pre-v5 rows keep both timing columns null.
+  IntColumn get activeSeconds => integer().nullable()();
   TextColumn get origin => text().withDefault(const Constant('manual'))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
@@ -351,6 +361,9 @@ class WorkoutSetLogs extends Table {
     "CHECK (load_mode IN ('external','added_bodyweight','assisted','bodyweight','band','none'))",
     "CHECK ((load_mode IN ('external','added_bodyweight','assisted') AND load_value IS NOT NULL AND load_value >= 0 AND load_unit IN ('kg','lb')) OR (load_mode IN ('bodyweight','band','none') AND load_value IS NULL AND load_unit IS NULL))",
     'CHECK (rpe IS NULL OR (rpe >= 1 AND rpe <= 10))',
+    'CHECK (active_seconds IS NULL OR active_seconds >= 0)',
+    'CHECK ((started_at IS NULL) = (active_seconds IS NULL))',
+    'CHECK (completed_at IS NOT NULL OR (started_at IS NULL AND active_seconds IS NULL))',
     "CHECK (origin IN ('manual','imported'))",
     'CHECK (length(local_date) = 10)',
   ];
@@ -837,7 +850,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openProductionDatabase());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -863,6 +876,10 @@ class AppDatabase extends _$AppDatabase {
         if (version < 4) {
           await _migrateV3ToV4(m);
           version = 4;
+        }
+        if (version < 5) {
+          await _migrateV4ToV5(m);
+          version = 5;
         }
         if (version != to) {
           throw StateError('No migration registered for schema $from -> $to.');
@@ -936,6 +953,22 @@ class AppDatabase extends _$AppDatabase {
       TableMigration(
         weightLogs,
         newColumns: [weightLogs.bodyFatPct, weightLogs.muscleDensityRating],
+      ),
+    );
+  }
+
+  /// Schema v4 -> v5 (F-027): add optional automatic per-set timing to
+  /// `workout_set_logs`. Only the two new columns are introduced and existing
+  /// rows keep every value; both timing columns start NULL (pre-v5 manual and
+  /// imported rows have no automatic timing). The same `TableMigration` path
+  /// applies the >= 0, both-or-neither, and completed-only CHECK constraints.
+  Future<void> _migrateV4ToV5(Migrator m) async {
+    await m.alterTable(
+      // Drift's SQLite table-rebuild helper is experimental in drift 2.31.
+      // ignore: experimental_member_use
+      TableMigration(
+        workoutSetLogs,
+        newColumns: [workoutSetLogs.startedAt, workoutSetLogs.activeSeconds],
       ),
     );
   }

@@ -15,6 +15,7 @@ import '../../data/repositories/local_day.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../data/repositories/workout_types.dart';
+import '../../domain/workout/set_timing.dart';
 import '../../theme/zen_tokens.dart';
 import '../feedback/zen_activity_scope.dart';
 import 'exercise_library_page.dart';
@@ -95,7 +96,8 @@ class SetEditorPage extends StatefulWidget {
   State<SetEditorPage> createState() => _SetEditorPageState();
 }
 
-class _SetEditorPageState extends State<SetEditorPage> {
+class _SetEditorPageState extends State<SetEditorPage>
+    with WidgetsBindingObserver {
   late final TextEditingController _setIndexController;
   late final TextEditingController _repsController;
   late final TextEditingController _durationController;
@@ -115,6 +117,11 @@ class _SetEditorPageState extends State<SetEditorPage> {
   String? _errorText;
   final ManualDurationStopwatchHandle _manualStopwatch =
       ManualDurationStopwatchHandle();
+
+  /// Automatic per-set timing (F-027). It is independent of the manual
+  /// duration stopwatch: the stopwatch only fills the logged duration field,
+  /// while this helper records active time for completed-set analytics.
+  late final SetTiming _autoTiming;
 
   int _lookupGeneration = 0;
   WorkoutSet? _previousSet;
@@ -176,6 +183,16 @@ class _SetEditorPageState extends State<SetEditorPage> {
     _exerciseId = existing?.exerciseId ?? widget.fixedExerciseId;
     _blockItemId = existing?.blockItemId ?? widget.blockItemId;
     _roundIndex = _initialRound();
+    _autoTiming = SetTiming(clock: () => widget.localDayService.nowUtc());
+    if (existing == null || !existing.isCompleted) {
+      _autoTiming.start();
+      final lifecycleState = WidgetsBinding.instance.lifecycleState;
+      if (lifecycleState != null &&
+          lifecycleState != AppLifecycleState.resumed) {
+        _autoTiming.pause();
+      }
+    }
+    WidgetsBinding.instance.addObserver(this);
     if (widget.existingSet == null) {
       final exerciseId = _exerciseId;
       if (exerciseId != null) {
@@ -183,6 +200,16 @@ class _SetEditorPageState extends State<SetEditorPage> {
       } else if (_canChooseExercise) {
         _startSuggestionsLookup();
       }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_autoTiming.hasStarted) return;
+    if (state == AppLifecycleState.resumed) {
+      _autoTiming.resume();
+    } else {
+      _autoTiming.pause();
     }
   }
 
@@ -229,6 +256,7 @@ class _SetEditorPageState extends State<SetEditorPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _setIndexController.dispose();
     _repsController.dispose();
     _durationController.dispose();
@@ -433,6 +461,30 @@ class _SetEditorPageState extends State<SetEditorPage> {
     }
   }
 
+  /// Timing to persist with the current save (F-027).
+  ///
+  /// Completed saves keep the original timing when editing an already
+  /// completed set, otherwise they capture the auto timing measured since the
+  /// editor opened. Incomplete saves always clear both fields.
+  ({DateTime? startedAtUtc, int? activeSeconds}) _timingForSave({
+    required WorkoutSet? existing,
+    required bool completed,
+  }) {
+    if (!completed) {
+      return (startedAtUtc: null, activeSeconds: null);
+    }
+    if (existing != null && existing.isCompleted) {
+      return (
+        startedAtUtc: existing.startedAtUtc,
+        activeSeconds: existing.activeSeconds,
+      );
+    }
+    return (
+      startedAtUtc: _autoTiming.startedAtUtc,
+      activeSeconds: _autoTiming.activeSeconds,
+    );
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     final activity = ZenActivityScope.maybeRead(context);
@@ -463,6 +515,7 @@ class _SetEditorPageState extends State<SetEditorPage> {
       final completedAtUtc = _completed
           ? (_existingCompletedAt ?? widget.localDayService.nowUtc().toUtc())
           : null;
+      final timing = _timingForSave(existing: existing, completed: _completed);
       final draft = WorkoutSetDraft(
         workoutLogId: widget.sessionId,
         blockItemId: _blockItemId,
@@ -476,6 +529,8 @@ class _SetEditorPageState extends State<SetEditorPage> {
         rpe: rpe,
         completedAtUtc: completedAtUtc,
         origin: _origin,
+        startedAtUtc: timing.startedAtUtc,
+        activeSeconds: timing.activeSeconds,
       );
       Future<void> persist() async {
         if (existing == null) {
@@ -769,6 +824,14 @@ class _SetEditorPageState extends State<SetEditorPage> {
               ),
               onStopped: (seconds) => _durationController.text = '$seconds',
               onReset: _durationController.clear,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              vocab.text('workout.set.auto_timing_hint', locale),
+              key: const ValueKey('workout.set.auto_timing_hint'),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: ZenColors.muted),
             ),
             if (_structuredPosition) ...[
               const SizedBox(height: 8),

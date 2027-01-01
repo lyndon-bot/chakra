@@ -103,6 +103,9 @@ WorkoutSetDraft _set({
   int? durationSeconds,
   WorkoutLoad load = const WorkoutLoad.external(value: 10, unit: WeightUnit.kg),
   double? rpe = 7.5,
+  bool incomplete = false,
+  DateTime? startedAtUtc,
+  int? activeSeconds,
 }) {
   return WorkoutSetDraft(
     workoutLogId: sessionId,
@@ -115,8 +118,10 @@ WorkoutSetDraft _set({
     durationSeconds: durationSeconds,
     load: load,
     rpe: rpe,
-    completedAtUtc: DateTime.utc(2026, 12, 30, 17, 30),
+    completedAtUtc: incomplete ? null : DateTime.utc(2026, 12, 30, 17, 30),
     origin: RecordOrigin.manual,
+    startedAtUtc: startedAtUtc,
+    activeSeconds: activeSeconds,
   );
 }
 
@@ -392,6 +397,16 @@ void main() {
     validateWorkoutSetDraft(
       _set(reps: null, durationSeconds: 30, load: const WorkoutLoad.band()),
     );
+    validateWorkoutSetDraft(
+      _set(startedAtUtc: DateTime.utc(2026, 12, 30, 17, 29), activeSeconds: 60),
+    );
+    validateWorkoutSetDraft(
+      _set(startedAtUtc: DateTime.utc(2026, 12, 30, 17, 29), activeSeconds: 0),
+    );
+    validateWorkoutSetDraft(_set(incomplete: true));
+    validateWorkoutSetDraft(
+      _set(incomplete: true, startedAtUtc: null, activeSeconds: null),
+    );
     expect(
       () => validateWorkoutSetDraft(_set(exerciseId: '')),
       _invariant('set_exercise_required'),
@@ -429,6 +444,35 @@ void main() {
         _set(load: const WorkoutLoad.external(value: -5, unit: WeightUnit.kg)),
       ),
       _invariant('set_load_invalid'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          startedAtUtc: DateTime.utc(2026, 12, 30, 17, 29),
+          activeSeconds: -1,
+        ),
+      ),
+      _invariant('set_timing_invalid'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(startedAtUtc: DateTime.utc(2026, 12, 30, 17, 29)),
+      ),
+      _invariant('set_timing_incomplete'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(_set(activeSeconds: 12)),
+      _invariant('set_timing_incomplete'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          incomplete: true,
+          startedAtUtc: DateTime.utc(2026, 12, 30, 17, 29),
+          activeSeconds: 12,
+        ),
+      ),
+      _invariant('set_timing_requires_completion'),
     );
   });
 
