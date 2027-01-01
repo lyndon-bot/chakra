@@ -18,6 +18,7 @@ import '../features/feedback/activity_feedback_overlay.dart';
 import '../features/feedback/feedback_service.dart';
 import '../features/feedback/feedback_settings.dart';
 import '../features/feedback/zen_activity_scope.dart';
+import '../features/milestones/boot_quote_loading_view.dart';
 import '../features/notifications/daily_wisdom_notification_service.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/tutorial/first_use_tutorial.dart';
@@ -390,13 +391,13 @@ class _ProfileGateState extends State<_ProfileGate> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return Scaffold(
-        body: Center(
-          child: Semantics(
-            label: 'Loading local profile',
-            child: const CircularProgressIndicator(color: ZenColors.brand),
-          ),
-        ),
+      // F-032: show the deterministic local quote view while the profile
+      // stream opens. The profile listener below still flips `_loading` to
+      // false immediately on the first emission; quote loading never gates or
+      // delays onboarding/shell resolution.
+      return BootQuoteLoadingView(
+        quoteRepository: widget.integrations.quoteRepository,
+        localDayService: widget.localDayService,
       );
     }
     if (_error != null) {
