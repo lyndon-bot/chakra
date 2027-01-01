@@ -7,7 +7,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
@@ -18,13 +17,16 @@ import '../../theme/zen_tokens.dart';
 import '../wiki/wiki_claims.dart';
 import '../wiki/wiki_copy.dart';
 import '../wiki/wiki_linked_text.dart';
+import '../visuals/visual_pass_assets.dart';
 import '../wiki/wiki_views.dart';
 import 'muscle_group_visuals.dart';
+import 'widgets/exercise_how_to_card.dart';
 import 'widgets/exercise_position_card.dart';
 import 'widgets/exercise_video_card.dart';
 import 'widgets/muscle_visuals.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Interactive browse/search/filter list of approved exercises.
 class ExerciseBrowser extends StatefulWidget {
@@ -298,7 +300,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                                   ),
                             ),
                             const SizedBox(height: 4),
-                            TextButton.icon(
+                            ZenTextButton.icon(
                               key: const ValueKey('workout.library.glossary'),
                               onPressed: () => showWikiGlossarySheet(
                                 context,
@@ -355,7 +357,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                             'workout.library.muscle_search.open_tooltip',
                             locale,
                           ),
-                          child: FilledButton.tonalIcon(
+                          child: ZenFilledButton.tonalIcon(
                             key: const ValueKey(
                               'workout.library.muscle_search.open',
                             ),
@@ -366,10 +368,9 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                               child: SizedBox(
                                 width: 18,
                                 height: 28,
-                                child: SvgPicture.asset(
-                                  muscleBodyBaseAsset(MuscleBodyView.front),
+                                child: VisualAsset(
+                                  bodyBaseDisplayAsset(MuscleBodyView.front),
                                   fit: BoxFit.contain,
-                                  excludeFromSemantics: true,
                                 ),
                               ),
                             ),
@@ -421,7 +422,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
                             visualDensity: VisualDensity.compact,
                           ),
                         if (_hasFilters)
-                          TextButton(
+                          ZenTextButton(
                             key: const ValueKey(
                               'workout.library.clear_filters',
                             ),
@@ -558,7 +559,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
               children: [
                 Text(_errorText!, textAlign: TextAlign.center),
                 const SizedBox(height: 12),
-                OutlinedButton(
+                ZenOutlinedButton(
                   onPressed: _reload,
                   child: Text(vocab.text('workout.retry', locale)),
                 ),
@@ -656,7 +657,7 @@ class _ExerciseBrowserState extends State<ExerciseBrowser> {
             ),
             if (_hasFilters) ...[
               const SizedBox(height: 12),
-              OutlinedButton(
+              ZenOutlinedButton(
                 key: const ValueKey('workout.library.empty_clear'),
                 onPressed: _clearFilters,
                 child: Text(
@@ -1379,6 +1380,12 @@ class ExerciseDetailPage extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          ExerciseHowToCard(
+            exerciseId: summary.id,
+            exerciseName: summary.name.text,
+            vocabulary: vocabulary,
+            locale: locale,
           ),
           if (wiki != null) ...[
             const SizedBox(height: 12),

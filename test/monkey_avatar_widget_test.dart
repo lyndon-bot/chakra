@@ -23,6 +23,10 @@ Future<void> _pumpModule(
   await tester.pumpWidget(
     MaterialApp(
       theme: buildZenTheme(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
       home: MonkeyAvatarModulePage(
         state: state,
         loading: loading,

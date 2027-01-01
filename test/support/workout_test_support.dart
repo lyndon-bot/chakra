@@ -16,7 +16,7 @@ void configureTestSqlite() {
   }
 }
 
-/// Opens an empty in-memory schema v2 database.
+/// Opens an empty in-memory database at the current schema.
 AppDatabase openMemoryDatabase() => AppDatabase(NativeDatabase.memory());
 
 /// Controllable D-07 local-day service for repository tests.

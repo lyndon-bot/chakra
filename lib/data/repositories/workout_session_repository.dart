@@ -88,6 +88,8 @@ final class WorkoutSet {
     required this.origin,
     required this.createdAtUtc,
     required this.updatedAtUtc,
+    this.timingActiveMs,
+    this.repTimings = const <WorkoutSetRepTiming>[],
   });
 
   /// Stable local set ID.
@@ -135,8 +137,43 @@ final class WorkoutSet {
   /// UTC last-update timestamp.
   final DateTime updatedAtUtc;
 
+  /// Optional active set time in milliseconds for a timed completed set.
+  /// `null` means untimed (Start set was not tapped, or the set predates v5);
+  /// `0` is a recorded zero-duration timed set. Time spent while the app was
+  /// not resumed is excluded.
+  final int? timingActiveMs;
+
+  /// Optional rep-mark intervals for this set, ordered by [repIndex]. Only
+  /// completed sets with matching marks can carry rows; empty for untimed or
+  /// imported/pre-v5 sets. Rep intervals are between-mark active intervals,
+  /// never a tempo or sensor inference.
+  final List<WorkoutSetRepTiming> repTimings;
+
   /// Whether this set counts as a completed actual set.
   bool get isCompleted => completedAtUtc != null;
+}
+
+/// One persisted per-rep active interval for a completed set.
+final class WorkoutSetRepTiming {
+  /// Creates a rep timing row.
+  const WorkoutSetRepTiming({
+    required this.id,
+    required this.setLogId,
+    required this.repIndex,
+    required this.activeMs,
+  });
+
+  /// Stable row ID.
+  final int id;
+
+  /// Owning completed set ID.
+  final int setLogId;
+
+  /// Zero-based rep index within the set.
+  final int repIndex;
+
+  /// Active milliseconds between the previous mark (or Start) and this mark.
+  final int activeMs;
 }
 
 /// A recently completed canonical exercise for the set editor's suggestions.
@@ -230,6 +267,8 @@ final class WorkoutSetDraft {
     required this.rpe,
     required this.completedAtUtc,
     required this.origin,
+    this.timingActiveMs,
+    this.repTimings = const <WorkoutRepTimingDraft>[],
   });
 
   /// Owning session ID.
@@ -267,6 +306,32 @@ final class WorkoutSetDraft {
 
   /// Manual or imported origin.
   final RecordOrigin origin;
+
+  /// Optional active set time in milliseconds (`>= 0`) captured after an
+  /// explicit Start set tap. `null` is untimed; `0` is a recorded zero value.
+  /// Only completed new sets persist timing. Updates to existing sets never
+  /// create or replace timing; changing a completed set to incomplete clears
+  /// it.
+  final int? timingActiveMs;
+
+  /// Optional per-rep mark intervals captured after Start. The repository
+  /// persists these rows only when the set is completed, [timingActiveMs] is
+  /// present, [reps] is positive, and the mark count equals [reps]; otherwise
+  /// all rep rows for the set are omitted while set timing is still saved.
+  /// Marks are between-mark active intervals, not tempo.
+  final List<WorkoutRepTimingDraft> repTimings;
+}
+
+/// Input for one optional rep-timing mark.
+final class WorkoutRepTimingDraft {
+  /// Creates a rep-timing input.
+  const WorkoutRepTimingDraft({required this.repIndex, required this.activeMs});
+
+  /// Zero-based rep index in tap order.
+  final int repIndex;
+
+  /// Active milliseconds since the previous mark (or Start).
+  final int activeMs;
 }
 
 /// Workout session repository (aggregate root: `workout_logs` + sets).
@@ -326,9 +391,21 @@ abstract interface class WorkoutSessionRepository {
   Future<void> deleteSession(int sessionId);
 
   /// Creates an actual/planned set for a session.
+  ///
+  /// For a completed new set, [WorkoutSetDraft.timingActiveMs] and the
+  /// matching rep timings are persisted. Incomplete new sets persist neither.
+  /// Rep rows are stored only when the mark count equals [reps] and `reps > 0`;
+  /// a mismatch or missing reps keeps set timing and omits all rep rows.
   Future<int> logSet(WorkoutSetDraft draft);
 
   /// Replaces a set's fields.
+  ///
+  /// Automatic timing is never created or replaced by an update. An existing
+  /// completed set keeps its stored [WorkoutSet.timingActiveMs]; stored rep
+  /// rows survive only while the saved rep count still matches their count.
+  /// Changing reps preserves timing but clears mismatched rep rows; changing
+  /// the set to incomplete clears both. Existing incomplete sets stay untimed
+  /// when completed by an edit.
   Future<void> updateSet(int setId, WorkoutSetDraft draft);
 
   /// Marks a set completed at [completedAtUtc] (UTC).

@@ -1,0 +1,15 @@
+{
+  "name": "chakra_ignite",
+  "frames": 20,
+  "size": [
+    256,
+    256
+  ],
+  "suggested_fps": 24,
+  "loop": false,
+  "transparent": true,
+  "semantics": {
+    "use": "chakra point (Zen Coin) generation event"
+  },
+  "respects_reduced_motion": "skip flash"
+}

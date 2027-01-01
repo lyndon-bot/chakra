@@ -1,0 +1,19 @@
+{
+  "stage": 1,
+  "frames": 24,
+  "size": [
+    600,
+    760
+  ],
+  "suggested_fps": 12,
+  "loop": true,
+  "semantics": {
+    "breath_cycle_frames": [
+      0,
+      23
+    ],
+    "blink_frames": [],
+    "tail_sway_phase_offset": "pi/3"
+  },
+  "respects_reduced_motion": "show frame f0000 statically"
+}

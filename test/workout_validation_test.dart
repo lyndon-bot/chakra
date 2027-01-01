@@ -103,6 +103,9 @@ WorkoutSetDraft _set({
   int? durationSeconds,
   WorkoutLoad load = const WorkoutLoad.external(value: 10, unit: WeightUnit.kg),
   double? rpe = 7.5,
+  bool incomplete = false,
+  int? timingActiveMs,
+  List<WorkoutRepTimingDraft> repTimings = const [],
 }) {
   return WorkoutSetDraft(
     workoutLogId: sessionId,
@@ -115,8 +118,10 @@ WorkoutSetDraft _set({
     durationSeconds: durationSeconds,
     load: load,
     rpe: rpe,
-    completedAtUtc: DateTime.utc(2026, 12, 30, 17, 30),
+    completedAtUtc: incomplete ? null : DateTime.utc(2026, 12, 30, 17, 30),
     origin: RecordOrigin.manual,
+    timingActiveMs: timingActiveMs,
+    repTimings: repTimings,
   );
 }
 
@@ -392,6 +397,32 @@ void main() {
     validateWorkoutSetDraft(
       _set(reps: null, durationSeconds: 30, load: const WorkoutLoad.band()),
     );
+    validateWorkoutSetDraft(_set(timingActiveMs: 60000));
+    validateWorkoutSetDraft(_set(timingActiveMs: 0));
+    validateWorkoutSetDraft(
+      _set(
+        reps: 2,
+        timingActiveMs: 900,
+        repTimings: const [
+          WorkoutRepTimingDraft(repIndex: 0, activeMs: 500),
+          WorkoutRepTimingDraft(repIndex: 1, activeMs: 300),
+        ],
+      ),
+    );
+    validateWorkoutSetDraft(
+      _set(
+        reps: 3,
+        timingActiveMs: 900,
+        repTimings: const [
+          WorkoutRepTimingDraft(repIndex: 0, activeMs: 500),
+          WorkoutRepTimingDraft(repIndex: 1, activeMs: 300),
+        ],
+      ),
+    );
+    validateWorkoutSetDraft(_set(incomplete: true));
+    validateWorkoutSetDraft(
+      _set(incomplete: true, timingActiveMs: null, repTimings: const []),
+    );
     expect(
       () => validateWorkoutSetDraft(_set(exerciseId: '')),
       _invariant('set_exercise_required'),
@@ -429,6 +460,73 @@ void main() {
         _set(load: const WorkoutLoad.external(value: -5, unit: WeightUnit.kg)),
       ),
       _invariant('set_load_invalid'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(_set(timingActiveMs: -1)),
+      _invariant('set_timing_invalid'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(_set(incomplete: true, timingActiveMs: 12)),
+      _invariant('set_timing_requires_completion'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          timingActiveMs: 500,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: -1, activeMs: 100),
+          ],
+        ),
+      ),
+      _invariant('set_rep_timing_invalid'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          timingActiveMs: 500,
+          repTimings: const [WorkoutRepTimingDraft(repIndex: 0, activeMs: -1)],
+        ),
+      ),
+      _invariant('set_rep_timing_invalid'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          incomplete: true,
+          timingActiveMs: 500,
+          repTimings: const [WorkoutRepTimingDraft(repIndex: 0, activeMs: 100)],
+        ),
+      ),
+      _invariant('set_timing_requires_completion'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          incomplete: true,
+          repTimings: const [WorkoutRepTimingDraft(repIndex: 0, activeMs: 100)],
+        ),
+      ),
+      _invariant('set_rep_timing_requires_completion'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          repTimings: const [WorkoutRepTimingDraft(repIndex: 0, activeMs: 100)],
+        ),
+      ),
+      _invariant('set_rep_timing_requires_timing'),
+    );
+    expect(
+      () => validateWorkoutSetDraft(
+        _set(
+          timingActiveMs: 500,
+          repTimings: const [
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 100),
+            WorkoutRepTimingDraft(repIndex: 0, activeMs: 200),
+          ],
+        ),
+      ),
+      _invariant('set_rep_timing_duplicate'),
     );
   });
 

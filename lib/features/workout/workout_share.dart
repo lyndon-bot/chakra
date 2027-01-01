@@ -12,7 +12,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/repositories/exercise_library_repository.dart';
@@ -22,7 +21,9 @@ import '../../data/repositories/workout_session_repository.dart';
 import '../../theme/zen_tokens.dart';
 import '../avatar/avatar_stage_info.dart';
 import '../avatar/muscle_coverage_image.dart';
+import '../visuals/visual_pass_assets.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Result of handing the generated image to the system share sheet.
 enum WorkoutShareLaunchResult {
@@ -318,10 +319,9 @@ class WorkoutShareCard extends StatelessWidget {
                             color: const Color(0xFF2A3A34),
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: SvgPicture.asset(
-                            stage.asset,
+                          child: AvatarStageArt(
+                            stageNumber: stage.number,
                             fit: BoxFit.cover,
-                            excludeFromSemantics: true,
                           ),
                         ),
                       ),
@@ -692,7 +692,7 @@ class _WorkoutShareSheetState extends State<WorkoutShareSheet> {
             ),
           ],
           const SizedBox(height: 8),
-          FilledButton.icon(
+          ZenFilledButton.icon(
             key: const Key('workout-share-button'),
             onPressed: _sharing ? null : _share,
             style: FilledButton.styleFrom(

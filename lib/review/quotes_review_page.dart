@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/zen_tokens.dart';
+import '../theme/zen_buttons.dart';
 
 const _serif = 'serif';
 
@@ -717,10 +718,7 @@ class _ErrorState extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
       children: [
-        const Text(
-          'PHASE 1 · P1.8 QUOTE LIBRARY · ACCEPTED',
-          style: _eyebrow,
-        ),
+        const Text('PHASE 1 · P1.8 QUOTE LIBRARY · ACCEPTED', style: _eyebrow),
         const SizedBox(height: 6),
         const Text('A quiet library, kept with its sources', style: _display),
         const SizedBox(height: 14),
@@ -756,7 +754,7 @@ class _ErrorState extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Retry loading quotes'),

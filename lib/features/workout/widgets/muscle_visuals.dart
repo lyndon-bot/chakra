@@ -15,9 +15,11 @@ import '../../../data/repositories/exercise_library_repository.dart';
 import '../../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../../theme/zen_animations.dart';
 import '../../../theme/zen_tokens.dart';
+import '../../visuals/visual_pass_assets.dart';
 import '../muscle_group_visuals.dart';
 import '../workout_vocabulary.dart';
 import 'workout_widgets.dart';
+import '../../../theme/zen_buttons.dart';
 
 /// Tappable group illustration used inside the visual muscle search sheet.
 class MuscleGroupSearchTile extends StatelessWidget {
@@ -365,7 +367,7 @@ class _MuscleSearchSheetState extends State<MuscleSearchSheet> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      TextButton.icon(
+                      ZenTextButton.icon(
                         key: const ValueKey('workout.muscle_search.clear'),
                         onPressed: _clear,
                         icon: const Icon(
@@ -641,11 +643,7 @@ class _BodyMapView extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  SvgPicture.asset(
-                    muscleBodyBaseAsset(view),
-                    fit: BoxFit.contain,
-                    excludeFromSemantics: true,
-                  ),
+                  VisualAsset(bodyBaseDisplayAsset(view), fit: BoxFit.contain),
                   for (final meta in supportingLayers)
                     Positioned.fill(
                       child: ColorFiltered(
@@ -653,10 +651,9 @@ class _BodyMapView extends StatelessWidget {
                           ZenColors.clay.withValues(alpha: 0.58),
                           BlendMode.srcIn,
                         ),
-                        child: SvgPicture.asset(
-                          meta.layerAsset,
+                        child: VisualAsset(
+                          bodyLayerDisplayAsset(meta),
                           fit: BoxFit.contain,
-                          excludeFromSemantics: true,
                         ),
                       ),
                     ),
@@ -667,10 +664,9 @@ class _BodyMapView extends StatelessWidget {
                           ZenColors.brand,
                           BlendMode.srcIn,
                         ),
-                        child: SvgPicture.asset(
-                          meta.layerAsset,
+                        child: VisualAsset(
+                          bodyLayerDisplayAsset(meta),
                           fit: BoxFit.contain,
-                          excludeFromSemantics: true,
                         ),
                       ),
                     ),

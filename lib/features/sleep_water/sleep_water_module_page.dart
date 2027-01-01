@@ -17,6 +17,7 @@ import '../feedback/zen_activity_scope.dart';
 import 'sleep_night_editor_page.dart';
 import 'sleep_water_format.dart';
 import 'sleep_water_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Standalone integration entrypoint for the P2.3 sleep/water module.
 ///
@@ -347,7 +348,7 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(
+          ZenFilledButton(
             key: const Key('sleep-water-retry'),
             onPressed: () => unawaited(_retry()),
             child: const Text('Try again'),
@@ -410,7 +411,7 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
           ),
         ),
         const SizedBox(height: 12),
-        FilledButton.icon(
+        ZenFilledButton.icon(
           key: const Key('sleep-add-button'),
           onPressed: _openSleepEditor,
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
@@ -474,7 +475,7 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
                   ],
                 ),
               ),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: Key('sleep-edit-${log.id}'),
                 onPressed: () => _openSleepEditor(log),
                 icon: const Icon(Icons.edit_outlined, size: 18),
@@ -720,7 +721,7 @@ class _SleepWaterModuleViewState extends State<SleepWaterModuleView> {
                   ),
               ],
               const SizedBox(height: 16),
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 key: const Key('water-add-cup'),
                 onPressed: _addingWater ? null : _addCup,
                 style: FilledButton.styleFrom(

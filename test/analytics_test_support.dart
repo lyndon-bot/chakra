@@ -66,15 +66,16 @@ class FakeAnalyticsSource implements AnalyticsSourceRepository {
         .where((row) => row.kind == WorkoutKind.strength)
         .map((row) => row.id)
         .toSet();
-    final dates = workoutSets
-        .where(
-          (row) =>
-              row.completedAtUtc != null &&
-              strengthSessionIds.contains(row.workoutLogId),
-        )
-        .map((row) => row.localDate)
-        .toList()
-      ..sort();
+    final dates =
+        workoutSets
+            .where(
+              (row) =>
+                  row.completedAtUtc != null &&
+                  strengthSessionIds.contains(row.workoutLogId),
+            )
+            .map((row) => row.localDate)
+            .toList()
+          ..sort();
     return dates.isEmpty ? null : dates.first;
   }
 
@@ -289,6 +290,7 @@ AnalyticsWorkoutSetRow workoutSet({
   bool completed = true,
   DateTime? completedAtUtc,
   DateTime? updatedAtUtc,
+  int? timingActiveMs,
 }) {
   return AnalyticsWorkoutSetRow(
     id: id,
@@ -306,6 +308,7 @@ AnalyticsWorkoutSetRow workoutSet({
     origin: origin,
     createdAtUtc: analyticsBaseUtc,
     updatedAtUtc: updatedAtUtc ?? analyticsBaseUtc,
+    timingActiveMs: timingActiveMs,
   );
 }
 

@@ -1,17 +1,19 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../domain/avatar/avatar_types.dart';
 import '../../domain/avatar/monkey_appearance.dart';
 import '../../theme/zen_tokens.dart';
 import 'avatar_stage_info.dart';
+import '../visuals/visual_pass_assets.dart';
 
 /// Layered Zen Monkey avatar rendered from the derived D-06 read model.
 ///
-/// The approved stage SVG (`assets/avatars/stage_1.svg`–`stage_5.svg`) is the
-/// base layer. The five visual dimensions are separable, token-colored,
+/// The accepted stage SVG stack remains the fallback. For F-036 the
+/// scene/figure/front layers use 3D raster passes selected by
+/// `kUse3dVisualPasses`; the five visual dimensions are separable, token-colored,
 /// decorative overlay layers whose levels are supplied by the domain (widgets
 /// never compute levels or formulas). Unknown dimensions have no current layer
 /// unless the domain supplied a retained last-confirmed level; the avatar art
@@ -64,22 +66,14 @@ class MonkeyAvatarView extends StatelessWidget {
     final stageLayer = Stack(
       fit: StackFit.expand,
       children: [
-        SvgPicture.asset(
-          'assets/avatars/stage_${stage.number}_scene.svg',
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-        ),
+        VisualAsset(avatarSceneAsset(stage.number), fit: BoxFit.contain),
         Positioned.fill(
           child: _MonkeyFigure(
             appearance: appearance,
             stageNumber: stage.number,
           ),
         ),
-        SvgPicture.asset(
-          'assets/avatars/stage_${stage.number}_front.svg',
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-        ),
+        VisualAsset(avatarFrontAsset(stage.number), fit: BoxFit.contain),
       ],
     );
 
@@ -168,24 +162,102 @@ class MonkeyAvatarView extends StatelessWidget {
 }
 
 /// Seeded figure layer: approved split figure, hue shift, proportions, outfit.
-class _MonkeyFigure extends StatelessWidget {
+///
+/// For F-036 the figure layer is the 24-frame idle flipbook; reduced motion
+/// holds f0000 statically. Hue, clothing, and seeded
+/// proportion transforms wrap the figure and are unchanged.
+class _MonkeyFigure extends StatefulWidget {
   const _MonkeyFigure({required this.appearance, required this.stageNumber});
 
   final MonkeyAppearance appearance;
   final int stageNumber;
 
   @override
+  State<_MonkeyFigure> createState() => _MonkeyFigureState();
+}
+
+class _MonkeyFigureState extends State<_MonkeyFigure> {
+  Timer? _idleTimer;
+  int _idleFrame = 0;
+  bool _idleRunning = false;
+  bool _reduceMotion = false;
+  bool _tickerEnabled = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
+    _syncIdleTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MonkeyFigure oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stageNumber != widget.stageNumber) {
+      _idleFrame = 0;
+    }
+    _syncIdleTimer();
+  }
+
+  void _syncIdleTimer() {
+    final shouldRun = kUse3dVisualPasses && !_reduceMotion && _tickerEnabled;
+    if (shouldRun == _idleRunning) return;
+    _idleRunning = shouldRun;
+    _idleTimer?.cancel();
+    _idleTimer = null;
+    if (!shouldRun) {
+      _idleFrame = 0;
+      return;
+    }
+    _idleTimer = Timer.periodic(kAvatarIdleFrameDuration, (_) {
+      if (!mounted) return;
+      setState(() {
+        _idleFrame = (_idleFrame + 1) % kAvatarIdleFrameCount;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _idleTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final motion = reduceMotion
+    final appearance = widget.appearance;
+    final motion = _reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 650);
-    final figure = SvgPicture.asset(
-      'assets/avatars/stage_${stageNumber}_figure.svg',
-      fit: BoxFit.contain,
-      excludeFromSemantics: true,
-    );
+    final Widget figure;
+    if (kUse3dVisualPasses) {
+      final frame = _reduceMotion ? 0 : _idleFrame;
+      figure = AnimatedSwitcher(
+        duration: _reduceMotion ? Duration.zero : kAvatarIdleCrossFadeDuration,
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final child in previousChildren) Positioned.fill(child: child),
+            if (currentChild != null) Positioned.fill(child: currentChild),
+          ],
+        ),
+        child: KeyedSubtree(
+          key: ValueKey('avatar-idle-${widget.stageNumber}-$frame'),
+          child: VisualAsset(
+            avatarIdleFrameAsset(widget.stageNumber, frame),
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+    } else {
+      figure = VisualAsset(
+        avatarFigureAsset(widget.stageNumber),
+        fit: BoxFit.contain,
+      );
+    }
     final clothing = appearance.clothing;
     final content = Stack(
       fit: StackFit.expand,

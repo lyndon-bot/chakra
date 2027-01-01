@@ -35,6 +35,12 @@ enum SharedWorkoutLinkState {
   disconnected,
 }
 
+/// Non-content protocol problem reported by the transport.
+enum SharedWorkoutProtocolProblem {
+  /// The partner sent a valid envelope carrying a different protocol version.
+  incompatibleVersion,
+}
+
 /// Transport contract for a two-phone shared workout room.
 abstract interface class SharedWorkoutTransport {
   /// Link state updates.
@@ -45,6 +51,12 @@ abstract interface class SharedWorkoutTransport {
 
   /// Remote cheers.
   Stream<SharedWorkoutCheer> get cheers;
+
+  /// Remote hello, consent, queue, and revoke messages.
+  Stream<SharedWorkoutControlMessage> get controlMessages;
+
+  /// Protocol problems observed on the wire (never carrying partner fields).
+  Stream<SharedWorkoutProtocolProblem> get protocolProblems;
 
   /// Local adapter name, when the platform exposes it.
   Future<String?> localAdapterName();
@@ -58,6 +70,18 @@ abstract interface class SharedWorkoutTransport {
 
   /// Connects to a paired host phone.
   Future<void> join(SharedWorkoutDevice device);
+
+  /// Sends the protocol-v2 hello message.
+  Future<void> sendHello(SharedWorkoutHello hello);
+
+  /// Sends the local consent answer.
+  Future<void> sendConsent(SharedWorkoutConsent consent);
+
+  /// Sends a host-owned queue snapshot.
+  Future<void> sendQueue(SharedWorkoutQueue queue);
+
+  /// Sends the revoke/leave signal.
+  Future<void> sendRevoke();
 
   /// Sends a presence update.
   Future<void> sendPresence(SharedWorkoutPresence presence);
@@ -80,6 +104,9 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
   final _links = StreamController<SharedWorkoutLinkState>.broadcast();
   final _presence = StreamController<SharedWorkoutPresence>.broadcast();
   final _cheers = StreamController<SharedWorkoutCheer>.broadcast();
+  final _controls = StreamController<SharedWorkoutControlMessage>.broadcast();
+  final _protocolProblems =
+      StreamController<SharedWorkoutProtocolProblem>.broadcast();
 
   BtcServerSocket? _server;
   BtcConnection? _connection;
@@ -97,6 +124,13 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
 
   @override
   Stream<SharedWorkoutCheer> get cheers => _cheers.stream;
+
+  @override
+  Stream<SharedWorkoutControlMessage> get controlMessages => _controls.stream;
+
+  @override
+  Stream<SharedWorkoutProtocolProblem> get protocolProblems =>
+      _protocolProblems.stream;
 
   void _emitState(SharedWorkoutLinkState state) {
     _state = state;
@@ -225,8 +259,20 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
 
   void _onLine(String line) {
     final message = decodeSharedWorkoutMessage(line);
-    if (message == null) return;
+    if (message == null) {
+      final version = peekSharedWorkoutProtocolVersion(line);
+      if (version != null && version != sharedWorkoutProtocolVersion) {
+        if (!_protocolProblems.isClosed) {
+          _protocolProblems.add(
+            SharedWorkoutProtocolProblem.incompatibleVersion,
+          );
+        }
+      }
+      return;
+    }
     switch (message) {
+      case SharedWorkoutControlMessage():
+        if (!_controls.isClosed) _controls.add(message);
       case SharedWorkoutPresenceMessage():
         if (!_presence.isClosed) _presence.add(message.presence);
       case SharedWorkoutCheerMessage():
@@ -239,25 +285,34 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
     _emitState(SharedWorkoutLinkState.disconnected);
   }
 
-  @override
-  Future<void> sendPresence(SharedWorkoutPresence presence) async {
+  Future<void> _writeLine(String line) async {
     final connection = _connection;
     if (connection == null || !connection.isConnected) return;
-    await connection.output.writeLine(
-      encodeSharedWorkoutPresence(presence),
-      newline: '\n',
-    );
+    await connection.output.writeLine(line, newline: '\n');
   }
 
   @override
-  Future<void> sendCheer(SharedWorkoutCheer cheer) async {
-    final connection = _connection;
-    if (connection == null || !connection.isConnected) return;
-    await connection.output.writeLine(
-      encodeSharedWorkoutCheer(cheer),
-      newline: '\n',
-    );
-  }
+  Future<void> sendHello(SharedWorkoutHello hello) =>
+      _writeLine(encodeSharedWorkoutHello(hello));
+
+  @override
+  Future<void> sendConsent(SharedWorkoutConsent consent) =>
+      _writeLine(encodeSharedWorkoutConsent(consent));
+
+  @override
+  Future<void> sendQueue(SharedWorkoutQueue queue) =>
+      _writeLine(encodeSharedWorkoutQueue(queue));
+
+  @override
+  Future<void> sendRevoke() => _writeLine(encodeSharedWorkoutRevoke());
+
+  @override
+  Future<void> sendPresence(SharedWorkoutPresence presence) =>
+      _writeLine(encodeSharedWorkoutPresence(presence));
+
+  @override
+  Future<void> sendCheer(SharedWorkoutCheer cheer) =>
+      _writeLine(encodeSharedWorkoutCheer(cheer));
 
   @override
   Future<void> disconnect({bool emitState = true}) async {
@@ -292,5 +347,7 @@ final class BluetoothSharedWorkoutTransport implements SharedWorkoutTransport {
     await _links.close();
     await _presence.close();
     await _cheers.close();
+    await _controls.close();
+    await _protocolProblems.close();
   }
 }

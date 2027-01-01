@@ -13,8 +13,10 @@ import '../feedback/zen_activity_scope.dart';
 import '../notifications/daily_wisdom_notification_section.dart';
 import '../notifications/daily_wisdom_notification_service.dart';
 import '../tutorial/first_use_tutorial.dart';
+import 'formula_reference_page.dart';
 import 'owner_journal_import_page.dart';
 import 'profile_form.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Settings/edit screen for the local profile, targets, and consent (F-012).
 class ProfileSettingsPage extends StatefulWidget {
@@ -110,6 +112,14 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
     Navigator.of(context).pop();
   }
 
+  void _openFormulaReference() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => const FormulaReferencePage(),
+      ),
+    );
+  }
+
   void _openOwnerImport() {
     final importer = widget.ownerJournalImporter;
     if (importer == null) return;
@@ -138,12 +148,12 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
             'be undone.',
           ),
           actions: [
-            TextButton(
+            ZenTextButton(
               key: const Key('cancel-reset-button'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ZenFilledButton(
               key: const Key('confirm-reset-button'),
               style: FilledButton.styleFrom(
                 backgroundColor: ZenColors.error,
@@ -226,13 +236,35 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              FilledButton(
+              ZenFilledButton(
                 key: const Key('profile-save-button'),
                 onPressed: _busy ? null : _save,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),
                 child: Text(_busy ? 'Saving…' : 'Save changes'),
+              ),
+              const SizedBox(height: 28),
+              const ZenSectionTitle('Formula reference'),
+              const SizedBox(height: 8),
+              Text(
+                'A read-only guide to the rules the app uses for Zen Coins, '
+                'cardio points, strength volume, muscle attribution, the load '
+                'check, weekly bonuses, and the daily quote.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: ZenColors.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ZenOutlinedButton.icon(
+                key: const Key('open-formula-reference'),
+                onPressed: _busy ? null : _openFormulaReference,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.calculate_outlined),
+                label: const Text('How Zen Monkey calculates things'),
               ),
               if (feedback != null) ...[
                 const SizedBox(height: 28),
@@ -301,7 +333,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const Key('profile-replay-tutorial'),
                 onPressed: _busy ? null : _showTutorial,
                 style: OutlinedButton.styleFrom(
@@ -322,7 +354,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
+              ZenOutlinedButton.icon(
                 key: const Key('profile-reset-button'),
                 onPressed: _busy ? null : _confirmReset,
                 style: OutlinedButton.styleFrom(
@@ -348,7 +380,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                       'excluded. The file is not uploaded or bundled.',
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                ZenOutlinedButton.icon(
                   key: const Key('open-owner-import'),
                   onPressed: _busy ? null : _openOwnerImport,
                   style: OutlinedButton.styleFrom(

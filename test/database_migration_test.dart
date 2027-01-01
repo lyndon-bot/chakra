@@ -15,8 +15,8 @@ import 'package:zen_monkey/data/app_database.dart';
 /// `text` column that clashes with Drift's `Table.text`. Instead of modifying
 /// generated code, this helper executes the `fixed_sql` DDL stored in the
 /// committed `zen_monkey_v1.json` / `zen_monkey_v2.json` / `zen_monkey_v3.json` /
-/// `zen_monkey_v4.json` snapshots. The
-/// verifier therefore still compares the migrated database against the real v2
+/// `zen_monkey_v4.json` / `zen_monkey_v5.json` snapshots. The
+/// verifier therefore still compares the migrated database against the real v5
 /// schema snapshot.
 final class _SnapshotSchemaHelper implements SchemaInstantiationHelper {
   _SnapshotSchemaHelper(this._schemas);
@@ -78,7 +78,7 @@ void main() {
   });
 
   test(
-    'schema v1 migrates to v4 preserving data, defaults, and ledger triggers',
+    'schema v1 migrates to v5 preserving data, defaults, and ledger triggers',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
@@ -86,6 +86,7 @@ void main() {
           2: _snapshotStatements('test/drift_schemas/zen_monkey_v2.json'),
           3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
           4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
+          5: _snapshotStatements('test/drift_schemas/zen_monkey_v5.json'),
         }),
       );
       final schema = await verifier.schemaAt(1);
@@ -189,8 +190,8 @@ void main() {
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 4);
-      expect(db.schemaVersion, 4);
+      await verifier.migrateAndValidate(db, 5);
+      expect(db.schemaVersion, 5);
 
       final sleeps = await db.select(db.sleepLogs).get();
       expect(sleeps, hasLength(2));
@@ -298,13 +299,14 @@ void main() {
   );
 
   test(
-    'schema v2 migrates to v4 preserving profile, weight, and owner-import state',
+    'schema v2 migrates to v5 preserving profile, weight, and owner-import state',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
           2: _snapshotStatements('test/drift_schemas/zen_monkey_v2.json'),
           3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
           4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
+          5: _snapshotStatements('test/drift_schemas/zen_monkey_v5.json'),
         }),
       );
       final schema = await verifier.schemaAt(2);
@@ -324,8 +326,8 @@ void main() {
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 4);
-      expect(db.schemaVersion, 4);
+      await verifier.migrateAndValidate(db, 5);
+      expect(db.schemaVersion, 5);
 
       final profiles = await db.select(db.userProfiles).get();
       expect(profiles.map((row) => row.name), ['Synthetic v2 profile']);
@@ -354,12 +356,13 @@ void main() {
   );
 
   test(
-    'schema v3 migrates to v4 adding body-composition columns and checks',
+    'schema v3 migrates to v5 adding body-composition, timing, and rep tables',
     () async {
       final verifier = SchemaVerifier(
         _SnapshotSchemaHelper({
           3: _snapshotStatements('test/drift_schemas/zen_monkey_v3.json'),
           4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
+          5: _snapshotStatements('test/drift_schemas/zen_monkey_v5.json'),
         }),
       );
       final schema = await verifier.schemaAt(3);
@@ -376,8 +379,8 @@ void main() {
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 4);
-      expect(db.schemaVersion, 4);
+      await verifier.migrateAndValidate(db, 5);
+      expect(db.schemaVersion, 5);
 
       final weights = await db.select(db.weightLogs).get();
       expect(weights.single.weightValue, 82.4);
@@ -399,4 +402,209 @@ void main() {
       );
     },
   );
+
+  test('schema v4 migrates to v5 adding set timing and rep timings while '
+      'preserving workout rows', () async {
+    final verifier = SchemaVerifier(
+      _SnapshotSchemaHelper({
+        4: _snapshotStatements('test/drift_schemas/zen_monkey_v4.json'),
+        5: _snapshotStatements('test/drift_schemas/zen_monkey_v5.json'),
+      }),
+    );
+    final schema = await verifier.schemaAt(4);
+    addTearDown(schema.close);
+
+    final when = DateTime.utc(2026, 12, 30, 9).millisecondsSinceEpoch ~/ 1000;
+    final completedAt =
+        DateTime.utc(2026, 12, 30, 9, 30).millisecondsSinceEpoch ~/ 1000;
+    schema.rawDatabase.execute(
+      "INSERT INTO equipment_families (id, display_name_key) "
+      "VALUES ('free_weights', 'equipment.family.free_weights')",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO equipment_subtypes (id, family_id, display_name_key) "
+      "VALUES ('barbell', 'free_weights', 'equipment.subtype.barbell')",
+    );
+    schema.rawDatabase.execute(
+      'INSERT INTO exercise_entries '
+      '(id, source_id, source_name, source_ref, canonical_name_key, '
+      'exercise_class, training_category, movement_pattern, '
+      'primary_equipment_subtype_id, summary_key, technique_summary_key, '
+      'review_state, last_reviewed) '
+      "VALUES ('Barbell_Bench_Press', 'Barbell_Bench_Press', "
+      "'Barbell Bench Press', 'free-exercise-db@a304abf2', "
+      "'exercise.barbell_bench_press', 'compound', 'strength', "
+      "'horizontal_push', 'barbell', "
+      "'wiki.exercise.barbell_bench_press.summary', "
+      "'wiki.exercise.barbell_bench_press.technique', 'reviewed', "
+      "'2026-12-30')",
+    );
+    schema.rawDatabase.execute(
+      'INSERT INTO workout_logs '
+      '(kind, local_date, duration_min, origin, created_at, updated_at) '
+      "VALUES ('strength', '2026-12-30', 45, 'manual', ?, ?)",
+      [when, when],
+    );
+    schema.rawDatabase.execute(
+      'INSERT INTO workout_set_logs '
+      '(workout_log_id, exercise_id, set_index, local_date, reps, '
+      'load_mode, completed_at, origin, created_at, updated_at) '
+      "VALUES (1, 'Barbell_Bench_Press', 0, '2026-12-30', 8, 'none', ?, "
+      "'manual', ?, ?)",
+      [completedAt, when, when],
+    );
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 5);
+    expect(db.schemaVersion, 5);
+
+    final sets = await db.select(db.workoutSetLogs).get();
+    expect(sets, hasLength(1));
+    final preserved = sets.single;
+    expect(preserved.exerciseId, 'Barbell_Bench_Press');
+    expect(preserved.reps, 8);
+    expect(preserved.completedAt?.toUtc(), DateTime.utc(2026, 12, 30, 9, 30));
+    expect(
+      preserved.timingActiveMs,
+      isNull,
+      reason: 'pre-v5 rows migrate without fabricated timing',
+    );
+    expect(preserved.origin, 'manual');
+
+    final sessions = await db.select(db.workoutLogs).get();
+    expect(sessions.single.durationMin, 45);
+
+    // The new rep-timing table starts empty; existing data is not backfilled.
+    expect(await db.select(db.workoutRepTimings).get(), isEmpty);
+
+    // The new >= 0 and completed-only timing checks apply after migration.
+    var threw = false;
+    try {
+      await (db.update(db.workoutSetLogs)
+            ..where((table) => table.id.equals(preserved.id)))
+          .write(const WorkoutSetLogsCompanion(timingActiveMs: Value(-1)));
+    } catch (_) {
+      threw = true;
+    }
+    expect(
+      threw,
+      isTrue,
+      reason: 'timing_active_ms >= 0 CHECK must apply after migration',
+    );
+
+    threw = false;
+    try {
+      await db
+          .into(db.workoutSetLogs)
+          .insert(
+            WorkoutSetLogsCompanion.insert(
+              workoutLogId: 1,
+              exerciseId: 'Barbell_Bench_Press',
+              setIndex: 1,
+              localDate: '2026-12-30',
+              reps: const Value(8),
+              timingActiveMs: const Value(500),
+            ),
+          );
+    } catch (_) {
+      threw = true;
+    }
+    expect(
+      threw,
+      isTrue,
+      reason: 'completed-only timing CHECK must apply after migration',
+    );
+
+    // Valid timing (including recorded zero) and rep rows can be stored.
+    final timedId = await db
+        .into(db.workoutSetLogs)
+        .insert(
+          WorkoutSetLogsCompanion.insert(
+            workoutLogId: 1,
+            exerciseId: 'Barbell_Bench_Press',
+            setIndex: 2,
+            localDate: '2026-12-30',
+            reps: const Value(2),
+            completedAt: Value(DateTime.utc(2026, 12, 30, 9, 35)),
+            timingActiveMs: const Value(0),
+          ),
+        );
+    final timed = await (db.select(
+      db.workoutSetLogs,
+    )..where((table) => table.setIndex.equals(2))).getSingle();
+    expect(timed.timingActiveMs, 0);
+
+    await db
+        .into(db.workoutRepTimings)
+        .insert(
+          WorkoutRepTimingsCompanion.insert(
+            setLogId: timedId,
+            repIndex: 0,
+            activeMs: 0,
+          ),
+        );
+    await db
+        .into(db.workoutRepTimings)
+        .insert(
+          WorkoutRepTimingsCompanion.insert(
+            setLogId: timedId,
+            repIndex: 1,
+            activeMs: 650,
+          ),
+        );
+    final reps = await (db.select(
+      db.workoutRepTimings,
+    )..orderBy([(table) => OrderingTerm.asc(table.repIndex)])).get();
+    expect(reps, hasLength(2));
+    expect(reps.first.activeMs, 0);
+    expect(reps.last.activeMs, 650);
+
+    threw = false;
+    try {
+      await db
+          .into(db.workoutRepTimings)
+          .insert(
+            WorkoutRepTimingsCompanion.insert(
+              setLogId: timedId,
+              repIndex: 0,
+              activeMs: 100,
+            ),
+          );
+    } catch (_) {
+      threw = true;
+    }
+    expect(
+      threw,
+      isTrue,
+      reason: 'unique (set_log_id, rep_index) must apply after migration',
+    );
+
+    threw = false;
+    try {
+      await db
+          .into(db.workoutRepTimings)
+          .insert(
+            WorkoutRepTimingsCompanion.insert(
+              setLogId: timedId,
+              repIndex: 2,
+              activeMs: -1,
+            ),
+          );
+    } catch (_) {
+      threw = true;
+    }
+    expect(
+      threw,
+      isTrue,
+      reason: 'rep active_ms >= 0 CHECK must apply after migration',
+    );
+
+    // Deleting the set cascades to rep rows.
+    await (db.delete(
+      db.workoutSetLogs,
+    )..where((table) => table.id.equals(timedId))).go();
+    expect(await db.select(db.workoutRepTimings).get(), isEmpty);
+  });
 }

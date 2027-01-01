@@ -252,6 +252,48 @@ void validateWorkoutSetDraft(WorkoutSetDraft draft) {
       'A set needs reps or duration.',
     );
   }
+  final timingActiveMs = draft.timingActiveMs;
+  if (timingActiveMs != null && timingActiveMs < 0) {
+    throw const RepositoryInvariantException(
+      'set_timing_invalid',
+      'Active set timing must be non-negative when present.',
+    );
+  }
+  if (timingActiveMs != null && draft.completedAtUtc == null) {
+    throw const RepositoryInvariantException(
+      'set_timing_requires_completion',
+      'Set timing is persisted only for completed sets.',
+    );
+  }
+  for (final rep in draft.repTimings) {
+    if (rep.repIndex < 0 || rep.activeMs < 0) {
+      throw const RepositoryInvariantException(
+        'set_rep_timing_invalid',
+        'Rep timing index and active milliseconds must be non-negative.',
+      );
+    }
+  }
+  if (draft.repTimings.isNotEmpty && draft.completedAtUtc == null) {
+    throw const RepositoryInvariantException(
+      'set_rep_timing_requires_completion',
+      'Rep timing rows are persisted only for completed sets.',
+    );
+  }
+  if (draft.repTimings.isNotEmpty && timingActiveMs == null) {
+    throw const RepositoryInvariantException(
+      'set_rep_timing_requires_timing',
+      'Rep timing rows require active set timing.',
+    );
+  }
+  final repIndexes = <int>{};
+  for (final rep in draft.repTimings) {
+    if (!repIndexes.add(rep.repIndex)) {
+      throw const RepositoryInvariantException(
+        'set_rep_timing_duplicate',
+        'Each rep timing needs a unique rep index.',
+      );
+    }
+  }
   _validateLoad(draft.load, 'set_load_invalid', 'Set');
   validateWorkoutRpe(draft.rpe, code: 'set_rpe_invalid', label: 'Set RPE');
 }

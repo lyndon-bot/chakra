@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../features/visuals/visual_pass_assets.dart';
 import '../theme/zen_tokens.dart';
 import 'exercise_library_data.dart';
 import 'exercise_saves.dart';
@@ -10,6 +10,7 @@ import 'profile_store.dart';
 import 'stage_data.dart';
 import 'taxonomy_data.dart';
 import 'zen_economy.dart';
+import '../theme/zen_buttons.dart';
 
 const _serif = 'serif';
 const _months = [
@@ -320,9 +321,18 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
                 const SizedBox(height: 14),
                 _InfoCard(
                   icon: Icons.menu_book_outlined,
-                  text:
-                      'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a licensed RepDB illustration. Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.',
+                  text: kUse3dVisualPasses
+                      ? 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a 3D-rendered technique illustration (F-036). Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.'
+                      : 'Every exercise has a how-to card; ${library.howTos.values.where((h) => h.steps.isNotEmpty).length} include a written step flow and ${library.howTos.values.where((h) => h.diagram != null).length} include a licensed RepDB illustration. Steps are English reference text; ${library.howTos.values.where((h) => h.hasReviewAuthoredSteps).length} source gaps are review-authored. P1.12 localization and citations remain pending.',
                 ),
+                if (kUse3dVisualPasses) ...[
+                  const SizedBox(height: 14),
+                  const _InfoCard(
+                    icon: Icons.layers_outlined,
+                    text:
+                        'F-036: 3D-rendered avatar, body-atlas, and technique illustrations are shown. Accepted SVG/photo baseline files remain packaged for A/B builds.',
+                  ),
+                ],
                 const SizedBox(height: 14),
                 _SearchField(
                   controller: _searchController,
@@ -960,7 +970,7 @@ class _BodyMapCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _BodyMapView(
-                      baseAsset: 'assets/taxonomy/body_front.svg',
+                      baseAsset: bodyFrontDisplayAsset(),
                       label: 'Front',
                       layers: front,
                       color: family.base,
@@ -969,7 +979,7 @@ class _BodyMapCard extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: _BodyMapView(
-                      baseAsset: 'assets/taxonomy/body_back.svg',
+                      baseAsset: bodyBackDisplayAsset(),
                       label: 'Back',
                       layers: back,
                       color: family.base,
@@ -1037,7 +1047,7 @@ class _BodyMapView extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              SvgPicture.asset(baseAsset, fit: BoxFit.contain),
+              VisualAsset(baseAsset, fit: BoxFit.contain),
               for (final group in layers)
                 Positioned.fill(
                   child: ColorFiltered(
@@ -1045,8 +1055,8 @@ class _BodyMapView extends StatelessWidget {
                       color.withValues(alpha: _alphaForPercent(group.percent)),
                       BlendMode.srcIn,
                     ),
-                    child: SvgPicture.asset(
-                      'assets/taxonomy/layer_${group.id}.svg',
+                    child: VisualAsset(
+                      bodyLayerDisplayAssetForId(group.id),
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -1408,7 +1418,7 @@ class _SaveCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 onPressed: canSave ? onSave : null,
                 icon: const Icon(Icons.bookmark_add_outlined),
                 label: Text(
@@ -1423,7 +1433,7 @@ class _SaveCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (saved != null)
-                TextButton(onPressed: onRemove, child: const Text('Remove')),
+                ZenTextButton(onPressed: onRemove, child: const Text('Remove')),
             ],
           ),
         ],
@@ -1532,7 +1542,7 @@ class _HotSwapCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          OutlinedButton(
+          ZenOutlinedButton(
             onPressed: candidates.isEmpty ? null : onSwap,
             child: const Text('Swap'),
           ),
@@ -2001,7 +2011,7 @@ class _GardenHud extends StatelessWidget {
                         child: SizedBox(
                           width: compact ? 52 : 68,
                           height: compact ? 52 : 68,
-                          child: SvgPicture.asset(stage.asset),
+                          child: AvatarStageArt(stageNumber: stage.number),
                         ),
                       ),
                     ),
@@ -2049,13 +2059,13 @@ class _GardenHud extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                TextButton.icon(
+                ZenTextButton.icon(
                   onPressed: onOpenStages,
                   icon: const Icon(Icons.auto_awesome_outlined, size: 16),
                   label: const Text('Preview all five'),
                 ),
                 const Spacer(),
-                TextButton.icon(
+                ZenTextButton.icon(
                   onPressed: onOpenLedger,
                   icon: const Icon(Icons.receipt_long_outlined, size: 16),
                   label: const Text('Zen ledger'),
@@ -2240,7 +2250,7 @@ class _MonkeyStageTile extends StatelessWidget {
                   child: SizedBox(
                     width: 58,
                     height: 58,
-                    child: SvgPicture.asset(stage.asset),
+                    child: AvatarStageArt(stageNumber: stage.number),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2604,9 +2614,11 @@ class _HowToCard extends StatelessWidget {
               style: _bodySmall,
             ),
             const SizedBox(height: 2),
-            const Text(
-              'Illustration: Exercise data by RepDB (repdb.co).',
-              style: TextStyle(fontSize: 10.5, color: ZenColors.muted),
+            Text(
+              kUse3dVisualPasses
+                  ? 'Illustration: 3D-rendered technique pass (project-generated, F-036); accepted RepDB baseline retained.'
+                  : 'Illustration: Exercise data by RepDB (repdb.co).',
+              style: const TextStyle(fontSize: 10.5, color: ZenColors.muted),
             ),
           ],
           const SizedBox(height: 12),
@@ -2614,7 +2626,7 @@ class _HowToCard extends StatelessWidget {
             const _InfoCard(
               icon: Icons.info_outline_rounded,
               text:
-                  'The reference source has no written steps for this exercise. Use the muscle map and the licensed illustration where one exists.',
+                  'The reference source has no written steps for this exercise. Use the muscle map and the illustration where one exists.',
             )
           else ...[
             const Text('STEP FLOW', style: _eyebrow),
@@ -2675,7 +2687,7 @@ class _DiagramFrame extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: 1,
                 child: Image.asset(
-                  image.asset,
+                  exerciseDiagramDisplayAsset(image.asset),
                   fit: BoxFit.contain,
                   filterQuality: FilterQuality.medium,
                 ),
@@ -2823,7 +2835,7 @@ class _PracticeCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              FilledButton.icon(
+              ZenFilledButton.icon(
                 onPressed: canComplete ? onComplete : null,
                 icon: Icon(
                   completed
@@ -2861,11 +2873,17 @@ class _AttributionNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Text(
-        'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
+        kUse3dVisualPasses
+            ? 'F-036: 3D-rendered avatar, body-atlas, and technique illustrations are project-generated; accepted baseline assets remain packaged. Baseline muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · baseline technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2'
+            : 'Muscle artwork: Ryan Graves, CC BY 4.0, via flutter_body_atlas · Technique illustrations: Exercise data by RepDB (repdb.co) · Steps: free-exercise-db (Unlicense) · Reference mapping: founden-bot/muscle-map 1.2.2',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10, height: 1.35, color: ZenColors.muted),
+        style: const TextStyle(
+          fontSize: 10,
+          height: 1.35,
+          color: ZenColors.muted,
+        ),
       ),
     );
   }

@@ -14,6 +14,7 @@ import 'schema_review_page.dart';
 import 'scoring_proposal_page.dart';
 import 'taxonomy_data.dart';
 import 'wiki_dataset_page.dart';
+import '../theme/zen_buttons.dart';
 
 const _reviewBranch = String.fromEnvironment(
   'REVIEW_BRANCH',
@@ -222,7 +223,7 @@ class _OverviewPage extends StatelessWidget {
           icon: Icons.accessibility_new_rounded,
           title: 'Open exercise library',
           detail:
-              'Browse 897 maps, how-to step guides and licensed movement illustrations, the monkey stage preview, Light/Steady/Hard effort tiers, same-target hot swaps, and Zen Coin practice rewards.',
+              'Browse 897 maps, how-to step guides and movement illustrations, the monkey stage preview, Light/Steady/Hard effort tiers, same-target hot swaps, and Zen Coin practice rewards.',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const ExerciseLibraryPage(),
@@ -1173,7 +1174,7 @@ class _TaxonomyPageState extends State<_TaxonomyPage> {
                     ),
                   ),
                   if (_selectedGroup != null || _query.isNotEmpty)
-                    TextButton(
+                    ZenTextButton(
                       style: TextButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1396,7 +1397,7 @@ class _GroupThumbnail extends StatelessWidget {
                   ],
                 ),
                 actions: [
-                  TextButton(
+                  ZenTextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     child: const Text('Close'),
                   ),
@@ -1837,7 +1838,7 @@ class _AccountCreateView extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: ZenFilledButton(
                 onPressed: onCreate,
                 child: const Text('Create local account'),
               ),
@@ -1916,7 +1917,7 @@ class _AccountSignInView extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: ZenFilledButton(
                 onPressed: onSignIn,
                 child: const Text('Unlock local account'),
               ),
@@ -1945,7 +1946,7 @@ class _ImportProfileAction extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        OutlinedButton.icon(
+        ZenOutlinedButton.icon(
           onPressed: onImport,
           icon: const Icon(Icons.file_open_outlined, size: 18),
           label: const Text('Import local data file'),
@@ -2098,7 +2099,7 @@ class _ProfileView extends StatelessWidget {
                 style: TextStyle(fontSize: 12.5, color: ZenColors.muted),
               ),
             ),
-            TextButton(onPressed: onSignOut, child: const Text('Sign out')),
+            ZenTextButton(onPressed: onSignOut, child: const Text('Sign out')),
           ],
         ),
         const SizedBox(height: 6),
@@ -2152,7 +2153,7 @@ class _ProfileView extends StatelessWidget {
         icon: Icons.accessibility_new_rounded,
         title: 'Open exercise library',
         detail:
-            'Body maps, how-to step guides, licensed diagrams, monkey preview, Zen Coins, training growth, saved tiers, and hot swap for all 897 exercises.',
+            'Body maps, how-to step guides, diagrams, monkey preview, Zen Coins, training growth, saved tiers, and hot swap for all 897 exercises.',
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => ExerciseLibraryPage(

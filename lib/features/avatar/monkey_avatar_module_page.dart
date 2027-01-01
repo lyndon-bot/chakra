@@ -11,6 +11,7 @@ import 'muscle_coverage_image.dart';
 import 'avatar_stage_info.dart';
 import 'avatar_taxonomy_labels.dart';
 import 'monkey_avatar_view.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Standalone review route for the P2.4 avatar module.
 ///
@@ -252,7 +253,7 @@ class MonkeyAvatarModuleView extends StatelessWidget {
               if (onRefresh != null) ...[
                 const SizedBox(height: 16),
                 Center(
-                  child: OutlinedButton.icon(
+                  child: ZenOutlinedButton.icon(
                     key: const Key('avatar-refresh'),
                     onPressed: loading ? null : onRefresh,
                     icon: loading

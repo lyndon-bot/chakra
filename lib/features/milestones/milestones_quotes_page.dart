@@ -8,6 +8,7 @@ import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
 import 'quote_card_view.dart';
 import 'quotes_library_page.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Standalone integration entrypoint for P2.6 milestone and quote cards.
 ///
@@ -217,7 +218,7 @@ class _MilestonesQuotesViewState extends State<MilestonesQuotesView> {
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
+          child: ZenOutlinedButton.icon(
             key: const Key('milestones-browse-quotes'),
             onPressed: () {
               Navigator.of(context).push<void>(
@@ -345,7 +346,7 @@ class _MilestonesQuotesViewState extends State<MilestonesQuotesView> {
                           ),
                         ),
                         if (unseenCount > 0)
-                          TextButton(
+                          ZenTextButton(
                             key: const Key('mark-all-milestones-seen'),
                             onPressed: _markingAll ? null : _markAllSeen,
                             child: const Text('Mark all as seen'),
@@ -524,7 +525,7 @@ class _MilestoneUnlockCard extends StatelessWidget {
             ),
           const SizedBox(height: 12),
           if (!milestone.seen)
-            OutlinedButton.icon(
+            ZenOutlinedButton.icon(
               key: ValueKey<String>('mark-milestone-seen-${milestone.id}'),
               onPressed: onMarkSeen,
               style: OutlinedButton.styleFrom(
@@ -775,7 +776,7 @@ class _ErrorCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
+          ZenOutlinedButton(
             key: retryKey,
             onPressed: onRetry,
             style: OutlinedButton.styleFrom(

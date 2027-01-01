@@ -87,7 +87,7 @@ void main() {
     }
   });
 
-  test('schema v4 creates all tables, indexes, and append-only triggers', () async {
+  test('schema v5 creates all tables, indexes, and append-only triggers', () async {
     final db = _memoryDatabase();
     addTearDown(db.close);
 
@@ -113,6 +113,7 @@ void main() {
         'workout_blocks',
         'workout_block_items',
         'workout_set_logs',
+        'workout_rep_timings',
         'owner_import_entries',
         'zen_transactions',
         'milestones',
@@ -152,7 +153,7 @@ void main() {
       triggers,
       containsAll(['zen_transactions_no_update', 'zen_transactions_no_delete']),
     );
-    expect(db.schemaVersion, 4);
+    expect(db.schemaVersion, 5);
 
     final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(fk.data.values.first, 1);
@@ -163,7 +164,7 @@ void main() {
 
     final snapshot =
         jsonDecode(
-              File('test/drift_schemas/zen_monkey_v4.json').readAsStringSync(),
+              File('test/drift_schemas/zen_monkey_v5.json').readAsStringSync(),
             )
             as Map<String, dynamic>;
     final entities = (snapshot['entities'] as List)
@@ -206,8 +207,12 @@ void main() {
     expect(actualTables, expected['table']);
     expect(actualIndexes, expected['index']);
     expect(actualTriggers, expected['trigger']);
-    expect(actualTables, hasLength(35));
-    expect(actualIndexes, hasLength(28));
+    expect(actualTables, hasLength(36));
+    expect(
+      actualIndexes,
+      hasLength(28),
+      reason: 'rep timings use a table UNIQUE constraint, not a new index',
+    );
     expect(actualTriggers, hasLength(2));
   });
 
@@ -284,6 +289,186 @@ void main() {
     }
     expect(threw, isTrue, reason: 'nutrition quality enum must be checked');
   });
+
+  test('F-027 set timing round-trips and enforces v5 checks', () async {
+    final db = _memoryDatabase();
+    addTearDown(db.close);
+    await _seedTaxonomy(db);
+
+    final workoutId = await db
+        .into(db.workoutLogs)
+        .insert(
+          WorkoutLogsCompanion.insert(
+            kind: 'strength',
+            localDate: '2026-12-31',
+          ),
+        );
+    Future<int> insertSet({
+      int setIndex = 1,
+      DateTime? completedAt,
+      int? timingActiveMs,
+    }) {
+      return db
+          .into(db.workoutSetLogs)
+          .insert(
+            WorkoutSetLogsCompanion.insert(
+              workoutLogId: workoutId,
+              exerciseId: 'Barbell_Bench_Press',
+              setIndex: setIndex,
+              localDate: '2026-12-31',
+              reps: const Value(10),
+              completedAt: Value(completedAt),
+              timingActiveMs: Value(timingActiveMs),
+            ),
+          );
+    }
+
+    final timedId = await insertSet(
+      setIndex: 0,
+      completedAt: DateTime.utc(2026, 12, 31, 10, 5),
+      timingActiveMs: 42000,
+    );
+    final timed = await (db.select(
+      db.workoutSetLogs,
+    )..where((row) => row.id.equals(timedId))).getSingle();
+    expect(timed.timingActiveMs, 42000);
+
+    // Completed zero timing is stored, while untimed rows stay null.
+    final zeroId = await insertSet(
+      setIndex: 2,
+      completedAt: DateTime.utc(2026, 12, 31, 10, 10),
+      timingActiveMs: 0,
+    );
+    final zero = await (db.select(
+      db.workoutSetLogs,
+    )..where((row) => row.id.equals(zeroId))).getSingle();
+    expect(zero.timingActiveMs, 0);
+
+    final legacyId = await insertSet(
+      setIndex: 3,
+      completedAt: DateTime.utc(2026, 12, 31, 10, 15),
+    );
+    final legacy = await (db.select(
+      db.workoutSetLogs,
+    )..where((row) => row.id.equals(legacyId))).getSingle();
+    expect(
+      legacy.timingActiveMs,
+      isNull,
+      reason: 'pre-v5/imported completed rows remain untimed',
+    );
+
+    await insertSet(setIndex: 4);
+    await _expectInsertFails(
+      () => insertSet(
+        setIndex: 5,
+        completedAt: DateTime.utc(2026, 12, 31, 10, 20),
+        timingActiveMs: -1,
+      ),
+      'timing_active_ms must be non-negative',
+    );
+    await _expectInsertFails(
+      () => insertSet(setIndex: 6, timingActiveMs: 500),
+      'incomplete sets must not carry timing',
+    );
+  });
+
+  test(
+    'F-027 rep timings enforce unique indexes, checks, FK, and cascade',
+    () async {
+      final db = _memoryDatabase();
+      addTearDown(db.close);
+      await _seedTaxonomy(db);
+
+      final workoutId = await db
+          .into(db.workoutLogs)
+          .insert(
+            WorkoutLogsCompanion.insert(
+              kind: 'strength',
+              localDate: '2026-12-31',
+            ),
+          );
+      Future<int> insertSet(int setIndex) {
+        return db
+            .into(db.workoutSetLogs)
+            .insert(
+              WorkoutSetLogsCompanion.insert(
+                workoutLogId: workoutId,
+                exerciseId: 'Barbell_Bench_Press',
+                setIndex: setIndex,
+                localDate: '2026-12-31',
+                reps: const Value(2),
+                completedAt: Value(DateTime.utc(2026, 12, 31, 10, 5)),
+                timingActiveMs: const Value(1200),
+              ),
+            );
+      }
+
+      Future<int> insertRep({
+        required int setLogId,
+        required int repIndex,
+        required int activeMs,
+      }) {
+        return db
+            .into(db.workoutRepTimings)
+            .insert(
+              WorkoutRepTimingsCompanion.insert(
+                setLogId: setLogId,
+                repIndex: repIndex,
+                activeMs: activeMs,
+              ),
+            );
+      }
+
+      final setId = await insertSet(0);
+      final otherSetId = await insertSet(1);
+      await insertRep(setLogId: setId, repIndex: 0, activeMs: 500);
+      await insertRep(setLogId: setId, repIndex: 1, activeMs: 300);
+      final saved = await (db.select(
+        db.workoutRepTimings,
+      )..orderBy([(row) => OrderingTerm.asc(row.repIndex)])).get();
+      expect(saved, hasLength(2));
+      expect(saved.first.setLogId, setId);
+      expect(saved.first.repIndex, 0);
+      expect(saved.first.activeMs, 500);
+      expect(saved.last.repIndex, 1);
+      expect(saved.last.activeMs, 300);
+
+      await _expectInsertFails(
+        () => insertRep(setLogId: setId, repIndex: 0, activeMs: 100),
+        'duplicate (set_log_id, rep_index) must be rejected',
+      );
+      await _expectInsertFails(
+        () => insertRep(setLogId: setId, repIndex: -1, activeMs: 100),
+        'rep_index must be non-negative',
+      );
+      await _expectInsertFails(
+        () => insertRep(setLogId: setId, repIndex: 2, activeMs: -1),
+        'active_ms must be non-negative',
+      );
+      await _expectInsertFails(
+        () => insertRep(setLogId: 9999, repIndex: 0, activeMs: 100),
+        'rep timing set FK must reject orphans',
+      );
+
+      // The same rep index is valid for a different set.
+      await insertRep(setLogId: otherSetId, repIndex: 0, activeMs: 650);
+
+      // Deleting a set cascades to its rep rows only.
+      await (db.delete(
+        db.workoutSetLogs,
+      )..where((row) => row.id.equals(setId))).go();
+      final remaining = await db.select(db.workoutRepTimings).get();
+      expect(remaining, hasLength(1));
+      expect(remaining.single.setLogId, otherSetId);
+
+      // Deleting the session cascades through sets to rep rows.
+      await (db.delete(
+        db.workoutLogs,
+      )..where((row) => row.id.equals(workoutId))).go();
+      expect(await db.select(db.workoutSetLogs).get(), isEmpty);
+      expect(await db.select(db.workoutRepTimings).get(), isEmpty);
+    },
+  );
 
   test(
     'foreign keys, enum checks, contribution weights, and append-only ledger',
@@ -477,7 +662,11 @@ void main() {
       throwsA(isA<StateError>()),
     );
     await expectLater(
-      db.migration.onUpgrade(Migrator(db), 4, 5),
+      db.migration.onUpgrade(Migrator(db), 5, 6),
+      throwsA(isA<StateError>()),
+    );
+    await expectLater(
+      db.migration.onUpgrade(Migrator(db), 5, 4),
       throwsA(isA<StateError>()),
     );
   });

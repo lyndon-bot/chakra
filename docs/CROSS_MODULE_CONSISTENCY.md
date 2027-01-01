@@ -31,14 +31,25 @@
 - No schema change is required by the approved interactions; no network/permission beyond F-022's
   declared local notification + existing B-011 Bluetooth permissions.
 
+## Post-1.2.0 bundle implemented on develop (Tester review pending)
+
+- **F-027 automatic set/rep timing persistence** — schema v5; explicit Start set + optional Mark
+  rep; foreground-active monotonic timing; manual F-030 stopwatch remains independent. Storage-only
+  for now; no timing analytics metric/aggregate until approved.
+- **F-031 shared exercise/machine dual mode** — protocol v2 with both-phone explicit consent
+  before any field flows; host queue + per-person active-item/latest-set summary; leave revokes
+  and clears in-memory partner data. B-011 physical check reported passed; final two-device UAT
+  still needs evidence. Equipment-aware per-item counts are unavailable in local set rows.
+- **F-032 startup quote/loading screen** — real local quote view while the profile gate loads;
+  honest empty/error fallback and reduced motion; no artificial delay. B-012 still needs final
+  device cold-start measurement; pre-`runApp` seeding is unchanged.
+- **F-034 preferences-only read-only formula/explain mode** — read-only formula reference in
+  Profile & settings, sourced from live domain helpers; no edit/debug/raw-dump actions. English
+  copy only for now; legal/native-Spanish gates remain.
+
 ## Deferred/gated (not claimed consistent until implemented)
 
-- **F-027 automatic set/rep timing persistence** — schema/timing contract; manual F-030 stopwatch
-  is intentionally not automatic timing capture.
-- **F-031 shared exercise/machine dual mode** — awaits B-011 physical two-phone check/consent.
-- **F-032 startup quote/loading screen** — awaits B-012 startup confirmation.
-- **F-034 preferences-only read-only formula/explain mode** — needs owner approval of exact fields/
-  formulas and stability confirmation.
 - F-024 final Gym Mode gap review (Phase 8A core is in place).
 - F-028 legal/Exercise Scientist/ES copy review; F-022 P1.8 legal/credits/ES review; actual
   08:00 delivery/tap/reboot QA items.
+- P1.8 quote legal/credits/ES review and final owner-phone/startup checks (B-012).

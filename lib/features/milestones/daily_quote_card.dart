@@ -10,9 +10,11 @@ import 'package:flutter/material.dart';
 
 import '../../data/repositories/local_day.dart';
 import '../../data/repositories/quote_repository.dart';
+import '../../domain/milestones/quote_day_index.dart';
 import '../../domain/milestones/quote_release_gates.dart';
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Home dashboard daily reflection card.
 class DailyQuoteCard extends StatefulWidget {
@@ -50,13 +52,9 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
     final textTheme = Theme.of(context).textTheme;
     final now = widget.localDayService.nowUtc();
     final today = widget.localDayService.localDateAt(now);
-    final dayIndex =
-        DateTime.utc(
-          today.year,
-          today.month,
-          today.day,
-        ).millisecondsSinceEpoch ~/
-        Duration.millisecondsPerDay;
+    final dayIndex = localCalendarDayIndex(
+      DateTime(today.year, today.month, today.day),
+    );
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return Column(
@@ -66,7 +64,7 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
           'Daily reflection',
           trailing: widget.onBrowseAll == null
               ? null
-              : TextButton.icon(
+              : ZenTextButton.icon(
                   key: const ValueKey('daily-quote-browse'),
                   onPressed: widget.onBrowseAll,
                   icon: const Icon(Icons.library_books_outlined, size: 17),
@@ -121,9 +119,10 @@ class _DailyQuoteCardState extends State<DailyQuoteCard> {
                     'seed it locally.',
               );
             }
-            final index =
-                ((dayIndex + _offset) % quotes.length + quotes.length) %
-                quotes.length;
+            final index = dailyQuoteIndexForDay(
+              dayIndex: dayIndex + _offset,
+              quoteCount: quotes.length,
+            );
             final quote = quotes[index];
             return AnimatedSwitcher(
               duration: reduceMotion
@@ -295,7 +294,7 @@ class _DailyQuoteBody extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      TextButton.icon(
+                      ZenTextButton.icon(
                         key: const ValueKey('daily-quote-commentary'),
                         onPressed: onToggleCommentary,
                         style: TextButton.styleFrom(

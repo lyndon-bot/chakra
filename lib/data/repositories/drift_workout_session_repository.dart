@@ -1,10 +1,12 @@
 /// Drift-backed workout session and completed-set repository.
 ///
-/// Sessions and sets are explicit local actions over schema v2
-/// `workout_logs` / `workout_set_logs`. Actuals are stored as entered and are
-/// never reconstructed from targets. Imported rows keep their origin and are
-/// not excluded or rewarded here; the economy domain owns that decision. No
-/// coin/milestone/streak or analytics calculation runs in this repository.
+/// Sessions and sets are explicit local actions over schema v5
+/// `workout_logs` / `workout_set_logs` / `workout_rep_timings`. Actuals are
+/// stored as entered and are never reconstructed from targets. Imported rows
+/// keep their origin and are not excluded or rewarded here; the economy domain
+/// owns that decision. No coin/milestone/streak or analytics calculation runs
+/// in this repository. Automatic set timing is stored only for completed new
+/// sets; updates preserve existing timing and clear it when made incomplete.
 library;
 
 import 'package:drift/drift.dart';
@@ -85,13 +87,13 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
         loadMode: preferredLoadMode,
         excludeSessionId: excludeSessionId,
       );
-      if (preferred != null) return _setFromRow(preferred);
+      if (preferred != null) return _readSetWithRepTimings(preferred);
     }
     final fallback = await _latestCompletedSetRow(
       exerciseId: exerciseId,
       excludeSessionId: excludeSessionId,
     );
-    return fallback == null ? null : _setFromRow(fallback);
+    return fallback == null ? null : _readSetWithRepTimings(fallback);
   }
 
   Future<db.WorkoutSetLog?> _latestCompletedSetRow({
@@ -237,28 +239,44 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
     );
     final load = loadToColumns(draft.load);
     final now = _localDay.nowUtc().toUtc();
-    return _database
-        .into(_database.workoutSetLogs)
-        .insert(
-          db.WorkoutSetLogsCompanion.insert(
-            workoutLogId: draft.workoutLogId,
-            blockItemId: Value(draft.blockItemId),
-            roundIndex: Value(draft.roundIndex),
-            exerciseId: draft.exerciseId,
-            setIndex: draft.setIndex,
-            localDate: draft.localDate.iso8601,
-            reps: Value(draft.reps),
-            durationSeconds: Value(draft.durationSeconds),
-            loadMode: Value(load.mode),
-            loadValue: Value(load.value),
-            loadUnit: Value(load.unit),
-            rpe: Value(draft.rpe),
-            completedAt: Value(draft.completedAtUtc?.toUtc()),
-            origin: Value(recordOriginToken(draft.origin)),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-          ),
-        );
+    final repTimings = _repTimingsToPersist(draft);
+    return _database.transaction(() async {
+      final setId = await _database
+          .into(_database.workoutSetLogs)
+          .insert(
+            db.WorkoutSetLogsCompanion.insert(
+              workoutLogId: draft.workoutLogId,
+              blockItemId: Value(draft.blockItemId),
+              roundIndex: Value(draft.roundIndex),
+              exerciseId: draft.exerciseId,
+              setIndex: draft.setIndex,
+              localDate: draft.localDate.iso8601,
+              reps: Value(draft.reps),
+              durationSeconds: Value(draft.durationSeconds),
+              loadMode: Value(load.mode),
+              loadValue: Value(load.value),
+              loadUnit: Value(load.unit),
+              rpe: Value(draft.rpe),
+              completedAt: Value(draft.completedAtUtc?.toUtc()),
+              timingActiveMs: Value(draft.timingActiveMs),
+              origin: Value(recordOriginToken(draft.origin)),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+      for (final timing in repTimings) {
+        await _database
+            .into(_database.workoutRepTimings)
+            .insert(
+              db.WorkoutRepTimingsCompanion.insert(
+                setLogId: setId,
+                repIndex: timing.repIndex,
+                activeMs: timing.activeMs,
+              ),
+            );
+      }
+      return setId;
+    });
   }
 
   @override
@@ -283,27 +301,52 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
     );
     final load = loadToColumns(draft.load);
     final now = _localDay.nowUtc().toUtc();
-    await (_database.update(
-      _database.workoutSetLogs,
-    )..where((table) => table.id.equals(setId))).write(
-      db.WorkoutSetLogsCompanion(
-        workoutLogId: Value(draft.workoutLogId),
-        blockItemId: Value(draft.blockItemId),
-        roundIndex: Value(draft.roundIndex),
-        exerciseId: Value(draft.exerciseId),
-        setIndex: Value(draft.setIndex),
-        localDate: Value(draft.localDate.iso8601),
-        reps: Value(draft.reps),
-        durationSeconds: Value(draft.durationSeconds),
-        loadMode: Value(load.mode),
-        loadValue: Value(load.value),
-        loadUnit: Value(load.unit),
-        rpe: Value(draft.rpe),
-        completedAt: Value(draft.completedAtUtc?.toUtc()),
-        origin: Value(recordOriginToken(draft.origin)),
-        updatedAt: Value(now),
-      ),
-    );
+    final clearsTiming = draft.completedAtUtc == null;
+    // F-027 invariant: stored rep rows must match the saved rep count. Editing
+    // reps on a completed set preserves timing but removes rep rows when they
+    // would no longer match; repeat edits with the same count are preserved.
+    final existingRepRows = await (_database.select(
+      _database.workoutRepTimings,
+    )..where((table) => table.setLogId.equals(setId))).get();
+    final keepsRepRows =
+        !clearsTiming &&
+        draft.reps != null &&
+        draft.reps == existing.reps &&
+        existingRepRows.length == draft.reps;
+    await _database.transaction(() async {
+      await (_database.update(
+        _database.workoutSetLogs,
+      )..where((table) => table.id.equals(setId))).write(
+        db.WorkoutSetLogsCompanion(
+          workoutLogId: Value(draft.workoutLogId),
+          blockItemId: Value(draft.blockItemId),
+          roundIndex: Value(draft.roundIndex),
+          exerciseId: Value(draft.exerciseId),
+          setIndex: Value(draft.setIndex),
+          localDate: Value(draft.localDate.iso8601),
+          reps: Value(draft.reps),
+          durationSeconds: Value(draft.durationSeconds),
+          loadMode: Value(load.mode),
+          loadValue: Value(load.value),
+          loadUnit: Value(load.unit),
+          rpe: Value(draft.rpe),
+          completedAt: Value(draft.completedAtUtc?.toUtc()),
+          // Updates never create or replace automatic timing: a completed
+          // update leaves the stored value untouched, while an incomplete
+          // update clears it. Existing incomplete sets stay untimed.
+          timingActiveMs: clearsTiming
+              ? const Value<int?>(null)
+              : const Value<int?>.absent(),
+          origin: Value(recordOriginToken(draft.origin)),
+          updatedAt: Value(now),
+        ),
+      );
+      if (!keepsRepRows) {
+        await (_database.delete(
+          _database.workoutRepTimings,
+        )..where((table) => table.setLogId.equals(setId))).go();
+      }
+    });
   }
 
   @override
@@ -346,17 +389,35 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
           _database.workoutLogs.id,
         ),
       ),
+      leftOuterJoin(
+        _database.workoutRepTimings,
+        _database.workoutRepTimings.setLogId.equalsExp(
+          _database.workoutSetLogs.id,
+        ),
+      ),
     ])..where(_database.workoutLogs.id.equals(sessionId));
   }
 
   WorkoutSessionDetail? _detailFromRows(List<TypedResult> rows) {
     if (rows.isEmpty) return null;
     final sessionRow = rows.first.readTable(_database.workoutLogs);
-    final sets = <WorkoutSet>[];
+    final setRows = <int, db.WorkoutSetLog>{};
+    final repsBySet = <int, List<WorkoutSetRepTiming>>{};
     for (final row in rows) {
       final setRow = row.readTableOrNull(_database.workoutSetLogs);
-      if (setRow != null) sets.add(_setFromRow(setRow));
+      if (setRow == null) continue;
+      setRows.putIfAbsent(setRow.id, () => setRow);
+      final repRow = row.readTableOrNull(_database.workoutRepTimings);
+      if (repRow != null) {
+        repsBySet
+            .putIfAbsent(setRow.id, () => [])
+            .add(_repTimingFromRow(repRow));
+      }
     }
+    final sets = [
+      for (final row in setRows.values)
+        _setFromRow(row, repTimings: repsBySet[row.id] ?? const []),
+    ];
     sets.sort(_compareSets);
     return WorkoutSessionDetail(
       session: _sessionFromRow(sessionRow),
@@ -383,7 +444,48 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
     );
   }
 
-  WorkoutSet _setFromRow(db.WorkoutSetLog row) {
+  Future<WorkoutSet> _readSetWithRepTimings(db.WorkoutSetLog row) async {
+    final repRows =
+        await (_database.select(_database.workoutRepTimings)
+              ..where((table) => table.setLogId.equals(row.id))
+              ..orderBy([(table) => OrderingTerm.asc(table.repIndex)]))
+            .get();
+    return _setFromRow(
+      row,
+      repTimings: [for (final rep in repRows) _repTimingFromRow(rep)],
+    );
+  }
+
+  WorkoutSetRepTiming _repTimingFromRow(db.WorkoutRepTiming row) {
+    return WorkoutSetRepTiming(
+      id: row.id,
+      setLogId: row.setLogId,
+      repIndex: row.repIndex,
+      activeMs: row.activeMs,
+    );
+  }
+
+  /// Rep rows are stored only for a completed new set whose timing was
+  /// started, whose saved reps are positive, and whose mark count equals reps.
+  /// A mismatch or missing reps keeps set timing but omits every rep row.
+  List<WorkoutRepTimingDraft> _repTimingsToPersist(WorkoutSetDraft draft) {
+    final reps = draft.reps;
+    if (draft.completedAtUtc == null ||
+        draft.timingActiveMs == null ||
+        reps == null ||
+        reps <= 0 ||
+        draft.repTimings.length != reps) {
+      return const [];
+    }
+    return draft.repTimings;
+  }
+
+  WorkoutSet _setFromRow(
+    db.WorkoutSetLog row, {
+    List<WorkoutSetRepTiming> repTimings = const [],
+  }) {
+    final sortedReps = [...repTimings]
+      ..sort((a, b) => a.repIndex.compareTo(b.repIndex));
     return WorkoutSet(
       id: row.id,
       workoutLogId: row.workoutLogId,
@@ -404,6 +506,8 @@ final class DriftWorkoutSessionRepository implements WorkoutSessionRepository {
       origin: parseRecordOrigin(row.origin),
       createdAtUtc: row.createdAt.toUtc(),
       updatedAtUtc: row.updatedAt.toUtc(),
+      timingActiveMs: row.timingActiveMs,
+      repTimings: List.unmodifiable(sortedReps),
     );
   }
 

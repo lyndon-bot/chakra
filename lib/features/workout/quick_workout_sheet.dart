@@ -17,6 +17,7 @@ import 'exercise_library_page.dart';
 import 'quick_workout.dart';
 import 'quick_workout_copy.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Returns the bottom-sheet animation style for the quick planner.
 ///
@@ -426,7 +427,7 @@ class _QuickWorkoutSheetState extends State<QuickWorkoutSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FilledButton(
+              ZenFilledButton(
                 key: const ValueKey('workout.quick.start'),
                 onPressed: hasSelection ? _start : null,
                 style: FilledButton.styleFrom(
@@ -447,7 +448,7 @@ class _QuickWorkoutSheetState extends State<QuickWorkoutSheet> {
                 ),
               ],
               const SizedBox(height: 2),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: const ValueKey('workout.quick.start_empty'),
                 onPressed: widget.onStartEmpty,
                 style: TextButton.styleFrom(

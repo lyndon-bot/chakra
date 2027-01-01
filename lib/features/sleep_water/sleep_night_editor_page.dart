@@ -12,6 +12,7 @@ import '../../theme/zen_tokens.dart';
 import '../feedback/zen_activity_scope.dart';
 import 'sleep_water_format.dart';
 import 'sleep_water_widgets.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Full-screen sleep-night editor opened from the sleep/water module.
 ///
@@ -264,12 +265,12 @@ class _SleepNightEditorPageState extends State<SleepNightEditorPage> {
             'undone.',
           ),
           actions: [
-            TextButton(
+            ZenTextButton(
               key: const Key('sleep-delete-cancel'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ZenFilledButton(
               key: const Key('sleep-delete-confirm'),
               style: FilledButton.styleFrom(
                 backgroundColor: ZenColors.error,
@@ -341,7 +342,7 @@ class _SleepNightEditorPageState extends State<SleepNightEditorPage> {
                     const SizedBox(height: 6),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: OutlinedButton.icon(
+                      child: ZenOutlinedButton.icon(
                         key: const Key('sleep-wake-date'),
                         onPressed: _saving ? null : _pickWakeDate,
                         icon: const Icon(Icons.calendar_today_outlined),
@@ -524,7 +525,7 @@ class _SleepNightEditorPageState extends State<SleepNightEditorPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              FilledButton(
+              ZenFilledButton(
                 key: const Key('sleep-save'),
                 onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
@@ -540,7 +541,7 @@ class _SleepNightEditorPageState extends State<SleepNightEditorPage> {
               ),
               if (editing) ...[
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                ZenOutlinedButton.icon(
                   key: const Key('sleep-delete'),
                   onPressed: _saving ? null : _confirmDelete,
                   style: OutlinedButton.styleFrom(

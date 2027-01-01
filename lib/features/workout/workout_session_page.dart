@@ -32,6 +32,7 @@ import 'widgets/workout_block_widgets.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_format.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Creates or opens a workout session.
 class WorkoutSessionPage extends StatefulWidget {
@@ -439,6 +440,11 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
       rpe: set.rpe,
       completedAtUtc: set.completedAtUtc,
       origin: set.origin,
+      timingActiveMs: set.timingActiveMs,
+      repTimings: [
+        for (final rep in set.repTimings)
+          WorkoutRepTimingDraft(repIndex: rep.repIndex, activeMs: rep.activeMs),
+      ],
     );
     try {
       await widget.sessionRepository.deleteSet(set.id);
@@ -570,7 +576,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
                         ),
                         if (!structured) ...[
                           const SizedBox(height: 6),
-                          OutlinedButton.icon(
+                          ZenOutlinedButton.icon(
                             key: ValueKey(
                               'workout.session.log_planned.${block.items[index].id}',
                             ),
@@ -632,7 +638,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         .toList(growable: false);
     final existing = roundSets.isEmpty ? null : roundSets.first;
     final completed = existing?.isCompleted ?? false;
-    return OutlinedButton.icon(
+    return ZenOutlinedButton.icon(
       key: ValueKey('workout.session.log_planned.${item.id}.round.$round'),
       onPressed: () => _openSetEditor(
         existingSet: existing,
@@ -916,7 +922,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
             const SizedBox(height: 8),
           ],
         const SizedBox(height: 8),
-        OutlinedButton.icon(
+        ZenOutlinedButton.icon(
           key: const ValueKey('workout.session.add_set'),
           onPressed: () => _openSetEditor(
             suggestedSetIndex: _nextSetIndex(sets, adHocOnly: true),
@@ -1331,7 +1337,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: FilledButton.icon(
+          child: ZenFilledButton.icon(
             key: const ValueKey('workout.session.finish'),
             onPressed: _saving ? null : _finish,
             style: FilledButton.styleFrom(
@@ -1374,7 +1380,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
         ),
         actions: [
           if (_createdHere && !_loading && _sessionId != null)
-            TextButton(
+            ZenTextButton(
               key: const ValueKey('workout.session.discard'),
               onPressed: _discardSession,
               child: Text(vocab.text('workout.session.discard', locale)),
@@ -1543,7 +1549,7 @@ class _WorkoutSessionPageState extends State<WorkoutSessionPage> {
                 const SizedBox(height: 12),
                 _buildPlanAndSetsStream(context),
                 const SizedBox(height: 16),
-                FilledButton(
+                ZenFilledButton(
                   key: const ValueKey('workout.session.finish'),
                   onPressed: _saving ? null : _finish,
                   child: Text(vocab.text('workout.session.finish', locale)),
@@ -1760,7 +1766,7 @@ class _FocusRestPill extends StatelessWidget {
               size: 18,
             ),
           ),
-          TextButton(
+          ZenTextButton(
             key: const ValueKey('workout.rest.stop'),
             onPressed: onStop,
             style: TextButton.styleFrom(
@@ -2085,7 +2091,7 @@ class _OwnerImportEntryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: ValueKey('workout.owner.remap.${entry.id}'),
                 onPressed: remapping ? null : () => onRemap(entry),
                 icon: const Icon(Icons.swap_horiz, size: 18),
@@ -2144,7 +2150,7 @@ class _OwnerImportEntryCard extends StatelessWidget {
                       locale: locale,
                     ),
                     const SizedBox(height: 4),
-                    OutlinedButton.icon(
+                    ZenOutlinedButton.icon(
                       key: ValueKey('workout.owner.body.${entry.id}'),
                       onPressed: () {
                         Navigator.of(context).push<void>(

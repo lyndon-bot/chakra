@@ -1398,6 +1398,92 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — F-036 final review candidate and bundle decision
+
+- [F-036] Final copy/localization fixes (`9d4bb2a`): Spanish F-036 credits now say
+  “Renders 3D generados por el proyecto”; production how-to position labels localize
+  Position/Hold (Air Bike, Cat Stretch, etc.); unreachable licensed-illustration fallback wording
+  removed; regression tests added for Spanish labels and credits. Tester confirmed both defects
+  resolved and PASS stands. CI review workflow `53116536392` succeeded; final pre-release
+  `review-9d4bb2a` = 99,650,520 bytes, SHA-256 `62a6d0ce…`. Clean full-app review build
+  `bce5dc1c…` (118,841,468 bytes) installed on emulator-5558; idle WebP animation verified.
+- [Owner decision 2027-01-01] Chose to bundle F-036 with the remaining approved features
+  F-034/F-027/F-032/F-031 before the next production release. No F-036 production tag/release
+  now; the next bundled release will require its own fresh review candidate/pre-release and
+  explicit release approval. — Approver + Router
+
+---
+
+## 2027-01-01 — Post-1.2.0 bundle implementation (F-027/F-031/F-032/F-034)
+
+- [Planner memo] Read-only decision memo covered F-027/F-031/F-032/F-034 field, timing, boot,
+  consent, and privacy gates. It flagged that D-64 approved the four features but not exact F-027
+  start/rep semantics or F-031 shared fields; the Router asked the owner and received explicit
+  choices (D-69/D-70). Minimum UAT/evidence and open B-012/P1.8/F-028 legal gates were recorded.
+- [F-032] Implemented real-boot quote loading view while the profile gate loads, using the seeded
+  local library, deterministic day index, attribution/license/P1.8 copy, honest empty/error
+  fallback, reduced motion, and no artificial delay or profile blocking. Extracted shared quote
+  day-index helper. Coder full suite 923 passed; merged with F-034, targeted 23 passed.
+- [F-034] Implemented preferences-only read-only formula reference covering the seven D-64
+  fields from live domain helpers (D-07/D-50, cardio, M-WRK-04, muscle attribution, F-028,
+  streak, quote index), with no edit/debug/raw-dump controls. Coder full suite 924 passed;
+  merged with F-032. English-only page copy; F-028/P1.8 legal/ES gates remain.
+- [F-027] Implemented schema v5 automatic set timing after owner chose explicit Start set +
+  optional Mark rep: monotonic foreground-active `timing_active_ms` on completed new sets,
+  optional `workout_rep_timings` rows when mark count matches reps, no app-kill resume, edits
+  never create timing, F-030 manual stopwatch independent, analytics source exposure only.
+  Coder full suite 937 passed; generated final v5 snapshot (36 tables/28 named indexes/2
+  triggers), v1/v2/v3/v4 -> v5 migration tests.
+- [F-031] Implemented protocol v2 shared room after owner chose host-owned queue + latest set:
+  hello/role/version handshake, both-phone explicit consent before any field, canonical queue
+  (cap 20) with optional equipment, active-item set counts and latest reps/load/RPE, host queue
+  control/guest read-only, strict v1/unknown/malformed rejection, immediate revoke/stop-sharing,
+  in-memory-only partner state, no new permissions/schema/network. Coder full suite 926 passed.
+  Limitation: local set rows have no equipment field, so per-item counts match by canonical
+  exercise ID; equipment-aware counts would need later schema/contract work.
+- [Integration] Merged F-032/F-034/F-031/F-027 into develop (merge commits `041438d`/`32ba98d`/
+  `cbfaf74`/`c5feb66`). `flutter analyze` clean; integrated full suite **974 tests passed**.
+  Tester review, two-device F-031 UAT, F-032 boot timing measurement, release-candidate build,
+  and review pre-release remain. No production tag/main push.
+
+---
+
+## 2027-01-01 — Tester bundle review and F-031 malformed-input fix
+
+- [Tester review, bundle 173667a] F-027, F-032, F-034, F-036 and integration/v1.2.1
+  isolation PASS; F-031 had one blocking malformed-input defect (B-018): malformed
+  `monkeyStage` could throw through `toInt()`, and session summaries accepted
+  `completedSets > totalSets`. Targeted 129 tests passed; full suite 974 evidence inspected.
+  Non-blocking F-027 nuance: editing reps on a completed set originally preserved rep rows whose
+  count no longer matched saved reps.
+- [B-018 fixed] Shared protocol now validates finite whole 1–5 stage, rejects
+  `completedSets > totalSets`, and wraps decode in a catch-all for untrusted Bluetooth input;
+  malformed raw JSON tests added. F-027 updateSet now preserves timing/rep rows only while the
+  saved reps still match the stored rep-row count; changing reps preserves timing but clears
+  mismatched rep rows. Targeted protocol/page and repository tests pass; Tester re-check and
+  final full-suite rerun pending.
+
+---
+
+## 2027-01-01 — Bundle Tester sign-off, device UAT, and B-018 closure
+
+- [Tester final, `dba899e`] F-027/F-031/F-032/F-034/F-036 PASS after B-018 fixes; B-018 marked
+  done. Tester confirmed finite/whole 1–5 monkeyStage, completedSets ≤ totalSets, catch-all
+  decode fail-closed behavior, and the F-027 rep-edit invariant. Analyzer clean; targeted 29/29
+  passed; full suite 974 passed (Tester independently inspected and ran).
+- [Device UAT, review build] `1.3.0+18` review build installed on review emulators 5558/5560:
+  v4→v5 DB migration on 5558 confirmed schema 5 and 36 tables; F-027 saved set
+  `3/4 Sit-Up` with timing_active_ms 12602 and rep rows 1258/990; F-034 read-only page opened;
+  Bluetooth pairing (host/guest) completed protocol-v2 hello/consent, host queue, guest
+  read-only queue, partner active-item count/latest-set summary, and Stop sharing clearing the
+  room. Screenshots and DB notes are local under private/review/bundle-1.3.0. No production
+  release or main push.
+- [Release handoff] Final reviewed code commit is `dba899e`; fresh review pre-release and live
+  final-build installation are next. Owner production release approval remains required; B-012
+  startup/phone confirmation and P1.8/F-028 legal/ES gates remain open.
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

@@ -107,4 +107,21 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('Spanish F-036 credit uses final project-generated wording', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: CreditsPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('credits-locale-es')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pases visuales 3D (F-036)'), findsOneWidget);
+    expect(
+      find.textContaining('Renders 3D generados por el proyecto'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Propuesta de revisión generada por el proyecto'),
+      findsNothing,
+    );
+  });
 }

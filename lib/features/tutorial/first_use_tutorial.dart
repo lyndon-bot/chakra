@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../animations/zen_animation_package.dart';
+import '../animations/zen_frame_animation.dart';
 import 'first_use_tutorial_steps.dart';
+import '../../theme/zen_buttons.dart';
 
 export 'first_use_tutorial_steps.dart';
 
@@ -231,6 +235,39 @@ class _TutorialTopBarState extends State<_TutorialTopBar> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
+          if (widget.stepIndex == 0) ...[
+            const SizedBox(height: 2),
+            Semantics(
+              container: true,
+              label: 'Swipe down to close',
+              child: ExcludeSemantics(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: ZenColors.focusCanvas,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: ZenColors.shadow,
+                        blurRadius: 10,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Transform.rotate(
+                    angle: math.pi / 2,
+                    child: const ZenFrameAnimation(
+                      key: Key('first-use-tutorial-coach-swipe'),
+                      package: zenGestureSwipeAnimation,
+                      size: 28,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 2),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
@@ -258,7 +295,7 @@ class _TutorialTopBarState extends State<_TutorialTopBar> {
                     ),
                   ),
                 ),
-                TextButton(
+                ZenTextButton(
                   key: const Key('first-use-tutorial-skip'),
                   onPressed: widget.onSkip,
                   style: TextButton.styleFrom(
@@ -492,6 +529,15 @@ class _TrainingVisual extends StatelessWidget {
                 size: 42,
                 color: ZenColors.brandDeep,
               ),
+              Positioned(
+                right: -4,
+                bottom: -4,
+                child: const ZenFrameAnimation(
+                  key: Key('first-use-tutorial-coach-tap'),
+                  package: zenGestureTapAnimation,
+                  size: 42,
+                ),
+              ),
             ],
           ),
         ),
@@ -647,7 +693,7 @@ class _TutorialFooter extends StatelessWidget {
         spacing: 12,
         overflowSpacing: 8,
         children: [
-          OutlinedButton(
+          ZenOutlinedButton(
             key: const Key('first-use-tutorial-back'),
             onPressed: onBack,
             style: OutlinedButton.styleFrom(
@@ -656,7 +702,7 @@ class _TutorialFooter extends StatelessWidget {
             ),
             child: const Text('Back'),
           ),
-          FilledButton(
+          ZenFilledButton(
             key: Key(
               isLast ? 'first-use-tutorial-begin' : 'first-use-tutorial-next',
             ),

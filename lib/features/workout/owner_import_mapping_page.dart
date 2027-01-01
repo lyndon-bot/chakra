@@ -17,6 +17,7 @@ import 'exercise_library_page.dart';
 import 'widgets/workout_block_widgets.dart';
 import 'widgets/workout_widgets.dart';
 import 'workout_vocabulary.dart';
+import '../../theme/zen_buttons.dart';
 
 /// Lists unique imported source exercises and lets the owner remap them.
 class OwnerImportMappingPage extends StatefulWidget {
@@ -299,7 +300,7 @@ class _MappingSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton.icon(
+              ZenTextButton.icon(
                 key: ValueKey('workout.mapping.remap.${summary.nameKey}'),
                 onPressed: remapping ? null : () => onRemap(summary),
                 icon: const Icon(Icons.swap_horiz, size: 18),
@@ -358,7 +359,7 @@ class _MappingSummaryCard extends StatelessWidget {
                       locale: locale,
                     ),
                     const SizedBox(height: 4),
-                    OutlinedButton.icon(
+                    ZenOutlinedButton.icon(
                       key: ValueKey('workout.mapping.body.${summary.nameKey}'),
                       onPressed: () {
                         Navigator.of(context).push<void>(
