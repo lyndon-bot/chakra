@@ -8,6 +8,8 @@ import '../../domain/economy/zen_coin_rules.dart';
 import '../../domain/economy/zen_economy_service.dart';
 import '../../theme/zen_animations.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_animation_package.dart';
+import '../animations/zen_frame_animation.dart';
 import '../../theme/zen_widgets.dart';
 import 'economy_format.dart';
 
@@ -308,6 +310,11 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
               'Your local, append-only coin ledger. Rewards come only from '
               'new in-app events; imported or starter history never earns '
               'coins, streaks, or weekly bonuses.',
+          trailing: ZenFrameAnimation(
+            key: Key('economy-chakra-idle-glow'),
+            package: zenChakraIdleGlowAnimation,
+            size: 44,
+          ),
         ),
         const SizedBox(height: 16),
         _BalanceCard(balance: scoreboard.balance, scoreboard: scoreboard),

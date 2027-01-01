@@ -1,0 +1,15 @@
+{
+  "name": "gesture_swipe",
+  "frames": 16,
+  "size": [
+    256,
+    256
+  ],
+  "suggested_fps": 16,
+  "loop": true,
+  "transparent": true,
+  "semantics": {
+    "use": "tutorial coach-mark 'swipe' indicator"
+  },
+  "respects_reduced_motion": "show f0000 statically"
+}

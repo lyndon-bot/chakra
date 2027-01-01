@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 
 import '../../domain/economy/zen_economy_service.dart';
 import '../../theme/zen_tokens.dart';
+import '../animations/zen_animation_package.dart';
+import '../animations/zen_frame_animation.dart';
 import 'feedback_service.dart';
 
 enum _NoticeKind { logged, reward }
@@ -236,11 +238,7 @@ class _NoticeCard extends StatelessWidget {
             _NoticeKind.logged => Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 22,
-                  color: ZenColors.success,
-                ),
+                _NoticeLeadingVisual(notice: notice),
                 const SizedBox(width: 10),
                 Text(
                   'Logged',
@@ -254,11 +252,7 @@ class _NoticeCard extends StatelessWidget {
             ),
             _NoticeKind.reward => Row(
               children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 24,
-                  color: ZenColors.success,
-                ),
+                _NoticeLeadingVisual(notice: notice),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -318,6 +312,47 @@ class _NoticeCard extends StatelessWidget {
         );
       },
       child: card,
+    );
+  }
+}
+
+/// T5 leading visual: a one-shot add burst behind the existing static check
+/// (logged) or behind the chakra bead ignition (reward). The burst hides under
+/// reduced motion; the check remains, and the bead holds its final static frame.
+class _NoticeLeadingVisual extends StatelessWidget {
+  const _NoticeLeadingVisual({required this.notice});
+
+  final _OverlayNotice notice;
+
+  @override
+  Widget build(BuildContext context) {
+    final append = notice.append;
+    return SizedBox(
+      key: const Key('activity-feedback-leading'),
+      width: 48,
+      height: 48,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ZenFrameAnimation(
+            key: ValueKey<Object>(notice),
+            package: zenDataAddBurstAnimation,
+            size: 48,
+          ),
+          if (notice.kind == _NoticeKind.logged)
+            const Icon(
+              Icons.check_circle_rounded,
+              size: 22,
+              color: ZenColors.success,
+            )
+          else
+            ZenFrameAnimation(
+              key: ValueKey<String>('chakra-ignite-${append!.entry.id}'),
+              package: zenChakraIgniteAnimation,
+              size: 38,
+            ),
+        ],
+      ),
     );
   }
 }

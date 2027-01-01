@@ -60,6 +60,10 @@ void main() {
   Widget buildModule() {
     return MaterialApp(
       theme: buildZenTheme(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
       home: Scaffold(
         body: EconomyModuleView(
           economyRepository: repository,
@@ -330,6 +334,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildZenTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
         home: EconomyScoreboardPage(
           economyRepository: repository,
           economyService: service,

@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../theme/zen_tokens.dart';
 import '../../theme/zen_widgets.dart';
+import '../animations/zen_animation_package.dart';
+import '../animations/zen_frame_animation.dart';
 import 'first_use_tutorial_steps.dart';
 
 export 'first_use_tutorial_steps.dart';
@@ -231,6 +234,23 @@ class _TutorialTopBarState extends State<_TutorialTopBar> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
+          if (widget.stepIndex == 0) ...[
+            const SizedBox(height: 2),
+            Semantics(
+              container: true,
+              label: 'Swipe down to close',
+              child: ExcludeSemantics(
+                child: Transform.rotate(
+                  angle: math.pi / 2,
+                  child: const ZenFrameAnimation(
+                    key: Key('first-use-tutorial-coach-swipe'),
+                    package: zenGestureSwipeAnimation,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 2),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
@@ -491,6 +511,15 @@ class _TrainingVisual extends StatelessWidget {
                 Icons.timer_outlined,
                 size: 42,
                 color: ZenColors.brandDeep,
+              ),
+              Positioned(
+                right: -4,
+                bottom: -4,
+                child: const ZenFrameAnimation(
+                  key: Key('first-use-tutorial-coach-tap'),
+                  package: zenGestureTapAnimation,
+                  size: 42,
+                ),
               ),
             ],
           ),

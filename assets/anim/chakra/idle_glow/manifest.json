@@ -1,0 +1,15 @@
+{
+  "name": "chakra_idle_glow",
+  "frames": 12,
+  "size": [
+    256,
+    256
+  ],
+  "suggested_fps": 24,
+  "loop": true,
+  "transparent": true,
+  "semantics": {
+    "use": "scoreboard coin idle"
+  },
+  "respects_reduced_motion": "show f0000 statically"
+}

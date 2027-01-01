@@ -1,0 +1,18 @@
+{
+  "name": "data_add_burst",
+  "frames": 18,
+  "size": [
+    512,
+    512
+  ],
+  "suggested_fps": 24,
+  "loop": false,
+  "transparent": true,
+  "semantics": {
+    "use": "celebration overlay when a workout/meal/water/sleep entry is logged",
+    "trigger": "on data add; play once over the source control"
+  },
+  "respects_reduced_motion": "skip; show static confirmation instead",
+  "poster_frame": "f0004.png",
+  "motion_research": "celebration ~600ms per motion duration scale"
+}

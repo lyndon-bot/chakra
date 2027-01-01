@@ -16,7 +16,7 @@ Widget _tutorialApp({
   required VoidCallback onDone,
   required VoidCallback onSkip,
   double textScale = 1,
-  bool reduceMotion = false,
+  bool reduceMotion = true,
 }) {
   return MaterialApp(
     theme: buildZenTheme(),
@@ -38,7 +38,7 @@ Future<void> _pumpTutorial(
   required VoidCallback onDone,
   required VoidCallback onSkip,
   double textScale = 1,
-  bool reduceMotion = false,
+  bool reduceMotion = true,
 }) async {
   await tester.pumpWidget(
     _tutorialApp(
@@ -120,9 +120,21 @@ void main() {
       tester.widget<OutlinedButton>(find.byKey(_backKey)).onPressed,
       isNull,
     );
+    expect(
+      find.byKey(const Key('first-use-tutorial-coach-swipe')),
+      findsOneWidget,
+    );
 
     await _tapNext(tester);
     expect(find.text('2 of 4'), findsOneWidget);
+    expect(
+      find.byKey(const Key('first-use-tutorial-coach-tap')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('first-use-tutorial-coach-swipe')),
+      findsNothing,
+    );
     expect(find.text(firstUseTutorialSteps[1].title), findsOneWidget);
     expect(find.textContaining('Gym Mode'), findsWidgets);
     expect(find.textContaining('Start workout'), findsWidgets);
@@ -352,6 +364,52 @@ void main() {
     expect(tester.takeAnnouncements(), isEmpty);
   });
 
+  testWidgets('gesture coach-marks play their manifest frame loops', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _tutorialApp(onDone: () {}, onSkip: () {}, reduceMotion: false),
+    );
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('zen-animation-gesture_swipe-0')),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 70));
+    expect(
+      find.byKey(const ValueKey('zen-animation-gesture_swipe-1')),
+      findsOneWidget,
+    );
+
+    // Move to Training; page transition is finite, the coach-mark loop is not
+    // settled so use bounded pumps.
+    await tester.tap(find.byKey(_nextKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.byKey(const Key('first-use-tutorial-coach-tap')),
+      findsOneWidget,
+    );
+    String tapFrame() {
+      final finder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.key is ValueKey<String> &&
+            (widget.key! as ValueKey<String>).value.startsWith(
+              'zen-animation-gesture_tap-',
+            ),
+      );
+      expect(finder, findsOneWidget);
+      return (tester.widget<Image>(finder).key! as ValueKey<String>).value;
+    }
+
+    final firstTapFrame = tapFrame();
+    await tester.pump(const Duration(milliseconds: 70));
+    expect(tapFrame(), isNot(firstTapFrame));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   testWidgets('route helper dismisses via skip, back, swipe, and Begin', (
     tester,
   ) async {
@@ -361,6 +419,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildZenTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
         home: Builder(
           builder: (context) {
             return Scaffold(

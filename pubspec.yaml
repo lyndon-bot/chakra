@@ -36,6 +36,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/anim/chakra/idle_glow/
+    - assets/anim/chakra/ignite/
+    - assets/anim/burst/
+    - assets/anim/gestures/swipe/
+    - assets/anim/gestures/tap/
+    - assets/anim/loading/
     - assets/avatars/
     - assets/avatars/3d/
     - assets/avatars/idle/stage_1/
