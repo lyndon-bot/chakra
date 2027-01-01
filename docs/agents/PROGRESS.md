@@ -1398,6 +1398,22 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — F-036 final review candidate and bundle decision
+
+- [F-036] Final copy/localization fixes (`9d4bb2a`): Spanish F-036 credits now say
+  “Renders 3D generados por el proyecto”; production how-to position labels localize
+  Position/Hold (Air Bike, Cat Stretch, etc.); unreachable licensed-illustration fallback wording
+  removed; regression tests added for Spanish labels and credits. Tester confirmed both defects
+  resolved and PASS stands. CI review workflow `53116536392` succeeded; final pre-release
+  `review-9d4bb2a` = 99,650,520 bytes, SHA-256 `62a6d0ce…`. Clean full-app review build
+  `bce5dc1c…` (118,841,468 bytes) installed on emulator-5558; idle WebP animation verified.
+- [Owner decision 2027-01-01] Chose to bundle F-036 with the remaining approved features
+  F-034/F-027/F-032/F-031 before the next production release. No F-036 production tag/release
+  now; the next bundled release will require its own fresh review candidate/pre-release and
+  explicit release approval. — Approver + Router
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

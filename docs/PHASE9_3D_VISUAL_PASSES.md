@@ -5,10 +5,11 @@
 (`bbb8e90`) and fix the duplicate exercise-detail UI (`B-017`).
 **Status:** **Owner-approved 2027-01-01**; merged into `develop` (merge commit `cc903a6`).
 Tester PASS on F-036 engineering and B-017. The accepted SVG/photo baselines remain packaged;
-the 3D passes are the default rendering. Production release of F-036 is still pending:
-idle-frame packaging has been optimized to WebP, the production technique illustrations card is
-implemented, the final suite passed **910 tests**, and a fresh review candidate plus separate
-production release approval are required.
+the 3D passes are the default rendering. Idle-frame packaging is optimized to WebP, the
+production technique-illustrations card is implemented, the final copy/localization fixes are
+in, and the latest review candidate is `review-9d4bb2a` (CI run `53116536392` succeeded). The
+owner chose on 2027-01-01 to bundle F-036 with the remaining approved features
+F-034/F-027/F-032/F-031 before its production release; no F-036 production release exists.
 
 ## Scope (F-036)
 
@@ -86,8 +87,16 @@ production release approval are required.
   `efc2473` published separately as a bugfix (83,948,550 bytes, SHA-256
   `fa50b22b4fef40e9432b83b53a3c39238011f38ca063379ac19fccf36924ddd6`, run `53109029739`) and
   installed over the owner API 34 app with data preserved.
-- **Final verification:** full suite **910 tests passed** (analyzer clean) after the production
-  card/WebP idle follow-ups; targeted A/B tests 20/20 with default and
-  `ZEN_3D_VISUAL_PASSES=false`. A fresh review build/pre-release for the F-036 release candidate
-  and an explicit owner approval for its production release are still required, along with a
-  decision on removing/retaining packaged baseline art and final legal/credit wording.
+- **Final verification (2027-01-01):** CI workflow `53116536392` succeeded for `9d4bb2a`; test
+  declarations 912, analyzer clean, targeted A/B 20/20 (including the new Spanish position/credits
+  tests). Final unstable pre-release:
+  https://github.com/lyndon-bot/chakra/releases/tag/review-9d4bb2a —
+  `zen-monkey-review-profile-9d4bb2a.apk` 99,650,520 bytes, SHA-256
+  `62a6d0ce1e2243df6cf18f72692fe4dcb30341e60edf3d55b25538f43b200eb8`. Clean full-app review
+  build at `9d4bb2a`: 118,841,468 bytes, SHA-256
+  `bce5dc1cd4248880359183ab8c9feb6ab92521bc86a148b0cb0907baabe88e63`, installed on
+  emulator-5558 (matches pulled APK hash; cold launch 4,285 ms); idle WebP animation verified
+  (pixel changes between captures). Tester PASS stands after the Spanish credit/position-label
+  fixes. The owner deferred the F-036 production release to bundle it with F-034/F-027/F-032/F-031.
+  A new review build/pre-release will be produced for that bundled release commit; final legal/
+  credit wording and deciding whether to remove/retain packaged baseline art remain follow-ups.

@@ -18,8 +18,9 @@ no upload, and no link-preview host. Release page:
 `SHA256SUMS-v1.2.1.txt`. The release notes include the v1.2.1 bugfix section.
 
 The F-036 3D visual-pass integration (rasters for avatar/idle/body/exercise imagery) was
-owner-approved and merged to `develop` after v1.2.1; it is **not** part of v1.2.1 and awaits
-its own production release after packaging optimization and separate release approval.
+owner-approved and merged to `develop` after v1.2.1; it is **not** part of v1.2.1. The owner
+chose to bundle F-036 with the remaining approved features F-034/F-027/F-032/F-031 in a later
+production release.
 
 ## Local development
 
