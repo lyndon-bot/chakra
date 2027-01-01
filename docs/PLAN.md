@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.11 (2026-12-31; Zen Monkey v1.0.0, v1.0.1, v1.0.2, and v1.1.0 published; Phase 8A verified; Phase 8B batches 1–3 Tester-signed-off and F-035 consistency audited (F-022 final 1.2.0+15 candidate); F-034 and deferred gates pending)
+**Plan version:** 3.12 (2027-01-01; Zen Monkey v1.2.0 published from `main` tag workflow; Phase 8A/8B batches 1–3 and F-035 audited; post-1.2.0 F-034/F-027/F-032/F-031 approved for next phase)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -58,6 +58,15 @@ P1.8 quote legal/credit and Spanish localization review remain before F-006/comm
 P5.3 design review/wiring, B-010/B-011/B-012 device confirmations, and full legal/native-Spanish
 review of the credits remain open. No owner profile/journal data is seeded into public
 artifacts; public APKs remain data-free (D-51).
+
+**v1.2.0 published (2027-01-01):** Owner approved and the production tag workflow published
+[v1.2.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.2.0) from main commit `ff7359d`
+(run `53101086901`); artifact 83,948,554 bytes, SHA-256
+`5c511bf791dcd45df5db53551a71a874b83f74a205752dd01c53a41b557b4038`, verified checksum and
+production certificate. The published APK was installed on API 34 and owner data preserved
+(103 logs / 2,545 sets / 957 owner entries / 2,060 coins / 62 quotes / schema 4). Post-release work
+approved by the owner: F-034 read-only formula reference, F-027 schema v5 automatic timing, F-032
+real-boot quote loading, and F-031 shared dual mode (B-011 reported passed).
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,

@@ -1,8 +1,10 @@
 # Phase 8 — Post-v1.1.0 Facelift and Owner Feature Wave
 
 **Date:** 2026-12-31 (America/Mexico_City)
-**Status:** Phase 8A (facelift) is committed as `cc52acf` on `develop` (pushed) with its 1.2.0+12
-candidate verified. Phase 8B first batch (F-020/F-021 feedback + points reveal, F-023 muscle
+**Status:** **v1.2.0 published 2027-01-01** (tag `v1.2.0`, main commit `ff7359d`, run
+`53101086901`, https://github.com/lyndon-bot/chakra/releases/tag/v1.2.0). Phase 8A/8B batches
+1–3 and F-035 are included; the owner approved publication with current scoped F-022/F-028
+content and approved F-034/F-027/F-032/F-031 for post-1.2.0 work. Earlier Phase 8A baseline:  Phase 8B first batch (F-020/F-021 feedback + points reveal, F-023 muscle
 progress, F-029 local plate-color scan, F-033 tutorial) is implemented and integrated in the
 **local 1.2.0+13 candidate**; both material Tester findings were fixed and the Tester gave the
 first batch a final **done** verdict. Batch 2 (F-025/F-026/F-028/F-030) also has a Tester **done** verdict after fixes. Batch 3

@@ -1320,6 +1320,21 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 
 ---
 
+## 2027-01-01 — v1.2.0 production release published
+
+- Owner approved publishing v1.2.0 from main; production workflow run `53101086901` succeeded and
+  published https://github.com/lyndon-bot/chakra/releases/tag/v1.2.0 (tag `v1.2.0`, main commit
+  `ff7359d`). GitHub asset `zen-monkey-production-v1.2.0.apk` is 83,948,554 bytes, SHA-256
+  `5c511bf791dcd45df5db53551a71a874b83f74a205752dd01c53a41b557b4038`; downloaded artifact checksum
+  and production certificate verified. Installed on API 34 and owner data preserved (103 logs /
+  2,545 sets / 957 owner entries / 2,060 coins / 62 quotes / schema 4); cold launch 1,629 ms.
+  Release notes body used legacy workflow template (B-016); docs carry correct v1.2.0 highlights.
+- Owner approved post-release work: F-034 read-only formula reference, F-027 schema v5 timing,
+  F-032 real-boot quote loading, F-031 shared dual mode (B-011 reported passed). Goal remains
+  active for that work. — Router/Approver — ✅ release; ⏳ post-release features
+
+---
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
