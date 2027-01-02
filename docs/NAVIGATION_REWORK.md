@@ -4,9 +4,9 @@
 research on most effective navigation and ui, pull inspiration from this 8
 libraries…”
 
-**Status:** **release candidate for v1.5.0+21** (D-77). The owner authorized the
-next production release after reviewing the review-emulator screens; publication
-through the production workflow is pending.
+**Status:** **shipped in v1.5.0+21** (D-77). Published as stable production release
+[v1.5.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.5.0) on 2027-01-01
+(workflow run `53221719366`).
 
 ## Research
 
@@ -116,8 +116,12 @@ guidance. The eighth link can be folded into a later pass.
   `emulator-5558` only** (review data preserved); Home, Training, quick-log
   sheet, and Profile screens were checked at 1080×2400. No RenderFlex/Flutter
   errors were observed; owner API 34 data was not touched.
-- The branch is being released as v1.5.0+21 under D-77; the production workflow
-  is the final gate.
+- Released as v1.5.0+21 under D-77: production tag `v1.5.0` at merge commit
+  `4e756bf`, workflow run `53221719366` success, published APK 140,973,483 bytes
+  and SHA-256 `7be71f5dd2e6089bc6f4c6e750d7ff6d6b22583e7128e9da3daa81d617ae8352`;
+  downloaded checksum, production certificate, zero `INTERNET`, version 1.5.0+21,
+  and all animation/sound assets verified. See
+  [PHASE17_V1_5_0_RELEASE_EVIDENCE.md](PHASE17_V1_5_0_RELEASE_EVIDENCE.md).
 
 ## Deliberately deferred
 

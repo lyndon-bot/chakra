@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.25 (2027-01-01; v1.4.1 animation-smoothness hotfix published; owner-authorized v1.5.0 navigation/tab release preparation in progress)
+**Plan version:** 3.26 (2027-01-01; v1.5.0 navigation/tab production release published)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -132,7 +132,7 @@ ambient-layer stability. Published v1.4.1+20 on 2027-01-01 (tag `v1.4.1`, workfl
 `53212701794`); no schema, permission, or data changes. See
 [PHASE16_V1_4_1_ANIMATION_HOTFIX.md](PHASE16_V1_4_1_ANIMATION_HOTFIX.md).
 
-**Navigation and tab rework (2027-01-01, D-76, unreleased):** The owner
+**Navigation and tab rework (2027-01-01, D-76; shipped in v1.5.0):** The owner
 directed a research-driven rework of the tabs and navigation with inspiration
 from a list of UI component libraries. Research covered AffectUI, Devault,
 HorizonX, EvilCharts, beUI, React Bits, and Magic UI (the brief’s eighth link
@@ -144,9 +144,10 @@ identity avatar, a separate quick-log bubble that opens a progressive bottom
 sheet (Start workout / Log meal / Add water), and animated Training section
 tabs. Existing T6 tab wipe/sound, zero-INTERNET/local-only constraints,
 schema, and data flows are unchanged. Analyzer clean; full suite
-1023/1023. See [NAVIGATION_REWORK.md](NAVIGATION_REWORK.md). The owner authorized the
-next production release in D-77 (2027-01-01); v1.5.0+21 release preparation is in
-progress.
+1023/1023. The owner authorized the next production release in D-77; v1.5.0+21
+was published on 2027-01-01 (tag `v1.5.0`, workflow run `53221719366`;
+release asset SHA-256 `7be71f5d…8352`). See [NAVIGATION_REWORK.md](NAVIGATION_REWORK.md)
+and [PHASE17_V1_5_0_RELEASE_EVIDENCE.md](PHASE17_V1_5_0_RELEASE_EVIDENCE.md).
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
@@ -607,8 +608,8 @@ before Phase 2 are explicitly gated.
 | **D-73** | T6 launch, ambient, shimmer, wipe, and offline sound implementation | **Owner-directed 2027-01-01:** implement the companion T6 motion set in Zen Monkey: app-open garden reveal, three ambient scroll layers with manifest parallax/opacity and reduced-motion hide, loading-card shimmer, tab mist wipe over the 300 ms crossfade, and the 9-file offline sound library with event map/gains/rate limits/silent-mode rules. Implemented on `feature/t6-motion-sound` stacked on `fix/body-2d-map`; review and any public/patch release remain separate owner decisions. | Review branch; no release | Approver + Router + Coder |
 | **D-74** | v1.4.0 production release of T6 + 2D body-map revert | **Owner-approved 2027-01-01:** after reviewing the implementation and review build, the owner directed "push a deploy to production when done." Authorized: release T6 launch/ambient/shimmer/wipe/sound plus the D-72 2D body-map revert as v1.4.0 (1.4.0+19), merge the release branch to main, push main and tag v1.4.0, and run the production workflow. **Outcome:** published 2027-01-01 as v1.4.0 from main merge/tag commit `6ff5710`, workflow run `53187277329`, artifact SHA-256 `9d44b766…4bf1`. Independent Tester review and audible sound/silent-mode/perf checks were not completed before this owner direction and remain documented follow-ups; owner API 34 production data was not modified by the release step. | v1.4.0 production release (published) | Approver + Router + Coder |
 | **D-75** | v1.4.1 animation-flicker hotfix | **Owner-directed 2027-01-01:** "the animations flicker and are not smooth fix this and deploy hotfix." Authorized a v1.4.1+20 production hotfix containing the shared frame-player stability/gapless/prefetch fix and related regression tests; no schema, account, permission, network, or data changes. Independent Tester review and audible/silent-mode/perf follow-ups from v1.4.0 remain documented. | v1.4.1 production hotfix | Approver + Router + Coder. **Outcome:** published 2027-01-01, artifact SHA-256 `595ed3f4…91be`, workflow run `53212701794`. |
-| **D-76** | Navigation/tab rework (research-driven floating shell) | **Owner-directed 2027-01-01:** “rework the tabs and navigation do app research on most effective navigation and ui, pull inspiration from this 8 libraries…” Research: Apple HIG tab bars, UXPin mobile navigation, Oura, AffectUI segmented control/tooltip, Devault component corpus, HorizonX, EvilCharts, beUI tabs, React Bits Dock/Pill Nav/Bubble Menu, Magic UI restraint guidance (eighth library link truncated at “magi…”). Implemented: four-destination floating dock with gliding pill; Profile moved to top-bar avatar; separate quick-log bubble + progressive bottom sheet; animated Training segment tabs; T6 tab wipe/sound retained; no new dependencies, permissions, schema, or network. On `feature/navigation-rework`; selected by the owner for the next production release (D-77). | v1.5.0 production release — release prep in progress | Planner/Coder + Approver review |
-| **D-77** | v1.5.0 production release of navigation/tab rework | **Owner-directed 2027-01-01:** “make next production release.” Authorized releasing the D-76 navigation/tab rework as v1.5.0 (1.5.0+21) by merging the feature branch to main, tagging v1.5.0, pushing main/develop/tag, and running the production workflow. No schema, account, permission, network, or data changes; production retains zero INTERNET. | v1.5.0 production release — prep in progress | Approver + Router + Coder |
+| **D-76** | Navigation/tab rework (research-driven floating shell) | **Owner-directed 2027-01-01:** “rework the tabs and navigation do app research on most effective navigation and ui, pull inspiration from this 8 libraries…” Research: Apple HIG tab bars, UXPin mobile navigation, Oura, AffectUI segmented control/tooltip, Devault component corpus, HorizonX, EvilCharts, beUI tabs, React Bits Dock/Pill Nav/Bubble Menu, Magic UI restraint guidance (eighth library link truncated at “magi…”). Implemented: four-destination floating dock with gliding pill; Profile moved to top-bar avatar; separate quick-log bubble + progressive bottom sheet; animated Training segment tabs; T6 tab wipe/sound retained; no new dependencies, permissions, schema, or network. On `feature/navigation-rework`; merged to main and released as v1.5.0 under D-77. | Shipped in v1.5.0 (D-77) | Planner/Coder + Approver review |
+| **D-77** | v1.5.0 production release of navigation/tab rework | **Owner-directed 2027-01-01:** “make next production release.” Authorized releasing the D-76 navigation/tab rework as v1.5.0 (1.5.0+21) by merging the feature branch to main, tagging v1.5.0, pushing main/develop/tag, and running the production workflow. No schema, account, permission, network, or data changes; production retains zero INTERNET. | Published 2027-01-01 as v1.5.0 | Approver + Router + Coder. **Outcome:** tag `v1.5.0` → merge commit `4e756bf`; production workflow run `53221719366` success; release asset 140,973,483 bytes, SHA-256 `7be71f5d…8352`. |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

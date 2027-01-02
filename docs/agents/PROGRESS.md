@@ -1597,6 +1597,32 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   Progress tab restyle, tablet rail, EvilCharts-style chart tooltip pass, and
   the unresolved eighth library link.
 
+## 2027-01-01 — v1.5.0 production release (navigation/tab rework)
+
+- [Owner/Approver] D-77: owner directed “make next production release.”
+  Authorized the D-76 navigation/tab rework as v1.5.0+21; owner API 34
+  production data was not installed, cleared, or modified.
+- [Coder/Verification] Release gate analyzer clean; full suite **1023/1023**
+  passed. Local production-signed candidate: 140,973,483 bytes, SHA-256
+  `8ef0cf7d4cacbfbc6e6a4472142f63979289f03409a5121fc32a2bb2e49520a7`,
+  production certificate `3446dedd…eef0`, version 1.5.0+21, zero `INTERNET`,
+  394 animation frames, all T6 assets/sound and starter profile present, no
+  private profile/PDF files.
+- [Release] Merged `feature/navigation-rework` to main (`4e756bf`) and
+  fast-forwarded develop; pushed main, develop, feature branch, and tag
+  `v1.5.0`. Production workflow run `53221719366` completed success and
+  published [v1.5.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.5.0):
+  `zen-monkey-production-v1.5.0.apk`, 140,973,483 bytes, SHA-256
+  `7be71f5dd2e6089bc6f4c6e750d7ff6d6b22583e7128e9da3daa81d617ae8352`,
+  production certificate `3446dedd…eef0`, zero `INTERNET`, version 1.5.0+21,
+  394 animation frames, all T6 assets/sound. Checksum asset verified with
+  `sha256sum -c`; release notes verified; CI main/develop at `4e756bfd` passed.
+  Evidence: [PHASE17_V1_5_0_RELEASE_EVIDENCE.md](../PHASE17_V1_5_0_RELEASE_EVIDENCE.md).
+- [Open follow-ups] Independent Tester review, audible/silent-mode and
+  real-device smoothness confirmation remain documented follow-ups, not waived;
+  the eighth library link from the D-76 brief remains unresolved; existing
+  legal/device/branch-protection/design gates remain open.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.

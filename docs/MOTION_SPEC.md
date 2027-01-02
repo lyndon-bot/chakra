@@ -185,7 +185,7 @@ the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
   generator script now emits the corrected dimensions/rules. Frame bytes are
   unchanged.
 
-### Integration note (navigation rework, D-76, unreleased)
+### Integration note (navigation rework, D-76, shipped in v1.5.0)
 
 - `ZenDock` (four destinations) slides a single brand-tinted selection pill over
   280ms with `Curves.easeOutCubic`; the selected icon scales to 1.06. When

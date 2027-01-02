@@ -284,7 +284,7 @@ visible "How this was calculated" or source-provenance link rather than hiding t
 must remain readable without color and with screen readers.
 
 
-### 4.9 Navigation shell and tabs (2027-01-01, D-76)
+### 4.9 Navigation shell and tabs (2027-01-01, D-76; shipped in v1.5.0)
 
 - **Primary navigation:** four labelled destinations (Home, Training, Nutrition,
   Wellbeing) in a floating dock anchored above the ambient garden. The active
