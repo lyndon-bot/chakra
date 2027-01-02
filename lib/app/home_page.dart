@@ -76,6 +76,7 @@ class HomePage extends StatefulWidget {
     this.onStartWorkout,
     this.onLogMeal,
     this.onAddWater,
+    this.onOpenSharedRoom,
   });
 
   /// P2.4 avatar domain service.
@@ -138,6 +139,9 @@ class HomePage extends StatefulWidget {
 
   /// Logs one manual cup from the Home quick action.
   final VoidCallback? onAddWater;
+
+  /// Opens the shared two-phone exercise room when supplied.
+  final VoidCallback? onOpenSharedRoom;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -345,6 +349,7 @@ class _HomePageState extends State<HomePage> {
                 onStartWorkout: widget.onStartWorkout,
                 onLogMeal: widget.onLogMeal,
                 onAddWater: widget.onAddWater,
+                onOpenSharedRoom: widget.onOpenSharedRoom,
               ),
             ),
           ),
@@ -737,18 +742,23 @@ class _TodayHero extends StatelessWidget {
     this.onStartWorkout,
     this.onLogMeal,
     this.onAddWater,
+    this.onOpenSharedRoom,
   });
 
   final _HomeGlance? glance;
   final VoidCallback? onStartWorkout;
   final VoidCallback? onLogMeal;
   final VoidCallback? onAddWater;
+  final VoidCallback? onOpenSharedRoom;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final hasQuickActions =
-        onStartWorkout != null || onLogMeal != null || onAddWater != null;
+        onStartWorkout != null ||
+        onLogMeal != null ||
+        onAddWater != null ||
+        onOpenSharedRoom != null;
     return Container(
       key: const ValueKey('home.today.hero'),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -884,6 +894,15 @@ class _TodayHero extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            ],
+            if (onOpenSharedRoom != null) ...[
+              const SizedBox(height: 10),
+              _HeroSecondaryAction(
+                key: const ValueKey('home.quick.shared-room'),
+                icon: Icons.people_alt_outlined,
+                label: 'Shared exercise room',
+                onTap: onOpenSharedRoom!,
               ),
             ],
           ],

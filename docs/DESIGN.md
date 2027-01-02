@@ -325,6 +325,10 @@ must remain readable without color and with screen readers.
   and preserve state; Home sections build near the viewport with retained
   state; the 3D accessory images load only when worn. The outgoing page remains
   visible during the tab crossfade instead of locking to a one-sided fade.
+- **Shared room entry (D-80):** Home gives the two-phone shared exercise room
+  its own full-width **Shared exercise room** button in the Today quick
+  actions; Training > Log keeps its existing Shared workout entry. Both open
+  the same local-only Bluetooth room page.
 - **Evidence:** [HOME_TIMELINE_REVISION.md](HOME_TIMELINE_REVISION.md).
 
 ---

@@ -1671,3 +1671,15 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   production release, push, or GitHub pre-release was performed. Newer
   procedural motion-contract deltas in the handoff were not applied to the
   accepted T5/T6 baseline.
+
+## 2027-01-01 — Home shared exercise room button
+
+- [Owner/Direction] D-80: add the shared exercise room as its own button. Added
+  a dedicated full-width **Shared exercise room** secondary action to the Home
+  Today hero, wired through `AppShell` to the existing F-031 Bluetooth shared
+  room; Training > Log's Shared workout entry stays.
+- [Verification] One new Home-to-room navigation test; analyzer clean; full
+  suite **1036/1036**. Review-signed profile APK built and installed on
+  emulator-5558; the full-width Home button opens the shared-room lobby
+  (`docs/evidence/shared_room/`). No schema, permission, network, dependency,
+  or release change.

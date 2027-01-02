@@ -26,6 +26,7 @@ import '../features/nutrition/meal_editor_page.dart';
 import '../features/nutrition/nutrition_module_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/profile/profile_settings_page.dart';
+import '../features/shared_workout/shared_workout_page.dart';
 import '../features/sleep_water/sleep_water_module_page.dart';
 import '../features/workout/workout_module_page.dart';
 import '../features/workout/workout_session_page.dart';
@@ -319,6 +320,39 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _openSharedRoom() async {
+    try {
+      final vocabulary =
+          widget.workoutVocabulary ?? await WorkoutVocabulary.load();
+      final catalog =
+          widget.workoutCatalog ??
+          await widget.exerciseTaxonomy.readCatalog(locale: kDefaultLocale);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => SharedWorkoutPage(
+            sessionRepository: widget.workoutSessionRepository,
+            planRepository: widget.workoutPlanRepository,
+            library: widget.exerciseLibrary,
+            catalog: catalog,
+            localDayService: widget.localDayService,
+            vocabulary: vocabulary,
+            locale: kDefaultLocale,
+            avatarService: widget.integrations.avatar,
+            ownerImporter: widget.integrations.ownerJournalImporter,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The shared exercise room is unavailable right now.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tabBuilders = <WidgetBuilder>[
@@ -343,6 +377,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         onStartWorkout: _openWorkoutMode,
         onLogMeal: _openMealEditor,
         onAddWater: _addWaterCup,
+        onOpenSharedRoom: _openSharedRoom,
       ),
       (context) => WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,

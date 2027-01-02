@@ -376,6 +376,19 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('Home shared exercise room button opens the shared room', (
+    tester,
+  ) async {
+    await profileRepository.saveProfile(testSettings(timeZone: 'UTC'));
+    await pumpShell(tester);
+
+    await tapKey(tester, const ValueKey('home.quick.shared-room'));
+    expect(find.byKey(const ValueKey('shared.page')), findsOneWidget);
+    expect(find.text('Work out together'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await disposeApp(tester);
+  });
+
   testWidgets('Home recent logs lazy-load, show five, and open the full log', (
     tester,
   ) async {
