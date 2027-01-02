@@ -1,12 +1,13 @@
 /// Production Home dashboard composing the Wave B feature modules.
 ///
-/// The Home tab remains the default destination and now hosts the P2.4 monkey
-/// avatar, the P2.5 Zen Coin scoreboard/spending view, the P2.8 active goal
-/// and weekly/monthly summaries, the P2.7 progress charts (including the
-/// canonical muscle-group heatmap), and the P2.11 weekly recap + inline
-/// insight cards. All values are read from approved domain outputs and the
-/// P2.10 engine; this page owns layout and refresh wiring only and never
-/// computes metric, avatar, goal, or economy formulas.
+/// The Home tab remains the default destination. Its sections are lazy-built
+/// as they approach the viewport and reveal once: a compact Today summary, a
+/// Recent hub with last-5 ledger/log timelines, daily reflection, the P2.4
+/// monkey avatar, P2.8 goals, P2.7 charts/heatmap, weekly recap, and P2.11
+/// insights. The full P2.5 economy page is reached from the Recent ledger tab.
+/// All values are read from approved domain outputs and the P2.10 engine; this
+/// page owns layout and refresh wiring only and never computes metric, avatar,
+/// goal, or economy formulas.
 library;
 
 import 'dart:async';
@@ -19,10 +20,13 @@ import '../data/repositories/economy_repository.dart';
 import '../data/repositories/exercise_taxonomy_repository.dart';
 import '../data/repositories/exercise_wiki_repository.dart';
 import '../data/repositories/goal_repository.dart';
+import '../data/repositories/hydration_repository.dart';
 import '../data/repositories/local_day.dart';
 import '../data/repositories/localization_repository.dart';
+import '../data/repositories/meal_repository.dart';
 import '../data/repositories/quote_repository.dart';
 import '../data/repositories/repository_types.dart';
+import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/weight_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
 import '../data/repositories/workout_types.dart';
@@ -34,7 +38,6 @@ import '../domain/cardio/cardio_points.dart';
 import '../domain/goals/goal_service.dart';
 import '../features/avatar/monkey_avatar_module_page.dart';
 import '../features/charts/charts_module_view.dart';
-import '../features/economy/economy_scoreboard_page.dart';
 import '../features/encouragement/encouragement_card.dart';
 import '../features/goals/goals_module_view.dart';
 import '../features/milestones/daily_quote_card.dart';
@@ -46,6 +49,7 @@ import '../theme/zen_animations.dart';
 import '../theme/zen_tokens.dart';
 import '../theme/zen_widgets.dart';
 import '../theme/zen_buttons.dart';
+import 'home_recent_hub.dart';
 
 /// Home tab with avatar, Zen Coin scoreboard, and muscle-group charts.
 class HomePage extends StatefulWidget {
@@ -64,6 +68,9 @@ class HomePage extends StatefulWidget {
     this.exerciseWiki,
     this.weightRepository,
     this.workoutSessionRepository,
+    this.mealRepository,
+    this.sleepRepository,
+    this.hydrationRepository,
     this.weightUnit = WeightUnit.kg,
     this.appearanceSeed = 0,
     this.onStartWorkout,
@@ -107,6 +114,15 @@ class HomePage extends StatefulWidget {
 
   /// Optional workout session repository for cardio progress (Phase 6).
   final WorkoutSessionRepository? workoutSessionRepository;
+
+  /// Optional local meal repository for the Recent logs timeline.
+  final MealRepository? mealRepository;
+
+  /// Optional local sleep repository for the Recent logs timeline.
+  final SleepRepository? sleepRepository;
+
+  /// Optional local hydration repository for the Recent logs timeline.
+  final HydrationRepository? hydrationRepository;
 
   /// User's preferred weight display unit.
   final WeightUnit weightUnit;
@@ -308,7 +324,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final today = widget.localDayService.localDateAt(
       widget.localDayService.nowUtc(),
     );
@@ -316,114 +331,144 @@ class _HomePageState extends State<HomePage> {
       future: _glanceFuture,
       builder: (context, glanceSnapshot) {
         final glance = glanceSnapshot.data;
-        return SingleChildScrollView(
-          key: const Key('home-dashboard'),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ZenPageHeading(
-                eyebrow: _homeDateLabel(today),
-                title: 'Home',
-                subtitle:
-                    'Your local practice at a glance. Nothing here leaves '
-                    'this device.',
-              ),
-              const SizedBox(height: 18),
-              _TodayHero(
+        final sections = <_HomeSectionSpec>[
+          _HomeSectionSpec(
+            id: 'header',
+            builder: (context) => _HomeHeader(today: today),
+          ),
+          _HomeSectionSpec(
+            id: 'today',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 22),
+              child: _TodayHero(
                 glance: glance,
                 onStartWorkout: widget.onStartWorkout,
                 onLogMeal: widget.onLogMeal,
                 onAddWater: widget.onAddWater,
               ),
-              const SizedBox(height: 22),
-              ZenReveal(
-                delay: const Duration(milliseconds: 40),
-                child: DailyQuoteCard(
-                  key: const Key('home-daily-quote'),
-                  quoteRepository: widget.quoteRepository,
-                  localDayService: widget.localDayService,
-                  locale: kDefaultLocale,
-                  onBrowseAll: _openQuoteLibrary,
+            ),
+          ),
+          _HomeSectionSpec(
+            id: 'recent',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: HomeRecentHub(
+                economyRepository: widget.economyRepository,
+                economyService: widget.economyService,
+                localDayService: widget.localDayService,
+                workoutSessionRepository: widget.workoutSessionRepository,
+                mealRepository: widget.mealRepository,
+                sleepRepository: widget.sleepRepository,
+                hydrationRepository: widget.hydrationRepository,
+                refreshToken: _chartsGeneration,
+              ),
+            ),
+          ),
+          _HomeSectionSpec(
+            id: 'quote',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 22),
+              child: DailyQuoteCard(
+                key: const Key('home-daily-quote'),
+                quoteRepository: widget.quoteRepository,
+                localDayService: widget.localDayService,
+                locale: kDefaultLocale,
+                onBrowseAll: _openQuoteLibrary,
+              ),
+            ),
+          ),
+          if (widget.workoutSessionRepository != null)
+            _HomeSectionSpec(
+              id: 'momentum',
+              builder: (context) => Padding(
+                padding: const EdgeInsets.only(bottom: 22),
+                child: _WorkoutMomentumCard(
+                  key: const Key('home.workout.momentum'),
+                  glance: glance,
+                  today: today,
+                  onOpenTrends: () => _openProgress(2),
                 ),
               ),
-              if (widget.workoutSessionRepository != null) ...[
-                const SizedBox(height: 22),
-                ZenReveal(
-                  delay: const Duration(milliseconds: 80),
-                  child: _WorkoutMomentumCard(
-                    key: const Key('home.workout.momentum'),
-                    glance: glance,
-                    today: today,
-                    onOpenTrends: () => _openProgress(2),
-                  ),
+            ),
+          _HomeSectionSpec(
+            id: 'avatar',
+            builder: (context) {
+              final textTheme = Theme.of(context).textTheme;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: const ZenSectionTitle('Monkey avatar'),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'A calm companion shaped by your recent logs. Missing '
+                      'data stays visible as not enough data.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: ZenColors.muted,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    KeyedSubtree(
+                      key: const Key('home-avatar-section'),
+                      child: StreamBuilder<AvatarDerivedState?>(
+                        stream: _avatarStream,
+                        builder: (context, snapshot) {
+                          return MonkeyAvatarModuleView(
+                            state: snapshot.data,
+                            loading: _refreshingAvatar,
+                            error: snapshot.hasError
+                                ? snapshot.error
+                                : _avatarError,
+                            onRefresh: _refreshAvatar,
+                            appearanceSeed: widget.appearanceSeed,
+                            activity:
+                                glance?.activity ??
+                                MonkeyActivitySnapshot.empty,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 26),
-              Semantics(
-                header: true,
-                child: const ZenSectionTitle('Monkey avatar'),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'A calm companion shaped by your recent logs. Missing data '
-                'stays visible as not enough data.',
-                style: textTheme.bodySmall?.copyWith(
-                  color: ZenColors.muted,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 12),
-              KeyedSubtree(
-                key: const Key('home-avatar-section'),
-                child: StreamBuilder<AvatarDerivedState?>(
-                  stream: _avatarStream,
-                  builder: (context, snapshot) {
-                    return MonkeyAvatarModuleView(
-                      state: snapshot.data,
-                      loading: _refreshingAvatar,
-                      error: snapshot.hasError ? snapshot.error : _avatarError,
-                      onRefresh: _refreshAvatar,
-                      appearanceSeed: widget.appearanceSeed,
-                      activity:
-                          glance?.activity ?? MonkeyActivitySnapshot.empty,
-                    );
-                  },
-                ),
-              ),
-              if (widget.weightRepository != null &&
-                  widget.workoutSessionRepository != null) ...[
-                const SizedBox(height: 20),
-                _ProgressQuickCard(
+              );
+            },
+          ),
+          if (widget.weightRepository != null &&
+              widget.workoutSessionRepository != null)
+            _HomeSectionSpec(
+              id: 'progress',
+              builder: (context) => Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: _ProgressQuickCard(
                   weightRepository: widget.weightRepository!,
                   sessionRepository: widget.workoutSessionRepository!,
                   localDayService: widget.localDayService,
                   weightUnit: widget.weightUnit,
                   analyticsEngine: widget.analyticsEngine,
                 ),
-              ],
-              const SizedBox(height: 16),
-              EncouragementCard(
+              ),
+            ),
+          _HomeSectionSpec(
+            id: 'encouragement',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: EncouragementCard(
                 engine: widget.analyticsEngine,
                 localDayService: widget.localDayService,
                 refreshToken: _chartsGeneration,
               ),
-              const SizedBox(height: 28),
-              const Divider(height: 1, color: ZenColors.line),
-              const SizedBox(height: 20),
-              KeyedSubtree(
-                key: const Key('home-economy-section'),
-                child: EconomyModuleView(
-                  embedded: true,
-                  economyRepository: widget.economyRepository,
-                  economyService: widget.economyService,
-                  localDayService: widget.localDayService,
-                ),
-              ),
-              const SizedBox(height: 28),
-              const Divider(height: 1, color: ZenColors.line),
-              const SizedBox(height: 20),
-              KeyedSubtree(
+            ),
+          ),
+          _HomeSectionSpec(
+            id: 'goals',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: KeyedSubtree(
                 key: const Key('home-goals-section'),
                 child: GoalsModuleView(
                   embedded: true,
@@ -431,10 +476,13 @@ class _HomePageState extends State<HomePage> {
                   goalService: widget.goalService,
                 ),
               ),
-              const SizedBox(height: 28),
-              const Divider(height: 1, color: ZenColors.line),
-              const SizedBox(height: 20),
-              KeyedSubtree(
+            ),
+          ),
+          _HomeSectionSpec(
+            id: 'charts',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: KeyedSubtree(
                 key: const Key('home-charts-section'),
                 child: ChartsModuleView(
                   key: ValueKey<String>('charts-generation-$_chartsGeneration'),
@@ -453,10 +501,13 @@ class _HomePageState extends State<HomePage> {
                         },
                 ),
               ),
-              const SizedBox(height: 28),
-              const Divider(height: 1, color: ZenColors.line),
-              const SizedBox(height: 20),
-              KeyedSubtree(
+            ),
+          ),
+          _HomeSectionSpec(
+            id: 'weekly-recap',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: KeyedSubtree(
                 key: const Key('home-weekly-recap-section'),
                 child: WeeklyRecapView(
                   key: ValueKey<String>(
@@ -465,10 +516,13 @@ class _HomePageState extends State<HomePage> {
                   engine: widget.analyticsEngine,
                 ),
               ),
-              const SizedBox(height: 28),
-              const Divider(height: 1, color: ZenColors.line),
-              const SizedBox(height: 20),
-              KeyedSubtree(
+            ),
+          ),
+          _HomeSectionSpec(
+            id: 'insights',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: KeyedSubtree(
                 key: const Key('home-insights-section'),
                 child: InsightCardsView(
                   key: ValueKey<String>(
@@ -477,10 +531,142 @@ class _HomePageState extends State<HomePage> {
                   engine: widget.analyticsEngine,
                 ),
               ),
-            ],
+            ),
           ),
+          _HomeSectionSpec(
+            id: 'footer',
+            builder: (context) => Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 14,
+                    color: ZenColors.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Everything here stays on this device.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: ZenColors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ];
+
+        return CustomScrollView(
+          key: const Key('home-dashboard'),
+          cacheExtent: 400,
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final section = sections[index];
+                    return _HomeLazySection(
+                      key: ValueKey<String>('home-section-${section.id}'),
+                      builder: section.builder,
+                    );
+                  },
+                  childCount: sections.length,
+                  addAutomaticKeepAlives: true,
+                ),
+              ),
+            ),
+          ],
         );
       },
+    );
+  }
+}
+
+/// One lazily mounted Home section.
+final class _HomeSectionSpec {
+  const _HomeSectionSpec({required this.id, required this.builder});
+
+  final String id;
+  final WidgetBuilder builder;
+}
+
+/// Keeps a Home section alive after its first lazy build and reveals it once.
+class _HomeLazySection extends StatefulWidget {
+  const _HomeLazySection({super.key, required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  State<_HomeLazySection> createState() => _HomeLazySectionState();
+}
+
+class _HomeLazySectionState extends State<_HomeLazySection>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return ZenReveal(
+      duration: const Duration(milliseconds: 380),
+      beginOffset: const Offset(0, 0.025),
+      beginScale: 1,
+      child: widget.builder(context),
+    );
+  }
+}
+
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({required this.today});
+
+  final LocalDate today;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _homeDateLabel(today).toUpperCase(),
+            style: textTheme.labelSmall?.copyWith(
+              color: ZenColors.brandDeep,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Semantics(
+            header: true,
+            child: Text(
+              'Home',
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.25,
+                height: 1.1,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Today, at a glance. All data stays on this device.',
+            style: textTheme.bodySmall?.copyWith(
+              color: ZenColors.muted,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

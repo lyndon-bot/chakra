@@ -30,6 +30,7 @@ import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
+import 'support/home_section_test_support.dart';
 import 'support/reduced_motion_tests.dart';
 
 /// Integration coverage for the production Phase 2 Wave B wiring:
@@ -222,30 +223,27 @@ void main() {
     await pumpShell(tester);
 
     expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-recent-hub'));
+    expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
+    expect(find.text('Workout'), findsWidgets);
+    expect(find.text('+20'), findsNWidgets(2));
+    expect(find.byKey(const Key('home-open-ledger')), findsOneWidget);
+
+    await scrollHomeTo(tester, const Key('home-avatar-section'));
     expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
     expect(find.byKey(const Key('avatar-refresh')), findsOneWidget);
     expect(find.text('Monkey avatar'), findsOneWidget);
 
+    await scrollHomeTo(tester, const Key('home-goals-section'));
     expect(find.byKey(const Key('home-goals-section')), findsOneWidget);
-    expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
-    expect(find.byKey(const Key('economy-balance-card')), findsOneWidget);
-    expect(
-      (tester.widget<Text>(
-        find.byKey(const Key('economy-balance-value')),
-      )).data,
-      '40',
-    );
-    expect(
-      (tester.widget<Text>(find.byKey(const Key('economy-streak-value')))).data,
-      '1',
-    );
-    expect(find.text('Zen coins'), findsWidgets);
-
+    await scrollHomeTo(tester, const Key('home-charts-section'));
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
-    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
-    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
     expect(find.text('Muscle heatmap'), findsOneWidget);
     expect(find.text('Target group'), findsWidgets);
+    await scrollHomeTo(tester, const Key('home-weekly-recap-section'));
+    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-insights-section'));
+    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
@@ -299,6 +297,8 @@ void main() {
       expect(insight.window.partial, isTrue);
 
       await pumpShell(tester);
+      expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
+      await scrollHomeTo(tester, const Key('home-goals-section'));
       expect(find.byKey(const Key('home-goals-section')), findsOneWidget);
       expect(find.byKey(const Key('goals-module')), findsOneWidget);
       expect(find.text('Hydration week'), findsWidgets);

@@ -1,6 +1,6 @@
 # Execution Plan — Zen Monkey Wellness Simulator
 
-**Plan version:** 3.26 (2027-01-01; v1.5.0 navigation/tab production release published)
+**Plan version:** 3.27 (2027-01-01; Home timeline/lazy revision and 3D accessories on a feature branch, unreleased)
 **Plan date:** 2026-12-31 (America/Mexico_City)
 **Status:** Approved for Router handoff. **Phase 0 execution was authorized on 2026-12-29.** P0.1–P0.7
 are complete; the Phase 0 checkpoint was signed off by the Approver on 2026-12-29. P0.8 is
@@ -148,6 +148,8 @@ schema, and data flows are unchanged. Analyzer clean; full suite
 was published on 2027-01-01 (tag `v1.5.0`, workflow run `53221719366`;
 release asset SHA-256 `7be71f5d…8352`). See [NAVIGATION_REWORK.md](NAVIGATION_REWORK.md)
 and [PHASE17_V1_5_0_RELEASE_EVIDENCE.md](PHASE17_V1_5_0_RELEASE_EVIDENCE.md).
+
+**Home timeline/lazy revision and 3D accessories (2027-01-01, D-78; unreleased):** The owner asked to fix the tab transition, lazy-load components with animation, research and redesign the Home previews as last-5 timelines, and render monkey accessories in 3D. Implemented on `feature/home-timeline-revision`: a lazy `ZenTabStack` with an outgoing+incoming crossfade for top-level and Training tabs, lazy sliver Home sections with retained state and one reveal, a Recent Ledger/Logs hub with live ledger and lazy logs, 30-day local log aggregation with a full Recent logs page, latest-five timeline previews with explicit show-all toggles on the ledger and workout Session log, and shaded 3D accessory layers tinted per seed. No schema, permission, network, or dependency changes; no release or version bump. Analyzer clean; full suite 1032/1032. See [HOME_TIMELINE_REVISION.md](HOME_TIMELINE_REVISION.md).
 
 **Phase 8B batch 3 (2027-01-01, local candidate 1.2.0+15, not released):** Implemented F-022
 opt-in local daily-wisdom reminders: off by default, 08:00 device-local, 60-day inexact schedule,
@@ -610,6 +612,7 @@ before Phase 2 are explicitly gated.
 | **D-75** | v1.4.1 animation-flicker hotfix | **Owner-directed 2027-01-01:** "the animations flicker and are not smooth fix this and deploy hotfix." Authorized a v1.4.1+20 production hotfix containing the shared frame-player stability/gapless/prefetch fix and related regression tests; no schema, account, permission, network, or data changes. Independent Tester review and audible/silent-mode/perf follow-ups from v1.4.0 remain documented. | v1.4.1 production hotfix | Approver + Router + Coder. **Outcome:** published 2027-01-01, artifact SHA-256 `595ed3f4…91be`, workflow run `53212701794`. |
 | **D-76** | Navigation/tab rework (research-driven floating shell) | **Owner-directed 2027-01-01:** “rework the tabs and navigation do app research on most effective navigation and ui, pull inspiration from this 8 libraries…” Research: Apple HIG tab bars, UXPin mobile navigation, Oura, AffectUI segmented control/tooltip, Devault component corpus, HorizonX, EvilCharts, beUI tabs, React Bits Dock/Pill Nav/Bubble Menu, Magic UI restraint guidance (eighth library link truncated at “magi…”). Implemented: four-destination floating dock with gliding pill; Profile moved to top-bar avatar; separate quick-log bubble + progressive bottom sheet; animated Training segment tabs; T6 tab wipe/sound retained; no new dependencies, permissions, schema, or network. On `feature/navigation-rework`; merged to main and released as v1.5.0 under D-77. | Shipped in v1.5.0 (D-77) | Planner/Coder + Approver review |
 | **D-77** | v1.5.0 production release of navigation/tab rework | **Owner-directed 2027-01-01:** “make next production release.” Authorized releasing the D-76 navigation/tab rework as v1.5.0 (1.5.0+21) by merging the feature branch to main, tagging v1.5.0, pushing main/develop/tag, and running the production workflow. No schema, account, permission, network, or data changes; production retains zero INTERNET. | Published 2027-01-01 as v1.5.0 | Approver + Router + Coder. **Outcome:** tag `v1.5.0` → merge commit `4e756bf`; production workflow run `53221719366` success; release asset 140,973,483 bytes, SHA-256 `7be71f5d…8352`. |
+| **D-78** | Home timeline/lazy revision and 3D accessories | **Owner-directed 2027-01-01:** fix the tab transition; lazy-load components with animation; research and redesign the Home previews with last-5 ledger/log timelines; make the monkey accessories 3D. Implemented on `feature/home-timeline-revision` with lazy tab/training/Home-section boundaries, live ledger + lazy local-log hub, full timeline pages, and Blender-rendered tinted accessory layers. No release, version bump, schema, permission, or network change. | Feature branch; unreleased; review and release remain separate owner decisions | Approver + Router + Coder |
 
 ### 6.1 Approved features (F-011–F-019; PF-001–PF-009 aliases)
 

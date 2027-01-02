@@ -199,3 +199,18 @@ the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
 - Training’s section tray (`ZenSegmentedTabs`) glides its pill over 260ms and
   jumps directly under reduced motion.
 - Existing T6 tab crossfade, tab mist wipe, and `tab_swipe.wav` are unchanged.
+
+---
+
+## Integration note (Home timeline/lazy revision, D-78; unreleased)
+
+- `ZenTabStack` now performs a real outgoing+incoming 300 ms crossfade
+  (`220 ms` for Training's inner tabs) with a small translation; the outgoing
+  page stays onstage until its exit completes. T6 mist wipe/sound behavior is
+  retained. Reduced motion uses zero duration and immediate swap.
+- Home section entrances use one `ZenReveal` per section after the section is
+  built near the viewport; rows inside the timeline use a short bounded
+  stagger. There is no per-scroll replay.
+- 3D accessory layers fade in on first image decode and crossfade when the
+  outfit changes (260 ms); all durations collapse under reduced motion, and
+  accessories stay static at the rest pose like the previous overlays.

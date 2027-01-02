@@ -29,6 +29,7 @@ import 'package:zen_monkey/domain/owner_import/owner_journal_parser.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
 import 'support/owner_journal_fixture.dart';
+import 'support/home_section_test_support.dart';
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
 import 'support/reduced_motion_tests.dart';
@@ -251,14 +252,13 @@ void main() {
     await pumpShell(tester);
 
     expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
-    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-recent-hub'));
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-avatar-section'));
+    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-refresh')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-goals-section'));
     expect(find.byKey(const Key('home-goals-section')), findsOneWidget);
-    expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
-    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
-    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
-    expect(find.text('Weekly recap'), findsOneWidget);
-    expect(find.text('Insights'), findsOneWidget);
     expect(find.byKey(const Key('goals-module')), findsOneWidget);
     expect(find.byKey(const Key('goal-active-title')), findsOneWidget);
     expect(find.byKey(const Key('goal-progress-bar')), findsOneWidget);
@@ -266,10 +266,17 @@ void main() {
       (tester.widget<Text>(find.byKey(const Key('goal-active-title')))).data,
       'Hydration week',
     );
-    expect(find.byKey(const Key('economy-balance-card')), findsOneWidget);
-    expect(find.byKey(const Key('avatar-refresh')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-charts-section'));
+    expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-weekly-recap-section'));
+    expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    expect(find.text('Weekly recap'), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-insights-section'));
+    expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
+    expect(find.text('Insights'), findsOneWidget);
 
     // The goal editor is reachable from the production Home goals card.
+    await scrollHomeTo(tester, const Key('goal-edit-button'), up: true);
     await tapVisible(tester, find.byKey(const Key('goal-edit-button')));
     expect(find.text('Goal definition'), findsOneWidget);
     expect(find.byKey(const Key('goal-save-button')), findsOneWidget);

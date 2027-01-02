@@ -24,6 +24,7 @@ import 'package:zen_monkey/data/repositories/sleep_repository.dart';
 import 'package:zen_monkey/data/repositories/workout_plan_repository.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
+import 'support/home_section_test_support.dart';
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
 import 'support/reduced_motion_tests.dart';
@@ -170,10 +171,16 @@ void main() {
 
     expect(find.byKey(const Key('zen-dock')), findsOneWidget);
     expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
-    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-recent-hub'));
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
+    expect(find.byKey(const Key('home-avatar-section')), findsNothing);
+    await scrollHomeTo(tester, const Key('home-avatar-section'));
+    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-charts-section'));
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-weekly-recap-section'));
     expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-insights-section'));
     expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
     for (final label in ['Home', 'Training', 'Nutrition', 'Wellbeing']) {
       expect(
@@ -365,6 +372,63 @@ void main() {
     );
     expect(waterDay, isNotNull);
     expect(waterDay!.totalCups, 1);
+    expect(tester.takeException(), isNull);
+    await disposeApp(tester);
+  });
+
+  testWidgets('Home recent logs lazy-load, show five, and open the full log', (
+    tester,
+  ) async {
+    await profileRepository.saveProfile(testSettings(timeZone: 'UTC'));
+    for (var hour = 1; hour <= 6; hour++) {
+      await hydrationRepository.logWater(
+        WaterLogDraft(
+          cups: 1,
+          localDate: LocalDate(2026, 12, 30),
+          occurredAtUtc: DateTime.utc(2026, 12, 30, hour),
+          origin: RecordOrigin.manual,
+        ),
+      );
+    }
+
+    await pumpShell(tester);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byKey(const Key('home-recent-hub')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-recent-hub'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('home-recent-hub')),
+        matching: find.text('Logs'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 12 && find.text('Water').evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const Key('home-logs-section')), findsOneWidget);
+    expect(find.text('Water'), findsNWidgets(5));
+    expect(find.text('Showing 5 of 6 local logs'), findsOneWidget);
+    expect(find.byKey(const Key('home-open-logs')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('home-open-logs')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-open-logs')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 12 && find.text('Water').evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Recent logs'), findsOneWidget);
+    expect(find.text('Last 30 days · 6 logs'), findsOneWidget);
+    expect(find.text('Water'), findsNWidgets(6));
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });

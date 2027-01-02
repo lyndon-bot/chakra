@@ -51,6 +51,7 @@ flutter:
     - assets/sound/
     - assets/avatars/
     - assets/avatars/3d/
+    - assets/avatars/3d/accessories/
     - assets/avatars/idle/stage_1/
     - assets/avatars/idle/stage_2/
     - assets/avatars/idle/stage_3/

@@ -1629,3 +1629,24 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 - Leave the previous entries intact when adding a new session.
 - Sign-offs are written only by Tester or Approver and only after evidence is attached.
 - Include at least one icon and the responsible agent for every item.
+
+## 2027-01-01 — Home timeline/lazy revision and 3D accessories (unreleased)
+
+- [Owner/Direction] D-78: owner directed fixing the tab transition, lazy-loading
+  components with animation, a research-driven Home revision with last-5
+  ledger/log timelines, and 3D monkey accessories. Implementation is on
+  `feature/home-timeline-revision`; no production release, version bump, or
+  main/develop mutation was authorized or performed.
+- [Coder] Implemented lazy top-level and Training tab stack with a real
+  outgoing+incoming crossfade, lazy retained Home slivers, a Recent Ledger/Logs
+  hub (live ledger, first-select logs), the 30-day local-log service and full
+  Recent logs page, latest-five timelines with show-all toggles for the ledger
+  and workout Session log, and seven Blender-rendered accessory kinds with
+  neutral base/accent layers tinted per profile seed. The legacy 2D accessory
+  painter remains behind `kUse3dVisualPasses = false`.
+- [Verification] Analyzer clean; full suite **1032/1032** (up from 1023; nine
+  new tests). Visual review on emulator-5558 with a review-signed profile build
+  and owner API 34 data untouched (see HOME_TIMELINE_REVISION.md for evidence).
+- [Open follow-ups] Not released; feature branch review and any version/release
+  choice remain owner decisions. Global typography audit, Progress tabs, tablet
+  rail, chart tooltip pass, and animated accessory flipbooks remain deferred.

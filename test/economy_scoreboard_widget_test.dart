@@ -7,6 +7,7 @@ import 'package:zen_monkey/data/repositories/local_day.dart';
 import 'package:zen_monkey/data/repositories/workout_types.dart';
 import 'package:zen_monkey/domain/economy/zen_economy_service.dart';
 import 'package:zen_monkey/features/economy/economy_scoreboard_page.dart';
+import 'package:zen_monkey/theme/zen_timeline.dart';
 import 'package:zen_monkey/theme/zen_tokens.dart';
 
 import 'support/test_database.dart';
@@ -381,6 +382,39 @@ void main() {
     expect(find.byType(AppBar), findsOneWidget);
     expect(find.text('Zen coins'), findsWidgets);
     expect(find.byKey(const Key('economy-module')), findsOneWidget);
+    await disposeModule(tester);
+  });
+
+  testWidgets('recent ledger defaults to the latest five and expands all', (
+    tester,
+  ) async {
+    for (var i = 0; i < 7; i++) {
+      await repository.appendEntry(
+        _draft(
+          kind: ZenTransactionKind.workout,
+          amount: i + 1,
+          sourceEventId: 'ledger-limit-$i',
+          localDate: LocalDate(2026, 12, 30 - i),
+          occurredAtUtc: DateTime.utc(2026, 12, 30, 18 - i),
+        ),
+      );
+    }
+    await tester.pumpWidget(buildModule());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('economy-ledger-timeline-card')),
+      findsOneWidget,
+    );
+    expect(find.byType(ZenTimelineTextItem), findsNWidgets(5));
+    expect(find.text('Show all 7 entries'), findsOneWidget);
+
+    await tapKey(tester, const Key('economy-ledger-toggle'));
+    expect(find.byType(ZenTimelineTextItem), findsNWidgets(7));
+    expect(find.text('Show last 5'), findsOneWidget);
+
+    await tapKey(tester, const Key('economy-ledger-toggle'));
+    expect(find.byType(ZenTimelineTextItem), findsNWidgets(5));
     await disposeModule(tester);
   });
 }

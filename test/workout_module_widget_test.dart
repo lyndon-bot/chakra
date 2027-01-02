@@ -686,4 +686,66 @@ void main() {
     });
     await disposeModule(tester);
   });
+
+  testWidgets('session log shows the latest five and expands to all sessions', (
+    tester,
+  ) async {
+    final env = createEnv();
+    final ids = <int>[];
+    await tester.runAsync(() async {
+      for (var i = 0; i < 7; i++) {
+        ids.add(
+          await env.sessions.recordSession(
+            WorkoutSessionDraft(
+              planId: null,
+              kind: WorkoutKind.strength,
+              localDate: LocalDate(2026, 12, 30),
+              startedAtUtc: DateTime.utc(2026, 12, 30, 8 + i),
+              durationMin: 20,
+              effortTier: EffortTier.steady,
+              rpe: null,
+              notes: null,
+              origin: RecordOrigin.manual,
+            ),
+          ),
+        );
+      }
+    });
+    await pumpModule(tester, env, initialSection: WorkoutSection.log);
+    await settleDrift(tester);
+
+    expect(find.byKey(const ValueKey('workout.log.timeline')), findsOneWidget);
+    for (final id in ids.skip(2)) {
+      expect(find.byKey(ValueKey('workout.session.card.$id')), findsOneWidget);
+    }
+    for (final id in ids.take(2)) {
+      expect(find.byKey(ValueKey('workout.session.card.$id')), findsNothing);
+    }
+    final timelineScrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey('workout.log.timeline')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('workout.log.show_all')),
+      180,
+      scrollable: timelineScrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Show all 7 sessions'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('workout.log.show_all')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(ValueKey('workout.session.card.${ids.first}')),
+      -180,
+      scrollable: timelineScrollable,
+    );
+    expect(
+      find.byKey(ValueKey('workout.session.card.${ids.first}')),
+      findsOneWidget,
+    );
+    await disposeModule(tester);
+  });
 }

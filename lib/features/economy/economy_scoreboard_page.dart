@@ -13,6 +13,7 @@ import '../animations/zen_animation_package.dart';
 import '../animations/zen_frame_animation.dart';
 import '../../theme/zen_widgets.dart';
 import 'economy_format.dart';
+import 'economy_timeline.dart';
 import '../../theme/zen_buttons.dart';
 
 /// Standalone integration entrypoint for the P2.5 economy/scoreboard module.
@@ -110,6 +111,7 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
   bool _entriesLoaded = false;
   Object? _error;
   int _derivedGeneration = 0;
+  bool _showAllLedger = false;
   bool _purchasing = false;
   String? _statusMessage;
 
@@ -334,13 +336,30 @@ class _EconomyModuleViewState extends State<EconomyModuleView> {
             key: Key('economy-ledger-empty'),
             child: Text('No ledger entries yet'),
           )
-        else
-          for (final entry in _entries)
-            Padding(
-              key: ValueKey<int>(entry.id),
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _LedgerEntryCard(entry: entry),
+        else ...[
+          ZenCard(
+            key: const Key('economy-ledger-timeline-card'),
+            padding: const EdgeInsets.fromLTRB(14, 18, 16, 0),
+            child: ZenLedgerTimeline(
+              entries: _showAllLedger ? _entries : _entries.take(5).toList(),
             ),
+          ),
+          if (_entries.length > 5) ...[
+            const SizedBox(height: 4),
+            Center(
+              child: ZenTextButton(
+                key: const Key('economy-ledger-toggle'),
+                onPressed: () =>
+                    setState(() => _showAllLedger = !_showAllLedger),
+                child: Text(
+                  _showAllLedger
+                      ? 'Show last 5'
+                      : 'Show all ${_entries.length} entries',
+                ),
+              ),
+            ),
+          ],
+        ],
         const SizedBox(height: 12),
         ZenCard(
           key: const Key('economy-spending-card'),
@@ -632,77 +651,6 @@ class _RulesCard extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _LedgerEntryCard extends StatelessWidget {
-  const _LedgerEntryCard({required this.entry});
-
-  final ZenLedgerEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final kindLabel = zenTransactionKindLabel(entry.kind);
-    final detail = zenLedgerEntryDetail(entry);
-    final date = zenLocalDateLabel(entry.localDate);
-    final amountText = zenLedgerAmountText(entry.amount);
-    final amountColor = entry.amount > 0 ? ZenColors.success : ZenColors.error;
-    final semanticLabel =
-        '$kindLabel${detail == null ? '' : ', $detail'}, $date, '
-        '${zenLedgerAmountSemantics(entry.amount)}';
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      child: ExcludeSemantics(
-        child: ZenCard(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      kindLabel,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ZenColors.ink,
-                      ),
-                    ),
-                    if (detail != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        detail,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: ZenColors.muted,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 2),
-                    Text(
-                      date,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: ZenColors.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                amountText,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: amountColor,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

@@ -15,8 +15,10 @@ existing Flutter compositor (`scene` / `figure` / `front` stack, 600×760).
 ```text
 art/
 ├── scripts/
-│   ├── zen_render/          # framework package (palette, geometry, monkey, garden)
-│   └── render_avatar.py     # CLI: stage + pass renderer
+│   ├── zen_render/          # framework package (palette, geometry, monkey, garden, 3D accessories)
+│   ├── render_avatar.py     # CLI: stage + pass renderer
+│   ├── render_accessories.py# CLI: 3D accessory base/accent layers
+│   └── pack_accessory_webp.py # convert accessory PNG masters to app WebP
 ├── blend/                   # saved .blend sources per stage (regenerable)
 └── renders/                 # PNG masters + WebP deliverables
 ```
@@ -29,3 +31,16 @@ art/
 ```
 
 Outputs land in `art/renders/stage_<N>/`.
+
+For the 3D accessory layers used above the avatar (headband, glasses, blossom
+crown, scarf, beads, sash, wristbands):
+
+```bash
+~/tools/blender/blender -b --factory-startup \
+  -P art/scripts/render_accessories.py -- --samples 32
+python3 art/scripts/pack_accessory_webp.py 92
+```
+
+PNG masters land in `art/renders/accessories/`; grayscale WebP app layers land
+in `assets/avatars/3d/accessories/`. The original 2D accessory painter remains
+as the `kUse3dVisualPasses = false` fallback.
