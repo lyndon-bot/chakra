@@ -119,19 +119,25 @@ void main() {
         find.byKey(const ValueKey('workout.session.quick_list')),
         findsNothing,
       );
-      await tester.runAsync(() async {
-        final sessions = await sessionRepository
+      final sessions = await tester.runAsync(
+        () => sessionRepository
             .watchSessions(
               dateRange: LocalDateRange(
                 start: LocalDate(2026, 1, 1),
                 end: LocalDate(2026, 1, 6),
               ),
             )
-            .first;
-        expect(sessions, hasLength(1));
-        expect(sessions.single.planId, isNull);
-        expect(await planRepository.watchPlans().first, isEmpty);
-      });
+            .first,
+      );
+      expect(sessions, hasLength(1));
+      expect(sessions!.single.planId, isNull);
+      // Let the completed session query release its Drift stream before the
+      // next watch query starts.
+      await tester.pump();
+      final plans = await tester.runAsync(
+        () => planRepository.watchPlans().first,
+      );
+      expect(plans, isEmpty);
       await tester.pump();
 
       await tester.tap(find.byKey(const ValueKey('workout.session.discard')));

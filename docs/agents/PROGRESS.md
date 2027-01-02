@@ -1629,3 +1629,57 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 - Leave the previous entries intact when adding a new session.
 - Sign-offs are written only by Tester or Approver and only after evidence is attached.
 - Include at least one icon and the responsible agent for every item.
+
+## 2027-01-01 — Home timeline/lazy revision and 3D accessories (unreleased)
+
+- [Owner/Direction] D-78: owner directed fixing the tab transition, lazy-loading
+  components with animation, a research-driven Home revision with last-5
+  ledger/log timelines, and 3D monkey accessories. Implementation is on
+  `feature/home-timeline-revision`; no production release, version bump, or
+  main/develop mutation was authorized or performed.
+- [Coder] Implemented lazy top-level and Training tab stack with a real
+  outgoing+incoming crossfade, lazy retained Home slivers, a Recent Ledger/Logs
+  hub (live ledger, first-select logs), the 30-day local-log service and full
+  Recent logs page, latest-five timelines with show-all toggles for the ledger
+  and workout Session log, and seven Blender-rendered accessory kinds with
+  neutral base/accent layers tinted per profile seed. The legacy 2D accessory
+  painter remains behind `kUse3dVisualPasses = false`.
+- [Verification] Analyzer clean; full suite **1032/1032** (up from 1023; nine
+  new tests). Visual review on emulator-5558 with a review-signed profile build
+  and owner API 34 data untouched (see HOME_TIMELINE_REVISION.md for evidence).
+- [Open follow-ups] Not released; feature branch review and any version/release
+  choice remain owner decisions. Global typography audit, Progress tabs, tablet
+  rail, chart tooltip pass, and animated accessory flipbooks remain deferred.
+
+## 2027-01-01 — Loading loop v2 review proposal (unreleased)
+
+- [Owner/Direction] D-79: owner forwarded the consolidated 3D Visual & Motion
+  Package handoff and asked for the new animations. Audit found T1/T2/T4/T5/T6
+  and the offline sound library already integrated; T3 body atlas remains
+  reverted under D-72. Implemented only the missing loading-loop v2 package on
+  `review/loading-v2`.
+- [Coder] Added 48 transparent loading-v2 frames, manifest, render script and
+  preview; kept loading v1 packaged and active by default; added
+  `ZEN_LOADING_V2` A/B switch and boot-view wiring. 13 packaged animation
+  variants / 442 frames now validated.
+- [Verification] Analyzer clean; targeted asset/frame/boot tests 26/26 with
+  both default v1 and `ZEN_LOADING_V2=true`; full suite **1035/1035**; a
+  review-signed profile APK with v2 enabled was built and installed on
+  emulator-5558 (review data preserved; owner API 34 untouched). Details and
+  evidence in PHASE18_LOADING_V2_REVIEW.md.
+- [Gate] No F-ID allocation or Approver sign-off recorded for loading v2; no
+  production release, push, or GitHub pre-release was performed. Newer
+  procedural motion-contract deltas in the handoff were not applied to the
+  accepted T5/T6 baseline.
+
+## 2027-01-01 — Home shared exercise room button
+
+- [Owner/Direction] D-80: add the shared exercise room as its own button. Added
+  a dedicated full-width **Shared exercise room** secondary action to the Home
+  Today hero, wired through `AppShell` to the existing F-031 Bluetooth shared
+  room; Training > Log's Shared workout entry stays.
+- [Verification] One new Home-to-room navigation test; analyzer clean; full
+  suite **1036/1036**. Review-signed profile APK built and installed on
+  emulator-5558; the full-width Home button opens the shared-room lobby
+  (`docs/evidence/shared_room/`). No schema, permission, network, dependency,
+  or release change.

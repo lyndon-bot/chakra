@@ -171,15 +171,18 @@ jobs:
 
           The approved public starter mapping is bundled at assets/data/starter_profile.json (D-39). The raw PDF, imported profile files, screenshots, and private account/device data are not included; do not upload private personal data to issues or releases. General runtime history import is inactive; the explicit owner-authorized local file-picker import (D-50) is available in the production app, runs locally, and is not bundled in the APK.
 
-          ## New in v1.5.0
+          ## New in v1.6.0
 
-          - Research-driven navigation and tab rework: four primary destinations (Home, Training, Nutrition, Wellbeing) now live in a floating dock with a sliding selection pill and selected icon states; Profile moves to the compact top bar as an identity avatar; quick logging is a separate circular action beside the dock that opens a progressive bottom sheet with Start workout, Log meal, and Add water; Training's Plans/Library/Log section tabs use an animated sliding tray. The ambient garden now sits behind the whole shell. Existing tab crossfade/mist wipe/sound and all v1.4.1 animation-smoothness fixes are retained.
-          - Version/build 1.5.0+21. No schema, account, permission, network, or data changes; the production app retains zero INTERNET permission. Existing local data (schema v5) is preserved.
-          - Includes v1.4.1 and v1.4.0: stable gapless frame playback and ahead-of-time prefetch, the silent T6 app-open garden launch reveal, three ambient parallax layers, skeleton-shimmer loading cards, 300 ms tab mist wipe, the nine-file offline sound library with manifest-driven gains/rate limits/silent-mode rules, and the accepted 2D SVG body-map baseline (3D avatar and exercise-technique illustrations remain).
+          - Home timeline and lazy-load revision: the top-level tabs and Training sections build on first access and preserve state, with a true outgoing-and-incoming crossfade. Home sections now load near the viewport with a single reveal. Recent replaces the embedded scoreboard with a Last 5 Ledger/Logs hub and full Recent logs and ledger views; the ledger and Training session log show the latest five with an explicit Show all boundary.
+          - 3D monkey accessories: headband, glasses, blossom crown, scarf, beads, sash, and wristbands are now rendered as shaded 3D base/accent layers, tinted per profile seed and loaded only when worn. The 2D accessory painter remains the explicit visual-pass-off fallback.
+          - A dedicated Shared exercise room button in Home's Today quick actions opens the existing local-only Bluetooth room. The Training > Log Shared workout entry remains.
+          - Loading loop v2 is now the default: a quieter 4-second breathing monkey with a breath-synced halo, enabled by the owner under the F-036 interactive-motion extension. Loading v1 remains packaged and can be selected with the compile-time switch ZEN_LOADING_V2=false for A/B.
+          - Version/build 1.6.0+22. No schema, account, permission, network, or data changes; the production app retains zero INTERNET permission. Existing local data (schema v5) is preserved.
+          - Includes v1.5.0, v1.4.1 and v1.4.0: the floating navigation and quick-log shell, gapless frame playback and prefetch, the silent T6 app-open launch reveal, ambient parallax layers, skeleton shimmer, 300 ms tab mist wipe, the nine-file offline sound library, and the accepted 2D SVG body-map baseline (3D avatar and exercise-technique illustrations remain).
 
           ## Keeping your local data
 
-          Updating from v1.4.1 preserves the local profile, workout logs, owner-import mapping rows,
+          Updating from v1.5.0 preserves the local profile, workout logs, owner-import mapping rows,
           weights, cardio entries, rewards, plans, and the local ledger; the local schema remains v5.
           No data is uploaded and no account is required. The owner-journal import remains an explicit
           local file-picker action.
@@ -198,7 +201,7 @@ jobs:
 
           ## Production scope
 
-          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, data-driven avatar and interactive coverage, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging and image sharing, consent-gated shared dual mode, nutrition/sleep/water tracking, cardio/body composition, local-only analytics, the T6 launch/ambient/loading/sound experience, and the v1.5.0 floating navigation/quick-log shell. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases. Workout sharing uses Android's share chooser and never makes a network call from Zen Monkey; no link-preview web host is used.
+          This is a stable GitHub Release built from main with the full production app: profile/onboarding, owner-local import with source muscle-group display and in-app exercise remapping, body/muscle-image exercise search, exercise/muscle wiki citations and hotlinks, goals, insights/weekly recap, data-driven avatar and interactive coverage, Zen Coin economy/scoreboard, milestones/quotes, charts, workout structures/logging and image sharing, consent-gated shared dual mode, nutrition/sleep/water tracking, cardio/body composition, local-only analytics, the T6 launch/ambient/loading/sound experience, the v1.5.0 floating navigation/quick-log shell, and the v1.6.0 Home timeline, 3D accessories, loading v2, and Home shared-room action. It does not include the review-gate-only local account/profile preview; review-gate artifacts are published separately as unstable pre-releases. Workout sharing uses Android's share chooser and never makes a network call from Zen Monkey; no link-preview web host is used.
           EOF
 
       - name: Publish stable GitHub release

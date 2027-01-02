@@ -51,6 +51,29 @@ void main() {
     );
   });
 
+  testWidgets('proposed loading v2 loop advances at the manifest rate', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ZenFrameAnimation(
+          key: Key('loading-v2-anim'),
+          package: zenLoadingAnimationV2,
+          size: 64,
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey('zen-animation-loading_loop_v2-0')),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(
+      find.byKey(const ValueKey('zen-animation-loading_loop_v2-1')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('reduced motion shows the static loading frame', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -173,12 +196,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const ZenFrameAnimation(
-          package: zenGestureTapAnimation,
-          size: 48,
-        ),
-      ),
+      _wrap(const ZenFrameAnimation(package: zenGestureTapAnimation, size: 48)),
     );
     final imageFinder = find.byKey(
       const ValueKey('zen-animation-image-gesture_tap'),

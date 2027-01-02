@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../app/zen_tab_stack.dart';
 import '../../data/repositories/exercise_library_repository.dart';
 import '../../data/repositories/exercise_taxonomy_repository.dart';
 import '../../data/repositories/exercise_wiki_repository.dart';
@@ -16,9 +17,11 @@ import '../../data/repositories/localization_repository.dart';
 import '../../data/repositories/repository_types.dart';
 import '../../data/repositories/workout_plan_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
+import '../../data/repositories/workout_types.dart';
 import '../../domain/avatar/avatar_domain_service.dart';
 import '../../domain/owner_import/owner_journal_importer.dart';
 import '../../theme/zen_segmented_tabs.dart';
+import '../../theme/zen_timeline.dart';
 import '../../theme/zen_tokens.dart';
 import '../animations/zen_card_shimmer.dart';
 import 'exercise_library_page.dart';
@@ -223,10 +226,12 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: IndexedStack(
+          child: ZenTabStack(
             index: _section.index,
-            children: [
-              WorkoutPlansTab(
+            showTabWipe: false,
+            transitionDuration: const Duration(milliseconds: 220),
+            builders: [
+              (context) => WorkoutPlansTab(
                 planRepository: widget.planRepository,
                 sessionRepository: widget.sessionRepository,
                 library: widget.exerciseLibrary,
@@ -236,14 +241,14 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
                 locale: locale,
                 ownerImporter: widget.ownerImporter,
               ),
-              _WorkoutLibraryTab(
+              (context) => _WorkoutLibraryTab(
                 library: widget.exerciseLibrary,
                 catalog: catalog,
                 vocabulary: vocabulary,
                 locale: locale,
                 wikiRepository: widget.wikiRepository,
               ),
-              WorkoutLogTab(
+              (context) => WorkoutLogTab(
                 sessionRepository: widget.sessionRepository,
                 planRepository: widget.planRepository,
                 library: widget.exerciseLibrary,
@@ -653,6 +658,20 @@ class WorkoutPlansTab extends StatelessWidget {
   }
 }
 
+IconData _sessionKindIcon(WorkoutKind kind) => switch (kind) {
+  WorkoutKind.strength => Icons.fitness_center_rounded,
+  WorkoutKind.cardio => Icons.directions_run_rounded,
+  WorkoutKind.mobility => Icons.self_improvement_rounded,
+  WorkoutKind.other => Icons.sports_rounded,
+};
+
+Color _sessionKindAccent(WorkoutKind kind) => switch (kind) {
+  WorkoutKind.strength => ZenColors.brand,
+  WorkoutKind.cardio => ZenColors.clay,
+  WorkoutKind.mobility => ZenColors.vitality,
+  WorkoutKind.other => ZenColors.muted,
+};
+
 /// Session history tab with range filter and start-workout entry.
 class WorkoutLogTab extends StatefulWidget {
   /// Creates the log tab.
@@ -704,6 +723,7 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
   int _rangeDays = 30;
   Stream<List<WorkoutSession>>? _stream;
   int? _sharingSessionId;
+  bool _showAllSessions = false;
 
   @override
   void initState() {
@@ -746,6 +766,7 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
 
   void _reload() {
     setState(() {
+      _showAllSessions = false;
       _stream = _streamForRange();
     });
   }
@@ -911,7 +932,10 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                   selected: _rangeDays == days,
                   selectedColor: ZenColors.surfaceWarm,
                   onSelected: (_) {
-                    setState(() => _rangeDays = days);
+                    setState(() {
+                      _rangeDays = days;
+                      _showAllSessions = false;
+                    });
                     _reload();
                   },
                 ),
@@ -962,97 +986,172 @@ class _WorkoutLogTabState extends State<WorkoutLogTab> {
                 );
               }
               final ordered = sessions.reversed.toList(growable: false);
-              return ListView.separated(
+              final visible = _showAllSessions
+                  ? ordered
+                  : ordered.take(5).toList(growable: false);
+              return ListView(
+                key: const ValueKey('workout.log.timeline'),
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                itemCount: ordered.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final session = ordered[index];
-                  return WorkoutCard(
-                    key: ValueKey('workout.session.card.${session.id}'),
-                    padding: EdgeInsets.zero,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => _openSession(session.id),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${session.localDate.iso8601} · '
-                                    '${vocab.sessionKindLabel(session.kind, locale)}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                                IconButton(
-                                  key: ValueKey('workout.share.${session.id}'),
-                                  tooltip: widget.locale == 'es'
-                                      ? 'Compartir entrenamiento'
-                                      : 'Share workout',
-                                  onPressed: _sharingSessionId == null
-                                      ? () => _shareSession(session)
-                                      : null,
-                                  icon: _sharingSessionId == session.id
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
+                children: [
+                  ZenTimeline(
+                    bottomPadding: 14,
+                    entries: [
+                      for (final session in visible)
+                        ZenTimelineEntry(
+                          key: ValueKey('workout.log.entry.${session.id}'),
+                          icon: _sessionKindIcon(session.kind),
+                          accent: _sessionKindAccent(session.kind),
+                          child: WorkoutCard(
+                            key: ValueKey('workout.session.card.${session.id}'),
+                            padding: EdgeInsets.zero,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(20),
+                              onTap: () => _openSession(session.id),
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${vocab.sessionKindLabel(session.kind, locale)} · '
+                                                '${session.localDate.iso8601}',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleSmall
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                              ),
+                                              if (session.durationMin == null &&
+                                                  session.effortTier == null &&
+                                                  session.rpe == null &&
+                                                  session.origin !=
+                                                      RecordOrigin.imported)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        top: 2,
+                                                      ),
+                                                  child: Text(
+                                                    vocab.text(
+                                                      'workout.log.open',
+                                                      locale,
+                                                    ),
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodySmall
+                                                        ?.copyWith(
+                                                          color:
+                                                              ZenColors.muted,
+                                                        ),
+                                                  ),
+                                                ),
+                                            ],
                                           ),
-                                        )
-                                      : const Icon(Icons.share_outlined),
+                                        ),
+                                        IconButton(
+                                          key: ValueKey(
+                                            'workout.share.${session.id}',
+                                          ),
+                                          tooltip: widget.locale == 'es'
+                                              ? 'Compartir entrenamiento'
+                                              : 'Share workout',
+                                          onPressed: _sharingSessionId == null
+                                              ? () => _shareSession(session)
+                                              : null,
+                                          icon: _sharingSessionId == session.id
+                                              ? const SizedBox(
+                                                  width: 18,
+                                                  height: 18,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                      ),
+                                                )
+                                              : const Icon(
+                                                  Icons.share_outlined,
+                                                ),
+                                        ),
+                                        const Icon(Icons.chevron_right),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        if (session.durationMin != null)
+                                          WorkoutChip(
+                                            label:
+                                                '${session.durationMin} '
+                                                '${vocab.text('workout.log.duration_min', locale)}',
+                                            icon: Icons.timer_outlined,
+                                          ),
+                                        if (session.effortTier != null)
+                                          WorkoutChip(
+                                            label: vocab.effortLabel(
+                                              session.effortTier!,
+                                              locale,
+                                            ),
+                                            icon: Icons.bolt_outlined,
+                                          ),
+                                        if (session.rpe != null)
+                                          WorkoutChip(
+                                            label: 'RPE ${session.rpe}',
+                                            icon: Icons.speed_outlined,
+                                          ),
+                                        if (session.origin ==
+                                            RecordOrigin.imported)
+                                          WorkoutChip(
+                                            label: vocab.originLabel(
+                                              session.origin,
+                                              locale,
+                                            ),
+                                            icon: Icons.input_rounded,
+                                          ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                                const Icon(Icons.chevron_right),
-                              ],
+                              ),
                             ),
-                            const SizedBox(height: 6),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                if (session.durationMin != null)
-                                  WorkoutChip(
-                                    label:
-                                        '${session.durationMin} '
-                                        '${vocab.text('workout.log.duration_min', locale)}',
-                                    icon: Icons.timer_outlined,
-                                  ),
-                                if (session.effortTier != null)
-                                  WorkoutChip(
-                                    label: vocab.effortLabel(
-                                      session.effortTier!,
-                                      locale,
-                                    ),
-                                    icon: Icons.bolt_outlined,
-                                  ),
-                                if (session.rpe != null)
-                                  WorkoutChip(
-                                    label: 'RPE ${session.rpe}',
-                                    icon: Icons.speed_outlined,
-                                  ),
-                                if (session.origin == RecordOrigin.imported)
-                                  WorkoutChip(
-                                    label: vocab.originLabel(
-                                      session.origin,
-                                      locale,
-                                    ),
-                                    icon: Icons.input_rounded,
-                                  ),
-                              ],
-                            ),
-                          ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (ordered.length > 5)
+                    Center(
+                      child: ZenTextButton.icon(
+                        key: const ValueKey('workout.log.show_all'),
+                        onPressed: () => setState(
+                          () => _showAllSessions = !_showAllSessions,
+                        ),
+                        icon: Icon(
+                          _showAllSessions
+                              ? Icons.expand_less_rounded
+                              : Icons.expand_more_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          _showAllSessions
+                              ? (locale == 'es'
+                                    ? 'Mostrar las últimas 5'
+                                    : 'Show last 5')
+                              : (locale == 'es'
+                                    ? 'Ver las ${ordered.length} sesiones'
+                                    : 'Show all ${ordered.length} sessions'),
                         ),
                       ),
                     ),
-                  );
-                },
+                ],
               );
             },
           ),

@@ -71,7 +71,17 @@ final class ZenAnimationPackage {
   );
 }
 
-/// Loading screen: breathing Still Seed monkey, blooming lotus, pulsing halo.
+/// Compile-time A/B switch for loading-loop v2.
+///
+/// The owner approved enabling v2 by default for the v1.6.0 production release;
+/// it remains the F-036 interactive-motion extension. The accepted v1 loop
+/// stays packaged and can be selected with `--dart-define=ZEN_LOADING_V2=false`.
+const bool kUseLoadingLoopV2 = bool.fromEnvironment(
+  'ZEN_LOADING_V2',
+  defaultValue: true,
+);
+
+/// Loading screen v1: breathing Still Seed monkey, blooming lotus, pulsing halo.
 const ZenAnimationPackage zenLoadingAnimation = ZenAnimationPackage(
   name: 'loading_loop',
   assetDirectory: 'assets/anim/loading',
@@ -80,6 +90,24 @@ const ZenAnimationPackage zenLoadingAnimation = ZenAnimationPackage(
   loop: true,
   reducedMotionFrame: 0,
 );
+
+/// Loading screen v2: one centered breathing subject with a breath-synced
+/// halo and generous negative space. Source: companion commit `ca5183b`.
+/// Selected by default in v1.6.0 and switchable for A/B through
+/// [kUseLoadingLoopV2].
+const ZenAnimationPackage zenLoadingAnimationV2 = ZenAnimationPackage(
+  name: 'loading_loop_v2',
+  assetDirectory: 'assets/anim/loading_v2',
+  frameCount: 48,
+  framesPerSecond: 12,
+  loop: true,
+  reducedMotionFrame: 0,
+);
+
+/// Loading loop selected by the [kUseLoadingLoopV2] review switch.
+const ZenAnimationPackage zenActiveLoadingAnimation = kUseLoadingLoopV2
+    ? zenLoadingAnimationV2
+    : zenLoadingAnimation;
 
 /// Tutorial coach-mark tap ring.
 const ZenAnimationPackage zenGestureTapAnimation = ZenAnimationPackage(

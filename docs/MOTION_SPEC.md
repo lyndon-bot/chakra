@@ -2,6 +2,7 @@
 
 **Branch:** `feature/t5-interaction-animations` (integrated from `feature/3d-visual-passes`) · companion to `3D_IMPLEMENTATION_BRIEF.md`
 **Status:** implemented, Tester PASS, merged to develop at `56d6978`, and shipped in the v1.3.0 production release as the owner-approved F-036 interactive-motion extension (D-71). See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
+**Loading v2 (D-79/D-81):** loading loop v2 from companion commit `ca5183b` is packaged as `assets/anim/loading_v2/` and is the default in v1.6.0 under the F-036 interactive-motion extension. The owner approved activation for v1.6.0; v1 remains packaged and is selected with `--dart-define=ZEN_LOADING_V2=false`. See [PHASE18_LOADING_V2_REVIEW.md](PHASE18_LOADING_V2_REVIEW.md).
 **T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library shipped in the v1.4.0 production release (tag `v1.4.0`, workflow run `53187277329`); the animation-flicker playback hotfix shipped in v1.4.1 (tag `v1.4.1`, run `53212701794`). See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
@@ -16,10 +17,13 @@ celebrations ~600 ms, loading cycles 1000–4000 ms; entrances `easeOut`, exits
 
 All packages are RGBA PNG sequences in `art/renders/anim/`; every one ships a
 `manifest.json` with fps, loop flag, semantics, and the reduced-motion rule.
+Both loading variants are packaged; v2 is the v1.6.0 default and v1 is
+selected with `ZEN_LOADING_V2=false` for A/B.
 
 | Package | Path | Frames | Loop | Use |
 |---|---|---|---|---|
-| Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | replaces the root loading spinner (currently the F-032 `BootQuoteLoadingView`) |
+| Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | accepted v1 baseline; selectable with `ZEN_LOADING_V2=false` (F-032 `BootQuoteLoadingView`) |
+| Loading loop v2 (D-79, default in v1.6.0) | `anim/loading_v2/` | 48 @ 512² | yes (4 s) | breath-synced halo; v2 is default, v1 selectable with `ZEN_LOADING_V2=false` |
 | App launch reveal | `anim/launch/` | 36 @ 600×760 | once | every app open, over the loading canvas; static final frame under reduced motion |
 | Tap indicator | `anim/gestures/tap/` | 16 @ 256² | yes | tutorial coach-marks |
 | Swipe indicator | `anim/gestures/swipe/` | 16 @ 256² | yes | tutorial coach-marks |
@@ -199,3 +203,18 @@ the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
 - Training’s section tray (`ZenSegmentedTabs`) glides its pill over 260ms and
   jumps directly under reduced motion.
 - Existing T6 tab crossfade, tab mist wipe, and `tab_swipe.wav` are unchanged.
+
+---
+
+## Integration note (Home timeline/lazy revision, D-78; unreleased)
+
+- `ZenTabStack` now performs a real outgoing+incoming 300 ms crossfade
+  (`220 ms` for Training's inner tabs) with a small translation; the outgoing
+  page stays onstage until its exit completes. T6 mist wipe/sound behavior is
+  retained. Reduced motion uses zero duration and immediate swap.
+- Home section entrances use one `ZenReveal` per section after the section is
+  built near the viewport; rows inside the timeline use a short bounded
+  stagger. There is no per-scroll replay.
+- 3D accessory layers fade in on first image decode and crossfade when the
+  outfit changes (260 ms); all durations collapse under reduced motion, and
+  accessories stay static at the rest pose like the previous overlays.

@@ -20,13 +20,13 @@ import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/workout_session_repository.dart';
 import '../domain/avatar/monkey_appearance.dart';
 import '../features/animations/zen_ambient_backdrop.dart';
-import '../features/animations/zen_tab_wipe.dart';
 import '../features/feedback/zen_activity_scope.dart';
 import '../features/milestones/milestones_quotes_page.dart';
 import '../features/nutrition/meal_editor_page.dart';
 import '../features/nutrition/nutrition_module_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/profile/profile_settings_page.dart';
+import '../features/shared_workout/shared_workout_page.dart';
 import '../features/sleep_water/sleep_water_module_page.dart';
 import '../features/workout/workout_module_page.dart';
 import '../features/workout/workout_session_page.dart';
@@ -38,6 +38,7 @@ import 'app_screens.dart';
 import 'home_page.dart';
 import 'quick_log_sheet.dart';
 import 'zen_monkey_integrations.dart';
+import 'zen_tab_stack.dart';
 
 /// Production app shell with four primary destinations and a profile surface.
 ///
@@ -319,10 +320,43 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _openSharedRoom() async {
+    try {
+      final vocabulary =
+          widget.workoutVocabulary ?? await WorkoutVocabulary.load();
+      final catalog =
+          widget.workoutCatalog ??
+          await widget.exerciseTaxonomy.readCatalog(locale: kDefaultLocale);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => SharedWorkoutPage(
+            sessionRepository: widget.workoutSessionRepository,
+            planRepository: widget.workoutPlanRepository,
+            library: widget.exerciseLibrary,
+            catalog: catalog,
+            localDayService: widget.localDayService,
+            vocabulary: vocabulary,
+            locale: kDefaultLocale,
+            avatarService: widget.integrations.avatar,
+            ownerImporter: widget.integrations.ownerJournalImporter,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The shared exercise room is unavailable right now.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      HomePage(
+    final tabBuilders = <WidgetBuilder>[
+      (context) => HomePage(
         avatarService: widget.integrations.avatar,
         economyRepository: widget.integrations.economyRepository,
         economyService: widget.integrations.economy,
@@ -335,13 +369,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         exerciseWiki: widget.exerciseWiki,
         weightRepository: widget.integrations.weightRepository,
         workoutSessionRepository: widget.workoutSessionRepository,
+        mealRepository: widget.mealRepository,
+        sleepRepository: widget.sleepRepository,
+        hydrationRepository: widget.hydrationRepository,
         weightUnit: widget.profile.weightUnit,
         appearanceSeed: monkeyAppearanceSeedForProfile(widget.profile),
         onStartWorkout: _openWorkoutMode,
         onLogMeal: _openMealEditor,
         onAddWater: _addWaterCup,
+        onOpenSharedRoom: _openSharedRoom,
       ),
-      WorkoutModulePage(
+      (context) => WorkoutModulePage(
         exerciseLibrary: widget.exerciseLibrary,
         exerciseTaxonomy: widget.exerciseTaxonomy,
         planRepository: widget.workoutPlanRepository,
@@ -353,17 +391,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ownerImporter: widget.integrations.ownerJournalImporter,
         avatarService: widget.integrations.avatar,
       ),
-      NutritionModulePage(
+      (context) => NutritionModulePage(
         mealRepository: widget.mealRepository,
         localDayService: widget.localDayService,
       ),
-      SleepWaterModuleView(
+      (context) => SleepWaterModuleView(
         sleepRepository: widget.sleepRepository,
         hydrationRepository: widget.hydrationRepository,
         profileRepository: widget.profileRepository,
         localDayService: widget.localDayService,
       ),
-      ProfilePage(
+      (context) => ProfilePage(
         profile: widget.profile,
         onEdit: _openSettings,
         extraSection: KeyedSubtree(
@@ -406,7 +444,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   Expanded(
                     child: NotificationListener<ScrollNotification>(
                       onNotification: _onScrollNotification,
-                      child: _ZenTabStack(index: _tabIndex, children: pages),
+                      child: ZenTabStack(
+                        index: _tabIndex,
+                        builders: tabBuilders,
+                      ),
                     ),
                   ),
                 ],
@@ -445,97 +486,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// State-preserving animated tab stack.
-///
-/// All five destinations remain mounted (like `IndexedStack`) so streams,
-/// scroll positions, and in-progress local state survive tab changes. The
-/// incoming destination fades/slides in over the T6 300 ms crossfade; a
-/// one-shot gold-mist wipe overlays the transition unless reduced motion is
-/// requested. Inactive destinations pause their tickers.
-class _ZenTabStack extends StatefulWidget {
-  const _ZenTabStack({required this.index, required this.children});
-
-  final int index;
-  final List<Widget> children;
-
-  @override
-  State<_ZenTabStack> createState() => _ZenTabStackState();
-}
-
-class _ZenTabStackState extends State<_ZenTabStack> {
-  Timer? _wipeTimer;
-  bool _wipeVisible = false;
-  int _wipeSerial = 0;
-  bool _reduceMotion = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-  }
-
-  @override
-  void didUpdateWidget(covariant _ZenTabStack oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.index == widget.index) return;
-    _wipeTimer?.cancel();
-    if (_reduceMotion) {
-      _wipeVisible = false;
-      return;
-    }
-    // The parent is already rebuilding for the new index, so updating these
-    // fields here is enough to include the new one-shot wipe in this frame.
-    _wipeSerial++;
-    _wipeVisible = true;
-    _wipeTimer = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) setState(() => _wipeVisible = false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _wipeTimer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reduceMotion = _reduceMotion;
-    final duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 300);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        for (var i = 0; i < widget.children.length; i++)
-          Offstage(
-            offstage: i != widget.index,
-            child: TickerMode(
-              enabled: i == widget.index,
-              child: AnimatedOpacity(
-                opacity: i == widget.index ? 1 : 0,
-                duration: duration,
-                curve: Curves.easeOutCubic,
-                child: AnimatedSlide(
-                  offset: i == widget.index
-                      ? Offset.zero
-                      : const Offset(0, 0.018),
-                  duration: duration,
-                  curve: Curves.easeOutCubic,
-                  child: widget.children[i],
-                ),
-              ),
-            ),
-          ),
-        if (_wipeVisible)
-          Positioned.fill(
-            child: ZenTabMistWipe(key: ValueKey<int>(_wipeSerial)),
-          ),
-      ],
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../domain/avatar/avatar_types.dart';
 import '../../domain/avatar/monkey_appearance.dart';
 import '../../theme/zen_tokens.dart';
+import 'avatar_accessory_assets.dart';
 import 'avatar_stage_info.dart';
 import '../visuals/visual_pass_assets.dart';
 
@@ -274,12 +275,45 @@ class _MonkeyFigureState extends State<_MonkeyFigure> {
         ),
         if (clothing.isNotEmpty)
           Positioned.fill(
-            child: CustomPaint(
-              key: ValueKey(
-                'avatar-clothing-${clothing.map((item) => item.id).join('-')}',
-              ),
-              painter: _MonkeyClothingPainter(clothing),
-            ),
+            child: kUse3dVisualPasses
+                ? AnimatedSwitcher(
+                    duration: _reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 260),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    layoutBuilder: (currentChild, previousChildren) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        for (final child in previousChildren)
+                          Positioned.fill(child: child),
+                        if (currentChild != null)
+                          Positioned.fill(child: currentChild),
+                      ],
+                    ),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(
+                        scale: Tween<double>(
+                          begin: 0.97,
+                          end: 1,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey(
+                        'avatar-clothing-${clothing.map((item) => item.id).join('-')}',
+                      ),
+                      child: _MonkeyAccessoryLayers(items: clothing),
+                    ),
+                  )
+                : CustomPaint(
+                    key: ValueKey(
+                      'avatar-clothing-${clothing.map((item) => item.id).join('-')}',
+                    ),
+                    painter: _MonkeyClothingPainter(clothing),
+                  ),
           ),
       ],
     );
@@ -330,6 +364,89 @@ List<double> _hueRotationMatrix(double degrees) {
     1,
     0,
   ];
+}
+
+/// 3D-rendered accessory layers, tinted per seeded item color.
+///
+/// The render masters are neutral grayscale with alpha; modulating by the
+/// seeded color keeps the 3D shading while letting each profile own its outfit
+/// palette. Layers load only when the item is worn and fade in on first decode.
+class _MonkeyAccessoryLayers extends StatelessWidget {
+  const _MonkeyAccessoryLayers({required this.items});
+
+  final List<MonkeyClothingItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final item in items) ...[
+              _MonkeyAccessoryImage(
+                key: ValueKey('avatar-accessory-${item.id}-base'),
+                asset: avatarAccessoryBaseAsset(item.kind),
+                color: _accessoryItemColor(item),
+              ),
+              if (avatarAccessoryAccentAsset(item.kind) case final accent?)
+                _MonkeyAccessoryImage(
+                  key: ValueKey('avatar-accessory-${item.id}-accent'),
+                  asset: accent,
+                  color: _accessoryItemColor(item, accent: true),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MonkeyAccessoryImage extends StatelessWidget {
+  const _MonkeyAccessoryImage({
+    super.key,
+    required this.asset,
+    required this.color,
+  });
+
+  final String asset;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(color, BlendMode.modulate),
+      child: Image.asset(
+        asset,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded || reduceMotion) return child;
+          return AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            child: child,
+          );
+        },
+      ),
+    );
+  }
+}
+
+Color _accessoryItemColor(MonkeyClothingItem item, {bool accent = false}) {
+  return HSLColor.fromAHSL(
+    1,
+    accent ? item.accentHue : item.hue,
+    item.saturation,
+    item.lightness,
+  ).toColor();
 }
 
 class _MonkeyClothingPainter extends CustomPainter {

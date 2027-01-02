@@ -1,7 +1,7 @@
 name: zen_monkey
 description: "Zen Monkey Wellness Simulator"
 publish_to: 'none'
-version: 1.5.0+21
+version: 1.6.0+22
 
 environment:
   sdk: ^3.11.5
@@ -37,6 +37,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/anim/loading/
+    - assets/anim/loading_v2/
     - assets/anim/gestures/tap/
     - assets/anim/gestures/swipe/
     - assets/anim/burst/
@@ -51,6 +52,7 @@ flutter:
     - assets/sound/
     - assets/avatars/
     - assets/avatars/3d/
+    - assets/avatars/3d/accessories/
     - assets/avatars/idle/stage_1/
     - assets/avatars/idle/stage_2/
     - assets/avatars/idle/stage_3/

@@ -21,6 +21,7 @@ import 'package:zen_monkey/data/repositories/repository_types.dart';
 import 'package:zen_monkey/data/repositories/usage_event_repository.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 
+import 'support/home_section_test_support.dart';
 import 'support/quote_test_support.dart';
 import 'support/test_database.dart';
 import 'support/reduced_motion_tests.dart';
@@ -206,10 +207,15 @@ void main() {
     expect(find.byKey(const Key('zen-dock')), findsOneWidget);
     expect(find.text('A calm place to begin'), findsNothing);
     expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
-    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-recent-hub'));
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-avatar-section'));
+    expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-charts-section'));
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-weekly-recap-section'));
     expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
+    await scrollHomeTo(tester, const Key('home-insights-section'));
     expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
 
     await tester.tap(find.text('Training'));

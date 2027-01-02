@@ -308,6 +308,29 @@ must remain readable without color and with screen readers.
 - See [NAVIGATION_REWORK.md](NAVIGATION_REWORK.md) for research links and the
   implementation/evidence record.
 
+### 4.10 Home timeline and lazy surfaces (2027-01-01, D-78; unreleased)
+
+- **Recent hub:** one compact Home section replaces the embedded full economy
+  module. A segmented Ledger/Logs switch shows the latest five items per family
+  with a `LAST 5` badge. Ledger is live; Logs loads on first selection. Footer
+  actions open the complete ledger and the 30-day Recent logs page.
+- **Timeline language:** vertical decorative rail, icon node per entry, compact
+  row, a friendly relative label for today/yesterday or a concrete date otherwise, an accessible sentence per row,
+  and a single reveal per section. Empty, loading, error, and retry states are
+  first-class.
+- **Progressive disclosure:** previews never truncate data. Full views default
+  to latest five with a clear “Show all N” boundary; the Recent logs page shows
+  the full window.
+- **Lazy loading:** top-level and Training section tabs build on first access
+  and preserve state; Home sections build near the viewport with retained
+  state; the 3D accessory images load only when worn. The outgoing page remains
+  visible during the tab crossfade instead of locking to a one-sided fade.
+- **Shared room entry (D-80):** Home gives the two-phone shared exercise room
+  its own full-width **Shared exercise room** button in the Today quick
+  actions; Training > Log keeps its existing Shared workout entry. Both open
+  the same local-only Bluetooth room page.
+- **Evidence:** [HOME_TIMELINE_REVISION.md](HOME_TIMELINE_REVISION.md).
+
 ---
 
 ## 5. P1.13 — Exercise visual system (final tokens)
