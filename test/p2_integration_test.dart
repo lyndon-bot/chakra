@@ -135,12 +135,16 @@ void main() {
   }
 
   Future<void> selectTab(WidgetTester tester, String label) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
-      ),
-    );
+    if (label == 'Profile') {
+      await tester.tap(find.byKey(const Key('app-profile-avatar')));
+    } else {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('zen-dock')),
+          matching: find.text(label),
+        ),
+      );
+    }
     await tester.pumpAndSettle();
   }
 
@@ -164,28 +168,23 @@ void main() {
     await profileRepository.saveProfile(testSettings(timeZone: 'UTC'));
     await pumpShell(tester);
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('zen-dock')), findsOneWidget);
     expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
     expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
     expect(find.byKey(const Key('home-economy-section')), findsOneWidget);
     expect(find.byKey(const Key('home-charts-section')), findsOneWidget);
     expect(find.byKey(const Key('home-weekly-recap-section')), findsOneWidget);
     expect(find.byKey(const Key('home-insights-section')), findsOneWidget);
-    for (final label in [
-      'Home',
-      'Training',
-      'Nutrition',
-      'Wellbeing',
-      'Profile',
-    ]) {
+    for (final label in ['Home', 'Training', 'Nutrition', 'Wellbeing']) {
       expect(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byKey(const Key('zen-dock')),
           matching: find.text(label),
         ),
         findsOneWidget,
       );
     }
+    expect(find.byKey(const Key('app-profile-avatar')), findsOneWidget);
 
     await selectTab(tester, 'Training');
     expect(find.text('New plan'), findsOneWidget);
@@ -341,6 +340,31 @@ void main() {
     expect(find.text('8 h – 9 h'), findsOneWidget);
     expect(find.text('Daily target: 10 cups'), findsOneWidget);
     expect(find.text('Cup size: 300 ml'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await disposeApp(tester);
+  });
+
+  testWidgets('quick-log sheet adds water from a primary surface', (
+    tester,
+  ) async {
+    await profileRepository.saveProfile(testSettings(timeZone: 'UTC'));
+    await pumpShell(tester);
+
+    await tester.tap(find.byKey(const Key('zen-quick-log')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quick-log-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('quick-log-workout')), findsOneWidget);
+    expect(find.byKey(const Key('quick-log-meal')), findsOneWidget);
+    expect(find.byKey(const Key('quick-log-water')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('quick-log-water')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quick-log-sheet')), findsNothing);
+    final waterDay = await tester.runAsync(
+      () => hydrationRepository.watchDay(LocalDate(2026, 12, 30)).first,
+    );
+    expect(waterDay, isNotNull);
+    expect(waterDay!.totalCups, 1);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });

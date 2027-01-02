@@ -18,6 +18,7 @@ import '../../data/repositories/workout_plan_repository.dart';
 import '../../data/repositories/workout_session_repository.dart';
 import '../../domain/avatar/avatar_domain_service.dart';
 import '../../domain/owner_import/owner_journal_importer.dart';
+import '../../theme/zen_segmented_tabs.dart';
 import '../../theme/zen_tokens.dart';
 import '../animations/zen_card_shimmer.dart';
 import 'exercise_library_page.dart';
@@ -198,29 +199,26 @@ class _WorkoutModulePageState extends State<WorkoutModulePage> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SegmentedButton<WorkoutSection>(
-            segments: [
-              ButtonSegment(
+          child: ZenSegmentedTabs<WorkoutSection>(
+            options: [
+              ZenSegmentOption(
                 value: WorkoutSection.plans,
-                icon: const Icon(Icons.checklist_outlined),
-                label: Text(vocabulary.text('workout.section.plans', locale)),
+                icon: Icons.checklist_outlined,
+                label: vocabulary.text('workout.section.plans', locale),
               ),
-              ButtonSegment(
+              ZenSegmentOption(
                 value: WorkoutSection.library,
-                icon: const Icon(Icons.menu_book_outlined),
-                label: Text(vocabulary.text('workout.section.library', locale)),
+                icon: Icons.menu_book_outlined,
+                label: vocabulary.text('workout.section.library', locale),
               ),
-              ButtonSegment(
+              ZenSegmentOption(
                 value: WorkoutSection.log,
-                icon: const Icon(Icons.history),
-                label: Text(vocabulary.text('workout.section.log', locale)),
+                icon: Icons.history,
+                label: vocabulary.text('workout.section.log', locale),
               ),
             ],
-            selected: {_section},
-            onSelectionChanged: (selection) {
-              if (selection.isEmpty) return;
-              setState(() => _section = selection.first);
-            },
+            selected: _section,
+            onChanged: (section) => setState(() => _section = section),
           ),
         ),
         const SizedBox(height: 8),

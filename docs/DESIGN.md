@@ -284,6 +284,30 @@ visible "How this was calculated" or source-provenance link rather than hiding t
 must remain readable without color and with screen readers.
 
 
+### 4.9 Navigation shell and tabs (2027-01-01, D-76)
+
+- **Primary navigation:** four labelled destinations (Home, Training, Nutrition,
+  Wellbeing) in a floating dock anchored above the ambient garden. The active
+  destination uses a gliding brand-tinted pill; selected icons and labels use
+  brandDeep. Every item has a ≥48dp target and button/selected semantics.
+- **Account:** Profile is the top-right custom avatar (initial or person glyph)
+  in a compact brand bar, not a primary dock destination. The Profile surface
+  remains the fifth state-preserving screen and records the existing local
+  screen-view context.
+- **Capture:** Quick log is a separate circular brand action beside the dock,
+  never a tab and never selected. It opens a bottom sheet with Start workout,
+  Log meal, and Add water. The shell owns the resulting actions.
+- **Section tabs:** Training’s Plans/Library/Log uses a compact raised tray
+  with a gliding pill (`ZenSegmentedTabs`); two-to-four short labels per tray.
+- **Canvas:** the paper, ambient backdrop, and top bar sit behind the tab
+  content; the Scaffold is transparent so the ambient garden remains visible
+  around the floating dock. No blur/glass layers were added.
+- **Motion:** 280ms ease-out dock pill, 260ms segment pill, 220ms avatar state
+  transition, 90ms quick-log press scale; all become zero under reduced motion.
+  The existing 300ms tab crossfade/mist wipe and tab-swap sound remain.
+- See [NAVIGATION_REWORK.md](NAVIGATION_REWORK.md) for research links and the
+  implementation/evidence record.
+
 ---
 
 ## 5. P1.13 — Exercise visual system (final tokens)
