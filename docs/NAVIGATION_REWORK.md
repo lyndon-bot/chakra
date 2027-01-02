@@ -4,9 +4,9 @@
 research on most effective navigation and ui, pull inspiration from this 8
 libraries…”
 
-**Status:** implemented on `feature/navigation-rework`; **not released**.
-Owner review of the review-emulator screens is the next gate. The current
-production release remains v1.4.1+20.
+**Status:** **release candidate for v1.5.0+21** (D-77). The owner authorized the
+next production release after reviewing the review-emulator screens; publication
+through the production workflow is pending.
 
 ## Research
 
@@ -116,7 +116,8 @@ guidance. The eighth link can be folded into a later pass.
   `emulator-5558` only** (review data preserved); Home, Training, quick-log
   sheet, and Profile screens were checked at 1080×2400. No RenderFlex/Flutter
   errors were observed; owner API 34 data was not touched.
-- The branch was not merged, tagged, or released. Production remains v1.4.1+20.
+- The branch is being released as v1.5.0+21 under D-77; the production workflow
+  is the final gate.
 
 ## Deliberately deferred
 
