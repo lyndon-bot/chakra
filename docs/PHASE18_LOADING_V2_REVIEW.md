@@ -6,10 +6,10 @@
 `feature/3d-visual-passes`, worktree `../chakra-3d-visual-passes`, loading
 commit `ca5183b`), followed by an explicit release-scope selection to
 **enable loading v2 by default** for production release v1.6.0.
-**Status:** owner-approved for activation in v1.6.0+22. Loading v2 is enabled by
-default under the F-036 interactive-motion extension; v1 remains packaged and
-can be selected with `ZEN_LOADING_V2=false` for A/B. Release preparation is
-tracked by D-81.
+**Status:** owner-approved activation and **shipped in v1.6.0+22** (D-81).
+Loading v2 is enabled by default under the F-036 interactive-motion extension;
+v1 remains packaged and can be selected with `ZEN_LOADING_V2=false` for A/B.
+Release evidence: [PHASE19_V1_6_0_RELEASE_EVIDENCE.md](PHASE19_V1_6_0_RELEASE_EVIDENCE.md).
 
 ## 1. Handoff audit
 
@@ -68,27 +68,30 @@ fvm flutter run --dart-define=ZEN_LOADING_V2=false  # v1 baseline A/B
 
 The 3D visual-pass comparison remains `--dart-define=ZEN_3D_VISUAL_PASSES=false`.
 
-## 3. Tests
+## 3. Tests and release verification
 
 - `test/interaction_animation_assets_test.dart`: both loading variants included
   in manifest/frame validation, A/B selection test, and v2 master/packaged
   parity.
 - `test/zen_frame_animation_test.dart`: loading v2 advances at the manifest rate.
 - `test/boot_quote_loading_test.dart`: boot gate looks up the active package's
-  frame key, so the same tests pass with and without `ZEN_LOADING_V2=true`.
+  frame key, so the same tests pass with either loading variant.
 - Analyzer clean.
 - Targeted asset/frame/boot tests: **26/26** with loading v2 default and
   **26/26** with `ZEN_LOADING_V2=false`.
-- Full suite: **1036/1036** with loading v2 default on the release branch.
-- Review build: review-signed profile APK built from this branch with
-  `ZEN_LOADING_V2=true` (SHA-256
-  `155e8f71d1a9ca3f0c624e39cd6d79984e72f3e92aea71daebc94605838b838c`)
-  and installed on the review emulator `emulator-5558`; review data remained
-  present and the app launched to Home with no observed Flutter/RenderFlex
-  exceptions. The boot loading row is transient under the app-launch reveal,
-  so its rendered frames were reviewed from the v2 contact sheet above and its
-  in-app selection from the dual-flag boot widget tests. Owner API 34 emulator
-  `emulator-5554` was untouched.
+- Full release-gate suite: **1036/1036** with loading v2 default.
+- Published production release: [v1.6.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.6.0)
+  — merge `823d079`, workflow run `53241488678`, APK **153,362,346 bytes**
+  (SHA-256 `b5131364210e6b69a9a8cb1594ab287e3583599dd530be78b8f55a6201f265d9`),
+  production certificate `3446dedd…eef0`, zero `INTERNET`, version `1.6.0+22`.
+  The published APK contains 442 animation frames (both loading loops, 13
+  manifests), nine WAVs, nine 3D accessory WebPs, and the starter profile; no
+  private profile/PDF assets. See
+  [PHASE19_V1_6_0_RELEASE_EVIDENCE.md](PHASE19_V1_6_0_RELEASE_EVIDENCE.md).
+- Review: loading v2 was reviewed from the contact sheet above and through the
+  dual-flag boot widget tests; the loading row is transient under the
+  app-launch reveal. Review builds were installed only on emulator-5558;
+  review data was preserved and owner API 34 emulator-5554 was untouched.
 
 ## 4. Gate and release state
 
@@ -100,7 +103,7 @@ The 3D visual-pass comparison remains `--dart-define=ZEN_3D_VISUAL_PASSES=false`
   `ZEN_LOADING_V2=false`. No accepted asset was overwritten; loading v1 is
   retained as the A/B baseline.
 - Body maps remain the accepted 2D SVG baseline per D-72.
-- Release v1.6.0+22 is prepared under D-81; production publication is tracked in
-  the release evidence document and this phase’s verification section.
+- **Published** in v1.6.0+22 under D-81; merge `823d079` and tag `v1.6.0`.
+  Evidence: [PHASE19_V1_6_0_RELEASE_EVIDENCE.md](PHASE19_V1_6_0_RELEASE_EVIDENCE.md).
 - No schema, permission, network, or dependency changes; production manifest
   remains zero-`INTERNET`.

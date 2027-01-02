@@ -5,21 +5,23 @@ dependency and no `INTERNET` permission in the release app.
 
 ## Current release
 
-[Zen Monkey v1.5.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.5.0) is the current
-stable production release (Android, production-signed, published 2027-01-01; version `1.5.0+21`,
-140,973,483 bytes, SHA-256 `7be71f5dd2e6089bc6f4c6e750d7ff6d6b22583e7128e9da3daa81d617ae8352`).
-It ships the research-driven navigation/tab rework: a four-destination floating dock, Profile
-as the top-bar avatar, a separate quick-log bubble with progressive bottom sheet, animated
-Training section tabs, and the ambient garden behind the full shell. It retains v1.4.1's
-animation-smoothness fix, v1.4.0's T6 launch/ambient/shimmer/tab-wipe/offline sound features,
-the 2D SVG body-map baseline, and all earlier features. The production app has zero `INTERNET`,
-no account, no upload, and no link-preview host. Release page:
-<https://github.com/lyndon-bot/chakra/releases/tag/v1.5.0>; checksum: `SHA256SUMS-v1.5.0.txt`.
-See [docs/PHASE17_V1_5_0_RELEASE_EVIDENCE.md](docs/PHASE17_V1_5_0_RELEASE_EVIDENCE.md) and
-[docs/NAVIGATION_REWORK.md](docs/NAVIGATION_REWORK.md).
+[Zen Monkey v1.6.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.6.0) is the current
+stable production release (Android, production-signed, published 2027-01-01; version `1.6.0+22`,
+153,362,346 bytes, SHA-256 `b5131364210e6b69a9a8cb1594ab287e3583599dd530be78b8f55a6201f265d9`).
+It ships the Home timeline/lazy-load revision (true crossfade tab stack, lazy Home sections,
+Recent Ledger/Logs hub with latest-five timelines, full Recent logs and ledger views), shaded 3D
+monkey accessories tinted per profile seed, loading loop v2 as the default, and a dedicated Home
+Shared exercise room button. It retains v1.5.0's floating navigation/quick-log shell, all v1.4.1
+animation-smoothness fixes, the v1.4.0 T6 launch/ambient/shimmer/tab-wipe/offline sound set, and
+the 2D SVG body-map baseline. The production app has zero `INTERNET`, no account, no upload, and no
+link-preview host. Release page:
+<https://github.com/lyndon-bot/chakra/releases/tag/v1.6.0>; checksum: `SHA256SUMS-v1.6.0.txt`.
+See [docs/PHASE19_V1_6_0_RELEASE_EVIDENCE.md](docs/PHASE19_V1_6_0_RELEASE_EVIDENCE.md),
+[docs/HOME_TIMELINE_REVISION.md](docs/HOME_TIMELINE_REVISION.md), and
+[docs/PHASE18_LOADING_V2_REVIEW.md](docs/PHASE18_LOADING_V2_REVIEW.md).
 
 The previous stable release is
-[v1.4.1](https://github.com/lyndon-bot/chakra/releases/tag/v1.4.1) (animation-flicker hotfix).
+[v1.5.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.5.0) (navigation/tab rework).
 
 ## Local development
 
@@ -139,7 +141,7 @@ Stable production releases are separate: pushing a `vMAJOR.MINOR.PATCH` tag on `
 `pubspec.yaml`) triggers
 [`.github/workflows/production-release.yml`](.github/workflows/production-release.yml), which builds
 and audits the release-mode production APK and publishes a normal GitHub Release. The production
-entrypoint is the full Zen Monkey app; the current stable production release is **v1.5.0**.
+entrypoint is the full Zen Monkey app; the current stable production release is **v1.6.0**.
 
 - **Releases page:** <https://github.com/lyndon-bot/chakra/releases>
 - **Review assets:** `zen-monkey-review-profile-<sha>.apk` and `SHA256SUMS-<sha>.txt`.

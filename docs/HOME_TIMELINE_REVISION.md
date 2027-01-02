@@ -1,10 +1,10 @@
 # Home Timeline, Lazy-Load, and 3D Accessory Revision
 
-**Status:** implemented on `feature/home-timeline-revision`; **unreleased**.
+**Status:** shipped in **v1.6.0+22** (D-81), production release [v1.6.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.6.0).
 **Owner direction (2027-01-01):** “fix tab transition animiation, make all components lazy load with animations, reorganize the home page using the same modern ui elements that we previously looked at, but conduct further research and make a new revision, for sections like recent ledger, add design pricipals like show last 5, make this section more like a timeline, do research of components, do the same thing for the logs, also make sure the accesories for the monkey are also in 3d”
 
-The production release remains **v1.5.0+21**. This revision has no version bump,
-no production signing, no production workflow, and no `main`/`develop` merge.
+This revision shipped with the loading-loop v2 activation and the Home shared-room
+button. Release evidence: [PHASE19_V1_6_0_RELEASE_EVIDENCE.md](PHASE19_V1_6_0_RELEASE_EVIDENCE.md).
 
 ## 1. Research pass
 
@@ -145,13 +145,17 @@ manifest remains zero-`INTERNET`.
 ## 4. Verification
 
 - Analyzer: clean (`fvm flutter analyze --no-pub`).
-- Full suite: **1032/1032** passed on the feature branch (baseline v1.5.0 was
-  1023/1023; 9 new tests cover the lazy stack, 3D accessories, local logs,
-  Recent hub logs, ledger latest-five, and Session-log latest-five).
+- Full release-gate suite: **1036/1036** (the original Home revision gate was
+  1032/1032; loading v2 added three tests and the shared-room button one).
 - New coverage: lazy tab state preservation and motion; 3D accessory bundle and
   layer composition; local-log sorting/limit/day labels and empty state; Home
   logs tab lazy load + last 5 + full page; ledger latest-five + expand; workout
-  Session log latest-five + expand.
+  Session log latest-five + expand; loading-loop v2 A/B; Home shared-room
+  navigation.
+- Published production release: v1.6.0+22, APK **153,362,346 bytes**
+  (SHA-256 `b5131364210e6b69a9a8cb1594ab287e3583599dd530be78b8f55a6201f265d9`),
+  merge `823d079`, workflow run `53241488678`; see
+  [PHASE19_V1_6_0_RELEASE_EVIDENCE.md](PHASE19_V1_6_0_RELEASE_EVIDENCE.md).
 - Review-signed profile build of the normal app (`lib/main.dart`) installed on
   the review emulator `emulator-5558` only at 1080×2400; the existing review
   data (profile R, imported logs) remained visible. Owner API 34 emulator

@@ -1683,3 +1683,35 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   emulator-5558; the full-width Home button opens the shared-room lobby
   (`docs/evidence/shared_room/`). No schema, permission, network, dependency,
   or release change.
+
+## 2027-01-01 — v1.6.0 production release
+
+- [Owner/Approver] D-81: owner directed “publish release.” Release-scope
+  confirmation selected **Enable loading v2 by default**. Authorized publishing
+  D-78 Home timeline/lazy revision and 3D accessories, D-79 loading v2
+  activation, D-80 Home shared-room button, and all earlier production behavior
+  as v1.6.0+22. Owner API 34 production data was not installed, cleared, or
+  modified by the release step.
+- [Coder/Verification] Release-prep commit `3eb08cc`; analyzer clean; full suite
+  **1036/1036** with loading v2 default; v1 A/B boot/asset target 26/26.
+  Production-signed candidate: 153,362,346 bytes, SHA-256 `0c859a7d…a5fe`,
+  production certificate `3446dedd…eef0`, zero `INTERNET`, version 1.6.0+22,
+  442 animation frames, 13 manifests, nine 3D accessory WebPs, nine WAVs,
+  starter profile present, no private profile/PDF assets.
+- [Release] Merged `feature/shared-room-button` to main at `823d079`,
+  fast-forwarded develop, pushed main/develop/tag `v1.6.0`. Production workflow
+  [run 53241488678](https://github.com/lyndon-bot/chakra/actions/runs/53241488678)
+  completed success and published
+  [v1.6.0](https://github.com/lyndon-bot/chakra/releases/tag/v1.6.0):
+  `zen-monkey-production-v1.6.0.apk`, 153,362,346 bytes, SHA-256
+  `b5131364210e6b69a9a8cb1594ab287e3583599dd530be78b8f55a6201f265d9`,
+  production certificate `3446dedd…eef0`, zero `INTERNET`, version 1.6.0+22,
+  442 animation frames, all T5/T6/loading-v2 assets and sound, starter profile
+  present, no private assets. Checksum asset verified with `sha256sum -c`;
+  release notes verified; CI main `53241481237` and develop `53241484380`
+  passed at `823d079`. Evidence:
+  [PHASE19_V1_6_0_RELEASE_EVIDENCE.md](../PHASE19_V1_6_0_RELEASE_EVIDENCE.md).
+- [Open follow-ups] Independent Tester review of the Home revision, loading v2
+  activation, and shared-room Home button, plus a physical two-phone shared-room
+  recheck, remain documented follow-ups and are not waived. Existing legal,
+  device, branch-protection, and design gates remain open.
