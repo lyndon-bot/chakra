@@ -37,6 +37,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/anim/loading/
+    - assets/anim/loading_v2/
     - assets/anim/gestures/tap/
     - assets/anim/gestures/swipe/
     - assets/anim/burst/

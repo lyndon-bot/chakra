@@ -18,6 +18,7 @@ art/
 │   ├── zen_render/          # framework package (palette, geometry, monkey, garden, 3D accessories)
 │   ├── render_avatar.py     # CLI: stage + pass renderer
 │   ├── render_accessories.py# CLI: 3D accessory base/accent layers
+│   ├── render_anim_loading2.py # CLI: loading-loop v2 proposal frames
 │   └── pack_accessory_webp.py # convert accessory PNG masters to app WebP
 ├── blend/                   # saved .blend sources per stage (regenerable)
 └── renders/                 # PNG masters + WebP deliverables
@@ -44,3 +45,16 @@ python3 art/scripts/pack_accessory_webp.py 92
 PNG masters land in `art/renders/accessories/`; grayscale WebP app layers land
 in `assets/avatars/3d/accessories/`. The original 2D accessory painter remains
 as the `kUse3dVisualPasses = false` fallback.
+
+Loading-loop v2 proposal (review branch `review/loading-v2`, companion commit
+`ca5183b`):
+
+```bash
+~/tools/blender/blender -b --factory-startup \
+  -P art/scripts/render_anim_loading2.py
+```
+
+The 48 frames + manifest land in `art/renders/anim/loading_v2/`; the packaged
+copy lives at `assets/anim/loading_v2/`. The accepted loading v1 remains under
+`art/renders/anim/loading/` and is the default in the app; use
+`--dart-define=ZEN_LOADING_V2=true` for A/B.

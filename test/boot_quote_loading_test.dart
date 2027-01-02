@@ -26,6 +26,7 @@ import 'package:zen_monkey/data/repositories/profile_repository.dart';
 import 'package:zen_monkey/data/repositories/quote_repository.dart';
 import 'package:zen_monkey/domain/milestones/quote_day_index.dart';
 import 'package:zen_monkey/domain/milestones/quote_release_gates.dart';
+import 'package:zen_monkey/features/animations/zen_animation_package.dart';
 import 'package:zen_monkey/features/milestones/boot_quote_loading_view.dart';
 import 'package:zen_monkey/features/workout/workout_vocabulary.dart';
 import 'package:zen_monkey/theme/zen_tokens.dart';
@@ -506,7 +507,9 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.byKey(const ValueKey('zen-animation-loading_loop-0')),
+          find.byKey(
+            ValueKey('zen-animation-${zenActiveLoadingAnimation.name}-0'),
+          ),
           findsOneWidget,
         );
         expect(

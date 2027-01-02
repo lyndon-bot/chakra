@@ -2,6 +2,7 @@
 
 **Branch:** `feature/t5-interaction-animations` (integrated from `feature/3d-visual-passes`) · companion to `3D_IMPLEMENTATION_BRIEF.md`
 **Status:** implemented, Tester PASS, merged to develop at `56d6978`, and shipped in the v1.3.0 production release as the owner-approved F-036 interactive-motion extension (D-71). See [PHASE11_T5_INTERACTION_ANIMATIONS.md](PHASE11_T5_INTERACTION_ANIMATIONS.md).
+**Loading v2 proposal (D-79, review branch `review/loading-v2`):** loading loop v2 from companion commit `ca5183b` is packaged as `assets/anim/loading_v2/` with v1 retained. It is selected only with `--dart-define=ZEN_LOADING_V2=true`; default remains v1 pending F-ID allocation and Approver sign-off. See [PHASE18_LOADING_V2_REVIEW.md](PHASE18_LOADING_V2_REVIEW.md).
 **T6 status:** the app-open launch reveal, ambient parallax backdrop, card shimmer, tab mist wipe, and 9-file offline sound library shipped in the v1.4.0 production release (tag `v1.4.0`, workflow run `53187277329`); the animation-flicker playback hotfix shipped in v1.4.1 (tag `v1.4.1`, run `53212701794`). See [PHASE14_T6_MOTION_SOUND.md](PHASE14_T6_MOTION_SOUND.md) and [PHASE15_V1_4_0_RELEASE_EVIDENCE.md](PHASE15_V1_4_0_RELEASE_EVIDENCE.md).
 **Research basis:** Material motion duration scale — micro-interactions
 50–200 ms, standard transitions 200–300 ms, important transitions 400–500 ms,
@@ -16,10 +17,13 @@ celebrations ~600 ms, loading cycles 1000–4000 ms; entrances `easeOut`, exits
 
 All packages are RGBA PNG sequences in `art/renders/anim/`; every one ships a
 `manifest.json` with fps, loop flag, semantics, and the reduced-motion rule.
+Loading v2 is an A/B proposal: both loading variants are packaged, v1 is
+default, and v2 is enabled by `ZEN_LOADING_V2=true` for review.
 
 | Package | Path | Frames | Loop | Use |
 |---|---|---|---|---|
-| Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | replaces the root loading spinner (currently the F-032 `BootQuoteLoadingView`) |
+| Loading loop | `anim/loading/` | 48 @ 512² | yes (4 s) | accepted baseline; replaced the root loading spinner (F-032 `BootQuoteLoadingView`) |
+| Loading loop v2 (proposal, D-79) | `anim/loading_v2/` | 48 @ 512² | yes (4 s) | breath-synced halo candidate behind `ZEN_LOADING_V2`; v1 stays default |
 | App launch reveal | `anim/launch/` | 36 @ 600×760 | once | every app open, over the loading canvas; static final frame under reduced motion |
 | Tap indicator | `anim/gestures/tap/` | 16 @ 256² | yes | tutorial coach-marks |
 | Swipe indicator | `anim/gestures/swipe/` | 16 @ 256² | yes | tutorial coach-marks |

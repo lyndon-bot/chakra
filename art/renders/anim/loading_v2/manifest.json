@@ -1,0 +1,23 @@
+{
+  "name": "loading_loop_v2",
+  "frames": 48,
+  "size": [
+    512,
+    512
+  ],
+  "suggested_fps": 12,
+  "loop": true,
+  "transparent": true,
+  "design_principles": {
+    "breath_is_the_indicator": "one breathing subject; halo ring in sync",
+    "curve": "shaped easeInOut 42/8/42/8; never spring",
+    "cycle_seconds": 4.0,
+    "calm": "no clutter; generous negative space"
+  },
+  "semantics": {
+    "use": "app-level loads (cold start, profile load) on the paper canvas",
+    "pair_with": "skeleton shimmer for in-content card loads"
+  },
+  "respects_reduced_motion": "show f0000 statically",
+  "research": "docs/MOTION_SPEC.md \u00a7Research (Headspace breath sphere, NN/G skeleton screens)"
+}

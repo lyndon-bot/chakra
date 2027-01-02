@@ -11,9 +11,9 @@
 ///
 /// Quote-library loading, empty, and error states keep the local profile
 /// loading indicator and semantics as an honest fallback. The root loading
-/// row plays the T5 breathing-monkey loop (static f0000 under reduced motion),
-/// and the quote uses a finite [ZenReveal] entrance that never blocks profile
-/// resolution.
+/// row plays the active T5 loading loop (v1 by default, or the gated v2
+/// proposal; static f0000 under reduced motion), and the quote uses a finite
+/// [ZenReveal] entrance that never blocks profile resolution.
 library;
 
 import 'package:flutter/material.dart';
@@ -194,7 +194,7 @@ class _BootLoadingRowState extends State<_BootLoadingRow> {
           children: [
             const ZenFrameAnimation(
               key: ValueKey('boot-loading-animation'),
-              package: zenLoadingAnimation,
+              package: zenActiveLoadingAnimation,
               size: 64,
             ),
             const SizedBox(width: 10),

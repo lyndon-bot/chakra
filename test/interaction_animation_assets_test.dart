@@ -7,6 +7,7 @@ import 'package:zen_monkey/features/animations/zen_animation_package.dart';
 
 const List<ZenAnimationPackage> _packages = [
   zenLoadingAnimation,
+  zenLoadingAnimationV2,
   zenGestureTapAnimation,
   zenGestureSwipeAnimation,
   zenDataAddBurstAnimation,
@@ -32,9 +33,9 @@ const List<ZenAnimationPackage> _packages = [
 
 void main() {
   test(
-    'all twelve T5/T6 animation packages match their manifests and frames',
+    'all thirteen packaged animation variants match their manifests and frames',
     () {
-      expect(_packages, hasLength(12));
+      expect(_packages, hasLength(13));
       final names = <String>{};
       var totalFrames = 0;
       for (final package in _packages) {
@@ -67,8 +68,8 @@ void main() {
             .toList();
         expect(frames, hasLength(package.frameCount), reason: package.name);
       }
-      expect(names, hasLength(12));
-      expect(totalFrames, 394);
+      expect(names, hasLength(13));
+      expect(totalFrames, 442);
     },
   );
 
@@ -77,6 +78,8 @@ void main() {
     () {
       expect(zenLoadingAnimation.loop, isTrue);
       expect(zenLoadingAnimation.reducedMotionFrame, 0);
+      expect(zenLoadingAnimationV2.loop, isTrue);
+      expect(zenLoadingAnimationV2.reducedMotionFrame, 0);
       expect(zenGestureTapAnimation.loop, isTrue);
       expect(zenGestureSwipeAnimation.loop, isTrue);
       expect(zenDataAddBurstAnimation.loop, isFalse);
@@ -88,6 +91,34 @@ void main() {
       expect(zenChakraIdleGlowAnimation.reducedMotionFrame, 0);
     },
   );
+
+  test('active loading loop follows the loading v2 A/B switch', () {
+    expect(
+      zenActiveLoadingAnimation,
+      kUseLoadingLoopV2 ? zenLoadingAnimationV2 : zenLoadingAnimation,
+    );
+    expect(zenLoadingAnimationV2.name, 'loading_loop_v2');
+  });
+
+  test('loading v2 proposal frames and manifests match the render masters', () {
+    const package = zenLoadingAnimationV2;
+    const artDirectory = 'art/renders/anim/loading_v2';
+    expect(
+      File('${package.assetDirectory}/manifest.json').readAsBytesSync(),
+      File('$artDirectory/manifest.json').readAsBytesSync(),
+    );
+    for (var i = 0; i < package.frameCount; i++) {
+      final asset = File(package.frameAsset(i));
+      final master = File('$artDirectory/f${i.toString().padLeft(4, '0')}.png');
+      expect(asset.existsSync(), isTrue, reason: asset.path);
+      expect(master.existsSync(), isTrue, reason: master.path);
+      expect(
+        asset.readAsBytesSync(),
+        master.readAsBytesSync(),
+        reason: 'loading_loop_v2 frame $i parity',
+      );
+    }
+  });
 
   test('T6 packaged frames and manifests match the render masters', () {
     const t6Packages = [
@@ -125,6 +156,10 @@ void main() {
 
   test('frameAsset rejects out-of-range frame indexes', () {
     expect(zenLoadingAnimation.frameAsset(0), 'assets/anim/loading/f0000.png');
+    expect(
+      zenLoadingAnimationV2.frameAsset(0),
+      'assets/anim/loading_v2/f0000.png',
+    );
     expect(zenLoadingAnimation.frameAsset(47), endsWith('f0047.png'));
     expect(() => zenLoadingAnimation.frameAsset(-1), throwsRangeError);
     expect(() => zenLoadingAnimation.frameAsset(48), throwsRangeError);

@@ -1650,3 +1650,24 @@ D-09 approval are pending. No raw profile data is tracked in Git.
 - [Open follow-ups] Not released; feature branch review and any version/release
   choice remain owner decisions. Global typography audit, Progress tabs, tablet
   rail, chart tooltip pass, and animated accessory flipbooks remain deferred.
+
+## 2027-01-01 — Loading loop v2 review proposal (unreleased)
+
+- [Owner/Direction] D-79: owner forwarded the consolidated 3D Visual & Motion
+  Package handoff and asked for the new animations. Audit found T1/T2/T4/T5/T6
+  and the offline sound library already integrated; T3 body atlas remains
+  reverted under D-72. Implemented only the missing loading-loop v2 package on
+  `review/loading-v2`.
+- [Coder] Added 48 transparent loading-v2 frames, manifest, render script and
+  preview; kept loading v1 packaged and active by default; added
+  `ZEN_LOADING_V2` A/B switch and boot-view wiring. 13 packaged animation
+  variants / 442 frames now validated.
+- [Verification] Analyzer clean; targeted asset/frame/boot tests 26/26 with
+  both default v1 and `ZEN_LOADING_V2=true`; full suite **1035/1035**; a
+  review-signed profile APK with v2 enabled was built and installed on
+  emulator-5558 (review data preserved; owner API 34 untouched). Details and
+  evidence in PHASE18_LOADING_V2_REVIEW.md.
+- [Gate] No F-ID allocation or Approver sign-off recorded for loading v2; no
+  production release, push, or GitHub pre-release was performed. Newer
+  procedural motion-contract deltas in the handoff were not applied to the
+  accepted T5/T6 baseline.
