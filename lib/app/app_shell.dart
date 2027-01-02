@@ -33,17 +33,20 @@ import '../features/workout/workout_session_page.dart';
 import '../features/workout/workout_vocabulary.dart';
 import '../theme/zen_sound_scope.dart';
 import '../theme/zen_tokens.dart';
+import 'app_navigation.dart';
 import 'app_screens.dart';
 import 'home_page.dart';
+import 'quick_log_sheet.dart';
 import 'zen_monkey_integrations.dart';
 
-/// Production app shell with five top-level destinations.
+/// Production app shell with four primary destinations and a profile surface.
 ///
-/// P2.0 establishes the shell and Profile/settings flow; the Training,
-/// Nutrition, and Wellbeing tabs host the merged P2.1–P2.3 module pages. The
-/// Home dashboard hosts the integrated P2.4 avatar, P2.5 Zen Coin scoreboard,
-/// and P2.7 charts, while the Profile tab embeds the P2.6 milestone/quote
-/// cards. All content stays local to the device.
+/// A compact identity bar hosts the Profile surface (kept out of the primary
+/// dock), the floating dock switches Home, Training, Nutrition, and Wellbeing,
+/// and a separate quick-log bubble opens progressive capture actions. The
+/// Training/Nutrition/Wellbeing surfaces host the merged P2.1–P2.3 module
+/// pages; Home hosts the P2.4 avatar, P2.5 Zen Coin scoreboard, and P2.7 charts;
+/// Profile embeds the P2.6 milestone/quote cards. All content stays local.
 class AppShell extends StatefulWidget {
   /// Creates the shell for the current local [profile].
   const AppShell({
@@ -126,6 +129,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     AppScreens.wellbeing,
     AppScreens.profile,
   ];
+  static const int _profileIndex = 4;
   int _tabIndex = 0;
   final ValueNotifier<double> _ambientScroll = ValueNotifier<double>(0);
 
@@ -265,6 +269,23 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _openQuickLog() async {
+    ZenSoundScope.play(context, ZenSoundEvent.buttonPress);
+    final action = await showQuickLogSheet(context);
+    if (!mounted || action == null) return;
+    switch (action) {
+      case QuickLogAction.workout:
+        await _openWorkoutMode();
+        break;
+      case QuickLogAction.meal:
+        await _openMealEditor();
+        break;
+      case QuickLogAction.water:
+        await _addWaterCup();
+        break;
+    }
+  }
+
   Future<void> _openWorkoutMode() async {
     try {
       final vocabulary =
@@ -361,71 +382,68 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: ZenColors.surface,
+        systemNavigationBarColor: ZenColors.paper,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        body: NotificationListener<ScrollNotification>(
-          onNotification: _onScrollNotification,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const ColoredBox(color: ZenColors.paper),
-              Positioned.fill(
-                child: ZenAmbientBackdrop(scrollOffset: _ambientScroll),
-              ),
-              SafeArea(
-                bottom: false,
-                child: _ZenTabStack(index: _tabIndex, children: pages),
-              ),
-            ],
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: ZenColors.paper),
+          Positioned.fill(
+            child: ZenAmbientBackdrop(scrollOffset: _ambientScroll),
           ),
-        ),
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: ZenColors.surface,
-            border: Border(top: BorderSide(color: ZenColors.line, width: 0.8)),
-            boxShadow: [
-              BoxShadow(
-                color: ZenColors.shadow,
-                blurRadius: 24,
-                offset: Offset(0, -4),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  ZenTopBar(
+                    profileName: widget.profile.name,
+                    profileSelected: _tabIndex == _profileIndex,
+                    onProfileTap: () => _selectTab(_profileIndex),
+                  ),
+                  Expanded(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onScrollNotification,
+                      child: _ZenTabStack(index: _tabIndex, children: pages),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
+            bottomNavigationBar: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              child: Center(
+                // Shrink-wrap the floating bar vertically; a bare Center would
+                // expand to the Scaffold's max height and consume the body.
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ZenDock(
+                          key: const Key('zen-dock'),
+                          destinations: zenDockDestinations,
+                          selectedIndex: _tabIndex < zenDockDestinations.length
+                              ? _tabIndex
+                              : -1,
+                          onSelected: _selectTab,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ZenQuickLogButton(
+                        onPressed: () => unawaited(_openQuickLog()),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
-          child: NavigationBar(
-            selectedIndex: _tabIndex,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            onDestinationSelected: _selectTab,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.fitness_center_outlined),
-                selectedIcon: Icon(Icons.fitness_center_rounded),
-                label: 'Training',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.restaurant_outlined),
-                selectedIcon: Icon(Icons.restaurant_rounded),
-                label: 'Nutrition',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.self_improvement_outlined),
-                selectedIcon: Icon(Icons.self_improvement_rounded),
-                label: 'Wellbeing',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Profile',
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

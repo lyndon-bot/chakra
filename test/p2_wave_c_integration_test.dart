@@ -156,12 +156,16 @@ void main() {
   }
 
   Future<void> selectTab(WidgetTester tester, String label) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
-      ),
-    );
+    if (label == 'Profile') {
+      await tester.tap(find.byKey(const Key('app-profile-avatar')));
+    } else {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('zen-dock')),
+          matching: find.text(label),
+        ),
+      );
+    }
     await tester.pumpAndSettle();
   }
 

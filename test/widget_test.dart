@@ -135,7 +135,7 @@ void main() {
   }
 
   Future<void> openProfileSettings(WidgetTester tester) async {
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.byKey(const Key('app-profile-avatar')));
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byKey(const Key('open-profile-settings')));
     expect(find.text('Profile & settings'), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
       await tester.tap(find.byKey(const Key('first-use-tutorial-skip')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byKey(const Key('zen-dock')), findsOneWidget);
       expect(find.text('Home'), findsWidgets);
       expect(find.text('A calm place to begin'), findsNothing);
 
@@ -203,7 +203,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('zen-dock')), findsOneWidget);
     expect(find.text('A calm place to begin'), findsNothing);
     expect(find.byKey(const Key('home-dashboard')), findsOneWidget);
     expect(find.byKey(const Key('home-avatar-section')), findsOneWidget);
@@ -219,7 +219,7 @@ void main() {
     expect(find.text('Log'), findsOneWidget);
     expect(find.text('New plan'), findsOneWidget);
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.byKey(const Key('app-profile-avatar')));
     await tester.pumpAndSettle();
     expect(find.text('Your profile'), findsOneWidget);
     expect(find.text('River'), findsOneWidget);
