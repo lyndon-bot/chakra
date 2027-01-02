@@ -55,6 +55,6 @@ Loading-loop v2 proposal (review branch `review/loading-v2`, companion commit
 ```
 
 The 48 frames + manifest land in `art/renders/anim/loading_v2/`; the packaged
-copy lives at `assets/anim/loading_v2/`. The accepted loading v1 remains under
-`art/renders/anim/loading/` and is the default in the app; use
-`--dart-define=ZEN_LOADING_V2=true` for A/B.
+copy lives at `assets/anim/loading_v2/`. Loading v2 is the default in v1.6.0;
+the accepted v1 remains under `art/renders/anim/loading/` and is selected with
+`--dart-define=ZEN_LOADING_V2=false` for A/B.

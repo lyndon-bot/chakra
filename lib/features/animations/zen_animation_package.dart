@@ -71,14 +71,14 @@ final class ZenAnimationPackage {
   );
 }
 
-/// Compile-time A/B switch for the proposed loading-loop v2.
+/// Compile-time A/B switch for loading-loop v2.
 ///
-/// The accepted v1 loading loop remains the default until loading v2 receives
-/// an F-ID allocation and Approver sign-off. Preview the proposal with
-/// `--dart-define=ZEN_LOADING_V2=true`; the v1 assets stay packaged for A/B.
+/// The owner approved enabling v2 by default for the v1.6.0 production release;
+/// it remains the F-036 interactive-motion extension. The accepted v1 loop
+/// stays packaged and can be selected with `--dart-define=ZEN_LOADING_V2=false`.
 const bool kUseLoadingLoopV2 = bool.fromEnvironment(
   'ZEN_LOADING_V2',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// Loading screen v1: breathing Still Seed monkey, blooming lotus, pulsing halo.
@@ -91,9 +91,10 @@ const ZenAnimationPackage zenLoadingAnimation = ZenAnimationPackage(
   reducedMotionFrame: 0,
 );
 
-/// Proposed loading screen v2: one centered breathing subject with a
-/// breath-synced halo and generous negative space. Source: companion commit
-/// `ca5183b`; this package remains behind [kUseLoadingLoopV2] for review A/B.
+/// Loading screen v2: one centered breathing subject with a breath-synced
+/// halo and generous negative space. Source: companion commit `ca5183b`.
+/// Selected by default in v1.6.0 and switchable for A/B through
+/// [kUseLoadingLoopV2].
 const ZenAnimationPackage zenLoadingAnimationV2 = ZenAnimationPackage(
   name: 'loading_loop_v2',
   assetDirectory: 'assets/anim/loading_v2',
