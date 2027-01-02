@@ -147,7 +147,7 @@ the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
   under reduced motion, fades out under normal motion, ignores pointer input,
   and is silent. Sound playback is launch-gated so the loading pad cannot
   autoplay during it.
-- `ZenAmbientBackdrop` sits behind the `AppShell` tab stack. A depth-0
+- `ZenAmbientBackdrop` sits behind the full `AppShell` (including the compact top bar and floating dock). A depth-0
   **vertical** `ScrollNotification` listener supplies the active offset; each
   layer translates by `offset × parallax_factor`, wraps modulo the 512 px tile,
   and applies the manifest opacity cap. Reduced motion removes the entire
@@ -184,3 +184,18 @@ the 9 WAV files plus `manifest.json` under `assets/sound/`. Wiring:
   ambient and tab-wipe reduced-motion strings were clarified; the ambient
   generator script now emits the corrected dimensions/rules. Frame bytes are
   unchanged.
+
+### Integration note (navigation rework, D-76, unreleased)
+
+- `ZenDock` (four destinations) slides a single brand-tinted selection pill over
+  280ms with `Curves.easeOutCubic`; the selected icon scales to 1.06. When
+  Profile is active the pill fades and holds its last slot; returning to a
+  destination glides it back. Reduced motion uses zero duration.
+- The top-bar Profile avatar animates its filled/gold-ring selected state over
+  220ms and exposes button/selected semantics.
+- The quick-log bubble is a separate stateful action with a 90ms press-in scale
+  and no selected state. Its bottom sheet uses progressive disclosure; under
+  reduced motion it opens without animation.
+- Training’s section tray (`ZenSegmentedTabs`) glides its pill over 260ms and
+  jumps directly under reduced motion.
+- Existing T6 tab crossfade, tab mist wipe, and `tab_swipe.wav` are unchanged.

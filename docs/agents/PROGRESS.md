@@ -1572,6 +1572,31 @@ D-09 approval are pending. No raw profile data is tracked in Git.
   real-device performance-smoothness confirmation remain documented follow-ups;
   existing legal/device/branch-protection/design gates remain open.
 
+## 2027-01-01 — Navigation/tab research and floating-shell rework (D-76)
+
+- [Owner/Planner] D-76: owner directed a research-driven rework of tabs and
+  navigation using eight listed UI libraries. The brief was truncated at
+  “7. magi…”; research covered the seven identifiable libraries plus Apple HIG,
+  UXPin, and Oura mobile-navigation guidance. Direction: four primary dock
+  destinations, Profile as top-bar avatar, separate quick-log bubble + sheet,
+  and animated Training section tabs. No production release authorized.
+- [Coder] Implemented on `feature/navigation-rework` (based on main at
+  `e440bef`): `ZenTopBar`, `ZenDock`, `ZenQuickLogButton`, `ZenSegmentedTabs`
+  and the presentation-only `QuickLogSheet`; moved the ambient backdrop behind
+  the transparent AppShell; retained the T6 tab crossfade/mist wipe/sound and
+  all local-only constraints. No new dependencies, permissions, schema, or
+  network paths.
+- [Verification] Analyzer clean; full suite **1023/1023** passed (1015
+  pre-existing + 7 new navigation chrome tests + 1 full-shell quick-log water
+  test). Review-signed profile APK installed over review data on
+  `emulator-5558` (owner API 34 emulator untouched); Home, Training, quick-log
+  sheet, and Profile checked at 1080×2400 with no Flutter/RenderFlex errors.
+  See `docs/NAVIGATION_REWORK.md` and `docs/PLAN.md` D-76.
+- [Next gate] Owner review; if approved, decide release version and run the
+  production release process. Deferred: global typography/density pass,
+  Progress tab restyle, tablet rail, EvilCharts-style chart tooltip pass, and
+  the unresolved eighth library link.
+
 ## Standing rules
 
 - Append new entries at the end (or under a new dated heading); do not rewrite history.
